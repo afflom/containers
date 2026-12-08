@@ -1,0 +1,269 @@
+{
+  "app": {
+    "examples": [
+      {
+        "request": "match local",
+        "response": "use"
+      },
+      {
+        "request": "match federated",
+        "response": "use"
+      },
+      {
+        "request": "mismatch local",
+        "response": "refuse"
+      },
+      {
+        "request": "mismatch federated",
+        "response": "refuse"
+      },
+      {
+        "request": "absent local",
+        "response": "unavailable"
+      },
+      {
+        "request": "absent federated",
+        "response": "querypeer"
+      }
+    ],
+    "fields": [
+      {
+        "kind": "choice",
+        "means": "Observation from the local store for the requested representation: verified match, failed identity verification, or absence.",
+        "name": "local",
+        "values": [
+          "match",
+          "mismatch",
+          "absent"
+        ]
+      },
+      {
+        "kind": "choice",
+        "means": "Effective lookup scope for this object. Local confines lookup to the local store. Federated permits a query to a peer authorized for this lookup.",
+        "name": "scope",
+        "values": [
+          "local",
+          "federated"
+        ]
+      }
+    ],
+    "limits": [
+      "A miss in local scope says nothing about existence elsewhere.",
+      "Guest network authority is independent.",
+      "The object address and permitted peers are inputs to the surrounding resolver operation."
+    ],
+    "meanings": {
+      "querypeer": "Request a lookup from an authorized resolver peer.",
+      "refuse": "Refuse the representation after failed identity verification.",
+      "unavailable": "Report a miss within the permitted lookup scope.",
+      "use": "Use the locally verified representation."
+    },
+    "name": "object-space-resolver",
+    "otherwise": "unavailable",
+    "outcomes": [
+      "use",
+      "refuse",
+      "unavailable",
+      "querypeer"
+    ],
+    "properties": [
+      {
+        "kind": "never",
+        "then": "querypeer",
+        "when": [
+          {
+            "field": "scope",
+            "op": "is",
+            "value": "local"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "refuse",
+        "when": [
+          {
+            "field": "local",
+            "op": "is",
+            "value": "mismatch"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "use",
+        "when": [
+          {
+            "field": "local",
+            "op": "is",
+            "value": "match"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "unavailable",
+        "when": [
+          {
+            "field": "local",
+            "op": "is",
+            "value": "absent"
+          },
+          {
+            "field": "scope",
+            "op": "is",
+            "value": "local"
+          }
+        ]
+      }
+    ],
+    "purpose": "Determine the next resolution action for an addressed representation under the host's permitted lookup scope.",
+    "rules": [
+      {
+        "then": "use",
+        "when": [
+          {
+            "field": "local",
+            "op": "is",
+            "value": "match"
+          }
+        ],
+        "why": "The requested representation is present and verified."
+      },
+      {
+        "then": "refuse",
+        "when": [
+          {
+            "field": "local",
+            "op": "is",
+            "value": "mismatch"
+          }
+        ],
+        "why": "The resident bytes fail identity verification."
+      },
+      {
+        "then": "querypeer",
+        "when": [
+          {
+            "field": "local",
+            "op": "is",
+            "value": "absent"
+          },
+          {
+            "field": "scope",
+            "op": "is",
+            "value": "federated"
+          }
+        ],
+        "why": "The host may query an authorized resolver peer for this object."
+      }
+    ],
+    "title": "Object-space resolver"
+  },
+  "concerns": [
+    {
+      "model": "component",
+      "name": "Resolution scope",
+      "text": "Which operations may leave the local store during resolution?"
+    }
+  ],
+  "goal": "Determine the next resolution action for an addressed representation under the host's permitted lookup scope.",
+  "pattern": "decisionTable",
+  "repository": "afflom/containers",
+  "schema": "prism/prompt/1",
+  "specification": {
+    "authorization": {
+      "binding": "policyReference",
+      "consumingSites": [
+        "outcome.querypeer"
+      ],
+      "owner": "access-control"
+    },
+    "clauses": [
+      {
+        "id": "RES-01",
+        "model": [
+          "INV-001",
+          "INV-004"
+        ],
+        "statement": "A resolver operating in local scope MUST return a local miss when the requested representation is absent and MUST NOT issue a peer query for that lookup."
+      },
+      {
+        "id": "RES-02",
+        "model": [
+          "INV-002"
+        ],
+        "statement": "A resolver MUST refuse a locally supplied representation that fails verification against the requested κ."
+      },
+      {
+        "id": "RES-03",
+        "model": [
+          "REQ-003"
+        ],
+        "statement": "A host MAY enable federated resolution. After a local miss, peer lookup requires authorization for that query and peer."
+      }
+    ],
+    "imports": [
+      "dht.routing"
+    ],
+    "opl": [
+      "Resolving requires Object Address and Resolver Policy.",
+      "Local Store is an instrument of Resolving.",
+      "Resolving yields Resolution Decision.",
+      "Resolution Decision can be use, refuse, unavailable, or query peer."
+    ],
+    "scope": "Local lookup and the decision to query an authorized peer. Remote response handling is outside this decision.",
+    "sourceCoverage": {
+      "clauses": {
+        "RES-01": "composition requirement; complete clause-level import trace pending",
+        "RES-02": "composition requirement; complete clause-level import trace pending",
+        "RES-03": "composition requirement; complete clause-level import trace pending"
+      },
+      "open": "UOR address and verification contract, local lookup and federation binding.",
+      "status": "partial"
+    }
+  },
+  "stakeholders": [
+    {
+      "concerns": [
+        "Resolution scope"
+      ],
+      "name": "Host implementer",
+      "text": "Host implementer"
+    }
+  ],
+  "threats": [
+    {
+      "asset": "answer",
+      "control": {
+        "evidence": [
+          {
+            "kind": "gate",
+            "reference": "object-space-resolver / mismatch local and mismatch federated"
+          }
+        ],
+        "name": "Refuse a mismatched local representation.",
+        "text": "Refuse a mismatched local representation."
+      },
+      "name": "Object substitution",
+      "stride": "tampering",
+      "text": "A representation with a mismatched identity reaches the consumer."
+    },
+    {
+      "asset": "answer",
+      "control": {
+        "evidence": [
+          {
+            "kind": "gate",
+            "reference": "object-space-resolver / absent local"
+          }
+        ],
+        "name": "Exclude peer lookup in local scope.",
+        "text": "Exclude peer lookup in local scope."
+      },
+      "name": "Query disclosure",
+      "stride": "informationDisclosure",
+      "text": "An isolated lookup sends its object address to a peer."
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "app": {
+    "examples": [
+      {
+        "request": "covers",
+        "response": "allow"
+      },
+      {
+        "request": "excludes",
+        "response": "deny"
+      }
+    ],
+    "fields": [
+      {
+        "kind": "choice",
+        "name": "grant",
+        "values": [
+          "covers",
+          "excludes"
+        ]
+      }
+    ],
+    "limits": [
+      "The input is the result of grant matching. Credential issuance, matching syntax, delivery and transport success are outside this decision."
+    ],
+    "name": "guest-network-authority",
+    "otherwise": "deny",
+    "outcomes": [
+      "allow",
+      "deny"
+    ],
+    "properties": [
+      {
+        "kind": "always",
+        "then": "deny",
+        "when": [
+          {
+            "field": "grant",
+            "op": "is",
+            "value": "excludes"
+          }
+        ]
+      }
+    ],
+    "purpose": "Apply the effective grant to a particular guest, operation and destination.",
+    "rules": [
+      {
+        "then": "allow",
+        "when": [
+          {
+            "field": "grant",
+            "op": "is",
+            "value": "covers"
+          }
+        ],
+        "why": "The effective grant covers the requested operation and destination."
+      }
+    ],
+    "title": "Guest network authority"
+  },
+  "concerns": [
+    {
+      "model": "component",
+      "name": "Guest authority",
+      "text": "Which guest requests may proceed to the transport?"
+    }
+  ],
+  "goal": "Decide whether a running guest may perform its requested network operation.",
+  "pattern": "decisionTable",
+  "repository": "afflom/containers",
+  "schema": "prism/prompt/1",
+  "specification": {
+    "authorization": {
+      "binding": "policyReference",
+      "consumingSites": [
+        "outcome.allow"
+      ],
+      "owner": "access-control"
+    },
+    "clauses": [
+      {
+        "id": "NET-01",
+        "model": [
+          "INV-001"
+        ],
+        "statement": "The runtime MUST deny a guest network request outside the guest’s effective grant for the operation and destination."
+      }
+    ],
+    "imports": [
+      "wasm.core"
+    ],
+    "opl": [
+      "Guest Network Request and Effective Guest Grant are instruments of Authorizing.",
+      "Authorizing yields Access Decision.",
+      "Access Decision can be allow or deny."
+    ],
+    "sourceCoverage": {
+      "clauses": {
+        "NET-01": "composition requirement; complete clause-level import trace pending"
+      },
+      "open": "Applicable host interface and policy for guest egress. Wasm Core only defines host import semantics here.",
+      "status": "partial"
+    }
+  },
+  "stakeholders": [
+    {
+      "concerns": [
+        "Guest authority"
+      ],
+      "name": "Runtime implementer",
+      "text": "Runtime implementer"
+    }
+  ],
+  "threats": [
+    {
+      "asset": "answer",
+      "control": {
+        "evidence": [
+          {
+            "kind": "gate",
+            "reference": "guest-network-authority / excludes"
+          }
+        ],
+        "name": "Deny guest requests outside their effective grant.",
+        "text": "Deny guest requests outside their effective grant."
+      },
+      "name": "Resolver authority inherited",
+      "stride": "elevationOfPrivilege",
+      "text": "A guest request outside its grant acquires the host resolver's authority."
+    }
+  ]
+}

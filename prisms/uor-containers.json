@@ -1,0 +1,925 @@
+{
+  "app": {
+    "examples": [
+      {
+        "request": "verified verified verified verified pending verified",
+        "response": "pending"
+      },
+      {
+        "request": "verified verified verified verified pending pending",
+        "response": "pending"
+      },
+      {
+        "request": "verified verified verified verified verified verified",
+        "response": "eligible"
+      },
+      {
+        "request": "verified verified verified verified verified pending",
+        "response": "pending"
+      },
+      {
+        "request": "verified verified verified pending pending verified",
+        "response": "pending"
+      },
+      {
+        "request": "verified verified verified pending pending pending",
+        "response": "pending"
+      },
+      {
+        "request": "verified verified verified pending verified verified",
+        "response": "pending"
+      },
+      {
+        "request": "verified verified verified pending verified pending",
+        "response": "pending"
+      },
+      {
+        "request": "verified verified pending verified pending verified",
+        "response": "pending"
+      },
+      {
+        "request": "verified verified pending verified pending pending",
+        "response": "pending"
+      },
+      {
+        "request": "verified verified pending verified verified verified",
+        "response": "pending"
+      },
+      {
+        "request": "verified verified pending verified verified pending",
+        "response": "pending"
+      },
+      {
+        "request": "verified verified pending pending pending verified",
+        "response": "pending"
+      },
+      {
+        "request": "verified verified pending pending pending pending",
+        "response": "pending"
+      },
+      {
+        "request": "verified verified pending pending verified verified",
+        "response": "pending"
+      },
+      {
+        "request": "verified verified pending pending verified pending",
+        "response": "pending"
+      },
+      {
+        "request": "verified pending verified verified pending verified",
+        "response": "pending"
+      },
+      {
+        "request": "verified pending verified verified pending pending",
+        "response": "pending"
+      },
+      {
+        "request": "verified pending verified verified verified verified",
+        "response": "pending"
+      },
+      {
+        "request": "verified pending verified verified verified pending",
+        "response": "pending"
+      },
+      {
+        "request": "verified pending verified pending pending verified",
+        "response": "pending"
+      },
+      {
+        "request": "verified pending verified pending pending pending",
+        "response": "pending"
+      },
+      {
+        "request": "verified pending verified pending verified verified",
+        "response": "pending"
+      },
+      {
+        "request": "verified pending verified pending verified pending",
+        "response": "pending"
+      },
+      {
+        "request": "verified pending pending verified pending verified",
+        "response": "pending"
+      },
+      {
+        "request": "verified pending pending verified pending pending",
+        "response": "pending"
+      },
+      {
+        "request": "verified pending pending verified verified verified",
+        "response": "pending"
+      },
+      {
+        "request": "verified pending pending verified verified pending",
+        "response": "pending"
+      },
+      {
+        "request": "verified pending pending pending pending verified",
+        "response": "pending"
+      },
+      {
+        "request": "verified pending pending pending pending pending",
+        "response": "pending"
+      },
+      {
+        "request": "verified pending pending pending verified verified",
+        "response": "pending"
+      },
+      {
+        "request": "verified pending pending pending verified pending",
+        "response": "pending"
+      },
+      {
+        "request": "pending verified verified verified pending verified",
+        "response": "pending"
+      },
+      {
+        "request": "pending verified verified verified pending pending",
+        "response": "pending"
+      },
+      {
+        "request": "pending verified verified verified verified verified",
+        "response": "pending"
+      },
+      {
+        "request": "pending verified verified verified verified pending",
+        "response": "pending"
+      },
+      {
+        "request": "pending verified verified pending pending verified",
+        "response": "pending"
+      },
+      {
+        "request": "pending verified verified pending pending pending",
+        "response": "pending"
+      },
+      {
+        "request": "pending verified verified pending verified verified",
+        "response": "pending"
+      },
+      {
+        "request": "pending verified verified pending verified pending",
+        "response": "pending"
+      },
+      {
+        "request": "pending verified pending verified pending verified",
+        "response": "pending"
+      },
+      {
+        "request": "pending verified pending verified pending pending",
+        "response": "pending"
+      },
+      {
+        "request": "pending verified pending verified verified verified",
+        "response": "pending"
+      },
+      {
+        "request": "pending verified pending verified verified pending",
+        "response": "pending"
+      },
+      {
+        "request": "pending verified pending pending pending verified",
+        "response": "pending"
+      },
+      {
+        "request": "pending verified pending pending pending pending",
+        "response": "pending"
+      },
+      {
+        "request": "pending verified pending pending verified verified",
+        "response": "pending"
+      },
+      {
+        "request": "pending verified pending pending verified pending",
+        "response": "pending"
+      },
+      {
+        "request": "pending pending verified verified pending verified",
+        "response": "pending"
+      },
+      {
+        "request": "pending pending verified verified pending pending",
+        "response": "pending"
+      },
+      {
+        "request": "pending pending verified verified verified verified",
+        "response": "pending"
+      },
+      {
+        "request": "pending pending verified verified verified pending",
+        "response": "pending"
+      },
+      {
+        "request": "pending pending verified pending pending verified",
+        "response": "pending"
+      },
+      {
+        "request": "pending pending verified pending pending pending",
+        "response": "pending"
+      },
+      {
+        "request": "pending pending verified pending verified verified",
+        "response": "pending"
+      },
+      {
+        "request": "pending pending verified pending verified pending",
+        "response": "pending"
+      },
+      {
+        "request": "pending pending pending verified pending verified",
+        "response": "pending"
+      },
+      {
+        "request": "pending pending pending verified pending pending",
+        "response": "pending"
+      },
+      {
+        "request": "pending pending pending verified verified verified",
+        "response": "pending"
+      },
+      {
+        "request": "pending pending pending verified verified pending",
+        "response": "pending"
+      },
+      {
+        "request": "pending pending pending pending pending verified",
+        "response": "pending"
+      },
+      {
+        "request": "pending pending pending pending pending pending",
+        "response": "pending"
+      },
+      {
+        "request": "pending pending pending pending verified verified",
+        "response": "pending"
+      },
+      {
+        "request": "pending pending pending pending verified pending",
+        "response": "pending"
+      }
+    ],
+    "fields": [
+      {
+        "kind": "choice",
+        "name": "suite",
+        "values": [
+          "verified",
+          "pending"
+        ]
+      },
+      {
+        "kind": "choice",
+        "name": "members",
+        "values": [
+          "verified",
+          "pending"
+        ]
+      },
+      {
+        "kind": "choice",
+        "name": "composition",
+        "values": [
+          "verified",
+          "pending"
+        ]
+      },
+      {
+        "kind": "choice",
+        "name": "wording",
+        "values": [
+          "verified",
+          "pending"
+        ]
+      },
+      {
+        "kind": "choice",
+        "name": "access",
+        "values": [
+          "verified",
+          "pending"
+        ]
+      },
+      {
+        "kind": "choice",
+        "name": "sources",
+        "values": [
+          "verified",
+          "pending"
+        ]
+      }
+    ],
+    "limits": [
+      "The release decision consumes evidence for suite, members, composition, wording and workspace access."
+    ],
+    "name": "uor-containers",
+    "otherwise": "pending",
+    "outcomes": [
+      "eligible",
+      "pending"
+    ],
+    "properties": [
+      {
+        "kind": "always",
+        "then": "pending",
+        "when": [
+          {
+            "field": "suite",
+            "op": "is",
+            "value": "pending"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "pending",
+        "when": [
+          {
+            "field": "members",
+            "op": "is",
+            "value": "pending"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "pending",
+        "when": [
+          {
+            "field": "composition",
+            "op": "is",
+            "value": "pending"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "pending",
+        "when": [
+          {
+            "field": "wording",
+            "op": "is",
+            "value": "pending"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "pending",
+        "when": [
+          {
+            "field": "access",
+            "op": "is",
+            "value": "pending"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "pending",
+        "when": [
+          {
+            "field": "sources",
+            "op": "is",
+            "value": "pending"
+          }
+        ]
+      }
+    ],
+    "purpose": "Determine whether the complete suite specification is eligible for emission from its verified Prism model.",
+    "rules": [
+      {
+        "then": "eligible",
+        "when": [
+          {
+            "field": "suite",
+            "op": "is",
+            "value": "verified"
+          },
+          {
+            "field": "members",
+            "op": "is",
+            "value": "verified"
+          },
+          {
+            "field": "composition",
+            "op": "is",
+            "value": "verified"
+          },
+          {
+            "field": "wording",
+            "op": "is",
+            "value": "verified"
+          },
+          {
+            "field": "access",
+            "op": "is",
+            "value": "verified"
+          },
+          {
+            "field": "sources",
+            "op": "is",
+            "value": "verified"
+          }
+        ],
+        "why": "The suite and every component have complete facets and verified features, the component contracts compose, and the emitted normative wording conforms to RFC 2119 as updated by RFC 8174."
+      }
+    ],
+    "title": "UOR Container Specification"
+  },
+  "concerns": [
+    {
+      "model": "component",
+      "name": "Host and guest authority",
+      "text": "How do independently implemented components compose on an isolated or federated host?"
+    }
+  ],
+  "goal": "Determine whether the complete suite specification is eligible for emission from its verified Prism model.",
+  "pattern": "decisionTable",
+  "repository": "afflom/containers",
+  "schema": "prism/prompt/1",
+  "specification": {
+    "access": {
+      "api": {
+        "interfaces": [
+          "mcp",
+          "browser"
+        ],
+        "transport": "http"
+      },
+      "dispatch": {
+        "fields": [
+          {
+            "kind": "choice",
+            "name": "origin",
+            "values": [
+              "native",
+              "mcp",
+              "browser",
+              "direct"
+            ]
+          },
+          {
+            "kind": "choice",
+            "name": "operation",
+            "values": [
+              "run",
+              "read",
+              "mutate"
+            ]
+          },
+          {
+            "kind": "choice",
+            "name": "service",
+            "values": [
+              "stopped",
+              "listening"
+            ]
+          }
+        ],
+        "name": "workspace-access",
+        "otherwise": "refuse",
+        "outcomes": [
+          "listen",
+          "query",
+          "apply",
+          "refuse"
+        ],
+        "properties": [
+          {
+            "kind": "always",
+            "then": "refuse",
+            "when": [
+              {
+                "field": "origin",
+                "op": "is",
+                "value": "direct"
+              }
+            ]
+          },
+          {
+            "kind": "never",
+            "then": "apply",
+            "when": [
+              {
+                "field": "origin",
+                "op": "is",
+                "value": "native"
+              }
+            ]
+          }
+        ],
+        "purpose": "Determine whether the requested path can reach workspace dispatch for one configured listener.",
+        "rules": [
+          {
+            "then": "listen",
+            "when": [
+              {
+                "field": "origin",
+                "op": "is",
+                "value": "native"
+              },
+              {
+                "field": "operation",
+                "op": "is",
+                "value": "run"
+              },
+              {
+                "field": "service",
+                "op": "is",
+                "value": "stopped"
+              }
+            ],
+            "why": "Bind the specified address and port and start the HTTP service."
+          },
+          {
+            "then": "query",
+            "when": [
+              {
+                "field": "origin",
+                "op": "is",
+                "value": "mcp"
+              },
+              {
+                "field": "operation",
+                "op": "is",
+                "value": "read"
+              },
+              {
+                "field": "service",
+                "op": "is",
+                "value": "listening"
+              }
+            ],
+            "why": "Dispatch to the same workspace API subject to the operation grant."
+          },
+          {
+            "then": "apply",
+            "when": [
+              {
+                "field": "origin",
+                "op": "is",
+                "value": "mcp"
+              },
+              {
+                "field": "operation",
+                "op": "is",
+                "value": "mutate"
+              },
+              {
+                "field": "service",
+                "op": "is",
+                "value": "listening"
+              }
+            ],
+            "why": "Dispatch to the same workspace API subject to the operation grant."
+          },
+          {
+            "then": "query",
+            "when": [
+              {
+                "field": "origin",
+                "op": "is",
+                "value": "browser"
+              },
+              {
+                "field": "operation",
+                "op": "is",
+                "value": "read"
+              },
+              {
+                "field": "service",
+                "op": "is",
+                "value": "listening"
+              }
+            ],
+            "why": "Dispatch to the same workspace API subject to the operation grant."
+          },
+          {
+            "then": "apply",
+            "when": [
+              {
+                "field": "origin",
+                "op": "is",
+                "value": "browser"
+              },
+              {
+                "field": "operation",
+                "op": "is",
+                "value": "mutate"
+              },
+              {
+                "field": "service",
+                "op": "is",
+                "value": "listening"
+              }
+            ],
+            "why": "Dispatch to the same workspace API subject to the operation grant."
+          }
+        ]
+      },
+      "httpMcpModelOperations": {
+        "apply_change": {
+          "additionalProperties": false,
+          "properties": {
+            "documents": {
+              "additionalProperties": {
+                "type": "object"
+              },
+              "minProperties": 1,
+              "type": "object"
+            },
+            "expected_revision": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "expected_revision",
+            "documents"
+          ],
+          "type": "object"
+        },
+        "get_prism": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "revision": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        },
+        "get_specification": {
+          "additionalProperties": false,
+          "properties": {
+            "revision": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "get_workspace": {
+          "additionalProperties": false,
+          "properties": {},
+          "required": [],
+          "type": "object"
+        }
+      },
+      "native": {
+        "name": "run",
+        "parameters": [
+          "address",
+          "port"
+        ]
+      },
+      "uml_sequence": "sequenceDiagram\n    actor Operator\n    participant API as Workspace HTTP API\n    participant Client as External client\n    participant Store as Object store\n    Operator->>API: run(address, port)\n    Client->>API: HTTP MCP · request retention\n    API->>Store: record accepted intent\n    API-->>Client: acknowledge intent\n    Note over Client: Session closes\n    API->>Store: record retention evidence when confirmed\n    Client->>API: HTTP MCP · read status in new session\n    API-->>Client: current status"
+    },
+    "authorization": {
+      "binding": "policyReference",
+      "consumingSites": [
+        "dispatch.read",
+        "dispatch.mutate"
+      ],
+      "owner": "access-control"
+    },
+    "clauses": [
+      {
+        "id": "UOR-01",
+        "model": [
+          "object-space-resolver",
+          "guest-network-authority"
+        ],
+        "statement": "Changing the host’s resolver scope alone MUST preserve the authorization decision for an otherwise identical guest network request."
+      },
+      {
+        "id": "UOR-02",
+        "model": [
+          "access.native",
+          "access.dispatch"
+        ],
+        "statement": "The sole native entrypoint MUST be run. It MUST start the HTTP server bound to the specified address and port."
+      },
+      {
+        "id": "UOR-03",
+        "model": [
+          "access.api",
+          "access.dispatch"
+        ],
+        "statement": "Every external workspace read or mutation MUST go through the single HTTP API. The browser and HTTP MCP interfaces MUST dispatch to that API under the applicable grant."
+      },
+      {
+        "id": "UOR-04",
+        "model": [
+          "access.api",
+          "distribution"
+        ],
+        "statement": "The generated external client MUST use HTTP MCP for workspace operations. Only the workspace API may commit authoritative mutations to the object store."
+      },
+      {
+        "id": "UOR-05",
+        "model": [
+          "distribution"
+        ],
+        "statement": "After acceptance, the workspace MUST maintain the distribution intent independently of client connection lifetime. A client disconnect MUST preserve the intent."
+      },
+      {
+        "id": "UOR-06",
+        "model": [
+          "mutation",
+          "composition"
+        ],
+        "statement": "A feature mutation MUST update the root and every member as one suite revision. The workspace MUST resolve each component and its imported contracts at that revision and generate the specification and projections from the same accepted root."
+      },
+      {
+        "id": "UOR-07",
+        "model": [
+          "mutation"
+        ],
+        "statement": "The workspace MUST preserve the prior accepted revision on an unresolved binding, a failed component invariant or a stale base revision. It MAY reuse evidence only for identical model, dependency and verifier inputs."
+      },
+      {
+        "id": "UOR-08",
+        "model": [
+          "access-control",
+          "distribution",
+          "guest-network-authority",
+          "object-space-resolver"
+        ],
+        "statement": "Every protected operation MUST bind to the Access Control Prism. A consumer MUST enforce the applicable decision and obligations for its own operation."
+      }
+    ],
+    "composition": {
+      "accessControl": "access-control",
+      "distribution": "distribution",
+      "guest": "guest-network-authority",
+      "invariant": "Changing resolver scope alone preserves the guest decision; changing the guest grant alone preserves the resolver decision.",
+      "resolver": "object-space-resolver",
+      "shared_inputs": []
+    },
+    "imports": [
+      "mcp.tools",
+      "mcp.http",
+      "bcp14.2119",
+      "bcp14.8174"
+    ],
+    "members": [
+      "object-space-resolver",
+      "guest-network-authority",
+      "distribution",
+      "access-control"
+    ],
+    "mutation": {
+      "authority": "workspace API",
+      "bootstrap": "The external client submits the complete initial suite to the empty object store through HTTP MCP. Subsequent changes replace one or more Prism documents at the expected revision.",
+      "commit": "compare-and-swap root",
+      "coverage": "root and every declared member",
+      "drafts": "The API records coherent draft revisions. Release eligibility requires the full conformance evidence declared in the root Prism.",
+      "evidenceInputs": [
+        "component model identity",
+        "transitive imported source and binding identities",
+        "generator and verifier identities"
+      ],
+      "mutationTransport": "http-mcp",
+      "result": "one root revision with component and specification identities",
+      "sequence": [
+        "Client requests one feature change against an expected root revision through HTTP MCP.",
+        "Workspace applies the change to the candidate object graph and resolves every component at the candidate revision.",
+        "Workspace derives affected models, bindings and specification parts, reusing evidence with identical inputs.",
+        "Workspace atomically advances the root to the complete candidate or returns a refusal."
+      ],
+      "sourceRule": "Every normative facet requires resolved source fragments and their bindings before emission as a conformant suite.",
+      "unit": "uor-containers"
+    },
+    "opl": [
+      "Resolver Policy and Effective Guest Grant are distinct objects.",
+      "Resolving requires Resolver Policy. Authorizing requires Effective Guest Grant.",
+      "Resolving yields Resolution Decision. Authorizing yields Access Decision.",
+      "Starting uses Address and Port and changes HTTP Server from stopped to listening.",
+      "Workspace API exposes Browser Interface and HTTP MCP Interface. External Client uses HTTP MCP Interface.",
+      "Recording uses Workspace API and changes Object Store. Maintaining requires recorded Retention Intent and uses Distribution Authority.",
+      "Mutating consumes a proposed feature change and uses the current Suite Revision.",
+      "Composing relates each Component Prism to its imported contracts and yields the complete candidate Suite Revision.",
+      "Acceptance changes the current Suite Revision atomically. Rendering uses the accepted Suite Revision."
+    ],
+    "scope": "Composition and revision of the UOR Containers Prism and its member Prisms, including their shared HTTP and Access Control contracts.",
+    "sourceCoverage": {
+      "clauses": {
+        "UOR-01": "composition requirement; complete clause-level import trace pending",
+        "UOR-02": "composition requirement; complete clause-level import trace pending",
+        "UOR-03": "MCP transport binding is sourced. The single API boundary comes from the project requirement.",
+        "UOR-04": "composition requirement; complete clause-level import trace pending",
+        "UOR-05": "composition requirement; complete clause-level import trace pending",
+        "UOR-06": "composition requirement; complete clause-level import trace pending",
+        "UOR-07": "composition requirement; complete clause-level import trace pending",
+        "UOR-08": "composition requirement; complete clause-level import trace pending"
+      },
+      "open": "Bindings for whole-Prism revision, kappa identity, object storage, OPM/UML and remaining suite facets.",
+      "status": "partial"
+    },
+    "sourceVerdict": "pending",
+    "standardImports": {
+      "bcp14.2119": {
+        "edition": "RFC 2119",
+        "parts": [
+          "1. MUST"
+        ],
+        "sha256": "3c2ceb7bfc84cd34720f4a5271338ab9d8280d34bdd1eb250c64306202f2ed8b",
+        "source": "https://www.rfc-editor.org/rfc/rfc2119.txt"
+      },
+      "bcp14.8174": {
+        "edition": "RFC 8174",
+        "parts": [
+          "uppercase"
+        ],
+        "sha256": "5ca0e2f90be0bc5928ee465f76518fee316dfa775aed885658a29a419cc293b7",
+        "source": "https://www.rfc-editor.org/rfc/rfc8174.txt"
+      },
+      "dht.routing": {
+        "edition": "IPFS Kademlia DHT, 2025-11-20",
+        "parts": [
+          "#provider-records",
+          "#provide-validity",
+          "#provider-record-republish-interval"
+        ],
+        "sha256": "882e68511fddf99c5fec179e89626877c62545d579094fa00f4d64fa7c14fe6d",
+        "source": "https://specs.ipfs.tech/routing/kad-dht/"
+      },
+      "mcp.http": {
+        "edition": "2025-11-25",
+        "parts": [
+          "## Streamable HTTP"
+        ],
+        "sha256": "85fa3959d672d7892c1e010bee8a1391f2e0853ca8c6b96f83bda73c5ea8e6c5",
+        "source": "https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/2025-11-25/docs/specification/2025-11-25/basic/transports.mdx"
+      },
+      "mcp.tools": {
+        "edition": "2025-11-25",
+        "parts": [
+          "#/$defs/ListToolsRequest",
+          "#/$defs/CallToolRequest",
+          "#/$defs/CallToolResult"
+        ],
+        "sha256": "1ffe4c5577974012f5fa02af14ea88df4b7146679df1abaaad497c8d9230ca8a",
+        "source": "https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/2025-11-25/schema/2025-11-25/schema.json"
+      },
+      "pinning": {
+        "edition": "1.0.0",
+        "parts": [
+          "#/components/schemas/Status",
+          "#/components/schemas/PinStatus",
+          "/pins",
+          "/pins/{requestid}"
+        ],
+        "sha256": "a985452d58a9ecb0c777d2001f967cafd41d7a5d01714931dd4ca735377820c1",
+        "source": "https://raw.githubusercontent.com/ipfs/pinning-services-api-spec/v1.0.0/ipfs-pinning-service.yaml"
+      },
+      "wasm.core": {
+        "edition": "W3C Recommendation, 2019-12-05, baseline host-import constructs",
+        "parts": [
+          "#syntax-import",
+          "#valid-import"
+        ],
+        "sha256": "507fc51c1c711cf4827d8b89bdc773b70644b1dcee5c2cd5fa11c196af5205b7",
+        "source": "https://www.w3.org/TR/2019/REC-wasm-core-1-20191205/"
+      },
+      "xacml.core": {
+        "edition": "OASIS Standard, 2013-01-22",
+        "parts": [
+          "Policy Enforcement Point",
+          "Policy Decision Point"
+        ],
+        "sha256": "73cccd7038adda99d240a2a2b9bf221549fb0e4805c1f89e760fad3b399cf070",
+        "source": "https://docs.oasis-open.org/xacml/3.0/xacml-3.0-core-spec-os-en.html"
+      },
+      "xacml.schema": {
+        "edition": "OASIS XACML 3.0 Core, normative schema",
+        "parts": [
+          "DecisionType",
+          "PolicySetIdReference",
+          "PolicyIdReference"
+        ],
+        "sha256": "f548f8f9ee422ea7107821c2f66822d173beccb238f53b176f8466f53367f37a",
+        "source": "https://docs.oasis-open.org/xacml/3.0/xacml-core-v3-schema-wd-17.xsd"
+      }
+    },
+    "uml_sequence": "@startuml\nparticipant Host\nparticipant Resolver\ndatabase LocalStore\nparticipant Peer\nparticipant Guest\nparticipant Runtime\nHost -> Resolver : resolve(address, scope)\nResolver -> LocalStore : lookup(address)\nLocalStore --> Resolver : observation\nalt verified local representation\n  Resolver --> Host : use\nelse identity mismatch\n  Resolver --> Host : refuse\nelse local miss in local scope\n  Resolver --> Host : unavailable in scope\nelse local miss with an authorized peer\n  Resolver -> Peer : query(address)\nend\ngroup Independent guest request\n  Guest -> Runtime : request(operation, destination)\n  alt effective grant covers request\n    Runtime --> Guest : authorized\n  else request outside grant\n    Runtime --> Guest : denied\n  end\nend\n@enduml"
+  },
+  "stakeholders": [
+    {
+      "concerns": [
+        "Host and guest authority"
+      ],
+      "name": "Specification implementer",
+      "text": "Specification implementer"
+    }
+  ]
+}

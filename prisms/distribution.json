@@ -1,0 +1,1197 @@
+{
+  "app": {
+    "actors": [
+      "Workspace API",
+      "External Containers client"
+    ],
+    "examples": [
+      {
+        "request": "pending observed permitted",
+        "response": "pending"
+      },
+      {
+        "request": "pinned lost offline",
+        "response": "degraded"
+      }
+    ],
+    "fields": [
+      {
+        "kind": "choice",
+        "name": "state",
+        "values": [
+          "local",
+          "sending",
+          "submitted",
+          "pending",
+          "pinned",
+          "degraded",
+          "releasing",
+          "released"
+        ]
+      },
+      {
+        "kind": "choice",
+        "name": "event",
+        "values": [
+          "submit",
+          "admitted",
+          "pin",
+          "retained",
+          "maintain",
+          "lost",
+          "release",
+          "removed",
+          "observed",
+          "disconnect",
+          "republished"
+        ]
+      },
+      {
+        "kind": "choice",
+        "means": "Authority and reachability for outbound distribution in the selected scope. Local HTTP MCP can remain available with federation offline.",
+        "name": "network",
+        "values": [
+          "permitted",
+          "offline"
+        ]
+      }
+    ],
+    "meanings": {
+      "degraded": "The retention intent remains active and lacks current confirmation.",
+      "local": "Only local content is in scope. Distribution is idle.",
+      "pending": "A retention request is outstanding.",
+      "pinned": "Current evidence covers the complete requested closure under the agreed retention terms.",
+      "released": "Release of this intent was confirmed. A new intent starts a separate lifecycle.",
+      "releasing": "The client withdrew its retention intent and awaits release confirmation.",
+      "sending": "Submission is in progress or its acknowledgement is unknown.",
+      "submitted": "The selected distribution scope has acknowledged admission of the verified content."
+    },
+    "name": "distribution",
+    "otherwise": "local",
+    "outcomes": [
+      "local",
+      "sending",
+      "submitted",
+      "pending",
+      "pinned",
+      "degraded",
+      "releasing",
+      "released"
+    ],
+    "properties": [
+      {
+        "kind": "always",
+        "then": "local",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "local"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "submit"
+          },
+          {
+            "field": "network",
+            "op": "is",
+            "value": "offline"
+          }
+        ],
+        "why": "Base operation remains local when distribution is offline."
+      },
+      {
+        "kind": "never",
+        "then": "pinned",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "sending"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "admitted"
+          }
+        ],
+        "why": "Admission alone cannot establish retention."
+      },
+      {
+        "kind": "always",
+        "then": "pending",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "pending"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "observed"
+          }
+        ],
+        "why": "Routing records and unbound or partial receipts cannot confirm a pin."
+      },
+      {
+        "kind": "always",
+        "then": "pinned",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "pending"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "retained"
+          }
+        ],
+        "why": "Current matching retention evidence confirms the pending intent."
+      },
+      {
+        "kind": "always",
+        "then": "degraded",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "pinned"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "lost"
+          }
+        ],
+        "why": "Expiry or loss removes the current pin claim, even offline."
+      },
+      {
+        "kind": "always",
+        "then": "pinned",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "pinned"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "maintain"
+          }
+        ],
+        "why": "Refresh attempts preserve a still-valid pin."
+      },
+      {
+        "kind": "always",
+        "then": "releasing",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "releasing"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "retained"
+          }
+        ],
+        "why": "Late completion cannot resurrect withdrawn intent."
+      },
+      {
+        "kind": "always",
+        "then": "sending",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "degraded"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "submit"
+          },
+          {
+            "field": "network",
+            "op": "is",
+            "value": "permitted"
+          }
+        ],
+        "why": "Authorized repair returns through submission."
+      },
+      {
+        "kind": "always",
+        "then": "local",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "local"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "disconnect"
+          }
+        ],
+        "why": "Connection lifetime is independent of the recorded intent."
+      },
+      {
+        "kind": "always",
+        "then": "sending",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "sending"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "disconnect"
+          }
+        ],
+        "why": "Connection lifetime is independent of the recorded intent."
+      },
+      {
+        "kind": "always",
+        "then": "submitted",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "submitted"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "disconnect"
+          }
+        ],
+        "why": "Connection lifetime is independent of the recorded intent."
+      },
+      {
+        "kind": "always",
+        "then": "pending",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "pending"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "disconnect"
+          }
+        ],
+        "why": "Connection lifetime is independent of the recorded intent."
+      },
+      {
+        "kind": "always",
+        "then": "pinned",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "pinned"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "disconnect"
+          }
+        ],
+        "why": "Connection lifetime is independent of the recorded intent."
+      },
+      {
+        "kind": "always",
+        "then": "degraded",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "degraded"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "disconnect"
+          }
+        ],
+        "why": "Connection lifetime is independent of the recorded intent."
+      },
+      {
+        "kind": "always",
+        "then": "releasing",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "releasing"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "disconnect"
+          }
+        ],
+        "why": "Connection lifetime is independent of the recorded intent."
+      },
+      {
+        "kind": "always",
+        "then": "released",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "released"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "disconnect"
+          }
+        ],
+        "why": "Connection lifetime is independent of the recorded intent."
+      },
+      {
+        "kind": "always",
+        "then": "local",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "local"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "republished"
+          }
+        ],
+        "why": "Publishing routing information preserves the retention state."
+      },
+      {
+        "kind": "always",
+        "then": "sending",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "sending"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "republished"
+          }
+        ],
+        "why": "Publishing routing information preserves the retention state."
+      },
+      {
+        "kind": "always",
+        "then": "submitted",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "submitted"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "republished"
+          }
+        ],
+        "why": "Publishing routing information preserves the retention state."
+      },
+      {
+        "kind": "always",
+        "then": "pending",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "pending"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "republished"
+          }
+        ],
+        "why": "Publishing routing information preserves the retention state."
+      },
+      {
+        "kind": "always",
+        "then": "pinned",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "pinned"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "republished"
+          }
+        ],
+        "why": "Publishing routing information preserves the retention state."
+      },
+      {
+        "kind": "always",
+        "then": "degraded",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "degraded"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "republished"
+          }
+        ],
+        "why": "Publishing routing information preserves the retention state."
+      },
+      {
+        "kind": "always",
+        "then": "releasing",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "releasing"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "republished"
+          }
+        ],
+        "why": "Publishing routing information preserves the retention state."
+      },
+      {
+        "kind": "always",
+        "then": "released",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "released"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "republished"
+          }
+        ],
+        "why": "Publishing routing information preserves the retention state."
+      }
+    ],
+    "purpose": "Determine how the workspace submits and retains the graph of an accepted distribution intent while its external client uses HTTP MCP.",
+    "rules": [
+      {
+        "id": "REQ-001",
+        "then": "sending",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "local"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "submit"
+          },
+          {
+            "field": "network",
+            "op": "is",
+            "value": "permitted"
+          }
+        ],
+        "why": "Submit the verified closure to the selected DHT scope."
+      },
+      {
+        "id": "REQ-002",
+        "then": "sending",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "sending"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "submit"
+          },
+          {
+            "field": "network",
+            "op": "is",
+            "value": "permitted"
+          }
+        ],
+        "why": "Retry or reconcile the same submission after an uncertain result."
+      },
+      {
+        "id": "REQ-003",
+        "then": "submitted",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "sending"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "admitted"
+          }
+        ],
+        "why": "Record verified admission for this target."
+      },
+      {
+        "id": "REQ-004",
+        "then": "pending",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "submitted"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "pin"
+          },
+          {
+            "field": "network",
+            "op": "is",
+            "value": "permitted"
+          }
+        ],
+        "why": "Request retention for this intent."
+      },
+      {
+        "id": "REQ-005",
+        "then": "pending",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "pending"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "pin"
+          },
+          {
+            "field": "network",
+            "op": "is",
+            "value": "permitted"
+          }
+        ],
+        "why": "Retry or reconcile the outstanding pin."
+      },
+      {
+        "id": "REQ-006",
+        "then": "pinned",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "pending"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "retained"
+          }
+        ],
+        "why": "Record the retention evidence and its validity conditions."
+      },
+      {
+        "id": "REQ-007",
+        "then": "degraded",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "pending"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "lost"
+          }
+        ],
+        "why": "Record failed or incomplete retention."
+      },
+      {
+        "id": "REQ-008",
+        "then": "pinned",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "pinned"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "maintain"
+          },
+          {
+            "field": "network",
+            "op": "is",
+            "value": "permitted"
+          }
+        ],
+        "why": "Refresh retention or renew the routing announcement as each becomes due."
+      },
+      {
+        "id": "REQ-009",
+        "then": "pinned",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "pinned"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "retained"
+          }
+        ],
+        "why": "Record renewed evidence for this intent and recalculate its validity."
+      },
+      {
+        "id": "REQ-010",
+        "then": "degraded",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "pinned"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "lost"
+          }
+        ],
+        "why": "Stop reporting the pin as current."
+      },
+      {
+        "id": "REQ-011",
+        "then": "sending",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "degraded"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "submit"
+          },
+          {
+            "field": "network",
+            "op": "is",
+            "value": "permitted"
+          }
+        ],
+        "why": "Resubmit the verified closure and re-establish retention."
+      },
+      {
+        "id": "REQ-012",
+        "then": "releasing",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "releasing"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "release"
+          },
+          {
+            "field": "network",
+            "op": "is",
+            "value": "permitted"
+          }
+        ],
+        "why": "Retry or reconcile release for this intent."
+      },
+      {
+        "id": "REQ-013",
+        "then": "released",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "releasing"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "removed"
+          }
+        ],
+        "why": "Close this intent and ignore late confirmations."
+      },
+      {
+        "id": "REQ-014",
+        "then": "releasing",
+        "when": [
+          {
+            "field": "state",
+            "op": "is not",
+            "value": "local"
+          },
+          {
+            "field": "state",
+            "op": "is not",
+            "value": "released"
+          },
+          {
+            "field": "state",
+            "op": "is not",
+            "value": "releasing"
+          },
+          {
+            "field": "event",
+            "op": "is",
+            "value": "release"
+          }
+        ],
+        "why": "Withdraw locally and queue release of this intent."
+      },
+      {
+        "id": "REQ-015",
+        "then": "sending",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "sending"
+          }
+        ]
+      },
+      {
+        "id": "REQ-016",
+        "then": "submitted",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "submitted"
+          }
+        ]
+      },
+      {
+        "id": "REQ-017",
+        "then": "pending",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "pending"
+          }
+        ]
+      },
+      {
+        "id": "REQ-018",
+        "then": "pinned",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "pinned"
+          }
+        ]
+      },
+      {
+        "id": "REQ-019",
+        "then": "degraded",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "degraded"
+          }
+        ]
+      },
+      {
+        "id": "REQ-020",
+        "then": "releasing",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "releasing"
+          }
+        ]
+      },
+      {
+        "id": "REQ-021",
+        "then": "released",
+        "when": [
+          {
+            "field": "state",
+            "op": "is",
+            "value": "released"
+          }
+        ]
+      }
+    ],
+    "title": "UOR Container Distribution"
+  },
+  "concerns": [
+    {
+      "model": "security",
+      "name": "Retention evidence",
+      "text": "A pin claim covers the verified closure for its current intent."
+    }
+  ],
+  "goal": "Determine how the workspace submits and retains the graph of an accepted distribution intent while its external client uses HTTP MCP.",
+  "machine": {
+    "final": [
+      "released"
+    ],
+    "initial": "local",
+    "state": "state"
+  },
+  "pattern": "stateMachine",
+  "repository": "afflom/containers",
+  "schema": "prism/prompt/1",
+  "specification": {
+    "authorization": {
+      "binding": "policyReference",
+      "consumingSites": [
+        "tool.request_pin",
+        "tool.get_pin",
+        "tool.release_pin",
+        "input.network"
+      ],
+      "owner": "access-control"
+    },
+    "clauses": [
+      {
+        "id": "DIST-01",
+        "model": [
+          "REQ-001",
+          "REQ-003"
+        ],
+        "statement": "The external client MUST submit the root κ, declared closure and requested retention through HTTP MCP. The workspace MUST verify the identity of every supplied or reused object before accepting evidence of its distribution."
+      },
+      {
+        "id": "DIST-02",
+        "model": [
+          "INV-001"
+        ],
+        "statement": "The workspace MUST have current authority for the operation and destination before it causes network traffic. Base local execution MUST work with distribution disabled. Distribution MUST preserve the accepted workspace root and guest network authority."
+      },
+      {
+        "id": "DIST-03",
+        "model": [
+          "REQ-001",
+          "REQ-003"
+        ],
+        "statement": "Submission MUST make the verified closure available in the selected scope and publish routing information sufficient to locate it. Implementations MAY transfer bytes to storage participants and publish references in the DHT. The workspace MUST record admission only on a matching acknowledgement."
+      },
+      {
+        "id": "DIST-04",
+        "model": [
+          "INV-002",
+          "INV-003",
+          "INV-004"
+        ],
+        "statement": "Pin requests MUST bind the root, closure, distribution scope, retention terms and a distinguishable intent. Confirmation MUST come from an authorized retention participant or participants and cover every required object for those terms. The workspace MUST ignore stale, partial or mismatched evidence."
+      },
+      {
+        "id": "DIST-05",
+        "model": [
+          "INV-005",
+          "INV-006",
+          "REQ-009",
+          "INV-017",
+          "INV-018",
+          "INV-019",
+          "INV-020",
+          "INV-021",
+          "INV-022",
+          "INV-023",
+          "INV-024"
+        ],
+        "statement": "The workspace MUST track the retention terms and the validity of discovery records separately. While retention is desired it MUST schedule renewal and republication where required, with lead time under their respective terms. Refreshing discovery alone MUST NOT extend a pin."
+      },
+      {
+        "id": "DIST-06",
+        "model": [
+          "INV-004",
+          "INV-005",
+          "INV-008"
+        ],
+        "statement": "Before reporting a pin as current, including after restart, the workspace MUST evaluate its evidence against the current time, terms and known failures. On expiry or known loss it MUST report degraded retention. When authorized and reachable, it MUST repair or resubmit missing content and obtain fresh confirmation."
+      },
+      {
+        "id": "DIST-07",
+        "model": [
+          "REQ-002",
+          "REQ-005",
+          "INV-007"
+        ],
+        "statement": "Retries after timeouts or restarts MUST reconcile the same intent without creating independent pins. Recovery MUST preserve or reconstruct the target, desired retention, current evidence and outstanding work. A retry of older work MUST NOT reverse a later release."
+      },
+      {
+        "id": "DIST-08",
+        "model": [
+          "INV-007",
+          "REQ-013",
+          "REQ-014"
+        ],
+        "statement": "Withdrawal MUST stop the current pin claim immediately. The workspace MUST reconcile release when authorized and reachable, and MUST report completion only on matching confirmation. Release MUST affect only this intent, preserving independent pins on shared objects."
+      },
+      {
+        "id": "DIST-09",
+        "model": [
+          "INV-009",
+          "INV-010",
+          "INV-011",
+          "INV-012",
+          "INV-013",
+          "INV-014",
+          "INV-015",
+          "INV-016"
+        ],
+        "statement": "The workspace MUST durably record intent before acknowledging acceptance. Client disconnect MUST preserve the recorded intent and distribution state. The workspace MUST continue reconciling that intent subject to current authority and reachability."
+      }
+    ],
+    "events": {
+      "admitted": "Authenticated, correlated admission acknowledgement for the requested verified closure.",
+      "disconnect": "The requesting MCP session ends. The workspace retains the intent and its outstanding obligations.",
+      "lost": "Existing evidence is expired, revoked or known false, or an outstanding initial pin has failed. A transient renewal failure alone preserves still-valid evidence.",
+      "maintain": "Retention renewal or discovery republication is due. Dispatch uses current distribution authority. Issuing a request does not advance the recorded retention deadline.",
+      "observed": "An observation without admissible evidence for the current transition, including a routing record, gateway read, or stale receipt.",
+      "pin": "Request or retry retention of the same closure under the same terms.",
+      "release": "Withdraw this intent, including any outstanding work, and request its release.",
+      "removed": "Correlated confirmation that this intent is released and earlier requests cannot reactivate it.",
+      "republished": "The workspace received confirmation that a provider record was republished. Only the discovery record validity may change.",
+      "retained": "Current authorized confirmation covers the exact intent, its entire closure and retention terms.",
+      "submit": "Start or retry submission of the same target."
+    },
+    "evidence": {
+      "conditions": {
+        "admitted": [
+          "authorized",
+          "current",
+          "verifiedClosure",
+          "routable"
+        ],
+        "removed": [
+          "authorized",
+          "current",
+          "withdrawalEffective"
+        ],
+        "retained": [
+          "authorized",
+          "current",
+          "verifiedClosure",
+          "termsSatisfied"
+        ]
+      },
+      "correlation": "The workspace checks each listed binding for equality with its outstanding operation, and validates authority and freshness before classifying a receipt. Freshness includes ordering against withdrawal and later repair attempts.",
+      "data": "These are semantic checks made by the workspace. Implementations choose the representation and validate underlying evidence. Sender-supplied boolean assertions alone cannot establish these facts.",
+      "fallback": "observed",
+      "target": [
+        "root",
+        "closure",
+        "scope",
+        "terms",
+        "intent"
+      ]
+    },
+    "http_mcp_operations": {
+      "get_pin": {
+        "additionalProperties": false,
+        "properties": {
+          "intent": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "intent"
+        ],
+        "type": "object"
+      },
+      "release_pin": {
+        "additionalProperties": false,
+        "properties": {
+          "intent": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "intent"
+        ],
+        "type": "object"
+      },
+      "request_pin": {
+        "additionalProperties": false,
+        "properties": {
+          "closure": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "intent": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "scope": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "terms": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "closure",
+          "scope",
+          "terms",
+          "intent"
+        ],
+        "type": "object"
+      }
+    },
+    "importedPinStates": [
+      "queued",
+      "pinning",
+      "pinned",
+      "failed"
+    ],
+    "imports": [
+      "pinning",
+      "dht.routing"
+    ],
+    "opl": [
+      "Container Graph consists of a root object and the dependency closure selected for distribution.",
+      "Submitting requires Container Graph and Distribution Authority. The external client initiates Submitting through the Containers API. Submitting yields Admission Evidence.",
+      "Pinning requires an admitted Container Graph and a Retention Intent. Pinning yields Retention Evidence.",
+      "Renewing affects Retention Evidence. Republishing affects Routing Information.",
+      "Retention Evidence exhibits Validity. Expiring or Losing changes Distribution Status from pinned to degraded.",
+      "Repairing uses Container Graph and Retention Intent. Releasing affects Retention Intent.",
+      "External Client requests Retention Intent through HTTP MCP. Recording creates durable Retention Intent.",
+      "Workspace handles Maintaining. Maintaining requires Retention Intent. Client Session can be connected or disconnected."
+    ],
+    "parent": "uor-containers",
+    "renewal": {
+      "effects": {
+        "republished": [
+          "discovery"
+        ],
+        "retained": [
+          "retention"
+        ]
+      },
+      "permission": "access-control.policyReference",
+      "pinningSource": {
+        "fragment": "#/components/schemas/PinStatus",
+        "import": "pinning"
+      },
+      "retentionTerms": "The existing accepted intent supplies the terms. A current authorized confirmation covering its complete closure can update retention evidence.",
+      "routingSource": {
+        "fragments": [
+          "#provide-validity",
+          "#provider-record-republish-interval"
+        ],
+        "import": "dht.routing"
+      }
+    },
+    "scope": "The external client submits intent and reads status over HTTP MCP. The workspace records accepted intent in its object store and owns publication, retention, repair and release. Federation is optional and independent of local HTTP service.",
+    "sourceCoverage": {
+      "clauses": {
+        "DIST-01": "composition requirement; complete clause-level import trace pending",
+        "DIST-02": "composition requirement; complete clause-level import trace pending",
+        "DIST-03": "composition requirement; complete clause-level import trace pending",
+        "DIST-04": "composition requirement; complete clause-level import trace pending",
+        "DIST-05": "DHT sections 7.3.1 and 7.3.2 cover routing validity and republication. Retention lifetime and authorization remain bound to the accepted intent and applicable policy.",
+        "DIST-06": "composition requirement; complete clause-level import trace pending",
+        "DIST-07": "composition requirement; complete clause-level import trace pending",
+        "DIST-08": "composition requirement; complete clause-level import trace pending",
+        "DIST-09": "composition requirement; complete clause-level import trace pending"
+      },
+      "open": "Kappa-to-distribution binding, proof of closure retention, repair and release semantics. The IPFS schema is a candidate adapter source.",
+      "status": "partial"
+    }
+  },
+  "stakeholders": [
+    {
+      "name": "External Containers client",
+      "text": "Requests distribution, reads status, and withdraws intent over HTTP MCP."
+    },
+    {
+      "name": "Workspace API",
+      "text": "Owns the recorded intent and reconciles distribution throughout its lifetime."
+    }
+  ],
+  "threats": [
+    {
+      "asset": "answer",
+      "control": {
+        "evidence": [
+          {
+            "kind": "proof",
+            "reference": "INV-003"
+          }
+        ],
+        "name": "Validate the evidence binding",
+        "text": "Classify unrelated evidence as observed."
+      },
+      "name": "Unbound confirmation",
+      "stride": "spoofing",
+      "text": "A receipt from another intent or a discovery result is accepted as retention."
+    },
+    {
+      "asset": "answer",
+      "control": {
+        "evidence": [
+          {
+            "kind": "proof",
+            "reference": "INV-005"
+          }
+        ],
+        "name": "Evaluate validity before reporting",
+        "text": "Process expiry as loss even when offline."
+      },
+      "name": "Expired retention",
+      "stride": "tampering",
+      "text": "The workspace serves a pin status based on expired evidence."
+    }
+  ]
+}

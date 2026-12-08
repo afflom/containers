@@ -1,0 +1,169 @@
+{
+  "app": {
+    "examples": [
+      {
+        "request": "xacml-permit",
+        "response": "permit"
+      },
+      {
+        "request": "xacml-deny",
+        "response": "deny"
+      },
+      {
+        "request": "xacml-indeterminate",
+        "response": "indeterminate"
+      },
+      {
+        "request": "xacml-notapplicable",
+        "response": "not-applicable"
+      }
+    ],
+    "fields": [
+      {
+        "kind": "choice",
+        "name": "decision",
+        "values": [
+          "xacml-permit",
+          "xacml-deny",
+          "xacml-indeterminate",
+          "xacml-notapplicable"
+        ]
+      }
+    ],
+    "name": "access-control",
+    "otherwise": "not-applicable",
+    "outcomes": [
+      "permit",
+      "deny",
+      "indeterminate",
+      "not-applicable"
+    ],
+    "properties": [
+      {
+        "kind": "always",
+        "then": "permit",
+        "when": [
+          {
+            "field": "decision",
+            "op": "is",
+            "value": "xacml-permit"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "deny",
+        "when": [
+          {
+            "field": "decision",
+            "op": "is",
+            "value": "xacml-deny"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "indeterminate",
+        "when": [
+          {
+            "field": "decision",
+            "op": "is",
+            "value": "xacml-indeterminate"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "not-applicable",
+        "when": [
+          {
+            "field": "decision",
+            "op": "is",
+            "value": "xacml-notapplicable"
+          }
+        ]
+      }
+    ],
+    "purpose": "Expose the decision returned by the imported policy contract to the consuming Prism.",
+    "rules": [
+      {
+        "then": "permit",
+        "when": [
+          {
+            "field": "decision",
+            "op": "is",
+            "value": "xacml-permit"
+          }
+        ]
+      },
+      {
+        "then": "deny",
+        "when": [
+          {
+            "field": "decision",
+            "op": "is",
+            "value": "xacml-deny"
+          }
+        ]
+      },
+      {
+        "then": "indeterminate",
+        "when": [
+          {
+            "field": "decision",
+            "op": "is",
+            "value": "xacml-indeterminate"
+          }
+        ]
+      }
+    ],
+    "title": "UOR Containers Access Control"
+  },
+  "goal": "Expose the decision returned by the imported policy contract to the consuming Prism.",
+  "pattern": "policyDecision",
+  "repository": "afflom/containers",
+  "schema": "prism/prompt/1",
+  "specification": {
+    "clauses": [
+      {
+        "id": "AC-01",
+        "model": [
+          "imports",
+          "policyReference"
+        ],
+        "statement": "A consumer MUST bind the applicable imported policy or policy set and enforce its decision and obligations according to the selected enforcement profile."
+      }
+    ],
+    "decisionRepresentation": {
+      "Deny": "deny",
+      "Indeterminate": "indeterminate",
+      "NotApplicable": "not-applicable",
+      "Permit": "permit"
+    },
+    "imports": [
+      "xacml.schema",
+      "xacml.core"
+    ],
+    "opl": [
+      "Deciding uses the applicable Policy or Policy Set and yields Policy Decision.",
+      "Enforcing uses Policy Decision and its applicable Obligations."
+    ],
+    "parent": "uor-containers",
+    "policyReference": {
+      "selected": null,
+      "sourceTypes": [
+        "PolicySetIdReference",
+        "PolicyIdReference"
+      ],
+      "status": "unresolved"
+    },
+    "scope": "Import the decision vocabulary and policy reference types. A concrete applicable policy or policy set is a separate input.",
+    "sourceCoverage": {
+      "clauses": {
+        "AC-01": "composition requirement; complete clause-level import trace pending"
+      },
+      "open": "Selected policy or policy set, enforcement profile and evidence for their conformance.",
+      "status": "partial"
+    }
+  }
+}
