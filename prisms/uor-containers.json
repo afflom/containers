@@ -804,7 +804,7 @@
       "client and API": "Every member contributes its decision model, operation bindings and traceable requirements to the API. apply_change is typed by its operation model. Cross-standard conformance evidence is partial.",
       "computation and platforms": "Partial: Run binds core WASM. Complete host ABI and platform conformance.",
       "distribution, transport and federation": "Partial: bind remote response verification, retention evidence and optional peer transport.",
-      "identity and object storage": "Open: bind κ identity, representation verification, graph closure and snapshot storage.",
+      "identity and object storage": "Partial: JSON member Prisms bind to UOR-ADDR v0.4.0. Executable WASM has byte-integrity evidence. Its κ realization, graph closure and peer verification remain open.",
       "identity, policy and access control": "Partial: select the applicable policy, enforcement and authority bindings.",
       "logging and monitoring": "Open: bind observable events, evidence and their imported information models.",
       "orchestration and lifecycle": "Open: bind orchestration and lifecycle obligations to existing standards and owning Prisms.",
@@ -1130,6 +1130,14 @@
         "sha256": "882e68511fddf99c5fec179e89626877c62545d579094fa00f4d64fa7c14fe6d",
         "source": "https://specs.ipfs.tech/routing/kad-dht/"
       },
+      "json.jcs": {
+        "edition": "RFC 8785",
+        "parts": [
+          "3.2 Generation of Canonical JSON Data"
+        ],
+        "sha256": "63d52294eb0e3f0014174288186d388b4ddbf2c67d1ce8af1d9726eb0c3ab240",
+        "source": "https://www.rfc-editor.org/rfc/rfc8785.txt"
+      },
       "mcp.http": {
         "edition": "2025-11-25",
         "parts": [
@@ -1158,6 +1166,14 @@
         ],
         "sha256": "a985452d58a9ecb0c777d2001f967cafd41d7a5d01714931dd4ca735377820c1",
         "source": "https://raw.githubusercontent.com/ipfs/pinning-services-api-spec/v1.0.0/ipfs-pinning-service.yaml"
+      },
+      "uor.addr.json": {
+        "edition": "UOR-ADDR v0.4.0",
+        "parts": [
+          "The contract — what uor-addr claims (JSON realization baseline)"
+        ],
+        "sha256": "d093eb853e38fe53c3c8b23685068a04fe29051ddb9a258d5e260a4b0f89be8f",
+        "source": "https://raw.githubusercontent.com/UOR-Foundation/uor-addr/v0.4.0/CONFORMANCE.md"
       },
       "wasm.core": {
         "edition": "W3C Recommendation, 2019-12-05, baseline host-import constructs",

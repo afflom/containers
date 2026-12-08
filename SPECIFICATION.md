@@ -59,7 +59,7 @@ Determine whether the complete suite specification is eligible for emission from
 - client and API — Every member contributes its decision model, operation bindings and traceable requirements to the API. apply_change is typed by its operation model. Cross-standard conformance evidence is partial.
 - computation and platforms — Partial: Run binds core WASM. Complete host ABI and platform conformance.
 - distribution, transport and federation — Partial: bind remote response verification, retention evidence and optional peer transport.
-- identity and object storage — Open: bind κ identity, representation verification, graph closure and snapshot storage.
+- identity and object storage — Partial: JSON member Prisms bind to UOR-ADDR v0.4.0. Executable WASM has byte-integrity evidence. Its κ realization, graph closure and peer verification remain open.
 - identity, policy and access control — Partial: select the applicable policy, enforcement and authority bindings.
 - logging and monitoring — Open: bind observable events, evidence and their imported information models.
 - orchestration and lifecycle — Open: bind orchestration and lifecycle obligations to existing standards and owning Prisms.
@@ -76,6 +76,8 @@ Determine whether the complete suite specification is eligible for emission from
 - [wasm.core](https://www.w3.org/TR/2019/REC-wasm-core-1-20191205/) · W3C Recommendation, 2019-12-05, baseline host-import constructs
 - [xacml.core](https://docs.oasis-open.org/xacml/3.0/xacml-3.0-core-spec-os-en.html) · OASIS Standard, 2013-01-22
 - [xacml.schema](https://docs.oasis-open.org/xacml/3.0/xacml-core-v3-schema-wd-17.xsd) · OASIS XACML 3.0 Core, normative schema
+- [uor.addr.json](https://raw.githubusercontent.com/UOR-Foundation/uor-addr/v0.4.0/CONFORMANCE.md) · UOR-ADDR v0.4.0
+- [json.jcs](https://www.rfc-editor.org/rfc/rfc8785.txt) · RFC 8785
 
 # uor-containers Specification
 
@@ -1407,12 +1409,18 @@ Determine the next resolution action for an addressed representation under the h
 
 **RES-03** A host MAY enable federated resolution. After a local miss, peer lookup requires authorization for that query and peer.
 
+**RES-04** For an application/json member Prism, the resolver MUST derive its κ label using the pinned UOR-ADDR JSON realization and its BLAKE3 axis.
+
+**RES-05** Local resolution MUST select a member of the requested revision and verify its stored representation and κ label before returning its document. A local miss MUST leave the workspace and its network authority unchanged.
+
 ## Object–Process Model
 
 - Resolving requires Object Address and Resolver Policy.
 - Local Store is an instrument of Resolving.
 - Resolving yields Resolution Decision.
 - Resolution Decision can be use, refuse, unavailable, or query peer.
+- Addressing uses a Member Prism of a selected Root Revision and yields its JSON κ Label.
+- Resolving uses the requested κ Label and a member of that revision. Verifying checks the stored member and recomputes its JSON κ Label. Only a match yields the document.
 
 # object-space-resolver Specification
 

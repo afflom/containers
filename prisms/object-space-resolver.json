@@ -204,25 +204,61 @@
           "REQ-003"
         ],
         "statement": "A host MAY enable federated resolution. After a local miss, peer lookup requires authorization for that query and peer."
+      },
+      {
+        "id": "RES-04",
+        "model": [
+          "identity",
+          "uor.addr.json"
+        ],
+        "statement": "For an application/json member Prism, the resolver MUST derive its κ label using the pinned UOR-ADDR JSON realization and its BLAKE3 axis."
+      },
+      {
+        "id": "RES-05",
+        "model": [
+          "identity",
+          "RES-01",
+          "RES-02"
+        ],
+        "statement": "Local resolution MUST select a member of the requested revision and verify its stored representation and κ label before returning its document. A local miss MUST leave the workspace and its network authority unchanged."
       }
     ],
+    "identity": {
+      "axis": "blake3",
+      "mediaType": "application/json",
+      "objects": "member Prism documents at the selected revision",
+      "operation": "jsonAddress",
+      "realization": "uor.addr.json",
+      "reference": {
+        "integrity": "sha512-9N0WKd4JFojZfDclXEhZaz4zvgtkQzsnvZjX+WORHwJJ4sqYeunU+n5xqJcgn1S9LG5TlIIa0OufvFckP6oA5w==",
+        "moduleSha256": "f9028f8888fc2a1ab5a7aa688af641729b8bda161aae2e8a8935eecd1db50486",
+        "package": "@uor-foundation/uor-addr",
+        "version": "0.4.0"
+      }
+    },
     "imports": [
-      "dht.routing"
+      "dht.routing",
+      "uor.addr.json",
+      "json.jcs"
     ],
     "opl": [
       "Resolving requires Object Address and Resolver Policy.",
       "Local Store is an instrument of Resolving.",
       "Resolving yields Resolution Decision.",
-      "Resolution Decision can be use, refuse, unavailable, or query peer."
+      "Resolution Decision can be use, refuse, unavailable, or query peer.",
+      "Addressing uses a Member Prism of a selected Root Revision and yields its JSON κ Label.",
+      "Resolving uses the requested κ Label and a member of that revision. Verifying checks the stored member and recomputes its JSON κ Label. Only a match yields the document."
     ],
     "scope": "Local lookup and the decision to query an authorized peer. Remote response handling is outside this decision.",
     "sourceCoverage": {
       "clauses": {
         "RES-01": "composition requirement; complete clause-level import trace pending",
         "RES-02": "composition requirement; complete clause-level import trace pending",
-        "RES-03": "composition requirement; complete clause-level import trace pending"
+        "RES-03": "composition requirement; complete clause-level import trace pending",
+        "RES-04": "UOR-ADDR v0.4.0 JSON baseline, canonical form and default κ encoding. RFC 8785 §3.2 supplies JCS.",
+        "RES-05": "UOR composition of revision membership, store integrity and UOR-ADDR verification."
       },
-      "open": "UOR address and verification contract, local lookup and federation binding.",
+      "open": "JSON member identity has a pinned realization. Identity of executable WASM, closure verification and authorized peer response handling remain open.",
       "status": "partial"
     }
   },

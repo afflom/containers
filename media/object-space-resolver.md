@@ -8,12 +8,18 @@ Determine the next resolution action for an addressed representation under the h
 
 **RES-03** A host MAY enable federated resolution. After a local miss, peer lookup requires authorization for that query and peer.
 
+**RES-04** For an application/json member Prism, the resolver MUST derive its κ label using the pinned UOR-ADDR JSON realization and its BLAKE3 axis.
+
+**RES-05** Local resolution MUST select a member of the requested revision and verify its stored representation and κ label before returning its document. A local miss MUST leave the workspace and its network authority unchanged.
+
 ## Object–Process Model
 
 - Resolving requires Object Address and Resolver Policy.
 - Local Store is an instrument of Resolving.
 - Resolving yields Resolution Decision.
 - Resolution Decision can be use, refuse, unavailable, or query peer.
+- Addressing uses a Member Prism of a selected Root Revision and yields its JSON κ Label.
+- Resolving uses the requested κ Label and a member of that revision. Verifying checks the stored member and recomputes its JSON κ Label. Only a match yields the document.
 
 # object-space-resolver Specification
 
