@@ -1,3 +1,4 @@
+import {suiteApi} from './suite.mjs';
 import {changeContract} from './contract.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -64,12 +65,7 @@ export function openStore(folder){
     for(const [n,d] of Object.entries(changes)){check(validName(n)&&d.app?.name===n,'Invalid member');docs[n]=d;}
     const root=docs[ROOT].specification;
     check(JSON.stringify([ROOT,...root.members].sort())===JSON.stringify(Object.keys(docs).sort()),'Incomplete suite');
-    const fixedOperations = spec => Object.fromEntries(Object.entries(spec.access.httpMcpModelOperations).filter(([name])=>name!=='apply_change'));
-    check(id(fixedOperations(root))===id(fixedOperations(part(base,ROOT,'model').specification)),'Unsupported host interface change');
-    const change = changeContract(docs[ROOT],docs.run);
-    if(Object.hasOwn(root.access.httpMcpModelOperations,'apply_change'))
-      check(id(root.access.httpMcpModelOperations.apply_change)===id(change.schema),'Conflicting apply_change schemas');
-    check(docs.client?.specification?.contract?.root===ROOT,'Unresolved Client Prism');
+    suiteApi(docs);
     check(root.executable?.component==='run'&&root.executable?.mediaType==='application/wasm','Invalid executable binding');
     const ids=Object.fromEntries(Object.entries(docs).map(([n,d])=>[n,id(d)]));
     const entries={},built=[];
@@ -92,5 +88,23 @@ export function openStore(folder){
     check(writeOnce(nextDir,base,revision),'Stale base revision');
     return {revision,base,members:entries,built,release:'pending'};
   }
-  return {seed,head,readRevision,part,executable,spec,apply};
+  // Intent records survive client disconnects and do not advance the specification root.
+  const marker=(kind,intent)=>file('.uor','distribution',id([kind,intent]));
+  function pinRecord(intent){
+    const stored=readJSON(marker('record',intent));
+    check(stored.intent===intent,'Intent identity mismatch');
+    return {...stored,withdrawn:fs.existsSync(marker('withdraw',intent)),network:'offline',evidence:[]};
+  }
+  function requestPin(record){
+    const dir=file('.uor','distribution');
+    const written=writeOnce(dir,id(['record',record.intent]),JSON.stringify(sorted(record)));
+    if(!written)check(id(readJSON(marker('record',record.intent)))===id(record),'Intent already identifies a different request');
+    return pinRecord(record.intent);
+  }
+  function withdrawPin(intent){
+    pinRecord(intent);
+    writeOnce(file('.uor','distribution'),id(['withdraw',intent]),JSON.stringify({intent}));
+    return pinRecord(intent);
+  }
+  return {seed,head,readRevision,part,executable,spec,apply,requestPin,pinRecord,withdrawPin};
 }

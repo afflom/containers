@@ -1,4 +1,4 @@
-import {catalog,changeContract} from './contract.mjs';
+import {documentsAt,evaluateModel,suiteApi} from './suite.mjs';
 import http from 'node:http';
 import {publishRepository,publishRelease} from './github.mjs';
 import {projection} from './projection.mjs';
@@ -25,8 +25,7 @@ const boot=store.head(), root=store.part(boot,ROOT,'model');
 const binding=root.specification.executable;
 if(binding.component!=='run'||binding.mediaType!=='application/wasm')throw Error('Unsupported root executable');
 const run=store.part(boot,binding.component,'model');
-const api=catalog(root,run);
-const change=changeContract(root,run);
+
 const versions=['2025-11-25','2025-06-18','2025-03-26'];
 const allowedHost=(address.includes(':')?'['+address+']':address)+':'+port;
 const credential=req=>{
@@ -35,7 +34,7 @@ const credential=req=>{
   return actual.length===expected.length&&timingSafeEqual(actual,expected);
 };
 let server,instance;
-function decide(route,grant){
+function decide(route,grant,run,instance){
   const values={route,grant};
   const args=run.app.fields.map(f=>f.values.indexOf(values[f.name]));
   return run.app.outcomes[instance.exports.dispatch(...args)];
@@ -49,7 +48,7 @@ function params(schema,args){
   for(const k of schema.required??[])if(!Object.hasOwn(args,k))throw Error('Missing '+k);
   for(const [k,v] of Object.entries(args)){
     const f=schema.properties[k];if(!f)throw Error('Unknown argument '+k);
-    if(f.type==='string'&&(typeof v!=='string'||!v.length))throw Error('Invalid '+k);
+    if(f.type==='string'&&(typeof v!=='string'||!v.length||(f.enum && !f.enum.includes(v))))throw Error('Invalid '+k);
     if(f.type==='object'){
       if(!v || typeof v!=='object' || Array.isArray(v) || Object.keys(v).length<(f.minProperties??0))
         throw Error('Invalid '+k);
@@ -58,14 +57,26 @@ function params(schema,args){
     }
   }
 }
+let active;
+function contractAt(revision){
+  if(active?.revision===revision)return active;
+  const docs=documentsAt(store,revision), suite=suiteApi(docs);
+  const bytes=store.executable(revision);
+  const dispatch=revision===boot?instance:new WebAssembly.Instance(new WebAssembly.Module(bytes),{http:{listen(){}}});
+  active={revision,docs,suite,dispatch,wasm_sha256:sha(bytes)};
+  return active;
+}
 async function handle(req,res){
   if(req.headers.host!==allowedHost||req.headers.origin&&req.headers.origin!=='http://'+allowedHost){json(res,403,'Origin refused');return;}
   const grant=credential(req)?'operator':local?'reader':'none';
   if(grant==='none'){json(res,401,'Credential required');return;}
   const current=store.head();
+  const context=contractAt(current);
+  const {suite,docs,dispatch}=context, api=suite.inputs, change=suite.change;
+  const run=docs.run;
   if(req.method==='GET'&&['/','/SPECIFICATION.md','/server.wasm'].includes(req.url)){
     const route=req.url==='/server.wasm'?'binary':'page';
-    const act=decide(route,grant);
+    const act=decide(route,grant,run,dispatch);
     if(act==='wasm'){json(res,200,store.executable(current),'application/wasm');return;}
     if(act==='spec'){json(res,200,store.spec(current),'text/markdown; charset=utf-8');return;}
     json(res,403,'Refused');return;
@@ -81,21 +92,30 @@ async function handle(req,res){
   if(!Object.hasOwn(q,'id')){res.writeHead(202);res.end();return;}
   const send=result=>json(res,200,{jsonrpc:'2.0',id:q.id,result});
   const err=(code,message)=>json(res,200,{jsonrpc:'2.0',id:q.id,error:{code,message}});
-  let route=({'initialize':'initialize','ping':'ping','tools/list':'list'})[q.method]??(q.method==='tools/call'?run.specification.tools[q.params?.name]:undefined);
+  let route=({'initialize':'initialize','ping':'ping','tools/list':'list'})[q.method]??(q.method==='tools/call'?suite.tools[q.params?.name]?.route:undefined);
   if(route==='workspace' && current!==boot)route='advanced';
-  const act=decide(route??'unknown',grant);
+  const act=decide(route??'unknown',grant,run,dispatch);
   if(act==='refuse'){err(route?-32003:-32601,route?'Operation refused':'Unknown method or tool');return;}
   if(act==='hello'){const v=q.params?.protocolVersion;send({protocolVersion:versions.includes(v)?v:versions[0],serverInfo:{name:'afflom/containers',version:'draft'},capabilities:{tools:{}}});return;}
   if(act==='pong'){send({});return;}
-  if(act==='catalog'){send({tools:Object.entries(api).map(([name,inputSchema])=>({name,inputSchema,...(name==='apply_change' && q.protocolVersion!=='2025-03-26' && req.headers['mcp-protocol-version']!=='2025-03-26'?{outputSchema:change.output}:{})}))});return;}
+  if(act==='catalog'){
+    const tools=Object.entries(suite.tools).map(([name,{description,inputSchema,outputSchema}])=>({
+      name,description,inputSchema,...(outputSchema && req.headers['mcp-protocol-version']!=='2025-03-26'?{outputSchema}:{})
+    }));
+    send({tools});return;
+  }
   const a=q.params?.arguments??{};
   try{params(api[q.params.name],a);}catch(e){err(-32602,e.message);return;}
   try{
     const revision=a.revision??current;const m=store.readRevision(revision);let value;
     switch(act){
       case 'projection':value=projection(store,revision);break;
+      case 'evaluate':value=evaluateModel(docs[suite.tools[q.params.name].owner],a);break;
+      case 'recordpin':value=store.requestPin(a);break;
+      case 'readpin':value=store.pinRecord(a.intent);break;
+      case 'withdrawpin':value=store.withdrawPin(a.intent);break;
       case 'workspace':
-      case 'advanced':value={revision,running,root:ROOT,components:Object.keys(m.members).filter(n=>n!==ROOT).sort(),members:m.members,release:'pending'};break;
+      case 'advanced':value={revision,running,api:{revision:current,wasm_sha256:context.wasm_sha256,features:suite.features},root:ROOT,components:Object.keys(m.members).filter(n=>n!==ROOT).sort(),members:m.members,release:'pending'};break;
       case 'model':value={revision,document:store.part(revision,a.name,'model')};break;
       case 'spec':value={revision,media_type:'text/markdown',content:store.spec(revision),release:'pending'};break;
       case 'wasm':{const b=store.executable(revision);value={revision,media_type:'application/wasm',sha256:sha(b),base64:b.toString('base64')};break;}

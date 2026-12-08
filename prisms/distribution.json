@@ -882,6 +882,66 @@
   "repository": "afflom/containers",
   "schema": "prism/prompt/1",
   "specification": {
+    "api": {
+      "operations": [
+        {
+          "description": "Publish a revision and executable as a verified prerelease.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "revision": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "tag": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "revision",
+              "tag"
+            ],
+            "type": "object"
+          },
+          "name": "publish_release",
+          "route": "release"
+        },
+        {
+          "description": "Publish a revision to the Git repository mirror.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "revision": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "revision"
+            ],
+            "type": "object"
+          },
+          "name": "publish_repository",
+          "route": "mirror"
+        },
+        {
+          "description": "Record a distribution intent.",
+          "name": "request_pin",
+          "route": "pinrequest"
+        },
+        {
+          "description": "Read the retained distribution intent and its local status.",
+          "name": "get_pin",
+          "route": "pinread"
+        },
+        {
+          "description": "Withdraw the specified distribution intent.",
+          "name": "release_pin",
+          "route": "pinrelease"
+        }
+      ]
+    },
     "authorization": {
       "binding": "policyReference",
       "consumingSites": [

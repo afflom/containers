@@ -20,6 +20,8 @@ Determine whether the complete suite specification is eligible for emission from
 
 **UOR-09** The root MUST select the executable representation rendered from its Run Prism. A repository projection MUST include that representation, the executable run launcher, and the inputs required to serve the selected local revision offline.
 
+**UOR-09** The workspace MUST derive its HTTP MCP API and external client contract from the accepted root and every member Prism. Every component decision, declared public operation and normative requirement MUST be reachable through that API.
+
 ## Object–Process Model
 
 - Resolver Policy and Effective Guest Grant are distinct objects.
@@ -37,6 +39,8 @@ Determine whether the complete suite specification is eligible for emission from
 - Refusing preserves the accepted Root Revision. Committing preserves the Running Server’s Startup Revision.
 - Generating reads the parameter roles and types from the Apply Change model and yields the HTTP MCP schema and client contract.
 - Verifying uses isolated projections of the accepted revision and compares the generated contract, running operation, client pin, and change receipt.
+- Composing requires the accepted Root Prism and every member Prism and yields the Workspace API.
+- Accepting a suite revision changes the Active API. Starting determines the Startup Revision of the listening process.
 
 ## Changing an accepted revision
 
@@ -52,7 +56,7 @@ Determine whether the complete suite specification is eligible for emission from
 
 ## Specification coverage
 
-- client and API — Partial: the root operation model generates the apply_change wire signature, host parameter binding, pinned external client and UML views. Other operations still use the root schema catalog.
+- client and API — Every member contributes its decision model, operation bindings and traceable requirements to the API. apply_change is typed by its operation model. Cross-standard conformance evidence is partial.
 - computation and platforms — Partial: Run binds core WASM. Complete host ABI and platform conformance.
 - distribution, transport and federation — Partial: bind remote response verification, retention evidence and optional peer transport.
 - identity and object storage — Open: bind κ identity, representation verification, graph closure and snapshot storage.
@@ -1586,6 +1590,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - Dispatching uses the current grant and yields a workspace operation.
 - Starting determines Running Revision and Running Executable. Accepting determines Current Revision.
 - Publishing uses Current Revision or a selected prior revision and yields a release bound to the verified Git commit.
+- Activating resolves the accepted suite and instantiates its rendered dispatch module for the existing listener.
 
 # run Specification
 
@@ -1822,6 +1827,50 @@ Verified: tested by the acceptance vectors (`rule15`).
 - **WHEN** the request is `mirror operator`
 - **THEN** the answer SHALL be `mirror`, decided by REQ-015
 
+### Requirement: REQ-016 evaluate when route is decision
+
+The app SHALL answer `evaluate` when route is decision and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule16`).
+
+#### Scenario: REQ-016 decides
+
+- **WHEN** the request is `decision operator`
+- **THEN** the answer SHALL be `evaluate`, decided by REQ-016
+
+### Requirement: REQ-017 recordpin when route is pinrequest and grant is operator
+
+The app SHALL answer `recordpin` when route is pinrequest and grant is operator and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule17`).
+
+#### Scenario: REQ-017 decides
+
+- **WHEN** the request is `pinrequest operator`
+- **THEN** the answer SHALL be `recordpin`, decided by REQ-017
+
+### Requirement: REQ-018 readpin when route is pinread and grant is operator
+
+The app SHALL answer `readpin` when route is pinread and grant is operator and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule18`).
+
+#### Scenario: REQ-018 decides
+
+- **WHEN** the request is `pinread operator`
+- **THEN** the answer SHALL be `readpin`, decided by REQ-018
+
+### Requirement: REQ-019 withdrawpin when route is pinrelease and grant is operator
+
+The app SHALL answer `withdrawpin` when route is pinrelease and grant is operator and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule19`).
+
+#### Scenario: REQ-019 decides
+
+- **WHEN** the request is `pinrelease operator`
+- **THEN** the answer SHALL be `withdrawpin`, decided by REQ-019
+
 ### Requirement: Otherwise refuse
 
 The app SHALL answer `refuse` when no rule matches.
@@ -1835,7 +1884,7 @@ Verified: tested by the acceptance vectors.
 
 ### Requirement: The first matching rule decides
 
-The app SHALL try REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015 in that order, and the first rule that matches SHALL decide.
+The app SHALL try REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017, REQ-018, REQ-019 in that order, and the first rule that matches SHALL decide.
 
 Verified: tested by the acceptance vectors.
 
@@ -1846,11 +1895,11 @@ Verified: tested by the acceptance vectors.
 
 ### Requirement: Request and answers
 
-The app SHALL read one request as one line of 2 fields separated by single spaces, in this order, and SHALL answer exactly one of `spec`, `wasm`, `hello`, `pong`, `catalog`, `workspace`, `advanced`, `model`, `mutate`, `publish`, `projection`, `mirror`, `refuse`, or `invalid` for anything else.
+The app SHALL read one request as one line of 2 fields separated by single spaces, in this order, and SHALL answer exactly one of `spec`, `wasm`, `hello`, `pong`, `catalog`, `workspace`, `advanced`, `model`, `mutate`, `publish`, `projection`, `mirror`, `refuse`, `evaluate`, `recordpin`, `readpin`, `withdrawpin`, or `invalid` for anything else.
 
 | Field | Accepts | Means |
 | --- | --- | --- |
-| `route` | `page`, `binary`, `initialize`, `ping`, `list`, `workspace`, `advanced`, `prism`, `specification`, `executable`, `change`, `release`, `export`, `mirror`, `unknown` |  |
+| `route` | `page`, `binary`, `initialize`, `ping`, `list`, `workspace`, `advanced`, `prism`, `specification`, `executable`, `change`, `release`, `export`, `mirror`, `unknown`, `decision`, `pinrequest`, `pinread`, `pinrelease` |  |
 | `grant` | `operator`, `reader`, `none` |  |
 
 | Answer | Means |
@@ -1868,6 +1917,10 @@ The app SHALL read one request as one line of 2 fields separated by single space
 | `projection` |  |
 | `mirror` |  |
 | `refuse` |  |
+| `evaluate` |  |
+| `recordpin` |  |
+| `readpin` |  |
+| `withdrawpin` |  |
 | `invalid` | the request is malformed |
 
 Verified: reading a request is tested, not proved.

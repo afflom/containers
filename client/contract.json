@@ -1,9 +1,267 @@
 {
   "root": "uor-containers",
-  "revision": "01ffc417c0e5de5eae6a0a334f5d3c9fc8cf5cf59e03061038716f08878ecc5c",
-  "root_model": "83646cfc9885545871447060b3ca8a1f6643f618e1d479a707d6f4b48bce52d0",
-  "client_model": "bf84f03ba268d1e5f141479b115ffb11836a1912073a0b0b38013217f4a0e65d",
+  "revision": "903fe189d4aa7eb05a23f65356cb990db47fbf408222894b0a54e5a4404908b9",
+  "root_model": "978944bab82b00f26c05a06b95eaf58723abf3180e92dd4fcc72e193e9536751",
+  "client_model": "47f30d62d9de3a3eb602e47ba0ef3087d35fb412a0bcac22286aee1730e05f2c",
   "operations": {
+    "evaluate_access_control": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": [
+            "xacml-permit",
+            "xacml-deny",
+            "xacml-indeterminate",
+            "xacml-notapplicable"
+          ]
+        }
+      },
+      "required": [
+        "decision"
+      ],
+      "additionalProperties": false
+    },
+    "evaluate_client": {
+      "type": "object",
+      "properties": {
+        "event": {
+          "type": "string",
+          "enum": [
+            "request",
+            "receipt",
+            "snapshot",
+            "rendered",
+            "refusal",
+            "incomplete"
+          ]
+        }
+      },
+      "required": [
+        "event"
+      ],
+      "additionalProperties": false
+    },
+    "evaluate_distribution": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "local",
+            "sending",
+            "submitted",
+            "pending",
+            "pinned",
+            "degraded",
+            "releasing",
+            "released"
+          ]
+        },
+        "event": {
+          "type": "string",
+          "enum": [
+            "submit",
+            "admitted",
+            "pin",
+            "retained",
+            "maintain",
+            "lost",
+            "release",
+            "removed",
+            "observed",
+            "disconnect",
+            "republished"
+          ]
+        },
+        "network": {
+          "type": "string",
+          "enum": [
+            "permitted",
+            "offline"
+          ]
+        }
+      },
+      "required": [
+        "state",
+        "event",
+        "network"
+      ],
+      "additionalProperties": false
+    },
+    "publish_release": {
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "tag": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision",
+        "tag"
+      ],
+      "type": "object"
+    },
+    "publish_repository": {
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision"
+      ],
+      "type": "object"
+    },
+    "request_pin": {
+      "additionalProperties": false,
+      "properties": {
+        "closure": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "intent": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "root": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "scope": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "terms": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "root",
+        "closure",
+        "scope",
+        "terms",
+        "intent"
+      ],
+      "type": "object"
+    },
+    "get_pin": {
+      "additionalProperties": false,
+      "properties": {
+        "intent": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "intent"
+      ],
+      "type": "object"
+    },
+    "release_pin": {
+      "additionalProperties": false,
+      "properties": {
+        "intent": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "intent"
+      ],
+      "type": "object"
+    },
+    "evaluate_guest_network_authority": {
+      "type": "object",
+      "properties": {
+        "grant": {
+          "type": "string",
+          "enum": [
+            "covers",
+            "excludes"
+          ]
+        }
+      },
+      "required": [
+        "grant"
+      ],
+      "additionalProperties": false
+    },
+    "evaluate_object_space_resolver": {
+      "type": "object",
+      "properties": {
+        "local": {
+          "type": "string",
+          "enum": [
+            "match",
+            "mismatch",
+            "absent"
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "local",
+            "federated"
+          ]
+        }
+      },
+      "required": [
+        "local",
+        "scope"
+      ],
+      "additionalProperties": false
+    },
+    "evaluate_run": {
+      "type": "object",
+      "properties": {
+        "route": {
+          "type": "string",
+          "enum": [
+            "page",
+            "binary",
+            "initialize",
+            "ping",
+            "list",
+            "workspace",
+            "advanced",
+            "prism",
+            "specification",
+            "executable",
+            "change",
+            "release",
+            "export",
+            "mirror",
+            "unknown",
+            "decision",
+            "pinrequest",
+            "pinread",
+            "pinrelease"
+          ]
+        },
+        "grant": {
+          "type": "string",
+          "enum": [
+            "operator",
+            "reader",
+            "none"
+          ]
+        }
+      },
+      "required": [
+        "route",
+        "grant"
+      ],
+      "additionalProperties": false
+    },
     "get_executable": {
       "additionalProperties": false,
       "properties": {
@@ -14,6 +272,83 @@
       },
       "required": [],
       "type": "object"
+    },
+    "evaluate_uor_containers": {
+      "type": "object",
+      "properties": {
+        "suite": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "pending"
+          ]
+        },
+        "members": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "pending"
+          ]
+        },
+        "composition": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "pending"
+          ]
+        },
+        "wording": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "pending"
+          ]
+        },
+        "access": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "pending"
+          ]
+        },
+        "sources": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "pending"
+          ]
+        }
+      },
+      "required": [
+        "suite",
+        "members",
+        "composition",
+        "wording",
+        "access",
+        "sources"
+      ],
+      "additionalProperties": false
+    },
+    "apply_change": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expected_revision": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "documents": {
+          "additionalProperties": {
+            "type": "object"
+          },
+          "minProperties": 1,
+          "type": "object"
+        }
+      },
+      "required": [
+        "expected_revision",
+        "documents"
+      ]
     },
     "get_prism": {
       "additionalProperties": false,
@@ -59,58 +394,6 @@
       "properties": {},
       "required": [],
       "type": "object"
-    },
-    "publish_release": {
-      "additionalProperties": false,
-      "properties": {
-        "revision": {
-          "minLength": 1,
-          "type": "string"
-        },
-        "tag": {
-          "minLength": 1,
-          "type": "string"
-        }
-      },
-      "required": [
-        "revision",
-        "tag"
-      ],
-      "type": "object"
-    },
-    "publish_repository": {
-      "additionalProperties": false,
-      "properties": {
-        "revision": {
-          "minLength": 1,
-          "type": "string"
-        }
-      },
-      "required": [
-        "revision"
-      ],
-      "type": "object"
-    },
-    "apply_change": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "expected_revision": {
-          "minLength": 1,
-          "type": "string"
-        },
-        "documents": {
-          "additionalProperties": {
-            "type": "object"
-          },
-          "minProperties": 1,
-          "type": "object"
-        }
-      },
-      "required": [
-        "expected_revision",
-        "documents"
-      ]
     }
   },
   "mutation": {
@@ -193,5 +476,185 @@
       "type": "object"
     }
   },
-  "otherwise": "stop"
+  "otherwise": "stop",
+  "features": {
+    "access-control": {
+      "operations": [
+        "evaluate_access_control"
+      ],
+      "requirements": [
+        "AC-01"
+      ],
+      "imports": [
+        "xacml.schema",
+        "xacml.core"
+      ],
+      "definition": {
+        "operation": "get_prism",
+        "arguments": {
+          "name": "access-control"
+        }
+      },
+      "coverage": "partial"
+    },
+    "client": {
+      "operations": [
+        "evaluate_client"
+      ],
+      "requirements": [
+        "CLIENT-01",
+        "CLIENT-02"
+      ],
+      "imports": [
+        "mcp.http",
+        "mcp.tools"
+      ],
+      "definition": {
+        "operation": "get_prism",
+        "arguments": {
+          "name": "client"
+        }
+      },
+      "coverage": "partial"
+    },
+    "distribution": {
+      "operations": [
+        "evaluate_distribution",
+        "publish_release",
+        "publish_repository",
+        "request_pin",
+        "get_pin",
+        "release_pin"
+      ],
+      "requirements": [
+        "DIST-01",
+        "DIST-02",
+        "DIST-03",
+        "DIST-04",
+        "DIST-05",
+        "DIST-06",
+        "DIST-07",
+        "DIST-08",
+        "DIST-09"
+      ],
+      "imports": [
+        "pinning",
+        "dht.routing"
+      ],
+      "definition": {
+        "operation": "get_prism",
+        "arguments": {
+          "name": "distribution"
+        }
+      },
+      "coverage": "partial"
+    },
+    "guest-network-authority": {
+      "operations": [
+        "evaluate_guest_network_authority"
+      ],
+      "requirements": [
+        "NET-01"
+      ],
+      "imports": [
+        "wasm.core"
+      ],
+      "definition": {
+        "operation": "get_prism",
+        "arguments": {
+          "name": "guest-network-authority"
+        }
+      },
+      "coverage": "partial"
+    },
+    "object-space-resolver": {
+      "operations": [
+        "evaluate_object_space_resolver"
+      ],
+      "requirements": [
+        "RES-01",
+        "RES-02",
+        "RES-03"
+      ],
+      "imports": [
+        "dht.routing"
+      ],
+      "definition": {
+        "operation": "get_prism",
+        "arguments": {
+          "name": "object-space-resolver"
+        }
+      },
+      "coverage": "partial"
+    },
+    "run": {
+      "operations": [
+        "evaluate_run",
+        "get_executable"
+      ],
+      "requirements": [
+        "RUN-01",
+        "RUN-02",
+        "RUN-03",
+        "RUN-04",
+        "RUN-05"
+      ],
+      "imports": [
+        "wasm.core",
+        "mcp.http",
+        "mcp.tools"
+      ],
+      "definition": {
+        "operation": "get_prism",
+        "arguments": {
+          "name": "run"
+        }
+      },
+      "coverage": "partial"
+    },
+    "uor-containers": {
+      "operations": [
+        "evaluate_uor_containers",
+        "apply_change",
+        "get_prism",
+        "get_projection",
+        "get_specification",
+        "get_workspace"
+      ],
+      "requirements": [
+        "UOR-01",
+        "UOR-02",
+        "UOR-03",
+        "UOR-04",
+        "UOR-05",
+        "UOR-06",
+        "UOR-07",
+        "UOR-08",
+        "UOR-09",
+        "UOR-09"
+      ],
+      "imports": [
+        "mcp.tools",
+        "mcp.http",
+        "bcp14.2119",
+        "bcp14.8174"
+      ],
+      "definition": {
+        "operation": "get_prism",
+        "arguments": {
+          "name": "uor-containers"
+        }
+      },
+      "coverage": "partial"
+    }
+  },
+  "members": {
+    "access-control": "7b6a89b94ed06bff5133790933ba3c41413c502644044a373458e6ea0395f214",
+    "client": "47f30d62d9de3a3eb602e47ba0ef3087d35fb412a0bcac22286aee1730e05f2c",
+    "distribution": "fd5311a0574c7792fcd7ad6e37970c3df86c0c1d8e7f722206766d8910e90a80",
+    "guest-network-authority": "eedc7db70257fb0cdc58d775a4a6d68e2d53e3f5092c3140730938898a7e96bf",
+    "object-space-resolver": "b0f7ea7eb13afd0913d88455efeb266716526714ae0afa2a1e2f2381d24ce124",
+    "run": "ef5406d7af71d6688f0175429982fc1c50be2bb08fe738c68192e444381fb228",
+    "uor-containers": "978944bab82b00f26c05a06b95eaf58723abf3180e92dd4fcc72e193e9536751"
+  }
 }

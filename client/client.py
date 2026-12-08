@@ -58,7 +58,10 @@ async def connect(endpoint, token=None):
                 await session.initialize()
                 client = Client(session)
                 state = await client.call("get_workspace")
-                running = state["running"]["revision"]
+                running = state["api"]["revision"]
+                members = {name: part["model"] for name, part in state["members"].items()}
+                if members != CONTRACT["members"]:
+                    raise ValueError("Active suite differs from generated client pin")
                 root = await client.call("get_prism", name=CONTRACT["root"], revision=running)
                 model = json.dumps(root["document"], sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
                 if hashlib.sha256(model).hexdigest() != CONTRACT["root_model"]:

@@ -715,6 +715,80 @@
       },
       "uml_sequence": "sequenceDiagram\n    actor Operator\n    participant API as Workspace HTTP API\n    participant Client as External client\n    participant Store as Object store\n    Operator->>API: run(address, port)\n    Client->>API: HTTP MCP · request retention\n    API->>Store: record accepted intent\n    API-->>Client: acknowledge intent\n    Note over Client: Session closes\n    API->>Store: record retention evidence when confirmed\n    Client->>API: HTTP MCP · read status in new session\n    API-->>Client: current status"
     },
+    "api": {
+      "operations": [
+        {
+          "description": "Commit a proposed suite change against its expected revision.",
+          "name": "apply_change",
+          "route": "change"
+        },
+        {
+          "description": "Resolve the complete component model at a revision.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "revision": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "name": "get_prism",
+          "route": "prism"
+        },
+        {
+          "description": "Render the workspace media from a revision.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "revision": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "name": "get_projection",
+          "route": "export"
+        },
+        {
+          "description": "Read the specification rendered from the root and its components.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "revision": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "name": "get_specification",
+          "route": "specification"
+        },
+        {
+          "description": "Read the accepted revision, running executable, and complete API feature index.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {},
+            "required": [],
+            "type": "object"
+          },
+          "name": "get_workspace",
+          "route": "workspace"
+        }
+      ]
+    },
     "authorization": {
       "binding": "policyReference",
       "consumingSites": [
@@ -794,6 +868,16 @@
           "run"
         ],
         "statement": "The root MUST select the executable representation rendered from its Run Prism. A repository projection MUST include that representation, the executable run launcher, and the inputs required to serve the selected local revision offline."
+      },
+      {
+        "id": "UOR-09",
+        "model": [
+          "members",
+          "api",
+          "operationModel",
+          "mutation"
+        ],
+        "statement": "The workspace MUST derive its HTTP MCP API and external client contract from the accepted root and every member Prism. Every component decision, declared public operation and normative requirement MUST be reachable through that API."
       }
     ],
     "composition": {
@@ -806,7 +890,7 @@
       "shared_inputs": []
     },
     "coverage": {
-      "client and API": "Partial: the root operation model generates the apply_change wire signature, host parameter binding, pinned external client and UML views. Other operations still use the root schema catalog.",
+      "client and API": "Every member contributes its decision model, operation bindings and traceable requirements to the API. apply_change is typed by its operation model. Cross-standard conformance evidence is partial.",
       "computation and platforms": "Partial: Run binds core WASM. Complete host ABI and platform conformance.",
       "distribution, transport and federation": "Partial: bind remote response verification, retention evidence and optional peer transport.",
       "identity and object storage": "Open: bind κ identity, representation verification, graph closure and snapshot storage.",
@@ -825,6 +909,18 @@
       "bcp14.2119",
       "bcp14.8174"
     ],
+    "interfaceGeneration": {
+      "activation": "next request after root acceptance",
+      "inputs": [
+        "root revision",
+        "every member model",
+        "declared operations",
+        "component decision fields",
+        "normative clauses"
+      ],
+      "onUnbound": "refuse candidate",
+      "result": "HTTP MCP tool catalog, feature index, external contract"
+    },
     "members": [
       "object-space-resolver",
       "guest-network-authority",
@@ -1079,7 +1175,9 @@
       "Committing changes the accepted Root Revision only when the candidate is valid and the expected root is current.",
       "Refusing preserves the accepted Root Revision. Committing preserves the Running Server’s Startup Revision.",
       "Generating reads the parameter roles and types from the Apply Change model and yields the HTTP MCP schema and client contract.",
-      "Verifying uses isolated projections of the accepted revision and compares the generated contract, running operation, client pin, and change receipt."
+      "Verifying uses isolated projections of the accepted revision and compares the generated contract, running operation, client pin, and change receipt.",
+      "Composing requires the accepted Root Prism and every member Prism and yields the Workspace API.",
+      "Accepting a suite revision changes the Active API. Starting determines the Startup Revision of the listening process."
     ],
     "scope": "Composition and revision of the UOR Containers Prism and its member Prisms, including their shared HTTP and Access Control contracts.",
     "sourceCoverage": {
@@ -1091,7 +1189,8 @@
         "UOR-05": "composition requirement; complete clause-level import trace pending",
         "UOR-06": "composition requirement; complete clause-level import trace pending",
         "UOR-07": "composition requirement; complete clause-level import trace pending",
-        "UOR-08": "composition requirement; complete clause-level import trace pending"
+        "UOR-08": "composition requirement; complete clause-level import trace pending",
+        "UOR-09": "UOR composition requirement. HTTP MCP tool discovery and invocation are bound to mcp.tools and mcp.http."
       },
       "open": "Bindings for whole-Prism revision, kappa identity, object storage, OPM/UML and remaining suite facets. Run now binds the executable projection to a core WASM representation. Its host ABI is draft.",
       "status": "partial"

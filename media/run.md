@@ -19,6 +19,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - Dispatching uses the current grant and yields a workspace operation.
 - Starting determines Running Revision and Running Executable. Accepting determines Current Revision.
 - Publishing uses Current Revision or a selected prior revision and yields a release bound to the verified Git commit.
+- Activating resolves the accepted suite and instantiates its rendered dispatch module for the existing listener.
 
 # run Specification
 
@@ -255,6 +256,50 @@ Verified: tested by the acceptance vectors (`rule15`).
 - **WHEN** the request is `mirror operator`
 - **THEN** the answer SHALL be `mirror`, decided by REQ-015
 
+### Requirement: REQ-016 evaluate when route is decision
+
+The app SHALL answer `evaluate` when route is decision and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule16`).
+
+#### Scenario: REQ-016 decides
+
+- **WHEN** the request is `decision operator`
+- **THEN** the answer SHALL be `evaluate`, decided by REQ-016
+
+### Requirement: REQ-017 recordpin when route is pinrequest and grant is operator
+
+The app SHALL answer `recordpin` when route is pinrequest and grant is operator and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule17`).
+
+#### Scenario: REQ-017 decides
+
+- **WHEN** the request is `pinrequest operator`
+- **THEN** the answer SHALL be `recordpin`, decided by REQ-017
+
+### Requirement: REQ-018 readpin when route is pinread and grant is operator
+
+The app SHALL answer `readpin` when route is pinread and grant is operator and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule18`).
+
+#### Scenario: REQ-018 decides
+
+- **WHEN** the request is `pinread operator`
+- **THEN** the answer SHALL be `readpin`, decided by REQ-018
+
+### Requirement: REQ-019 withdrawpin when route is pinrelease and grant is operator
+
+The app SHALL answer `withdrawpin` when route is pinrelease and grant is operator and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule19`).
+
+#### Scenario: REQ-019 decides
+
+- **WHEN** the request is `pinrelease operator`
+- **THEN** the answer SHALL be `withdrawpin`, decided by REQ-019
+
 ### Requirement: Otherwise refuse
 
 The app SHALL answer `refuse` when no rule matches.
@@ -268,7 +313,7 @@ Verified: tested by the acceptance vectors.
 
 ### Requirement: The first matching rule decides
 
-The app SHALL try REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015 in that order, and the first rule that matches SHALL decide.
+The app SHALL try REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017, REQ-018, REQ-019 in that order, and the first rule that matches SHALL decide.
 
 Verified: tested by the acceptance vectors.
 
@@ -279,11 +324,11 @@ Verified: tested by the acceptance vectors.
 
 ### Requirement: Request and answers
 
-The app SHALL read one request as one line of 2 fields separated by single spaces, in this order, and SHALL answer exactly one of `spec`, `wasm`, `hello`, `pong`, `catalog`, `workspace`, `advanced`, `model`, `mutate`, `publish`, `projection`, `mirror`, `refuse`, or `invalid` for anything else.
+The app SHALL read one request as one line of 2 fields separated by single spaces, in this order, and SHALL answer exactly one of `spec`, `wasm`, `hello`, `pong`, `catalog`, `workspace`, `advanced`, `model`, `mutate`, `publish`, `projection`, `mirror`, `refuse`, `evaluate`, `recordpin`, `readpin`, `withdrawpin`, or `invalid` for anything else.
 
 | Field | Accepts | Means |
 | --- | --- | --- |
-| `route` | `page`, `binary`, `initialize`, `ping`, `list`, `workspace`, `advanced`, `prism`, `specification`, `executable`, `change`, `release`, `export`, `mirror`, `unknown` |  |
+| `route` | `page`, `binary`, `initialize`, `ping`, `list`, `workspace`, `advanced`, `prism`, `specification`, `executable`, `change`, `release`, `export`, `mirror`, `unknown`, `decision`, `pinrequest`, `pinread`, `pinrelease` |  |
 | `grant` | `operator`, `reader`, `none` |  |
 
 | Answer | Means |
@@ -301,6 +346,10 @@ The app SHALL read one request as one line of 2 fields separated by single space
 | `projection` |  |
 | `mirror` |  |
 | `refuse` |  |
+| `evaluate` |  |
+| `recordpin` |  |
+| `readpin` |  |
+| `withdrawpin` |  |
 | `invalid` | the request is malformed |
 
 Verified: reading a request is tested, not proved.

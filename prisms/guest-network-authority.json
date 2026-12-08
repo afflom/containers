@@ -70,6 +70,9 @@
   "repository": "afflom/containers",
   "schema": "prism/prompt/1",
   "specification": {
+    "api": {
+      "operations": []
+    },
     "authorization": {
       "binding": "policyReference",
       "consumingSites": [

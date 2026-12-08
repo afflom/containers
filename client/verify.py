@@ -61,7 +61,7 @@ async def expect_error(action, fragment):
 async def main(tmp):
     async with connect(sys.argv[1], os.environ.get('CONTAINERS_API_TOKEN')) as source:
         status = await source.call('get_workspace')
-        seed = await source.call('get_projection', revision=status['running']['revision'])
+        seed = await source.call('get_projection', revision=status['api']['revision'])
     repo = tmp / 'snapshot-a'
     materialize(seed, repo)
     external = tmp / 'external-a'

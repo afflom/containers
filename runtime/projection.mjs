@@ -1,3 +1,4 @@
+import {documentsAt,suiteApi} from './suite.mjs';
 import {renderClient,umlFiles} from './contract.mjs';
 import {ROOT,sha} from './store.mjs';
 export function projection(store,revision){
@@ -17,7 +18,15 @@ export function projection(store,revision){
   const root=store.part(revision,ROOT,'model');
   const client=store.part(revision,'client','model');
   const op=root.specification.operationModel.apply_change;
-  add('client/contract.json',pretty(renderClient(root,run,client,revision)));
+  const contract=renderClient(root,run,client,revision);
+  if(root.specification.api){
+    const suite=suiteApi(documentsAt(store,revision));
+    contract.operations=suite.inputs;
+    contract.features=suite.features;
+    contract.members=Object.fromEntries(Object.entries(manifest.members).map(([name,m])=>[name,m.model]));
+    contract.results=Object.fromEntries(Object.entries(suite.tools).filter(([,t])=>t.outputSchema).map(([n,t])=>[n,t.outputSchema]));
+  }
+  add('client/contract.json',pretty(contract));
   add('client/client.py',client.specification.adapter);
   add('client/verify.py',client.specification.verificationAdapter);
   add('client/requirements.txt','mcp>=1.12,<2\nhttpx>=0.27,<1\njsonschema>=4,<5\n');

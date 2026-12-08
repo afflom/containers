@@ -20,6 +20,8 @@ Determine whether the complete suite specification is eligible for emission from
 
 **UOR-09** The root MUST select the executable representation rendered from its Run Prism. A repository projection MUST include that representation, the executable run launcher, and the inputs required to serve the selected local revision offline.
 
+**UOR-09** The workspace MUST derive its HTTP MCP API and external client contract from the accepted root and every member Prism. Every component decision, declared public operation and normative requirement MUST be reachable through that API.
+
 ## Object–Process Model
 
 - Resolver Policy and Effective Guest Grant are distinct objects.
@@ -37,6 +39,8 @@ Determine whether the complete suite specification is eligible for emission from
 - Refusing preserves the accepted Root Revision. Committing preserves the Running Server’s Startup Revision.
 - Generating reads the parameter roles and types from the Apply Change model and yields the HTTP MCP schema and client contract.
 - Verifying uses isolated projections of the accepted revision and compares the generated contract, running operation, client pin, and change receipt.
+- Composing requires the accepted Root Prism and every member Prism and yields the Workspace API.
+- Accepting a suite revision changes the Active API. Starting determines the Startup Revision of the listening process.
 
 ## Changing an accepted revision
 
@@ -52,7 +56,7 @@ Determine whether the complete suite specification is eligible for emission from
 
 ## Specification coverage
 
-- client and API — Partial: the root operation model generates the apply_change wire signature, host parameter binding, pinned external client and UML views. Other operations still use the root schema catalog.
+- client and API — Every member contributes its decision model, operation bindings and traceable requirements to the API. apply_change is typed by its operation model. Cross-standard conformance evidence is partial.
 - computation and platforms — Partial: Run binds core WASM. Complete host ABI and platform conformance.
 - distribution, transport and federation — Partial: bind remote response verification, retention evidence and optional peer transport.
 - identity and object storage — Open: bind κ identity, representation verification, graph closure and snapshot storage.

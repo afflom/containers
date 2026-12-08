@@ -124,6 +124,9 @@
   "repository": "afflom/containers",
   "schema": "prism/prompt/1",
   "specification": {
+    "api": {
+      "operations": []
+    },
     "clauses": [
       {
         "id": "AC-01",
