@@ -23,6 +23,13 @@ export async function markdown(doc){
   let text='# '+doc.app.title+'\n\n'+doc.app.purpose+'\n\n';
   for(const row of s.clauses??[])text+='**'+row.id+'** '+row.statement+'\n\n';
   if(s.opl)text+='## Object–Process Model\n\n'+s.opl.map(x=>'- '+x).join('\n')+'\n\n';
+  if(s.operationModel?.apply_change){
+    const op=s.operationModel.apply_change;
+    text+='## Changing an accepted revision\n\n';
+    for(const t of op.transitions) text+='- '+t.from+' → '+t.to+' when '+t.event+'. Effect: '+t.effect+'.\n';
+    text+='\n[Class model](models/apply_change/classes.puml) · [State model](models/apply_change/states.puml) · [Sequence model](models/apply_change/sequence.puml)\n\n';
+  }
+  if(s.coverage)text+='## Specification coverage\n\n'+Object.entries(s.coverage).map(([facet,coverage])=>'- '+facet+' — '+coverage).join('\n')+'\n\n';
   if(s.renewal)text+='## Pin renewal\n\n'+s.renewal.retentionTerms+'\n\n'+s.events.republished+'\n\n';
   if(s.standardImports)text+='## Imported publications\n\n'+Object.entries(s.standardImports).map(([k,x])=>'- ['+k+']('+x.source+') · '+x.edition).join('\n')+'\n\n';
   return text+build.files['openspec/specs/'+doc.app.name+'/spec.md'];

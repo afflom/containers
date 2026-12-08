@@ -1,0 +1,12 @@
+@startuml
+[*] --> proposed
+proposed --> refused : permission denied / retain accepted root
+proposed --> refused : base is stale / retain accepted root
+proposed --> resolving : authority permits and base matches / resolve candidate members and bindings
+resolving --> refused : binding or invariant fails / retain accepted root
+resolving --> accepted : candidate identical / return existing revision
+resolving --> accepted : candidate valid and root swap succeeds / return committed revision
+resolving --> refused : root advanced concurrently / preserve winning revision
+accepted --> [*]
+refused --> [*]
+@enduml

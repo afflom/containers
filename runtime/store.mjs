@@ -1,3 +1,4 @@
+import {changeContract} from './contract.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
@@ -63,7 +64,12 @@ export function openStore(folder){
     for(const [n,d] of Object.entries(changes)){check(validName(n)&&d.app?.name===n,'Invalid member');docs[n]=d;}
     const root=docs[ROOT].specification;
     check(JSON.stringify([ROOT,...root.members].sort())===JSON.stringify(Object.keys(docs).sort()),'Incomplete suite');
-    check(id(root.access.httpMcpModelOperations)===id(part(base,ROOT,'model').specification.access.httpMcpModelOperations),'Unsupported host interface change');
+    const fixedOperations = spec => Object.fromEntries(Object.entries(spec.access.httpMcpModelOperations).filter(([name])=>name!=='apply_change'));
+    check(id(fixedOperations(root))===id(fixedOperations(part(base,ROOT,'model').specification)),'Unsupported host interface change');
+    const change = changeContract(docs[ROOT],docs.run);
+    if(Object.hasOwn(root.access.httpMcpModelOperations,'apply_change'))
+      check(id(root.access.httpMcpModelOperations.apply_change)===id(change.schema),'Conflicting apply_change schemas');
+    check(docs.client?.specification?.contract?.root===ROOT,'Unresolved Client Prism');
     check(root.executable?.component==='run'&&root.executable?.mediaType==='application/wasm','Invalid executable binding');
     const ids=Object.fromEntries(Object.entries(docs).map(([n,d])=>[n,id(d)]));
     const entries={},built=[];

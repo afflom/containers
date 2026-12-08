@@ -1,0 +1,7 @@
+@startuml
+ChangeRequest --> ExpectedRevision : references
+ChangeRequest --> PrismDocuments : submits
+Workspace --> RootRevision : accepts
+RunningServer --> StartupRevision : executes
+ChangeReceipt --> RootRevision : identifies
+@enduml

@@ -1,6 +1,6 @@
 # UOR Containers
 
-Draft workspace revision `7b80de051443bca11e3ce7c9dc06b96d8c89549acdd77ed3bc40ad40f32fc96d`.
+Draft workspace revision `5622d0f33745bf4e7d47726d684e3b1561c2ec5e1df538afc91f9d525a170850`.
 
 With Node.js 22 or newer on PATH, start the checked-in executable from this clone.
 
@@ -15,3 +15,9 @@ To reproduce the binary offline, pipe prisms/run.json into node runtime/compile-
 [Specification](SPECIFICATION.md) · [Root Prism](prisms/uor-containers.json) · [Run Prism](prisms/run.json)
 
 Changes accepted by this clone are written under .uor/. For release publication, configure GITHUB_TOKEN and call publish_release over authenticated HTTP MCP with the desired tag and revision. The server verifies the revision on GitHub and creates a missing tag at the verified commit. get_workspace reports the accepted revision and the running revision and WASM digest.
+
+## External client and revision model
+
+Copy the generated client directory outside the checkout, install its requirements, and import connect from client.py. Use async with connect(endpoint, token) and await client.apply_change(expected_revision, documents). contract.json identifies the generating revision and pins the root and client models.
+
+[Client Prism](prisms/client.json) · [Operation contract](client/contract.json) · [UML classes](models/apply_change/classes.puml) · [UML states](models/apply_change/states.puml) · [UML sequence](models/apply_change/sequence.puml)

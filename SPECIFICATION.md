@@ -35,6 +35,30 @@ Determine whether the complete suite specification is eligible for emission from
 - Resolving transforms a permitted Change Request into a candidate suite revision.
 - Committing changes the accepted Root Revision only when the candidate is valid and the expected root is current.
 - Refusing preserves the accepted Root Revision. Committing preserves the Running Server’s Startup Revision.
+- Generating reads the parameter roles and types from the Apply Change model and yields the HTTP MCP schema and client contract.
+
+## Changing an accepted revision
+
+- proposed → refused when permission denied. Effect: retain accepted root.
+- proposed → refused when base is stale. Effect: retain accepted root.
+- proposed → resolving when authority permits and base matches. Effect: resolve candidate members and bindings.
+- resolving → refused when binding or invariant fails. Effect: retain accepted root.
+- resolving → accepted when candidate identical. Effect: return existing revision.
+- resolving → accepted when candidate valid and root swap succeeds. Effect: return committed revision.
+- resolving → refused when root advanced concurrently. Effect: preserve winning revision.
+
+[Class model](models/apply_change/classes.puml) · [State model](models/apply_change/states.puml) · [Sequence model](models/apply_change/sequence.puml)
+
+## Specification coverage
+
+- client and API — Partial: the root operation model generates the apply_change wire signature, host parameter binding, pinned external client and UML views. Other operations still use the root schema catalog.
+- computation and platforms — Partial: Run binds core WASM. Complete host ABI and platform conformance.
+- distribution, transport and federation — Partial: bind remote response verification, retention evidence and optional peer transport.
+- identity and object storage — Open: bind κ identity, representation verification, graph closure and snapshot storage.
+- identity, policy and access control — Partial: select the applicable policy, enforcement and authority bindings.
+- logging and monitoring — Open: bind observable events, evidence and their imported information models.
+- orchestration and lifecycle — Open: bind orchestration and lifecycle obligations to existing standards and owning Prisms.
+- security and threats — Partial: reconcile component threat models across the suite and bind mitigations to requirements.
 
 ## Imported publications
 

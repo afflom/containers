@@ -1,0 +1,7 @@
+@startuml
+Client -> WorkspaceAPI : submit change at expected revision
+WorkspaceAPI -> AccessControl : check grant
+WorkspaceAPI -> ObjectStore : resolve candidate and compare expected root
+ObjectStore -> WorkspaceAPI : return committed revision or refusal
+WorkspaceAPI -> Client : return receipt or refusal
+@enduml

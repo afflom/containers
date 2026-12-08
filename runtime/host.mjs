@@ -1,3 +1,4 @@
+import {catalog,changeContract} from './contract.mjs';
 import http from 'node:http';
 import {publishRepository,publishRelease} from './github.mjs';
 import {projection} from './projection.mjs';
@@ -24,7 +25,8 @@ const boot=store.head(), root=store.part(boot,ROOT,'model');
 const binding=root.specification.executable;
 if(binding.component!=='run'||binding.mediaType!=='application/wasm')throw Error('Unsupported root executable');
 const run=store.part(boot,binding.component,'model');
-const api=root.specification.access.httpMcpModelOperations;
+const api=catalog(root,run);
+const change=changeContract(root,run);
 const versions=['2025-11-25','2025-06-18','2025-03-26'];
 const allowedHost=(address.includes(':')?'['+address+']':address)+':'+port;
 const credential=req=>{
@@ -48,7 +50,12 @@ function params(schema,args){
   for(const [k,v] of Object.entries(args)){
     const f=schema.properties[k];if(!f)throw Error('Unknown argument '+k);
     if(f.type==='string'&&(typeof v!=='string'||!v.length))throw Error('Invalid '+k);
-    if(f.type==='object'&&(!v||typeof v!=='object'||Array.isArray(v)))throw Error('Invalid '+k);
+    if(f.type==='object'){
+      if(!v || typeof v!=='object' || Array.isArray(v) || Object.keys(v).length<(f.minProperties??0))
+        throw Error('Invalid '+k);
+      if(f.additionalProperties?.type==='object' && Object.values(v).some(x=>!x||typeof x!=='object'||Array.isArray(x)))
+        throw Error('Invalid member of '+k);
+    }
   }
 }
 async function handle(req,res){
@@ -92,7 +99,7 @@ async function handle(req,res){
       case 'model':value={revision,document:store.part(revision,a.name,'model')};break;
       case 'spec':value={revision,media_type:'text/markdown',content:store.spec(revision),release:'pending'};break;
       case 'wasm':{const b=store.executable(revision);value={revision,media_type:'application/wasm',sha256:sha(b),base64:b.toString('base64')};break;}
-      case 'mutate':value=await store.apply(a.expected_revision,a.documents);break;
+      case 'mutate':value=await store.apply(a[change.roles.base],a[change.roles.changes]);break;
       case 'mirror':value=await publishRepository(projection(store,revision));break;
       case 'publish':value=await publishRelease({tag:a.tag,revision,wasm:m.members.run.wasm});break;
       default:throw Error('Unsupported run action');

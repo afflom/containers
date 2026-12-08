@@ -618,27 +618,6 @@
         ]
       },
       "httpMcpModelOperations": {
-        "apply_change": {
-          "additionalProperties": false,
-          "properties": {
-            "documents": {
-              "additionalProperties": {
-                "type": "object"
-              },
-              "minProperties": 1,
-              "type": "object"
-            },
-            "expected_revision": {
-              "minLength": 1,
-              "type": "string"
-            }
-          },
-          "required": [
-            "expected_revision",
-            "documents"
-          ],
-          "type": "object"
-        },
         "get_executable": {
           "additionalProperties": false,
           "properties": {
@@ -827,7 +806,7 @@
       "shared_inputs": []
     },
     "coverage": {
-      "client and API": "Partial: operation ownership, apply_change transitions and client membership are defined. Verify generation and execution.",
+      "client and API": "Partial: the root operation model generates the apply_change wire signature, host parameter binding, pinned external client and UML views. Other operations still use the root schema catalog.",
       "computation and platforms": "Partial: Run binds core WASM. Complete host ABI and platform conformance.",
       "distribution, transport and federation": "Partial: bind remote response verification, retention evidence and optional peer transport.",
       "identity and object storage": "Open: bind κ identity, representation verification, graph closure and snapshot storage.",
@@ -933,6 +912,13 @@
             "type": "PrismDocuments"
           }
         ],
+        "receiptFields": {
+          "base": "expected root revision",
+          "built": "members rendered for this change",
+          "members": "accepted graph membership",
+          "release": "suite conformance status",
+          "revision": "accepted root revision"
+        },
         "result": "ChangeReceipt",
         "sequence": [
           [
@@ -1044,7 +1030,8 @@
       "Submitting uses Expected Revision and Proposed Documents and yields Change Request.",
       "Resolving transforms a permitted Change Request into a candidate suite revision.",
       "Committing changes the accepted Root Revision only when the candidate is valid and the expected root is current.",
-      "Refusing preserves the accepted Root Revision. Committing preserves the Running Server’s Startup Revision."
+      "Refusing preserves the accepted Root Revision. Committing preserves the Running Server’s Startup Revision.",
+      "Generating reads the parameter roles and types from the Apply Change model and yields the HTTP MCP schema and client contract."
     ],
     "scope": "Composition and revision of the UOR Containers Prism and its member Prisms, including their shared HTTP and Access Control contracts.",
     "sourceCoverage": {

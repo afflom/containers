@@ -1,0 +1,163 @@
+{
+  "root": "uor-containers",
+  "revision": "5622d0f33745bf4e7d47726d684e3b1561c2ec5e1df538afc91f9d525a170850",
+  "root_model": "a28a4bd6d1c7982e6619736826d1587a2181379e535a823843428cbc6b5060f2",
+  "client_model": "b8931c90475b02162616c6c3f2931b5e4080985ba3bf1e09b6b81d4ae9c05076",
+  "operations": {
+    "get_executable": {
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "get_prism": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "revision": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "get_projection": {
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "get_specification": {
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "get_workspace": {
+      "additionalProperties": false,
+      "properties": {},
+      "required": [],
+      "type": "object"
+    },
+    "publish_release": {
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "tag": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision",
+        "tag"
+      ],
+      "type": "object"
+    },
+    "publish_repository": {
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision"
+      ],
+      "type": "object"
+    },
+    "apply_change": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expected_revision": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "documents": {
+          "additionalProperties": {
+            "type": "object"
+          },
+          "minProperties": 1,
+          "type": "object"
+        }
+      },
+      "required": [
+        "expected_revision",
+        "documents"
+      ]
+    }
+  },
+  "mutation": {
+    "base": "expected_revision",
+    "changes": "documents"
+  },
+  "decisions": [
+    {
+      "when": [
+        {
+          "field": "event",
+          "op": "is",
+          "value": "request"
+        }
+      ],
+      "then": "write"
+    },
+    {
+      "when": [
+        {
+          "field": "event",
+          "op": "is",
+          "value": "receipt"
+        }
+      ],
+      "then": "read"
+    },
+    {
+      "when": [
+        {
+          "field": "event",
+          "op": "is",
+          "value": "snapshot"
+        }
+      ],
+      "then": "generate"
+    },
+    {
+      "when": [
+        {
+          "field": "event",
+          "op": "is",
+          "value": "rendered"
+        }
+      ],
+      "then": "done"
+    }
+  ],
+  "otherwise": "stop"
+}
