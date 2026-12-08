@@ -1,5 +1,5 @@
 import {suiteApi} from './suite.mjs';
-import {changeContract} from './contract.mjs';
+import {renderClient} from './contract.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
@@ -65,7 +65,8 @@ export function openStore(folder){
     for(const [n,d] of Object.entries(changes)){check(validName(n)&&d.app?.name===n,'Invalid member');docs[n]=d;}
     const root=docs[ROOT].specification;
     check(JSON.stringify([ROOT,...root.members].sort())===JSON.stringify(Object.keys(docs).sort()),'Incomplete suite');
-    suiteApi(docs);
+    const candidateApi=suiteApi(docs);
+    renderClient(docs[ROOT],docs.run,docs.client,base,candidateApi);
     check(root.executable?.component==='run'&&root.executable?.mediaType==='application/wasm','Invalid executable binding');
     const ids=Object.fromEntries(Object.entries(docs).map(([n,d])=>[n,id(d)]));
     const entries={},built=[];

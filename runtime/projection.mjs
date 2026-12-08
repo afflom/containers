@@ -18,14 +18,9 @@ export function projection(store,revision){
   const root=store.part(revision,ROOT,'model');
   const client=store.part(revision,'client','model');
   const op=root.specification.operationModel.apply_change;
-  const contract=renderClient(root,run,client,revision);
-  if(root.specification.api){
-    const suite=suiteApi(documentsAt(store,revision));
-    contract.operations=suite.inputs;
-    contract.features=suite.features;
-    contract.members=Object.fromEntries(Object.entries(manifest.members).map(([name,m])=>[name,m.model]));
-    contract.results=Object.fromEntries(Object.entries(suite.tools).filter(([,t])=>t.outputSchema).map(([n,t])=>[n,t.outputSchema]));
-  }
+  const suite=suiteApi(documentsAt(store,revision));
+  const contract=renderClient(root,run,client,revision,suite);
+  contract.members=Object.fromEntries(Object.entries(manifest.members).map(([name,m])=>[name,m.model]));
   add('client/contract.json',pretty(contract));
   add('client/client.py',client.specification.adapter);
   add('client/verify.py',client.specification.verificationAdapter);

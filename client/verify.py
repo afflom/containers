@@ -102,6 +102,10 @@ async def main(tmp):
             incomplete = copy.deepcopy(distribution)
             incomplete['specification']['api']['operations'] = [op for op in incomplete['specification']['api']['operations'] if op['name']!='request_pin']
             await expect_error(c.apply_change(base, {'distribution':incomplete}), 'Unbound component operation')
+            client_doc = (await c.call('get_prism', name='client', revision=base))['document']
+            invalid_client = copy.deepcopy(client_doc)
+            invalid_client['specification']['contract']['transport']='unbound'
+            await expect_error(c.apply_change(base, {'client':invalid_client}), 'Unsupported client binding')
             updated = copy.deepcopy(root)
             op = updated['specification']['operationModel']['apply_change']
             scenario = op['verification']
@@ -126,10 +130,18 @@ async def main(tmp):
                 changed = copy.deepcopy(resolver)
                 field = changed['app']['fields'][0]
                 field['values'].append('unobserved')
-                receipt = await updated_client.apply_change(nextrev,{'object-space-resolver':changed})
+                distribution=(await updated_client.call('get_prism',name='distribution'))['document']
+                extra=copy.deepcopy(next(op for op in distribution['specification']['api']['operations'] if op['name']=='get_pin'))
+                extra['name']='read_retention_intent'
+                extra['inputSchema']=distribution['specification']['http_mcp_operations']['get_pin']
+                distribution['specification']['api']['operations'].append(extra)
+                receipt = await updated_client.apply_change(nextrev,{'object-space-resolver':changed,'distribution':distribution})
                 live = await updated_client.call('get_workspace')
                 assert live['api']['revision']==receipt['revision'] and live['running']==state['running']
                 advertised={t.name:t.inputSchema for t in (await updated_client.session.list_tools()).tools}
+                assert 'read_retention_intent' in advertised
+                answer=await updated_client.session.call_tool('read_retention_intent',{'intent':'verification'})
+                assert answer.structuredContent['withdrawn']
                 assert 'unobserved' in advertised['evaluate_object_space_resolver']['properties'][field['name']]['enum']
     async with serving(repo) as url:
         # Pin withdrawal is independent of the suite revision and survives a restart.

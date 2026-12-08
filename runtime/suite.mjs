@@ -24,8 +24,17 @@ export function suiteApi(docs){
     if(!/^[a-z][a-z0-9_]{0,127}$/.test(name)||own(tools,name))bindingError('Duplicate or invalid tool '+name);
     if(!run.app.fields.find(f=>f.name==='route').values.includes(tool.route))bindingError('Missing Run route '+tool.route);
     if(!tool.description||!tool.inputSchema)bindingError('Incomplete tool '+name);
-    const supported = new Set(['workspace','prism','change','export','specification','executable','mirror','release','decision','pinrequest','pinread','pinrelease']);
-    if(!supported.has(tool.route))bindingError('Unsupported workspace primitive '+tool.route);
+    const argumentsByRoute={
+      workspace:[],prism:['name'],change:[change.roles.base,change.roles.changes],export:[],specification:[],
+      executable:[],mirror:['revision'],release:['revision','tag'],decision:[],pinrequest:['root','closure','scope','terms','intent'],
+      pinread:['intent'],pinrelease:['intent']
+    };
+    if(!own(argumentsByRoute,tool.route))bindingError('Unsupported workspace primitive '+tool.route);
+    for(const field of argumentsByRoute[tool.route]){
+      const type=tool.route==='change' && field===change.roles.changes?'object':'string';
+      if(!tool.inputSchema.required?.includes(field) || tool.inputSchema.properties?.[field]?.type!==type)
+        bindingError('Missing host argument '+name+'.'+field);
+    }
     tools[name]=tool;
   }
   for(const [name,doc] of Object.entries(docs)){
@@ -45,12 +54,6 @@ export function suiteApi(docs){
     }
     features[name]={operations:exposed,requirements:(spec.clauses??[]).map(c=>c.id),imports:spec.imports,
       definition:{operation:'get_prism',arguments:{name}},coverage:spec.sourceCoverage?.status??'pending'};
-  }
-  for(const [name,route] of Object.entries(run.specification.tools)){
-    if(tools[name]?.route!==route)bindingError('Missing or inconsistent Run operation '+name);
-  }
-  for(const [name,tool] of Object.entries(tools)){
-    if(tool.route!=='decision' && run.specification.tools[name]!==tool.route)bindingError('Unimplemented host binding '+name);
   }
   for (const name of ['get_workspace','get_prism','apply_change','get_projection','get_specification','get_executable']) {
     if(!own(tools,name))bindingError('Missing required workspace capability '+name);

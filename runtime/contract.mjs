@@ -8,7 +8,7 @@ function requireBinding(test, message) {
 export function changeContract(root, run) {
   const op = root.specification.operationModel?.apply_change;
   if (!op) throw Error('Missing apply_change model');
-  const route = run.specification.tools.apply_change;
+  const route = root.specification.api.operations.find(binding=>binding.name==='apply_change')?.route;
   const dispatchRule = run.app.rules.find(rule => rule.then === op.dispatch.action &&
     rule.when.some(p => p.field === 'route' && p.op === 'is' && p.value === route));
   requireBinding(op.owner === 'uor-containers' && op.dispatch.component === 'run' &&
@@ -37,20 +37,14 @@ export function changeContract(root, run) {
   return {output, schema:{type:'object', additionalProperties:false, properties, required}, roles, route};
 }
 
-export function catalog(root, run) {
-  const tools = {...(root.specification.access.httpMcpModelOperations??{})};
-  if (root.specification.operationModel?.apply_change) tools.apply_change = changeContract(root, run).schema;
-  return tools;
-}
-
-export function renderClient(root, run, client, revision) {
+export function renderClient(root, run, client, revision, suite) {
   const spec = client.specification;
   requireBinding(spec.contract.root === root.app.name && spec.contract.transport === 'mcp.http' &&
     spec.contract.interface === 'tools/call', 'Unsupported client binding');
   return {root:root.app.name, revision, root_model:id(root), client_model:id(client),
-    operations:catalog(root, run), mutation:changeContract(root, run).roles,
+    operations:suite.inputs, features:suite.features, mutation:suite.change.roles,
     decisions:client.app.rules.map(rule => ({when:rule.when, then:rule.then})),
-    results:{apply_change:changeContract(root, run).output}, otherwise:client.app.otherwise};
+    results:Object.fromEntries(Object.entries(suite.tools).filter(([,tool])=>tool.outputSchema).map(([name,tool])=>[name,tool.outputSchema])), otherwise:client.app.otherwise};
 }
 
 export function umlFiles(op) {

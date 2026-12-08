@@ -829,7 +829,7 @@
         "component decision fields",
         "normative clauses"
       ],
-      "onUnbound": "refuse candidate",
+      "onUnbound": "Refuse the candidate before advancing the root when any member operation, Run route or pinned client binding is unresolved.",
       "result": "HTTP MCP tool catalog, feature index, external contract",
       "source": "Each owning Prism declares public operations in specification.api.operations. Every Prism contributes its own decision schema, clauses and imports. The root composes all members at the accepted revision."
     },
