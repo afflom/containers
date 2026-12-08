@@ -639,6 +639,17 @@
           ],
           "type": "object"
         },
+        "get_executable": {
+          "additionalProperties": false,
+          "properties": {
+            "revision": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
         "get_prism": {
           "additionalProperties": false,
           "properties": {
@@ -656,6 +667,17 @@
           ],
           "type": "object"
         },
+        "get_projection": {
+          "additionalProperties": false,
+          "properties": {
+            "revision": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
         "get_specification": {
           "additionalProperties": false,
           "properties": {
@@ -671,6 +693,37 @@
           "additionalProperties": false,
           "properties": {},
           "required": [],
+          "type": "object"
+        },
+        "publish_release": {
+          "additionalProperties": false,
+          "properties": {
+            "revision": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "tag": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "revision",
+            "tag"
+          ],
+          "type": "object"
+        },
+        "publish_repository": {
+          "additionalProperties": false,
+          "properties": {
+            "revision": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "revision"
+          ],
           "type": "object"
         }
       },
@@ -755,6 +808,13 @@
           "object-space-resolver"
         ],
         "statement": "Every protected operation MUST bind to the Access Control Prism. A consumer MUST enforce the applicable decision and obligations for its own operation."
+      },
+      {
+        "id": "UOR-09",
+        "model": [
+          "run"
+        ],
+        "statement": "The root MUST select the executable representation rendered from its Run Prism. A repository projection MUST include that representation, the executable run launcher, and the inputs required to serve the selected local revision offline."
       }
     ],
     "composition": {
@@ -764,6 +824,10 @@
       "invariant": "Changing resolver scope alone preserves the guest decision; changing the guest grant alone preserves the resolver decision.",
       "resolver": "object-space-resolver",
       "shared_inputs": []
+    },
+    "executable": {
+      "component": "run",
+      "mediaType": "application/wasm"
     },
     "imports": [
       "mcp.tools",
@@ -775,7 +839,8 @@
       "object-space-resolver",
       "guest-network-authority",
       "distribution",
-      "access-control"
+      "access-control",
+      "run"
     ],
     "mutation": {
       "authority": "workspace API",
@@ -822,7 +887,7 @@
         "UOR-07": "composition requirement; complete clause-level import trace pending",
         "UOR-08": "composition requirement; complete clause-level import trace pending"
       },
-      "open": "Bindings for whole-Prism revision, kappa identity, object storage, OPM/UML and remaining suite facets.",
+      "open": "Bindings for whole-Prism revision, kappa identity, object storage, OPM/UML and remaining suite facets. Run now binds the executable projection to a core WASM representation. Its host ABI is draft.",
       "status": "partial"
     },
     "sourceVerdict": "pending",

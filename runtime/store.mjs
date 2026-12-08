@@ -1,0 +1,90 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {createHash,randomUUID} from 'node:crypto';
+import {markdown,renderServer} from './render.mjs';
+
+const sorted=v=>Array.isArray(v)?v.map(sorted):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,sorted(v[k])])):v;
+export const sha=b=>createHash('sha256').update(b).digest('hex');
+export const id=v=>sha(JSON.stringify(sorted(v)));
+export const ROOT='uor-containers';
+function check(condition,msg){if(!condition)throw Error(msg);}
+function safeHash(x){check(typeof x==='string'&&/^[a-f0-9]{64}$/.test(x),'Invalid object reference');return x;}
+function readJSON(file){return JSON.parse(fs.readFileSync(file));}
+export function openStore(folder){
+  const file=(...s)=>path.join(folder,...s);
+  const seed=readJSON(file('workspace.json'));
+  const objDir=file('.uor','objects'), nextDir=file('.uor','successors');
+  const validName=n=>/^[a-z][a-z0-9-]*$/.test(n);
+  function readRevision(rev){
+    safeHash(rev);
+    const m=rev===seed.revision?seed.manifest:readJSON(path.join(objDir,rev));
+    check(id(m)===rev,'Revision integrity check failed');return m;
+  }
+  function head(){
+    let rev=seed.revision;
+    const seen=new Set();
+    for(;;){
+      check(!seen.has(rev),'Revision cycle');seen.add(rev);
+      let next;try{next=fs.readFileSync(path.join(nextDir,safeHash(rev)),'utf8');}catch(e){if(e.code==='ENOENT')return rev;throw e;}
+      check(readRevision(next).base===rev,'Invalid successor');rev=next;
+    }
+  }
+  function part(rev,n,k){
+    check(validName(n),'Invalid Prism name');
+    const hash=readRevision(rev).members[n]?.[k];safeHash(hash);
+    let v;
+    if(seed.manifest.members[n]?.[k]===hash){
+      v=k==='model'?readJSON(file('prisms',n+'.json')):fs.readFileSync(file('media',n+'.md'),'utf8');
+    }else v=readJSON(path.join(objDir,hash));
+    check(id(v)===hash,'Object integrity check failed for '+n);return v;
+  }
+  function executable(rev){
+    const key=readRevision(rev).members.run?.wasm; safeHash(key);
+    const f=key===seed.manifest.members.run.wasm?file('objects',key+'.wasm'):path.join(objDir,key+'.wasm');
+    const b=fs.readFileSync(f);check(sha(b)===key,'WASM integrity check failed');return b;
+  }
+  function spec(rev){
+    const m=readRevision(rev);
+    return [ROOT,...Object.keys(m.members).filter(n=>n!==ROOT).sort()].map(n=>part(rev,n,'markdown')).join('\n\n');
+  }
+  function writeOnce(dir,key,bytes){
+    fs.mkdirSync(dir,{recursive:true});
+    const tmp=path.join(dir,'.'+randomUUID());
+    fs.writeFileSync(tmp,bytes,{flag:'wx'});
+    try{fs.linkSync(tmp,path.join(dir,key));return true;}
+    catch(e){if(e.code==='EEXIST')return false;throw e;}
+    finally{fs.unlinkSync(tmp);}
+  }
+  async function apply(base,changes){
+    check(base===head(),'Stale base revision');
+    check(changes && typeof changes==='object'&&!Array.isArray(changes)&&Object.keys(changes).length,'Missing Prism changes');
+    const before=readRevision(base);
+    const docs=Object.fromEntries(Object.keys(before.members).map(n=>[n,part(base,n,'model')]));
+    for(const [n,d] of Object.entries(changes)){check(validName(n)&&d.app?.name===n,'Invalid member');docs[n]=d;}
+    const root=docs[ROOT].specification;
+    check(JSON.stringify([ROOT,...root.members].sort())===JSON.stringify(Object.keys(docs).sort()),'Incomplete suite');
+    check(id(root.access.httpMcpModelOperations)===id(part(base,ROOT,'model').specification.access.httpMcpModelOperations),'Unsupported host interface change');
+    check(root.executable?.component==='run'&&root.executable?.mediaType==='application/wasm','Invalid executable binding');
+    const ids=Object.fromEntries(Object.entries(docs).map(([n,d])=>[n,id(d)]));
+    const entries={},built=[];
+    for(const [n,d] of Object.entries(docs)){
+      const s=d.specification;
+      for(const k of s.imports)check(Object.hasOwn(root.standardImports,k),'Unknown imported source');
+      if(n!=='access-control')check(s.authorization?.owner==='access-control'&&s.authorization.binding==='policyReference'&&Object.hasOwn(docs['access-control'].specification,'policyReference'),'Unresolved authorization');
+      if(s.renewal)check(s.renewal.permission==='access-control.policyReference'&&id(s.renewal.effects.republished)===id(['discovery'])&&['routingSource','pinningSource'].every(k=>s.imports.includes(s.renewal[k].import)),'Invalid renewal binding');
+      const prev=before.members[n];
+      const importsChanged=s.imports.some(k=>id(root.standardImports[k])!==id(part(base,ROOT,'model').specification.standardImports[k]??null));
+      if(prev?.model===ids[n]&&!importsChanged&&(!s.authorization||before.members['access-control'].model===ids['access-control'])&&(n!==ROOT||Object.keys(docs).every(k=>before.members[k]?.model===ids[k]))){entries[n]=prev;continue;}
+      const md=await markdown(d);
+      entries[n]={model:ids[n],markdown:id(md),inputs:id([ids[n],s.imports.map(k=>id(root.standardImports[k])),s.authorization?ids['access-control']:null,n===ROOT?ids:null,seed.renderer])};
+      writeOnce(objDir,ids[n],JSON.stringify(sorted(d)));writeOnce(objDir,id(md),JSON.stringify(md));built.push(n);
+      if(n==='run'){const bytes=renderServer(d);entries[n].wasm=sha(bytes);writeOnce(objDir,sha(bytes)+'.wasm',bytes);}
+    }
+    if(!built.length)return {revision:base,base,built,members:entries,release:'pending'};
+    const manifest={base,members:entries};const revision=id(manifest);
+    writeOnce(objDir,revision,JSON.stringify(sorted(manifest)));
+    check(writeOnce(nextDir,base,revision),'Stale base revision');
+    return {revision,base,members:entries,built,release:'pending'};
+  }
+  return {seed,head,readRevision,part,executable,spec,apply};
+}

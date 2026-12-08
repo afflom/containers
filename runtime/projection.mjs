@@ -1,0 +1,23 @@
+import {ROOT,sha} from './store.mjs';
+export function projection(store,revision){
+  const manifest=store.readRevision(revision),run=store.part(revision,'run','model');
+  const files={};
+  const add=(p,text,mode='100644')=>{files[p]={mode,encoding:'utf-8',content:text};};
+  const pretty=x=>JSON.stringify(x,null,2)+'\n';
+  const sources=run.specification.hostSources;
+  for(const [p,text] of Object.entries(sources)){
+    if(!(p==='run'||/^runtime\/(?:[a-zA-Z0-9_.-]+\/)*[a-zA-Z0-9_.-]+$/.test(p))||p.split('/').includes('..'))throw Error('Invalid host source path');
+    add(p,text,p==='run'?'100755':'100644');
+  }
+  for(const n of Object.keys(manifest.members)){
+    add('prisms/'+n+'.json',pretty(store.part(revision,n,'model')));
+    add('media/'+n+'.md',store.part(revision,n,'markdown'));
+  }
+  const bin=store.executable(revision),name='objects/'+sha(bin)+'.wasm';
+  files[name]={mode:'100644',encoding:'base64',content:bin.toString('base64')};
+  add('workspace.json',pretty({revision,manifest,renderer:sha(sources['runtime/render.mjs'])}));
+  add('SPECIFICATION.md',store.spec(revision));
+  add('README.md',['# UOR Containers','','Draft workspace revision `'+revision+'`.','','With Node.js 22 or newer on PATH, start the checked-in executable from this clone.','','```sh','./run --address 127.0.0.1 --port 8765','```','','Open http://127.0.0.1:8765/ for the specification. Connect an MCP client using Streamable HTTP at http://127.0.0.1:8765/mcp. The clone starts offline. Set CONTAINERS_API_TOKEN before startup to enable authenticated workspace mutations. A non-loopback listener requires a token.','','To reproduce the binary offline, pipe prisms/run.json into node runtime/compile-cli.mjs and compare the output with the tracked WASM file. The root selects the Run Prism. Its stored rules render the [executable WASM]('+name+'). Instantiation starts the listener through the host socket capability. WASM selects the operation for each request. The host supplies HTTP framing and object I/O.','','[Specification](SPECIFICATION.md) · [Root Prism](prisms/uor-containers.json) · [Run Prism](prisms/run.json)','','Changes accepted by this clone are written under .uor/. For release publication, configure GITHUB_TOKEN and call publish_release over authenticated HTTP MCP with a Git tag already containing the requested workspace revision.',''].join('\n'));
+  add('.gitignore','.uor/\n');
+  return {revision,files};
+}

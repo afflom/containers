@@ -1,0 +1,29 @@
+import {compile} from './vendor/watr.mjs';
+import {buildApp} from './prism/builder/build.mjs';
+
+export function renderServer(doc) {
+  const {app, specification: {wasm}}=doc;
+  const index=(field,value)=>app.fields.find(f=>f.name===field).values.indexOf(value);
+  const rules=app.rules.map(rule=>{
+    const tests=rule.when.map(c=>{
+      if(c.op!=='is'||index(c.field,c.value)<0)throw Error('Unsupported run predicate');
+      return '(i32.eq (local.get $'+c.field+') (i32.const '+index(c.field,c.value)+'))';
+    });
+    const match=tests.reduce((a,b)=>'(i32.and '+a+' '+b+')');
+    return '(if '+match+' (then (return (i32.const '+app.outcomes.indexOf(rule.then)+'))))';
+  });
+  const fields=app.fields.map(f=>'(param $'+f.name+' i32)').join(' ');
+  const source='(module (import "http" "listen" (func $listen)) (start $listen) (func (export "dispatch") '+fields+' (result i32) '+rules.join(' ')+' (i32.const '+app.outcomes.indexOf(app.otherwise)+')))'; 
+  if(wasm.mediaType!=='application/wasm')throw Error('Invalid executable representation');
+  return Buffer.from(compile(source));
+}
+export async function markdown(doc){
+  const build=await buildApp(doc,{lastModified:'2026-12-08T00:00:00Z'});
+  const s=doc.specification;
+  let text='# '+doc.app.title+'\n\n'+doc.app.purpose+'\n\n';
+  for(const row of s.clauses??[])text+='**'+row.id+'** '+row.statement+'\n\n';
+  if(s.opl)text+='## Object–Process Model\n\n'+s.opl.map(x=>'- '+x).join('\n')+'\n\n';
+  if(s.renewal)text+='## Pin renewal\n\n'+s.renewal.retentionTerms+'\n\n'+s.events.republished+'\n\n';
+  if(s.standardImports)text+='## Imported publications\n\n'+Object.entries(s.standardImports).map(([k,x])=>'- ['+k+']('+x.source+') · '+x.edition).join('\n')+'\n\n';
+  return text+build.files['openspec/specs/'+doc.app.name+'/spec.md'];
+}

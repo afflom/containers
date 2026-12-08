@@ -1,0 +1,40 @@
+{
+  "revision": "1411bda886d21368e25fa6cf32b185ad1c458408bec2ce66d9227ecdfaeb4dc2",
+  "manifest": {
+    "base": "23616aebaf045bbc53ef9829744a303e410d25208af5bb9778f526f469f513fa",
+    "members": {
+      "access-control": {
+        "inputs": "13efb57b63d493036bce9f73bb8abf572652e116659956c718bd70db19b3ad4f",
+        "markdown": "66112e670815ec42641604a3dc0233fbe9319496b4ab89894a670f73b56d3561",
+        "model": "f80e5b57e2750d616cf0118e9207d9a38d4f65230cd389c7ebcddb618edb3380"
+      },
+      "distribution": {
+        "inputs": "ca142014d7c268ebfa6e79eda0a6121530ee3e0694ebdc412fb1d3066730dd8d",
+        "markdown": "001de09b2975aa54723310ad1ac34d4f72d6664904189900319a6dc9d8c7d3eb",
+        "model": "77d41945ad72469b1349c71dc64378e52925e168a0d2bbb008a7504635d56cbd"
+      },
+      "guest-network-authority": {
+        "inputs": "f7d6c15f9c461b3a179876d9c7c6154c459afcabeba9d17dd7c445d0bfd159cb",
+        "markdown": "06b4b40b310ee7142c8d8ad9ef58137aac0062fbaf649b00602126e3c9b43983",
+        "model": "0b7e7f1fad1d27df21fa5bc5ae94f4c640b7e235899a9a1b4e57bea695a4424d"
+      },
+      "object-space-resolver": {
+        "inputs": "5f0528a4729efd34ac4971e0ac6d54f2b6cb8c75f3c1e02122799d374c075dad",
+        "markdown": "57f5d3576d598c462a893fd0b7f1184f7f2a601bcff51216afc36feea61a8c58",
+        "model": "70ed9e41354cdaa1855a35e3077c969f435d0bc08241427f0cb0946bd0efcdd4"
+      },
+      "run": {
+        "inputs": "a7da53860b21159d1f4e4ab6c34a0d13aaa45a2525bbd2073362cd2bce1e89a3",
+        "markdown": "0444f17ac82e2fde398b74ef8abb3e2230fbf4c98ff535ee6695562e6f9a006f",
+        "model": "b88d32353a173d6567bdcb3d61657a27752af74b84eb734ba241046ab7ec8311",
+        "wasm": "3d51b7435cb7d5587b9837cbf6b891a84bc2729f08a58f232d7ef8aa7713fc92"
+      },
+      "uor-containers": {
+        "inputs": "09a140906d5af87a78043ac082132441837032109352776c0c9924a4b4860eee",
+        "markdown": "e340e917f0fc46c4c5555b260500de939fad9279e4156a3b3a5cb03f47086557",
+        "model": "7b2406aea813b0f57cb2e1a53bc087739f05d491c49297e8b04951d1fffbe24b"
+      }
+    }
+  },
+  "renderer": "0334a26df983963408443a80f9678d937aab85c314a2b91dd6e803a751dfe387"
+}
