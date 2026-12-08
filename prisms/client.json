@@ -1,0 +1,217 @@
+{
+  "app": {
+    "examples": [
+      {
+        "request": "request",
+        "response": "write"
+      },
+      {
+        "request": "receipt",
+        "response": "read"
+      },
+      {
+        "request": "snapshot",
+        "response": "generate"
+      },
+      {
+        "request": "rendered",
+        "response": "done"
+      },
+      {
+        "request": "refusal",
+        "response": "stop"
+      },
+      {
+        "request": "incomplete",
+        "response": "stop"
+      }
+    ],
+    "fields": [
+      {
+        "kind": "choice",
+        "name": "event",
+        "values": [
+          "request",
+          "receipt",
+          "snapshot",
+          "rendered",
+          "refusal",
+          "incomplete"
+        ]
+      }
+    ],
+    "name": "client",
+    "otherwise": "stop",
+    "outcomes": [
+      "write",
+      "read",
+      "generate",
+      "done",
+      "stop"
+    ],
+    "properties": [
+      {
+        "kind": "always",
+        "then": "write",
+        "when": [
+          {
+            "field": "event",
+            "op": "is",
+            "value": "request"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "read",
+        "when": [
+          {
+            "field": "event",
+            "op": "is",
+            "value": "receipt"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "generate",
+        "when": [
+          {
+            "field": "event",
+            "op": "is",
+            "value": "snapshot"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "done",
+        "when": [
+          {
+            "field": "event",
+            "op": "is",
+            "value": "rendered"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "stop",
+        "when": [
+          {
+            "field": "event",
+            "op": "is",
+            "value": "refusal"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "stop",
+        "when": [
+          {
+            "field": "event",
+            "op": "is",
+            "value": "incomplete"
+          }
+        ]
+      }
+    ],
+    "purpose": "Submit one expected-revision mutation over HTTP MCP and read the generated specification at the accepted revision.",
+    "rules": [
+      {
+        "then": "write",
+        "when": [
+          {
+            "field": "event",
+            "op": "is",
+            "value": "request"
+          }
+        ]
+      },
+      {
+        "then": "read",
+        "when": [
+          {
+            "field": "event",
+            "op": "is",
+            "value": "receipt"
+          }
+        ]
+      },
+      {
+        "then": "generate",
+        "when": [
+          {
+            "field": "event",
+            "op": "is",
+            "value": "snapshot"
+          }
+        ]
+      },
+      {
+        "then": "done",
+        "when": [
+          {
+            "field": "event",
+            "op": "is",
+            "value": "rendered"
+          }
+        ]
+      }
+    ],
+    "title": "External Containers client"
+  },
+  "goal": "Submit one expected-revision mutation over HTTP MCP and read the generated specification at the accepted revision.",
+  "pattern": "decisionTable",
+  "repository": "afflom/containers",
+  "schema": "prism/prompt/1",
+  "specification": {
+    "authorization": {
+      "binding": "policyReference",
+      "consumingSites": [
+        "tools/call"
+      ],
+      "owner": "access-control"
+    },
+    "clauses": [
+      {
+        "id": "CLIENT-01",
+        "model": [
+          "contract"
+        ],
+        "statement": "The generated client MUST bind its operations to the root specification used to generate it."
+      },
+      {
+        "id": "CLIENT-02",
+        "model": [
+          "transport",
+          "apply_change"
+        ],
+        "statement": "The external client MUST submit a change through the HTTP MCP interface and identify the expected workspace revision."
+      }
+    ],
+    "contract": {
+      "identity": "root model identity in accepted manifest",
+      "interface": "tools/call",
+      "projection": "client/",
+      "root": "uor-containers",
+      "transport": "mcp.http"
+    },
+    "imports": [
+      "mcp.http",
+      "mcp.tools"
+    ],
+    "opl": [
+      "Generating uses Client Prism and Root Specification and yields External Client.",
+      "Submitting uses External Client, Expected Revision and Proposed Documents and yields Change Request.",
+      "Submitting requires HTTP MCP Interface."
+    ],
+    "parent": "uor-containers",
+    "scope": "The external client communicates with one workspace using Streamable HTTP MCP. It pins the root contract and discovers the operations the running server exposes.",
+    "sourceCoverage": {
+      "open": "Root pin and generation implement the UOR-04 composition requirement. Client conformance to the full transport profile remains open.",
+      "status": "partial"
+    }
+  }
+}

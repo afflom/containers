@@ -31,6 +31,10 @@ Determine whether the complete suite specification is eligible for emission from
 - Mutating consumes a proposed feature change and uses the current Suite Revision.
 - Composing relates each Component Prism to its imported contracts and yields the complete candidate Suite Revision.
 - Acceptance changes the current Suite Revision atomically. Rendering uses the accepted Suite Revision.
+- Submitting uses Expected Revision and Proposed Documents and yields Change Request.
+- Resolving transforms a permitted Change Request into a candidate suite revision.
+- Committing changes the accepted Root Revision only when the candidate is valid and the expected root is current.
+- Refusing preserves the accepted Root Revision. Committing preserves the Running Server’s Startup Revision.
 
 ## Imported publications
 

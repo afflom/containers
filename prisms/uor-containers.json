@@ -819,11 +819,22 @@
     ],
     "composition": {
       "accessControl": "access-control",
+      "client": "client",
       "distribution": "distribution",
       "guest": "guest-network-authority",
       "invariant": "Changing resolver scope alone preserves the guest decision; changing the guest grant alone preserves the resolver decision.",
       "resolver": "object-space-resolver",
       "shared_inputs": []
+    },
+    "coverage": {
+      "client and API": "Partial: operation ownership, apply_change transitions and client membership are defined. Verify generation and execution.",
+      "computation and platforms": "Partial: Run binds core WASM. Complete host ABI and platform conformance.",
+      "distribution, transport and federation": "Partial: bind remote response verification, retention evidence and optional peer transport.",
+      "identity and object storage": "Open: bind κ identity, representation verification, graph closure and snapshot storage.",
+      "identity, policy and access control": "Partial: select the applicable policy, enforcement and authority bindings.",
+      "logging and monitoring": "Open: bind observable events, evidence and their imported information models.",
+      "orchestration and lifecycle": "Open: bind orchestration and lifecycle obligations to existing standards and owning Prisms.",
+      "security and threats": "Partial: reconcile component threat models across the suite and bind mitigations to requirements."
     },
     "executable": {
       "component": "run",
@@ -840,7 +851,8 @@
       "guest-network-authority",
       "distribution",
       "access-control",
-      "run"
+      "run",
+      "client"
     ],
     "mutation": {
       "authority": "workspace API",
@@ -864,6 +876,161 @@
       "sourceRule": "Every normative facet requires resolved source fragments and their bindings before emission as a conformant suite.",
       "unit": "uor-containers"
     },
+    "operationModel": {
+      "apply_change": {
+        "associations": [
+          [
+            "ChangeRequest",
+            "references",
+            "ExpectedRevision"
+          ],
+          [
+            "ChangeRequest",
+            "submits",
+            "PrismDocuments"
+          ],
+          [
+            "Workspace",
+            "accepts",
+            "RootRevision"
+          ],
+          [
+            "RunningServer",
+            "executes",
+            "StartupRevision"
+          ],
+          [
+            "ChangeReceipt",
+            "identifies",
+            "RootRevision"
+          ]
+        ],
+        "clauses": [
+          "UOR-03",
+          "UOR-04",
+          "UOR-06",
+          "UOR-07",
+          "UOR-08"
+        ],
+        "dispatch": {
+          "action": "mutate",
+          "component": "run",
+          "grant": "operator",
+          "route": "change"
+        },
+        "owner": "uor-containers",
+        "parameters": [
+          {
+            "name": "expected_revision",
+            "required": true,
+            "role": "base",
+            "type": "RevisionIdentity"
+          },
+          {
+            "name": "documents",
+            "required": true,
+            "role": "changes",
+            "type": "PrismDocuments"
+          }
+        ],
+        "result": "ChangeReceipt",
+        "sequence": [
+          [
+            "Client",
+            "WorkspaceAPI",
+            "submit change at expected revision"
+          ],
+          [
+            "WorkspaceAPI",
+            "AccessControl",
+            "check grant"
+          ],
+          [
+            "WorkspaceAPI",
+            "ObjectStore",
+            "resolve candidate and compare expected root"
+          ],
+          [
+            "ObjectStore",
+            "WorkspaceAPI",
+            "return committed revision or refusal"
+          ],
+          [
+            "WorkspaceAPI",
+            "Client",
+            "return receipt or refusal"
+          ]
+        ],
+        "transitions": [
+          {
+            "effect": "retain accepted root",
+            "event": "permission denied",
+            "from": "proposed",
+            "to": "refused"
+          },
+          {
+            "effect": "retain accepted root",
+            "event": "base is stale",
+            "from": "proposed",
+            "to": "refused"
+          },
+          {
+            "effect": "resolve candidate members and bindings",
+            "event": "authority permits and base matches",
+            "from": "proposed",
+            "to": "resolving"
+          },
+          {
+            "effect": "retain accepted root",
+            "event": "binding or invariant fails",
+            "from": "resolving",
+            "to": "refused"
+          },
+          {
+            "effect": "return existing revision",
+            "event": "candidate identical",
+            "from": "resolving",
+            "to": "accepted"
+          },
+          {
+            "effect": "return committed revision",
+            "event": "candidate valid and root swap succeeds",
+            "from": "resolving",
+            "to": "accepted"
+          },
+          {
+            "effect": "preserve winning revision",
+            "event": "root advanced concurrently",
+            "from": "resolving",
+            "to": "refused"
+          }
+        ],
+        "transport": "mcp.tools",
+        "types": {
+          "PrismDocuments": {
+            "additionalProperties": {
+              "type": "object"
+            },
+            "minProperties": 1,
+            "type": "object"
+          },
+          "RevisionIdentity": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      }
+    },
+    "operationOwners": {
+      "apply_change": "uor-containers",
+      "get_executable": "run",
+      "get_prism": "uor-containers",
+      "get_projection": "uor-containers",
+      "get_specification": "uor-containers",
+      "get_workspace": "uor-containers",
+      "publish_release": "distribution",
+      "publish_repository": "distribution"
+    },
     "opl": [
       "Resolver Policy and Effective Guest Grant are distinct objects.",
       "Resolving requires Resolver Policy. Authorizing requires Effective Guest Grant.",
@@ -873,7 +1040,11 @@
       "Recording uses Workspace API and changes Object Store. Maintaining requires recorded Retention Intent and uses Distribution Authority.",
       "Mutating consumes a proposed feature change and uses the current Suite Revision.",
       "Composing relates each Component Prism to its imported contracts and yields the complete candidate Suite Revision.",
-      "Acceptance changes the current Suite Revision atomically. Rendering uses the accepted Suite Revision."
+      "Acceptance changes the current Suite Revision atomically. Rendering uses the accepted Suite Revision.",
+      "Submitting uses Expected Revision and Proposed Documents and yields Change Request.",
+      "Resolving transforms a permitted Change Request into a candidate suite revision.",
+      "Committing changes the accepted Root Revision only when the candidate is valid and the expected root is current.",
+      "Refusing preserves the accepted Root Revision. Committing preserves the Running Server’s Startup Revision."
     ],
     "scope": "Composition and revision of the UOR Containers Prism and its member Prisms, including their shared HTTP and Access Control contracts.",
     "sourceCoverage": {
