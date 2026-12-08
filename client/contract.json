@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "20faac319f90f4d875ad0da961b0b734f3f0af3000a5f748acee9a9802071f00",
+  "revision": "4ca585ff1dcb2c1ec1a4405e229a7fe75c5f23f12f07d4f5d2da92f71eef544e",
   "root_model": "e8e3169be0269c3ab2a09a198f2885da26eaf5d1eb96ef1b5c7a0946e6eee4f2",
-  "client_model": "b7491b9f23d8ac8130fb8fdfca3801a7a0594f34065819704f647c3c17095dc0",
+  "client_model": "d238247a4773e221ca7c7a21c85c117a3cceeef3e61bba2489cfc09f9564e9e8",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -706,7 +706,7 @@
   "otherwise": "stop",
   "members": {
     "access-control": "7b6a89b94ed06bff5133790933ba3c41413c502644044a373458e6ea0395f214",
-    "client": "b7491b9f23d8ac8130fb8fdfca3801a7a0594f34065819704f647c3c17095dc0",
+    "client": "d238247a4773e221ca7c7a21c85c117a3cceeef3e61bba2489cfc09f9564e9e8",
     "distribution": "fd5311a0574c7792fcd7ad6e37970c3df86c0c1d8e7f722206766d8910e90a80",
     "guest-network-authority": "eedc7db70257fb0cdc58d775a4a6d68e2d53e3f5092c3140730938898a7e96bf",
     "object-space-resolver": "eb9c1bac9f2904bc97ab3c13f9852d7f3a8c389b7c3c685839a6ca8f9f37834e",

@@ -50,9 +50,10 @@ class Client:
 
 
 @asynccontextmanager
-async def connect(endpoint, token=None):
+async def connect(endpoint, token=None, *, timeout=httpx.Timeout(5.0, read=None)):
+    """Connect with an optional HTTPX timeout for workspace operations."""
     headers = {"Authorization": "Bearer " + token} if token else {}
-    async with httpx.AsyncClient(headers=headers, trust_env=False) as http:
+    async with httpx.AsyncClient(headers=headers, trust_env=False, timeout=timeout) as http:
         async with streamable_http_client(endpoint, http_client=http) as (reader, writer, _):
             async with ClientSession(reader, writer) as session:
                 await session.initialize()

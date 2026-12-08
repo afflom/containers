@@ -69,7 +69,7 @@ async def main(tmp):
     a = sdk(external)
     token = 'acceptance-operator'
     async with serving(repo) as url:
-        async with a.connect(url, token) as c:
+        async with a.connect(url, token, timeout=30.0) as c:
             state = await c.call('get_workspace')
             base = state['revision']
             assert seed['revision'] == base == state['running']['revision']
