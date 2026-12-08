@@ -24,6 +24,8 @@ export function suiteApi(docs){
     if(!/^[a-z][a-z0-9_]{0,127}$/.test(name)||own(tools,name))bindingError('Duplicate or invalid tool '+name);
     if(!run.app.fields.find(f=>f.name==='route').values.includes(tool.route))bindingError('Missing Run route '+tool.route);
     if(!tool.description||!tool.inputSchema)bindingError('Incomplete tool '+name);
+    const supported = new Set(['workspace','prism','change','export','specification','executable','mirror','release','decision','pinrequest','pinread','pinrelease']);
+    if(!supported.has(tool.route))bindingError('Unsupported workspace primitive '+tool.route);
     tools[name]=tool;
   }
   for(const [name,doc] of Object.entries(docs)){
@@ -49,6 +51,9 @@ export function suiteApi(docs){
   }
   for(const [name,tool] of Object.entries(tools)){
     if(tool.route!=='decision' && run.specification.tools[name]!==tool.route)bindingError('Unimplemented host binding '+name);
+  }
+  for (const name of ['get_workspace','get_prism','apply_change','get_projection','get_specification','get_executable']) {
+    if(!own(tools,name))bindingError('Missing required workspace capability '+name);
   }
   return {tools,features,inputs:Object.fromEntries(Object.entries(tools).map(([name,t])=>[name,t.inputSchema])),change};
 }

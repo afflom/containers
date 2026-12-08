@@ -617,95 +617,6 @@
           }
         ]
       },
-      "httpMcpModelOperations": {
-        "get_executable": {
-          "additionalProperties": false,
-          "properties": {
-            "revision": {
-              "minLength": 1,
-              "type": "string"
-            }
-          },
-          "required": [],
-          "type": "object"
-        },
-        "get_prism": {
-          "additionalProperties": false,
-          "properties": {
-            "name": {
-              "minLength": 1,
-              "type": "string"
-            },
-            "revision": {
-              "minLength": 1,
-              "type": "string"
-            }
-          },
-          "required": [
-            "name"
-          ],
-          "type": "object"
-        },
-        "get_projection": {
-          "additionalProperties": false,
-          "properties": {
-            "revision": {
-              "minLength": 1,
-              "type": "string"
-            }
-          },
-          "required": [],
-          "type": "object"
-        },
-        "get_specification": {
-          "additionalProperties": false,
-          "properties": {
-            "revision": {
-              "minLength": 1,
-              "type": "string"
-            }
-          },
-          "required": [],
-          "type": "object"
-        },
-        "get_workspace": {
-          "additionalProperties": false,
-          "properties": {},
-          "required": [],
-          "type": "object"
-        },
-        "publish_release": {
-          "additionalProperties": false,
-          "properties": {
-            "revision": {
-              "minLength": 1,
-              "type": "string"
-            },
-            "tag": {
-              "minLength": 1,
-              "type": "string"
-            }
-          },
-          "required": [
-            "revision",
-            "tag"
-          ],
-          "type": "object"
-        },
-        "publish_repository": {
-          "additionalProperties": false,
-          "properties": {
-            "revision": {
-              "minLength": 1,
-              "type": "string"
-            }
-          },
-          "required": [
-            "revision"
-          ],
-          "type": "object"
-        }
-      },
       "native": {
         "name": "run",
         "parameters": [
@@ -919,7 +830,8 @@
         "normative clauses"
       ],
       "onUnbound": "refuse candidate",
-      "result": "HTTP MCP tool catalog, feature index, external contract"
+      "result": "HTTP MCP tool catalog, feature index, external contract",
+      "source": "Each owning Prism declares public operations in specification.api.operations. Every Prism contributes its own decision schema, clauses and imports. The root composes all members at the accepted revision."
     },
     "members": [
       "object-space-resolver",
@@ -1145,20 +1057,15 @@
             "concurrent proposals",
             "running revision survives acceptance",
             "fresh snapshot serves changed signature",
-            "previous client detects a pin mismatch"
+            "previous client detects a pin mismatch",
+            "live activation on existing listener",
+            "component-only schema change",
+            "component coverage and owner lookup",
+            "offline pin intent survives disconnect and release",
+            "unbound operation refuses suite revision"
           ]
         }
       }
-    },
-    "operationOwners": {
-      "apply_change": "uor-containers",
-      "get_executable": "run",
-      "get_prism": "uor-containers",
-      "get_projection": "uor-containers",
-      "get_specification": "uor-containers",
-      "get_workspace": "uor-containers",
-      "publish_release": "distribution",
-      "publish_repository": "distribution"
     },
     "opl": [
       "Resolver Policy and Effective Guest Grant are distinct objects.",

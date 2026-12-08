@@ -38,7 +38,7 @@ export function changeContract(root, run) {
 }
 
 export function catalog(root, run) {
-  const tools = {...root.specification.access.httpMcpModelOperations};
+  const tools = {...(root.specification.access.httpMcpModelOperations??{})};
   if (root.specification.operationModel?.apply_change) tools.apply_change = changeContract(root, run).schema;
   return tools;
 }

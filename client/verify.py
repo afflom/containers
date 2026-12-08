@@ -84,6 +84,24 @@ async def main(tmp):
             async with a.connect(url) as reader:
                 await expect_error(reader.apply_change(base, {'uor-containers': root}), 'refused')
             assert (await c.call('get_workspace'))['revision'] == base
+            for member, feature in state['api']['features'].items():
+                definition = await c.call('get_prism', name=member, revision=base)
+                doc = definition['document']
+                assert feature['requirements'] == [row['id'] for row in doc['specification']['clauses']]
+                name = 'evaluate_' + member.replace('-', '_')
+                inputs = {field['name']: field['values'][0] for field in doc['app']['fields']}
+                outcome = await c.call(name, **inputs)
+                assert outcome['outcome'] in doc['app']['outcomes']
+            intent = dict(intent='verification', root=base, closure=base, terms='local', scope='local')
+            assert not (await c.call('request_pin', **intent))['withdrawn']
+            assert (await c.call('get_pin', intent='verification'))['network'] == 'offline'
+            assert (await c.call('release_pin', intent='verification'))['withdrawn']
+            assert (await c.call('request_pin', **intent))['withdrawn']
+            assert (await c.call('get_workspace'))['revision'] == base
+            distribution = (await c.call('get_prism', name='distribution', revision=base))['document']
+            incomplete = copy.deepcopy(distribution)
+            incomplete['specification']['api']['operations'] = [op for op in incomplete['specification']['api']['operations'] if op['name']!='request_pin']
+            await expect_error(c.apply_change(base, {'distribution':incomplete}), 'Unbound component operation')
             updated = copy.deepcopy(root)
             op = updated['specification']['operationModel']['apply_change']
             scenario = op['verification']
@@ -97,6 +115,32 @@ async def main(tmp):
             assert nextrev != base
             assert (await c.call('get_workspace'))['running'] == state['running']
             future = await c.call('get_projection', revision=nextrev)
+            assert (await c.call('get_workspace'))['api']['revision'] == nextrev
+            active_sdk = tmp / 'active-client'
+            active_sdk.mkdir()
+            for name in ('client.py', 'contract.json'):
+                (active_sdk/name).write_text(future['files']['client/'+name]['content'])
+            async with sdk(active_sdk).connect(url, token) as updated_client:
+                assert (await updated_client.apply_change(nextrev, {'uor-containers':updated}))['revision'] == nextrev
+                resolver = (await updated_client.call('get_prism',name='object-space-resolver'))['document']
+                changed = copy.deepcopy(resolver)
+                field = changed['app']['fields'][0]
+                field['values'].append('unobserved')
+                receipt = await updated_client.apply_change(nextrev,{'object-space-resolver':changed})
+                live = await updated_client.call('get_workspace')
+                assert live['api']['revision']==receipt['revision'] and live['running']==state['running']
+                advertised={t.name:t.inputSchema for t in (await updated_client.session.list_tools()).tools}
+                assert 'unobserved' in advertised['evaluate_object_space_resolver']['properties'][field['name']]['enum']
+    async with serving(repo) as url:
+        # Pin withdrawal is independent of the suite revision and survives a restart.
+        async with httpx.AsyncClient(trust_env=False,headers={'Authorization':'Bearer '+token}) as http:
+            from mcp import ClientSession
+            from mcp.client.streamable_http import streamable_http_client
+            async with streamable_http_client(url,http_client=http) as (reader,writer,_):
+                async with ClientSession(reader,writer) as session:
+                    await session.initialize()
+                    receipt=await session.call_tool('get_pin',{'intent':'verification'})
+                    assert receipt.structuredContent['withdrawn']
     repo2 = tmp / 'snapshot-b'
     materialize(future, repo2)
     external2 = tmp / 'external-b'
@@ -115,7 +159,7 @@ async def main(tmp):
             assert hashlib.sha256(base64.b64decode(exe['base64'])).hexdigest() == state['running']['wasm_sha256']
             assert b.CONTRACT['mutation']['base'] == alternate
             assert (await c.apply_change(nextrev, {'uor-containers': updated}))['revision'] == nextrev
-    print('PASS reproducible projection, external client pins, refusals, no-op, concurrent compare-and-swap, running identity and generated API rename on fresh startup', base, nextrev)
+    print('PASS complete member catalog, live API regeneration, pin intent persistence, mutation refusals, concurrent commit and fresh startup', base, nextrev)
 if __name__ == '__main__':
     if len(sys.argv) != 2:
         raise SystemExit('Usage: python client/verify.py HTTP_MCP_URL')
