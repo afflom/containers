@@ -1348,11 +1348,17 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 
 **RUN-03** The server MUST dispatch HTTP MCP operations through the rendered Run decision. Publishing a release MUST require workspace operator authority and a tag that contains the selected revision.
 
+**RUN-04** The workspace status MUST report the revision and SHA-256 of the WASM instantiated by this process, alongside the currently accepted revision. Accepting a change MUST preserve those running values until the process starts again.
+
+**RUN-05** Release publication MUST verify the selected workspace revision and rendered executable against the target Git commit. A missing tag MUST be created at that commit. Publication MUST preserve existing tags and confirm the published release and its tag target.
+
 ## Object–Process Model
 
 - Rendering requires the stored Run Prism and yields Executable WASM.
 - Starting requires Root Revision and Executable WASM. Starting invokes Listening.
 - Dispatching uses the current grant and yields a workspace operation.
+- Starting determines Running Revision and Running Executable. Accepting determines Current Revision.
+- Publishing uses Current Revision or a selected prior revision and yields a release bound to the verified Git commit.
 
 # run Specification
 
@@ -1399,6 +1405,30 @@ Verified: to be proved by Lean for every request (INV-003, theorem `inv003Holds`
 - **WHEN** the request is `page reader`
 - **THEN** the answer SHALL NOT be `publish`
 - **AND** the app answers `spec`, decided by REQ-002
+
+### Requirement: Always advanced when route is advanced and grant is reader
+
+The app SHALL answer `advanced` when route is advanced and grant is reader.
+
+Verified: to be proved by Lean for every request (INV-004, theorem `inv004Holds`).
+
+#### Scenario: INV-004 holds
+
+- **WHEN** the request is `advanced reader`
+- **THEN** the answer SHALL be `advanced`
+- **AND** the app answers `advanced`, decided by REQ-008
+
+### Requirement: Always advanced when route is advanced and grant is operator
+
+The app SHALL answer `advanced` when route is advanced and grant is operator.
+
+Verified: to be proved by Lean for every request (INV-005, theorem `inv005Holds`).
+
+#### Scenario: INV-005 holds
+
+- **WHEN** the request is `advanced operator`
+- **THEN** the answer SHALL be `advanced`
+- **AND** the app answers `advanced`, decided by REQ-008
 
 ### Requirement: REQ-001 refuse when grant is none
 
@@ -1477,82 +1507,93 @@ Verified: tested by the acceptance vectors (`rule7`).
 - **WHEN** the request is `workspace operator`
 - **THEN** the answer SHALL be `workspace`, decided by REQ-007
 
-### Requirement: REQ-008 model when route is prism
+### Requirement: REQ-008 advanced when route is advanced
 
-The app SHALL answer `model` when route is prism and no earlier rule matches.
+The app SHALL answer `advanced` when route is advanced and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule8`).
 
 #### Scenario: REQ-008 decides
 
-- **WHEN** the request is `prism operator`
-- **THEN** the answer SHALL be `model`, decided by REQ-008
+- **WHEN** the request is `advanced operator`
+- **THEN** the answer SHALL be `advanced`, decided by REQ-008
 
-### Requirement: REQ-009 spec when route is specification
+### Requirement: REQ-009 model when route is prism
 
-The app SHALL answer `spec` when route is specification and no earlier rule matches.
+The app SHALL answer `model` when route is prism and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule9`).
 
 #### Scenario: REQ-009 decides
 
-- **WHEN** the request is `specification operator`
-- **THEN** the answer SHALL be `spec`, decided by REQ-009
+- **WHEN** the request is `prism operator`
+- **THEN** the answer SHALL be `model`, decided by REQ-009
 
-### Requirement: REQ-010 wasm when route is executable
+### Requirement: REQ-010 spec when route is specification
 
-The app SHALL answer `wasm` when route is executable and no earlier rule matches.
+The app SHALL answer `spec` when route is specification and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule10`).
 
 #### Scenario: REQ-010 decides
 
-- **WHEN** the request is `executable operator`
-- **THEN** the answer SHALL be `wasm`, decided by REQ-010
+- **WHEN** the request is `specification operator`
+- **THEN** the answer SHALL be `spec`, decided by REQ-010
 
-### Requirement: REQ-011 mutate when route is change and grant is operator
+### Requirement: REQ-011 wasm when route is executable
 
-The app SHALL answer `mutate` when route is change and grant is operator and no earlier rule matches.
+The app SHALL answer `wasm` when route is executable and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule11`).
 
 #### Scenario: REQ-011 decides
 
-- **WHEN** the request is `change operator`
-- **THEN** the answer SHALL be `mutate`, decided by REQ-011
+- **WHEN** the request is `executable operator`
+- **THEN** the answer SHALL be `wasm`, decided by REQ-011
 
-### Requirement: REQ-012 publish when route is release and grant is operator
+### Requirement: REQ-012 mutate when route is change and grant is operator
 
-The app SHALL answer `publish` when route is release and grant is operator and no earlier rule matches.
+The app SHALL answer `mutate` when route is change and grant is operator and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule12`).
 
 #### Scenario: REQ-012 decides
 
-- **WHEN** the request is `release operator`
-- **THEN** the answer SHALL be `publish`, decided by REQ-012
+- **WHEN** the request is `change operator`
+- **THEN** the answer SHALL be `mutate`, decided by REQ-012
 
-### Requirement: REQ-013 projection when route is export
+### Requirement: REQ-013 publish when route is release and grant is operator
 
-The app SHALL answer `projection` when route is export and no earlier rule matches.
+The app SHALL answer `publish` when route is release and grant is operator and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule13`).
 
 #### Scenario: REQ-013 decides
 
-- **WHEN** the request is `export operator`
-- **THEN** the answer SHALL be `projection`, decided by REQ-013
+- **WHEN** the request is `release operator`
+- **THEN** the answer SHALL be `publish`, decided by REQ-013
 
-### Requirement: REQ-014 mirror when route is mirror and grant is operator
+### Requirement: REQ-014 projection when route is export
 
-The app SHALL answer `mirror` when route is mirror and grant is operator and no earlier rule matches.
+The app SHALL answer `projection` when route is export and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule14`).
 
 #### Scenario: REQ-014 decides
 
+- **WHEN** the request is `export operator`
+- **THEN** the answer SHALL be `projection`, decided by REQ-014
+
+### Requirement: REQ-015 mirror when route is mirror and grant is operator
+
+The app SHALL answer `mirror` when route is mirror and grant is operator and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule15`).
+
+#### Scenario: REQ-015 decides
+
 - **WHEN** the request is `mirror operator`
-- **THEN** the answer SHALL be `mirror`, decided by REQ-014
+- **THEN** the answer SHALL be `mirror`, decided by REQ-015
 
 ### Requirement: Otherwise refuse
 
@@ -1567,7 +1608,7 @@ Verified: tested by the acceptance vectors.
 
 ### Requirement: The first matching rule decides
 
-The app SHALL try REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014 in that order, and the first rule that matches SHALL decide.
+The app SHALL try REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015 in that order, and the first rule that matches SHALL decide.
 
 Verified: tested by the acceptance vectors.
 
@@ -1578,11 +1619,11 @@ Verified: tested by the acceptance vectors.
 
 ### Requirement: Request and answers
 
-The app SHALL read one request as one line of 2 fields separated by single spaces, in this order, and SHALL answer exactly one of `spec`, `wasm`, `hello`, `pong`, `catalog`, `workspace`, `model`, `mutate`, `publish`, `projection`, `mirror`, `refuse`, or `invalid` for anything else.
+The app SHALL read one request as one line of 2 fields separated by single spaces, in this order, and SHALL answer exactly one of `spec`, `wasm`, `hello`, `pong`, `catalog`, `workspace`, `advanced`, `model`, `mutate`, `publish`, `projection`, `mirror`, `refuse`, or `invalid` for anything else.
 
 | Field | Accepts | Means |
 | --- | --- | --- |
-| `route` | `page`, `binary`, `initialize`, `ping`, `list`, `workspace`, `prism`, `specification`, `executable`, `change`, `release`, `export`, `mirror`, `unknown` |  |
+| `route` | `page`, `binary`, `initialize`, `ping`, `list`, `workspace`, `advanced`, `prism`, `specification`, `executable`, `change`, `release`, `export`, `mirror`, `unknown` |  |
 | `grant` | `operator`, `reader`, `none` |  |
 
 | Answer | Means |
@@ -1593,6 +1634,7 @@ The app SHALL read one request as one line of 2 fields separated by single space
 | `pong` |  |
 | `catalog` |  |
 | `workspace` |  |
+| `advanced` |  |
 | `model` |  |
 | `mutate` |  |
 | `publish` |  |
