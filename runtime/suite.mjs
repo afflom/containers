@@ -1,3 +1,4 @@
+import {checkIdentityProfile} from './resolver.mjs';
 import {changeContract} from './contract.mjs';
 import {judge} from './prism/builder/vendor/prism-code/src/journey/spec.mjs';
 
@@ -19,6 +20,7 @@ function decisionSchema(app){
 
 export function suiteApi(docs){
   const root=docs['uor-containers'], run=docs.run, change=changeContract(root,run);
+  checkIdentityProfile(docs['object-space-resolver'].specification,root.specification.standardImports);
   const tools=Object.create(null), features=Object.create(null);
   function add(name,tool){
     if(!/^[a-z][a-z0-9_]{0,127}$/.test(name)||own(tools,name))bindingError('Duplicate or invalid tool '+name);
@@ -27,7 +29,7 @@ export function suiteApi(docs){
     const argumentsByRoute={
       workspace:[],prism:['name'],change:[change.roles.base,change.roles.changes],export:[],specification:[],
       executable:[],mirror:['revision'],release:['revision','tag'],decision:[],pinrequest:['root','closure','scope','terms','intent'],
-      pinread:['intent'],pinrelease:['intent']
+      pinread:['intent'],pinrelease:['intent'],prismaddress:['name'],resolveprism:['address']
     };
     if(!own(argumentsByRoute,tool.route))bindingError('Unsupported workspace primitive '+tool.route);
     for(const field of argumentsByRoute[tool.route]){

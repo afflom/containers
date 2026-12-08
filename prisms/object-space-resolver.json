@@ -173,7 +173,52 @@
   "schema": "prism/prompt/1",
   "specification": {
     "api": {
-      "operations": []
+      "operations": [
+        {
+          "description": "Compute the UOR-ADDR JSON label for a verified member of the selected revision.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "revision": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "name": "get_prism_address",
+          "route": "prismaddress"
+        },
+        {
+          "description": "Resolve a local JSON member by its κ label within the selected revision and return its verified document.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "address": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "revision": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "address"
+            ],
+            "type": "object"
+          },
+          "name": "resolve_prism",
+          "route": "resolveprism"
+        }
+      ]
     },
     "authorization": {
       "binding": "policyReference",

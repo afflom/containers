@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "5403e243883557edbc5b6aae2ce755d543ada7f694106ade5ef93d9f01aa53b3",
+  "revision": "ef25f7016a10d454b0558a0876c798fec22d1d235ce11e81e01ceaf48a2d27d4",
   "root_model": "2ec8bc912e5e7064478cb77d368678f0259c88b62077c598ec2c35d791f25c68",
-  "client_model": "97e64b113f6fd2e74b9502ff5958e938a6d6bd6cc8169c96b17f2fe9a50a6fd4",
+  "client_model": "0ac45e42d8cef214da6783b04a5880fbe70d89e31c1a62057b12704baf728d3b",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -220,6 +220,40 @@
       ],
       "additionalProperties": false
     },
+    "get_prism_address": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "revision": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "resolve_prism": {
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "revision": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "address"
+      ],
+      "type": "object"
+    },
     "evaluate_run": {
       "type": "object",
       "properties": {
@@ -244,7 +278,9 @@
             "decision",
             "pinrequest",
             "pinread",
-            "pinrelease"
+            "pinrelease",
+            "prismaddress",
+            "resolveprism"
           ]
         },
         "grant": {
@@ -488,7 +524,9 @@
     },
     "object-space-resolver": {
       "operations": [
-        "evaluate_object_space_resolver"
+        "evaluate_object_space_resolver",
+        "get_prism_address",
+        "resolve_prism"
       ],
       "requirements": [
         "RES-01",
@@ -654,11 +692,11 @@
   "otherwise": "stop",
   "members": {
     "access-control": "7b6a89b94ed06bff5133790933ba3c41413c502644044a373458e6ea0395f214",
-    "client": "97e64b113f6fd2e74b9502ff5958e938a6d6bd6cc8169c96b17f2fe9a50a6fd4",
+    "client": "0ac45e42d8cef214da6783b04a5880fbe70d89e31c1a62057b12704baf728d3b",
     "distribution": "fd5311a0574c7792fcd7ad6e37970c3df86c0c1d8e7f722206766d8910e90a80",
     "guest-network-authority": "eedc7db70257fb0cdc58d775a4a6d68e2d53e3f5092c3140730938898a7e96bf",
-    "object-space-resolver": "58aacb2e9e23c24556333b3ab0698643b272043dc563f77e04613342944209b6",
-    "run": "f7898b2b2dd9499ef13393f4bff934f51c9cb9e45e61c951a4fa268604b09b7c",
+    "object-space-resolver": "7d15f5c5c2e3d80ec869385b617a5835b61aedad3a5993b94fd24d244e86289d",
+    "run": "bfc1b4dd97dbe012ec896083c1b9e49b8275af5357d21f9829e3d1c77cee35c5",
     "uor-containers": "2ec8bc912e5e7064478cb77d368678f0259c88b62077c598ec2c35d791f25c68"
   }
 }

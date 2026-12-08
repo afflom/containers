@@ -301,6 +301,28 @@ Verified: tested by the acceptance vectors (`rule19`).
 - **WHEN** the request is `pinrelease operator`
 - **THEN** the answer SHALL be `withdrawpin`, decided by REQ-019
 
+### Requirement: REQ-020 prismaddress when route is prismaddress
+
+The app SHALL answer `prismaddress` when route is prismaddress and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule20`).
+
+#### Scenario: REQ-020 decides
+
+- **WHEN** the request is `prismaddress operator`
+- **THEN** the answer SHALL be `prismaddress`, decided by REQ-020
+
+### Requirement: REQ-021 resolveprism when route is resolveprism
+
+The app SHALL answer `resolveprism` when route is resolveprism and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule21`).
+
+#### Scenario: REQ-021 decides
+
+- **WHEN** the request is `resolveprism operator`
+- **THEN** the answer SHALL be `resolveprism`, decided by REQ-021
+
 ### Requirement: Otherwise refuse
 
 The app SHALL answer `refuse` when no rule matches.
@@ -314,7 +336,7 @@ Verified: tested by the acceptance vectors.
 
 ### Requirement: The first matching rule decides
 
-The app SHALL try REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017, REQ-018, REQ-019 in that order, and the first rule that matches SHALL decide.
+The app SHALL try REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017, REQ-018, REQ-019, REQ-020, REQ-021 in that order, and the first rule that matches SHALL decide.
 
 Verified: tested by the acceptance vectors.
 
@@ -325,11 +347,11 @@ Verified: tested by the acceptance vectors.
 
 ### Requirement: Request and answers
 
-The app SHALL read one request as one line of 2 fields separated by single spaces, in this order, and SHALL answer exactly one of `spec`, `wasm`, `hello`, `pong`, `catalog`, `workspace`, `advanced`, `model`, `mutate`, `publish`, `projection`, `mirror`, `refuse`, `evaluate`, `recordpin`, `readpin`, `withdrawpin`, or `invalid` for anything else.
+The app SHALL read one request as one line of 2 fields separated by single spaces, in this order, and SHALL answer exactly one of `spec`, `wasm`, `hello`, `pong`, `catalog`, `workspace`, `advanced`, `model`, `mutate`, `publish`, `projection`, `mirror`, `refuse`, `evaluate`, `recordpin`, `readpin`, `withdrawpin`, `prismaddress`, `resolveprism`, or `invalid` for anything else.
 
 | Field | Accepts | Means |
 | --- | --- | --- |
-| `route` | `page`, `binary`, `initialize`, `ping`, `list`, `workspace`, `advanced`, `prism`, `specification`, `executable`, `change`, `release`, `export`, `mirror`, `unknown`, `decision`, `pinrequest`, `pinread`, `pinrelease` |  |
+| `route` | `page`, `binary`, `initialize`, `ping`, `list`, `workspace`, `advanced`, `prism`, `specification`, `executable`, `change`, `release`, `export`, `mirror`, `unknown`, `decision`, `pinrequest`, `pinread`, `pinrelease`, `prismaddress`, `resolveprism` |  |
 | `grant` | `operator`, `reader`, `none` |  |
 
 | Answer | Means |
@@ -351,6 +373,8 @@ The app SHALL read one request as one line of 2 fields separated by single space
 | `recordpin` |  |
 | `readpin` |  |
 | `withdrawpin` |  |
+| `prismaddress` |  |
+| `resolveprism` |  |
 | `invalid` | the request is malformed |
 
 Verified: reading a request is tested, not proved.

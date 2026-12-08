@@ -1,3 +1,4 @@
+import {localResolver} from './resolver.mjs';
 import {documentsAt,evaluateModel,suiteApi} from './suite.mjs';
 import http from 'node:http';
 import {publishRepository,publishRelease} from './github.mjs';
@@ -10,6 +11,7 @@ import {openStore,ROOT,sha} from './store.mjs';
 
 const folder=fileURLToPath(new URL('../',import.meta.url));
 const store=openStore(folder);
+const resolver=localResolver(store);
 let address='127.0.0.1',port=8765;
 for(let i=2;i<process.argv.length;i+=2){
   const [key,value]=process.argv.slice(i,i+2);
@@ -110,6 +112,11 @@ async function handle(req,res){
     const revision=a.revision??current;const m=store.readRevision(revision);let value;
     switch(act){
       case 'projection':value=projection(store,revision);break;
+      case 'prismaddress':{
+        const {name,address,media_type}=await resolver.verify(revision,a.name);
+        value={revision,name,address,media_type};break;
+      }
+      case 'resolveprism':value=await resolver.resolve(revision,a.address,docs['object-space-resolver'].app);break;
       case 'evaluate':value=evaluateModel(docs[suite.tools[q.params.name].owner],a);break;
       case 'recordpin':value=store.requestPin(a);break;
       case 'readpin':value=store.pinRecord(a.intent);break;

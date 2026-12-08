@@ -1,3 +1,4 @@
+import {jsonAddress} from './resolver.mjs';
 import {suiteApi} from './suite.mjs';
 import {renderClient} from './contract.mjs';
 import fs from 'node:fs';
@@ -84,6 +85,13 @@ export function openStore(folder){
       if(n==='run'){const bytes=renderServer(d);entries[n].wasm=sha(bytes);writeOnce(objDir,sha(bytes)+'.wasm',bytes);}
     }
     if(!built.length)return {revision:base,base,built,members:entries,release:'pending'};
+    for(const [name, entry] of Object.entries(entries)) {
+      const previous=before.members[name];
+      if (entry.kappa === undefined) {
+        const kappa = previous?.model === entry.model && previous.kappa ? previous.kappa : await jsonAddress(docs[name]);
+        entries[name] = {...entry,kappa};
+      }
+    }
     const manifest={base,members:entries};const revision=id(manifest);
     writeOnce(objDir,revision,JSON.stringify(sorted(manifest)));
     check(writeOnce(nextDir,base,revision),'Stale base revision');

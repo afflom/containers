@@ -106,6 +106,13 @@ async def main(tmp):
             invalid_client = copy.deepcopy(client_doc)
             invalid_client['specification']['contract']['transport']='unbound'
             await expect_error(c.apply_change(base, {'client':invalid_client}), 'Unsupported client binding')
+            resolver_doc = (await c.call('get_prism', name='object-space-resolver', revision=base))['document']
+            identity = await c.call('get_prism_address', name='object-space-resolver', revision=base)
+            hit = await c.call('resolve_prism', address=identity['address'], revision=base)
+            assert hit['document'] == resolver_doc and hit['outcome'] == 'use'
+            miss = await c.call('resolve_prism', address='blake3:'+'0'*64, revision=base)
+            assert miss['outcome'] == 'unavailable' and 'document' not in miss
+            await expect_error(c.call('resolve_prism', address='invalid'), 'Invalid UOR-ADDR')
             updated = copy.deepcopy(root)
             op = updated['specification']['operationModel']['apply_change']
             scenario = op['verification']
@@ -142,6 +149,10 @@ async def main(tmp):
                 assert 'read_retention_intent' in advertised
                 answer=await updated_client.session.call_tool('read_retention_intent',{'intent':'verification'})
                 assert answer.structuredContent['withdrawn']
+                latest = await updated_client.call('get_prism_address', name='object-space-resolver', revision=receipt['revision'])
+                assert latest['address'] != identity['address']
+                assert (await updated_client.call('resolve_prism', address=identity['address'], revision=receipt['revision']))['outcome']=='unavailable'
+                assert (await updated_client.call('resolve_prism', address=identity['address'], revision=base))['document']==resolver_doc
                 assert 'unobserved' in advertised['evaluate_object_space_resolver']['properties'][field['name']]['enum']
     async with serving(repo) as url:
         # Pin withdrawal is independent of the suite revision and survives a restart.
