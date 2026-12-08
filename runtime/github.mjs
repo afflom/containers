@@ -18,7 +18,7 @@ export async function publishRepository({revision,files}){
     else item.content=file.content;
     tree.push(item);
   }
-  const target=(await github('/git/trees','POST',{base_tree:base,tree})).sha;
+  const target=(await github('/git/trees','POST',{tree})).sha;
   if(target===base)return {revision,commit:parent};
   const commit=(await github('/git/commits','POST',{message:'Publish workspace '+revision.slice(0,12),tree:target,parents:[parent]})).sha;
   await github('/git/refs/heads/main','PATCH',{sha:commit,force:false});

@@ -1591,6 +1591,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - Starting determines Running Revision and Running Executable. Accepting determines Current Revision.
 - Publishing uses Current Revision or a selected prior revision and yields a release bound to the verified Git commit.
 - Activating resolves the accepted suite and instantiates its rendered dispatch module for the existing listener.
+- Mirroring uses exactly the files of the selected projection. The Git commit retains its predecessor as history.
 
 # run Specification
 
