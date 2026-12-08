@@ -1,6 +1,6 @@
 # UOR Containers
 
-Draft workspace revision `5622d0f33745bf4e7d47726d684e3b1561c2ec5e1df538afc91f9d525a170850`.
+Draft workspace revision `01ffc417c0e5de5eae6a0a334f5d3c9fc8cf5cf59e03061038716f08878ecc5c`.
 
 With Node.js 22 or newer on PATH, start the checked-in executable from this clone.
 
@@ -21,3 +21,5 @@ Changes accepted by this clone are written under .uor/. For release publication,
 Copy the generated client directory outside the checkout, install its requirements, and import connect from client.py. Use async with connect(endpoint, token) and await client.apply_change(expected_revision, documents). contract.json identifies the generating revision and pins the root and client models.
 
 [Client Prism](prisms/client.json) · [Operation contract](client/contract.json) · [UML classes](models/apply_change/classes.puml) · [UML states](models/apply_change/states.puml) · [UML sequence](models/apply_change/sequence.puml)
+
+With the workspace running locally, use `python client/verify.py http://127.0.0.1:8765/mcp` to reproduce the API migration check. This reads the live projection and applies its test changes only to disposable local copies.

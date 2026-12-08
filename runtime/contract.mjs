@@ -31,7 +31,10 @@ export function changeContract(root, run) {
     required.push(name);
   }
   requireBinding(Object.hasOwn(roles,'base') && Object.hasOwn(roles,'changes'), 'Incomplete apply_change binding');
-  return {schema:{type:'object', additionalProperties:false, properties, required}, roles, route};
+  const output = op.types[op.result];
+  requireBinding(output?.type === 'object' && ['base','revision','built','members','release'].every(name =>
+    output.required?.includes(name) && Object.hasOwn(output.properties ?? {}, name)), 'Unresolved change receipt type');
+  return {output, schema:{type:'object', additionalProperties:false, properties, required}, roles, route};
 }
 
 export function catalog(root, run) {
@@ -47,7 +50,7 @@ export function renderClient(root, run, client, revision) {
   return {root:root.app.name, revision, root_model:id(root), client_model:id(client),
     operations:catalog(root, run), mutation:changeContract(root, run).roles,
     decisions:client.app.rules.map(rule => ({when:rule.when, then:rule.then})),
-    otherwise:client.app.otherwise};
+    results:{apply_change:changeContract(root, run).output}, otherwise:client.app.otherwise};
 }
 
 export function umlFiles(op) {

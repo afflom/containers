@@ -87,7 +87,7 @@ async function handle(req,res){
   if(act==='refuse'){err(route?-32003:-32601,route?'Operation refused':'Unknown method or tool');return;}
   if(act==='hello'){const v=q.params?.protocolVersion;send({protocolVersion:versions.includes(v)?v:versions[0],serverInfo:{name:'afflom/containers',version:'draft'},capabilities:{tools:{}}});return;}
   if(act==='pong'){send({});return;}
-  if(act==='catalog'){send({tools:Object.entries(api).map(([name,inputSchema])=>({name,inputSchema}))});return;}
+  if(act==='catalog'){send({tools:Object.entries(api).map(([name,inputSchema])=>({name,inputSchema,...(name==='apply_change' && q.protocolVersion!=='2025-03-26' && req.headers['mcp-protocol-version']!=='2025-03-26'?{outputSchema:change.output}:{})}))});return;}
   const a=q.params?.arguments??{};
   try{params(api[q.params.name],a);}catch(e){err(-32602,e.message);return;}
   try{

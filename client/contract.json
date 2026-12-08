@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "5622d0f33745bf4e7d47726d684e3b1561c2ec5e1df538afc91f9d525a170850",
-  "root_model": "a28a4bd6d1c7982e6619736826d1587a2181379e535a823843428cbc6b5060f2",
-  "client_model": "b8931c90475b02162616c6c3f2931b5e4080985ba3bf1e09b6b81d4ae9c05076",
+  "revision": "01ffc417c0e5de5eae6a0a334f5d3c9fc8cf5cf59e03061038716f08878ecc5c",
+  "root_model": "83646cfc9885545871447060b3ca8a1f6643f618e1d479a707d6f4b48bce52d0",
+  "client_model": "bf84f03ba268d1e5f141479b115ffb11836a1912073a0b0b38013217f4a0e65d",
   "operations": {
     "get_executable": {
       "additionalProperties": false,
@@ -159,5 +159,39 @@
       "then": "done"
     }
   ],
+  "results": {
+    "apply_change": {
+      "properties": {
+        "base": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "built": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "members": {
+          "type": "object"
+        },
+        "release": {
+          "type": "string"
+        },
+        "revision": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "base",
+        "built",
+        "members",
+        "release",
+        "revision"
+      ],
+      "type": "object"
+    }
+  },
   "otherwise": "stop"
 }

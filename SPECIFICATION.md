@@ -36,6 +36,7 @@ Determine whether the complete suite specification is eligible for emission from
 - Committing changes the accepted Root Revision only when the candidate is valid and the expected root is current.
 - Refusing preserves the accepted Root Revision. Committing preserves the Running Server’s Startup Revision.
 - Generating reads the parameter roles and types from the Apply Change model and yields the HTTP MCP schema and client contract.
+- Verifying uses isolated projections of the accepted revision and compares the generated contract, running operation, client pin, and change receipt.
 
 ## Changing an accepted revision
 

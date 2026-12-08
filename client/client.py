@@ -28,6 +28,8 @@ class Client:
         result = await self.session.call_tool(operation, arguments)
         if result.isError:
             raise ValueError(result.content[0].text)
+        if operation in CONTRACT.get("results", {}):
+            validate(result.structuredContent, CONTRACT["results"][operation])
         return result.structuredContent
 
     async def apply_change(self, expected_revision, documents):
@@ -40,6 +42,10 @@ class Client:
         view = await self.call("get_prism", name=CONTRACT["root"], revision=result["revision"])
         if result["base"] != expected_revision or view["revision"] != result["revision"]:
             raise ValueError("Receipt does not identify the accepted change")
+        for member, submitted in documents.items():
+            actual = await self.call("get_prism", name=member, revision=result["revision"])
+            if actual["document"] != submitted:
+                raise ValueError("Accepted member differs from the submitted document")
         return result
 
 
