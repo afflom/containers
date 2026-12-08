@@ -20,7 +20,9 @@ Determine whether the complete suite specification is eligible for emission from
 
 **UOR-09** The root MUST select the executable representation rendered from its Run Prism. A repository projection MUST include that representation, the executable run launcher, and the inputs required to serve the selected local revision offline.
 
-**UOR-09** The workspace MUST derive its HTTP MCP API and external client contract from the accepted root and every member Prism. Every component decision, declared public operation and normative requirement MUST be reachable through that API.
+**UOR-10** The workspace MUST derive its HTTP MCP API and external client contract from the accepted root and every member Prism. Every component decision, declared public operation and normative requirement MUST be reachable through that API.
+
+**UOR-11** Verification of a local revision MUST check the manifest identity, exact suite membership, each stored model and rendered Markdown object, and the selected executable. It MUST recompute each JSON member address and compare every recorded identity before returning a successful result.
 
 ## Object–Process Model
 
@@ -41,6 +43,7 @@ Determine whether the complete suite specification is eligible for emission from
 - Verifying uses isolated projections of the accepted revision and compares the generated contract, running operation, client pin, and change receipt.
 - Composing requires the accepted Root Prism and every member Prism and yields the Workspace API.
 - Accepting a suite revision changes the Active API. Starting determines the Startup Revision of the listening process.
+- Verifying a Local Revision uses its Manifest, Member Models, Specification Media and Selected Executable. Verifying yields the identities of the checked objects.
 
 ## Changing an accepted revision
 

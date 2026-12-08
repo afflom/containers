@@ -1,7 +1,7 @@
 {
   "root": "uor-containers",
-  "revision": "057c0152643b499c9b451c479e434d19e7d51989fda863241a295ce64502fffb",
-  "root_model": "2ec8bc912e5e7064478cb77d368678f0259c88b62077c598ec2c35d791f25c68",
+  "revision": "1528fc4f3e789e96786cc56a153b63c576657b5b73acb7770b2b51e56f18d3b9",
+  "root_model": "4f94124e9411c3379c8d227b22afad52a16e46919188b59f3da5a85d88ee5506",
   "client_model": "e249e602195a66d07fffa054b636a49ef03816ca61d56ac3cb519cfb32fc7faa",
   "operations": {
     "evaluate_access_control": {
@@ -280,7 +280,8 @@
             "pinread",
             "pinrelease",
             "prismaddress",
-            "resolveprism"
+            "resolveprism",
+            "verifyrevision"
           ]
         },
         "grant": {
@@ -592,7 +593,8 @@
         "UOR-07",
         "UOR-08",
         "UOR-09",
-        "UOR-09"
+        "UOR-10",
+        "UOR-11"
       ],
       "imports": [
         "mcp.tools",
@@ -696,7 +698,7 @@
     "distribution": "fd5311a0574c7792fcd7ad6e37970c3df86c0c1d8e7f722206766d8910e90a80",
     "guest-network-authority": "eedc7db70257fb0cdc58d775a4a6d68e2d53e3f5092c3140730938898a7e96bf",
     "object-space-resolver": "7d15f5c5c2e3d80ec869385b617a5835b61aedad3a5993b94fd24d244e86289d",
-    "run": "34fce1a54650ab08051c8fdac76c48296b2eba04540095cc2e78258b7499b742",
-    "uor-containers": "2ec8bc912e5e7064478cb77d368678f0259c88b62077c598ec2c35d791f25c68"
+    "run": "5d614dcdfb287ebca21b35de66ae77d4412e97eb2d4ea004a4195c4d6e479edd",
+    "uor-containers": "4f94124e9411c3379c8d227b22afad52a16e46919188b59f3da5a85d88ee5506"
   }
 }

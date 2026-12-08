@@ -29,7 +29,7 @@ export function suiteApi(docs){
     const argumentsByRoute={
       workspace:[],prism:['name'],change:[change.roles.base,change.roles.changes],export:[],specification:[],
       executable:[],mirror:['revision'],release:['revision','tag'],decision:[],pinrequest:['root','closure','scope','terms','intent'],
-      pinread:['intent'],pinrelease:['intent'],prismaddress:['name'],resolveprism:['address']
+      pinread:['intent'],pinrelease:['intent'],prismaddress:['name'],resolveprism:['address'],verifyrevision:[]
     };
     if(!own(argumentsByRoute,tool.route))bindingError('Unsupported workspace primitive '+tool.route);
     for(const field of argumentsByRoute[tool.route]){
@@ -54,7 +54,10 @@ export function suiteApi(docs){
     for(const declared of Object.keys(spec.http_mcp_operations??{})){
       if(!exposed.includes(declared))bindingError('Unbound component operation '+name+'.'+declared);
     }
-    features[name]={operations:exposed,requirements:(spec.clauses??[]).map(c=>c.id),imports:spec.imports,
+    const requirements=(spec.clauses??[]).map(clause=>clause.id);
+    if(requirements.some(id=>typeof id!=='string'||!id.length) || new Set(requirements).size!==requirements.length)
+      bindingError('Invalid or duplicate requirement identifier in '+name);
+    features[name]={operations:exposed,requirements,imports:spec.imports,
       definition:{operation:'get_prism',arguments:{name}},coverage:spec.sourceCoverage?.status??'pending'};
   }
   for (const name of ['get_workspace','get_prism','apply_change','get_projection','get_specification','get_executable']) {

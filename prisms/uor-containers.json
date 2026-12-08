@@ -781,7 +781,7 @@
         "statement": "The root MUST select the executable representation rendered from its Run Prism. A repository projection MUST include that representation, the executable run launcher, and the inputs required to serve the selected local revision offline."
       },
       {
-        "id": "UOR-09",
+        "id": "UOR-10",
         "model": [
           "members",
           "api",
@@ -789,6 +789,15 @@
           "mutation"
         ],
         "statement": "The workspace MUST derive its HTTP MCP API and external client contract from the accepted root and every member Prism. Every component decision, declared public operation and normative requirement MUST be reachable through that API."
+      },
+      {
+        "id": "UOR-11",
+        "model": [
+          "revisionClosure",
+          "members",
+          "executable"
+        ],
+        "statement": "Verification of a local revision MUST check the manifest identity, exact suite membership, each stored model and rendered Markdown object, and the selected executable. It MUST recompute each JSON member address and compare every recorded identity before returning a successful result."
       }
     ],
     "composition": {
@@ -1084,8 +1093,24 @@
       "Generating reads the parameter roles and types from the Apply Change model and yields the HTTP MCP schema and client contract.",
       "Verifying uses isolated projections of the accepted revision and compares the generated contract, running operation, client pin, and change receipt.",
       "Composing requires the accepted Root Prism and every member Prism and yields the Workspace API.",
-      "Accepting a suite revision changes the Active API. Starting determines the Startup Revision of the listening process."
+      "Accepting a suite revision changes the Active API. Starting determines the Startup Revision of the listening process.",
+      "Verifying a Local Revision uses its Manifest, Member Models, Specification Media and Selected Executable. Verifying yields the identities of the checked objects."
     ],
+    "revisionClosure": {
+      "externalReferences": "Imported standards are reported by declared URL and digest. Revision ancestry and remotely retained objects are outside this local snapshot.",
+      "identities": [
+        "manifest and member object identities",
+        "JSON κ for each member",
+        "SHA-256 of executable bytes"
+      ],
+      "localObjects": [
+        "member model",
+        "rendered Markdown",
+        "root-selected executable WASM"
+      ],
+      "members": "exact root membership",
+      "root": "selected revision manifest"
+    },
     "scope": "Composition and revision of the UOR Containers Prism and its member Prisms, including their shared HTTP and Access Control contracts.",
     "sourceCoverage": {
       "clauses": {
@@ -1097,7 +1122,9 @@
         "UOR-06": "composition requirement; complete clause-level import trace pending",
         "UOR-07": "composition requirement; complete clause-level import trace pending",
         "UOR-08": "composition requirement; complete clause-level import trace pending",
-        "UOR-09": "UOR composition requirement. HTTP MCP tool discovery and invocation are bound to mcp.tools and mcp.http."
+        "UOR-09": "UOR composition of the Run Prism, root executable selection and offline repository projection.",
+        "UOR-10": "UOR composition requirement. HTTP MCP tool discovery and invocation are bound to mcp.tools and mcp.http.",
+        "UOR-11": "UOR composition of local revision membership, the UOR-ADDR JSON binding, the object store integrity checks and the Run executable binding."
       },
       "open": "Bindings for whole-Prism revision, kappa identity, object storage, OPM/UML and remaining suite facets. Run now binds the executable projection to a core WASM representation. Its host ABI is draft.",
       "status": "partial"

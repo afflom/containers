@@ -32,20 +32,26 @@ export function openStore(folder){
       check(readRevision(next).base===rev,'Invalid successor');rev=next;
     }
   }
-  function part(rev,n,k){
+  function memberPart(manifest,n,k){
     check(validName(n),'Invalid Prism name');
-    const hash=readRevision(rev).members[n]?.[k];safeHash(hash);
+    const hash=manifest.members[n]?.[k];safeHash(hash);
     let v;
     if(seed.manifest.members[n]?.[k]===hash){
       v=k==='model'?readJSON(file('prisms',n+'.json')):fs.readFileSync(file('media',n+'.md'),'utf8');
     }else v=readJSON(path.join(objDir,hash));
     check(id(v)===hash,'Object integrity check failed for '+n);return v;
   }
-  function executable(rev){
-    const key=readRevision(rev).members.run?.wasm; safeHash(key);
+  function executableBytes(manifest){
+    const key=manifest.members.run?.wasm; safeHash(key);
     const f=key===seed.manifest.members.run.wasm?file('objects',key+'.wasm'):path.join(objDir,key+'.wasm');
     const b=fs.readFileSync(f);check(sha(b)===key,'WASM integrity check failed');return b;
   }
+  function snapshot(revision) {
+    const manifest = readRevision(revision);
+    return {manifest, part:(name,kind)=>memberPart(manifest,name,kind), executable:()=>executableBytes(manifest)};
+  }
+  const part = (revision,name,kind) => memberPart(readRevision(revision),name,kind);
+  const executable = revision => executableBytes(readRevision(revision));
   function spec(rev){
     const m=readRevision(rev);
     return [ROOT,...Object.keys(m.members).filter(n=>n!==ROOT).sort()].map(n=>part(rev,n,'markdown')).join('\n\n');
@@ -115,5 +121,5 @@ export function openStore(folder){
     writeOnce(file('.uor','distribution'),id(['withdraw',intent]),JSON.stringify({intent}));
     return pinRecord(intent);
   }
-  return {seed,head,readRevision,part,executable,spec,apply,requestPin,pinRecord,withdrawPin};
+  return {seed,head,readRevision,snapshot,part,executable,spec,apply,requestPin,pinRecord,withdrawPin};
 }

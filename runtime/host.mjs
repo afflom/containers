@@ -1,3 +1,4 @@
+import {verifyRevision} from './verify-revision.mjs';
 import {localResolver} from './resolver.mjs';
 import {documentsAt,evaluateModel,suiteApi} from './suite.mjs';
 import http from 'node:http';
@@ -116,6 +117,7 @@ async function handle(req,res){
         const {name,address,media_type}=await resolver.verify(revision,a.name);
         value={revision,name,address,media_type};break;
       }
+      case 'verifyrevision':value=await verifyRevision(store,revision);break;
       case 'resolveprism':value=await resolver.resolve(revision,a.address,docs['object-space-resolver'].app);break;
       case 'evaluate':value=evaluateModel(docs[suite.tools[q.params.name].owner],a);break;
       case 'recordpin':value=store.requestPin(a);break;

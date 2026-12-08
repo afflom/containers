@@ -1,0 +1,42 @@
+import {jsonAddress} from './resolver.mjs';
+import {ROOT} from './store.mjs';
+
+function requireValue(condition, message) {
+  if (!condition) throw Error(message);
+}
+
+export async function verifyRevision(store, revision) {
+  const {manifest, part, executable} = store.snapshot(revision);
+  const root = part(ROOT, 'model');
+  const spec = root.specification;
+  const names = Object.keys(manifest.members).sort();
+  const declared = [ROOT, ...spec.members].sort();
+  requireValue(names.length === declared.length && names.every((name, i) => name === declared[i]),
+    'Root and manifest membership differ');
+  const selected = spec.executable;
+  requireValue(selected?.component === 'run' && selected.mediaType === 'application/wasm',
+    'Unsupported root executable binding');
+
+  const members = Object.create(null);
+  const imports = Object.create(null);
+  for (const name of names) {
+    const entry = manifest.members[name];
+    const document = name === ROOT ? root : part(name, 'model');
+    requireValue(document.app?.name === name, 'Member identity differs for '+name);
+    requireValue(typeof part(name, 'markdown') === 'string', 'Invalid specification media for '+name);
+    const kappa = await jsonAddress(document);
+    if (Object.hasOwn(entry,'kappa'))
+      requireValue(entry.kappa === kappa, 'JSON address differs for '+name);
+    for (const key of document.specification.imports) {
+      const source = Object.hasOwn(spec.standardImports,key) && spec.standardImports[key];
+      requireValue(typeof source?.source === 'string' && /^[0-9a-f]{64}$/.test(source.sha256),
+        'Unresolved imported source for '+name+': '+key);
+      imports[key] = {source:source.source,sha256:source.sha256};
+    }
+    members[name] = {model:entry.model,markdown:entry.markdown,kappa};
+  }
+  const bytes = executable();
+  requireValue(WebAssembly.validate(bytes), 'Selected executable is invalid WebAssembly');
+  return {revision, members, executable:{component:selected.component,media_type:selected.mediaType,
+    sha256:manifest.members[selected.component].wasm,bytes:bytes.byteLength}, declared_imports:imports};
+}
