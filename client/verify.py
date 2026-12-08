@@ -73,6 +73,14 @@ async def main(tmp):
             state = await c.call('get_workspace')
             base = state['revision']
             assert seed['revision'] == base == state['running']['revision']
+            report = await c.call('verify_revision', revision=base)
+            assert set(report['members']) == set(state['members'])
+            for name, member in report['members'].items():
+                assert member['model'] == state['members'][name]['model']
+                assert member['markdown'] == state['members'][name]['markdown']
+                assert member['kappa'] == (await c.call('get_prism_address', name=name))['address']
+            assert report['executable']['sha256'] == state['running']['wasm_sha256']
+            assert report['declared_imports']['uor.addr.json']['sha256']
             root = (await c.call('get_prism', name='uor-containers', revision=base))['document']
             assert await c.call('get_projection', revision=base) == seed
             assert '## Changing an accepted revision' in (await c.call('get_specification'))['content']
@@ -116,6 +124,9 @@ async def main(tmp):
             miss = await c.call('resolve_prism', address='blake3:'+'0'*64, revision=base)
             assert miss['outcome'] == 'unavailable' and 'document' not in miss
             await expect_error(c.call('resolve_prism', address='invalid'), 'Invalid UOR-ADDR')
+            duplicate = copy.deepcopy(root)
+            duplicate['specification']['clauses'].append(duplicate['specification']['clauses'][0].copy())
+            await expect_error(c.apply_change(base, {'uor-containers':duplicate}), 'duplicate requirement identifier')
             updated = copy.deepcopy(root)
             op = updated['specification']['operationModel']['apply_change']
             scenario = op['verification']
@@ -128,6 +139,9 @@ async def main(tmp):
             nextrev = receipts[0]['revision']
             assert nextrev != base
             assert (await c.call('get_workspace'))['running'] == state['running']
+            assert await c.call('verify_revision',revision=base) == report
+            newer = await c.call('verify_revision',revision=nextrev)
+            assert newer['members']['uor-containers']['kappa'] != report['members']['uor-containers']['kappa']
             future = await c.call('get_projection', revision=nextrev)
             assert (await c.call('get_workspace'))['api']['revision'] == nextrev
             active_sdk = tmp / 'active-client'
@@ -188,6 +202,20 @@ async def main(tmp):
     # Exercise corruption only on a disposable copy, after the live contract has been loaded.
     async with serving(repo2) as url:
         async with b.connect(url, token) as c:
+            # Change only disposable snapshot media, then demand a fresh check of its contents.
+            media = repo2 / 'media' / 'distribution.md'
+            original = media.read_bytes()
+            media.unlink()
+            await expect_error(c.call('verify_revision'), 'ENOENT')
+            media.write_bytes(original + b' changed')
+            await expect_error(c.call('verify_revision'), 'integrity')
+            media.write_bytes(original)
+            verified = await c.call('verify_revision')
+            wasm = repo2 / 'objects' / (verified['executable']['sha256'] + '.wasm')
+            original = wasm.read_bytes()
+            wasm.write_bytes(original + b'x')
+            await expect_error(c.call('verify_revision'), 'WASM integrity')
+            wasm.write_bytes(original)
             member = 'object-space-resolver'
             label = (await c.call('get_prism_address', name=member))['address']
             file = repo2 / 'prisms' / (member+'.json')
@@ -196,6 +224,7 @@ async def main(tmp):
             file.write_text(json.dumps(damaged))
             answer = await c.call('resolve_prism',address=label)
             assert answer['outcome']=='refuse' and 'document' not in answer
+            await expect_error(c.call('verify_revision'), 'integrity')
     print('PASS complete member catalog, live API regeneration, pin intent persistence, mutation refusals, concurrent commit and fresh startup', base, nextrev)
 if __name__ == '__main__':
     if len(sys.argv) != 2:

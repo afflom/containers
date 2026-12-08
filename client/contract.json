@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "1528fc4f3e789e96786cc56a153b63c576657b5b73acb7770b2b51e56f18d3b9",
-  "root_model": "4f94124e9411c3379c8d227b22afad52a16e46919188b59f3da5a85d88ee5506",
-  "client_model": "e249e602195a66d07fffa054b636a49ef03816ca61d56ac3cb519cfb32fc7faa",
+  "revision": "20faac319f90f4d875ad0da961b0b734f3f0af3000a5f748acee9a9802071f00",
+  "root_model": "e8e3169be0269c3ab2a09a198f2885da26eaf5d1eb96ef1b5c7a0946e6eee4f2",
+  "client_model": "b7491b9f23d8ac8130fb8fdfca3801a7a0594f34065819704f647c3c17095dc0",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -431,6 +431,17 @@
       "properties": {},
       "required": [],
       "type": "object"
+    },
+    "verify_revision": {
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object"
     }
   },
   "features": {
@@ -581,7 +592,8 @@
         "get_prism",
         "get_projection",
         "get_specification",
-        "get_workspace"
+        "get_workspace",
+        "verify_revision"
       ],
       "requirements": [
         "UOR-01",
@@ -694,11 +706,11 @@
   "otherwise": "stop",
   "members": {
     "access-control": "7b6a89b94ed06bff5133790933ba3c41413c502644044a373458e6ea0395f214",
-    "client": "e249e602195a66d07fffa054b636a49ef03816ca61d56ac3cb519cfb32fc7faa",
+    "client": "b7491b9f23d8ac8130fb8fdfca3801a7a0594f34065819704f647c3c17095dc0",
     "distribution": "fd5311a0574c7792fcd7ad6e37970c3df86c0c1d8e7f722206766d8910e90a80",
     "guest-network-authority": "eedc7db70257fb0cdc58d775a4a6d68e2d53e3f5092c3140730938898a7e96bf",
-    "object-space-resolver": "7d15f5c5c2e3d80ec869385b617a5835b61aedad3a5993b94fd24d244e86289d",
+    "object-space-resolver": "eb9c1bac9f2904bc97ab3c13f9852d7f3a8c389b7c3c685839a6ca8f9f37834e",
     "run": "5d614dcdfb287ebca21b35de66ae77d4412e97eb2d4ea004a4195c4d6e479edd",
-    "uor-containers": "4f94124e9411c3379c8d227b22afad52a16e46919188b59f3da5a85d88ee5506"
+    "uor-containers": "e8e3169be0269c3ab2a09a198f2885da26eaf5d1eb96ef1b5c7a0946e6eee4f2"
   }
 }

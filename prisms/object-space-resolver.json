@@ -303,7 +303,7 @@
         "RES-04": "UOR-ADDR v0.4.0 JSON baseline, canonical form and default κ encoding. RFC 8785 §3.2 supplies JCS.",
         "RES-05": "UOR composition of revision membership, store integrity and UOR-ADDR verification."
       },
-      "open": "JSON member identity has a pinned realization. Identity of executable WASM, closure verification and authorized peer response handling remain open.",
+      "open": "Local suite closure is covered by UOR-11. Executable κ identity, distributed graph closure and authorized peer response handling remain open.",
       "status": "partial"
     }
   },

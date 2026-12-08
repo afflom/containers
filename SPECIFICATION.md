@@ -62,7 +62,7 @@ Determine whether the complete suite specification is eligible for emission from
 - client and API — Every member contributes its decision model, operation bindings and traceable requirements to the API. apply_change is typed by its operation model. Cross-standard conformance evidence is partial.
 - computation and platforms — Partial: Run binds core WASM. Complete host ABI and platform conformance.
 - distribution, transport and federation — Partial: bind remote response verification, retention evidence and optional peer transport.
-- identity and object storage — Partial: JSON member Prisms bind to UOR-ADDR v0.4.0. Executable WASM has byte-integrity evidence. Its κ realization, graph closure and peer verification remain open.
+- identity and object storage — Local revision closure covers exact membership, model and Markdown objects, JSON κ labels and selected WASM bytes. Executable κ, distributed closures and authenticated peer evidence remain open.
 - identity, policy and access control — Partial: select the applicable policy, enforcement and authority bindings.
 - logging and monitoring — Open: bind observable events, evidence and their imported information models.
 - orchestration and lifecycle — Open: bind orchestration and lifecycle obligations to existing standards and owning Prisms.
