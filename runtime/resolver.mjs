@@ -11,7 +11,12 @@ export function checkIdentityProfile(spec, imports) {
   const profile = spec.identity;
   if (profile?.mediaType !== 'application/json' || profile.axis !== 'blake3' ||
       profile.operation !== 'jsonAddress' || profile.realization !== 'uor.addr.json' ||
+      profile.reference?.package !== '@uor-foundation/uor-addr' ||
+      profile.reference?.version !== '0.4.0' ||
+      profile.reference?.integrity !== 'sha512-9N0WKd4JFojZfDclXEhZaz4zvgtkQzsnvZjX+WORHwJJ4sqYeunU+n5xqJcgn1S9LG5TlIIa0OufvFckP6oA5w==' ||
       profile.reference?.moduleSha256 !== moduleSha256 ||
+      !spec.imports.includes('json.jcs') ||
+      imports['json.jcs']?.sha256 !== '63d52294eb0e3f0014174288186d388b4ddbf2c67d1ce8af1d9726eb0c3ab240' ||
       !spec.imports.includes(profile.realization) ||
       imports[profile.realization]?.sha256 !== 'd093eb853e38fe53c3c8b23685068a04fe29051ddb9a258d5e260a4b0f89be8f')
     throw Error('Unsupported Prism JSON identity profile');

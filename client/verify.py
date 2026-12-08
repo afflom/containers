@@ -107,6 +107,9 @@ async def main(tmp):
             invalid_client['specification']['contract']['transport']='unbound'
             await expect_error(c.apply_change(base, {'client':invalid_client}), 'Unsupported client binding')
             resolver_doc = (await c.call('get_prism', name='object-space-resolver', revision=base))['document']
+            divergent = copy.deepcopy(resolver_doc)
+            divergent['specification']['identity']['reference']['version'] = 'unbound'
+            await expect_error(c.apply_change(base, {'object-space-resolver':divergent}), 'Unsupported Prism JSON identity profile')
             identity = await c.call('get_prism_address', name='object-space-resolver', revision=base)
             hit = await c.call('resolve_prism', address=identity['address'], revision=base)
             assert hit['document'] == resolver_doc and hit['outcome'] == 'use'
@@ -182,6 +185,17 @@ async def main(tmp):
             assert hashlib.sha256(base64.b64decode(exe['base64'])).hexdigest() == state['running']['wasm_sha256']
             assert b.CONTRACT['mutation']['base'] == alternate
             assert (await c.apply_change(nextrev, {'uor-containers': updated}))['revision'] == nextrev
+    # Exercise corruption only on a disposable copy, after the live contract has been loaded.
+    async with serving(repo2) as url:
+        async with b.connect(url, token) as c:
+            member = 'object-space-resolver'
+            label = (await c.call('get_prism_address', name=member))['address']
+            file = repo2 / 'prisms' / (member+'.json')
+            damaged = json.loads(file.read_text())
+            damaged['goal'] += ' Damaged local fixture.'
+            file.write_text(json.dumps(damaged))
+            answer = await c.call('resolve_prism',address=label)
+            assert answer['outcome']=='refuse' and 'document' not in answer
     print('PASS complete member catalog, live API regeneration, pin intent persistence, mutation refusals, concurrent commit and fresh startup', base, nextrev)
 if __name__ == '__main__':
     if len(sys.argv) != 2:
