@@ -1558,6 +1558,56 @@
                 "pattern": "^blake3:[0-9a-f]{64}$",
                 "type": "string"
               },
+              "local_advertisement": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "acknowledged": {
+                        "items": {
+                          "maxLength": 2048,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array",
+                        "uniqueItems": true
+                      },
+                      "address": {
+                        "pattern": "^blake3:[0-9a-f]{64}$",
+                        "type": "string"
+                      },
+                      "blocks": {
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "expires": {
+                        "type": "integer"
+                      },
+                      "provider": {
+                        "maxLength": 2048,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "revision": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "address",
+                      "provider",
+                      "revision",
+                      "blocks",
+                      "acknowledged",
+                      "expires"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "providers": {
                 "items": {
                   "maxLength": 2048,
@@ -1570,7 +1620,8 @@
             },
             "required": [
               "address",
-              "providers"
+              "providers",
+              "local_advertisement"
             ],
             "type": "object"
           },
@@ -1684,8 +1735,12 @@
       {
         "id": "DIST-01",
         "implementation": {
-          "detail": "The receiving workspace verifies every block under the declared revision κ before issuing retention evidence. DHT admission evidence remains open.",
+          "detail": "Pin requests identify the revision closure and retention terms. Advertisement verifies the complete local closure and records matching routing acknowledgements. Finite retention terms remain open.",
           "effects": {
+            "advertise_revision": {
+              "action": "advertise",
+              "owner": "distribution"
+            },
             "request_pin": {
               "action": "recordpin",
               "owner": "distribution"
@@ -1697,7 +1752,8 @@
           },
           "operations": [
             "request_pin",
-            "verify_revision"
+            "verify_revision",
+            "advertise_revision"
           ],
           "requirement": "85918c64af6ef9d13c981438adf09ad4857972daa87fe9cdb9b1127da6631f4d",
           "status": "partial"
@@ -1711,8 +1767,20 @@
       {
         "id": "DIST-02",
         "implementation": {
-          "detail": "Local retention operates offline. Federated retrieval checks current operation and destination policy before peer traffic. DHT publication authority remains open.",
+          "detail": "Local execution and local retention run offline. Direct retrieval and private federation publication, callback and lookup enforce the current operation and destination policy. Guest network authority remains independent.",
           "effects": {
+            "advertise_revision": {
+              "action": "advertise",
+              "owner": "distribution"
+            },
+            "dht_exchange": {
+              "action": "exchange",
+              "owner": "distribution"
+            },
+            "discover_revision": {
+              "action": "discover",
+              "owner": "distribution"
+            },
             "evaluate_distribution": {
               "action": "evaluate",
               "owner": "distribution"
@@ -1724,7 +1792,10 @@
           },
           "operations": [
             "request_pin",
-            "evaluate_distribution"
+            "evaluate_distribution",
+            "advertise_revision",
+            "discover_revision",
+            "dht_exchange"
           ],
           "requirement": "8936a50d692f290ca368468a89d495bc00e60c0a68b91a5be9e78cd591dc3c96",
           "status": "partial"
@@ -1945,24 +2016,34 @@
       {
         "id": "DIST-10",
         "implementation": {
-          "detail": "The host operator configures the peer using CONTAINERS_BLOCK_PEER and optionally CONTAINERS_BLOCK_PEER_TOKEN. The operator-only operation requests federated scope. Shared continuations use the same verified object.",
+          "detail": "A configured content peer takes precedence. Otherwise the enabled private federation supplies candidate providers over /mcp. Closure traversal verifies each received block and can reuse the verified local copy offline.",
           "effects": {
+            "discover_revision": {
+              "action": "discover",
+              "owner": "distribution"
+            },
             "execute_block_sequence": {
               "action": "executeblocks",
               "owner": "run"
+            },
+            "verify_revision": {
+              "action": "verifyrevision",
+              "owner": "uor-containers"
             }
           },
           "operations": [
-            "execute_block_sequence"
+            "execute_block_sequence",
+            "discover_revision",
+            "verify_revision"
           ],
-          "requirement": "cec65c158013a2b5b25ee61b4f96da5a879d91ea368170e480a04ee801c23962",
+          "requirement": "33a334083539bb38e095990cec680e0afd1fd15a8d513bb6ff67f038f0750128",
           "status": "bound"
         },
         "model": [
           "authorization",
           "object-space-resolver"
         ],
-        "statement": "Local traversal MUST issue no peer query. On an authorized federated miss only the configured peer MAY be queried. A response MUST verify against the requested κ before admission. Transport framing MUST preserve the canonical block bytes."
+        "statement": "Local traversal MUST issue no peer query. On a federated miss, the API MAY query the configured content peer or discover a provider within the enabled federation. The API MUST authorize the operation and destination before each outbound request and MUST verify returned bytes against the requested κ before admission. Transport framing MUST preserve the canonical block bytes."
       },
       {
         "id": "DIST-11",
@@ -2128,7 +2209,8 @@
       "Withdrawing retention ends the commitment of one intent and prevents its pending work from reactivating it.",
       "The workspace API owns its routing table and provider records. Publication verifies the local closure and sends its κ to reachable routing participants.",
       "Receiving a provider record checks the claimed provider at its authorized MCP origin. An acknowledgement binds the accepting participant, provider and revision κ.",
-      "Resolving a federated miss may discover a provider via the same HTTP MCP API. Supplied bytes must verify before use."
+      "Resolving a federated miss may discover a provider via the same HTTP MCP API. Supplied bytes must verify before use.",
+      "A pending advertisement answers the provider challenge only during publication. At least one matching acknowledgement commits the local advertisement and enables federation reads of its verified closure. Discovery returns the unexpired local receipt when present. Expired and interrupted attempts do not grant access. An unreachable routing table and an answered lookup with no providers are distinct outcomes."
     ],
     "parent": "uor-containers",
     "renewal": {
@@ -2237,6 +2319,7 @@
       "verification": "A retained observation requires successful local verification of every reachable revision block. A federated request permits the participant to retrieve missing blocks under the current peer lookup policy."
     },
     "routingProfile": {
+      "admission": "A pending advertisement answers the provider challenge only during publication. At least one matching acknowledgement commits the local advertisement and enables federation reads of its verified closure. Discovery returns the unexpired local receipt when present. Expired and interrupted attempts do not grant access. An unreachable routing table and an answered lookup with no providers are distinct outcomes.",
       "bucketSize": 20,
       "endpoint": "/mcp",
       "identity": "A private federation names a participant by its configured canonical MCP URL. Contact coordinates are SHA-256 of that URL; content routing coordinates are SHA-256 of the block multihash.",
@@ -2331,7 +2414,7 @@
         "DIST-07": "composition requirement; complete clause-level import trace pending",
         "DIST-08": "composition requirement; complete clause-level import trace pending",
         "DIST-09": "composition requirement; complete clause-level import trace pending",
-        "DIST-10": "The host operator configures the peer using CONTAINERS_BLOCK_PEER and optionally CONTAINERS_BLOCK_PEER_TOKEN. The operator-only operation requests federated scope. Shared continuations use the same verified object.",
+        "DIST-10": "MCP HTTP carries the block response. The resolver verifies the imported block identity and enforces the destination policy for the selected lookup mode.",
         "DIST-11": "Workspace API boundary and imported IPFS Kademlia provider-record semantics, profiled for MCP."
       },
       "open": "Automatic provider republication, finite retention leases and external-service evidence remain open.",

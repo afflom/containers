@@ -1,6 +1,6 @@
 # UOR Containers
 
-Draft workspace revision `dad7ced32e68780acdfa3ca52355fcdd6c7ed4d478a58e303e4fd67cb14c71b5`.
+Draft workspace revision `937420a01523a4fe468b21ff3e69ca5ee701083b1000980efb93b6e29ab5f8b2`.
 
 With Node.js 22 or newer on PATH, start the checked-in executable from this clone.
 

@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "dad7ced32e68780acdfa3ca52355fcdd6c7ed4d478a58e303e4fd67cb14c71b5",
-  "root_model": "3e585ec6246d6ad8285d7f7abd3db7be5b9b4d847a1ca2780f06cfceb4ac5f64",
-  "client_model": "1f278d1aa73a12d00f9824e87ce36a16e040f41d017df5a7683d6157c0738151",
+  "revision": "937420a01523a4fe468b21ff3e69ca5ee701083b1000980efb93b6e29ab5f8b2",
+  "root_model": "f4edcc6e39ee795e28c899efff2e277ef79514984005950b429c0f86c75cb35b",
+  "client_model": "6af20f77cad3630a11e5d1dc37df49fd3ba82363dadfdefa9c0f3b73fb15121e",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -745,7 +745,7 @@
       "implementation": {
         "DIST-01": {
           "status": "partial",
-          "detail": "The receiving workspace verifies every block under the declared revision κ before issuing retention evidence. DHT admission evidence remains open.",
+          "detail": "Pin requests identify the revision closure and retention terms. Advertisement verifies the complete local closure and records matching routing acknowledgements. Finite retention terms remain open.",
           "operations": [
             {
               "operation": "request_pin",
@@ -760,12 +760,19 @@
               "route": "verifyrevision",
               "action": "verifyrevision",
               "operator": false
+            },
+            {
+              "operation": "advertise_revision",
+              "owner": "distribution",
+              "route": "advertise",
+              "action": "advertise",
+              "operator": true
             }
           ]
         },
         "DIST-02": {
           "status": "partial",
-          "detail": "Local retention operates offline. Federated retrieval checks current operation and destination policy before peer traffic. DHT publication authority remains open.",
+          "detail": "Local execution and local retention run offline. Direct retrieval and private federation publication, callback and lookup enforce the current operation and destination policy. Guest network authority remains independent.",
           "operations": [
             {
               "operation": "request_pin",
@@ -779,6 +786,27 @@
               "owner": "distribution",
               "route": "decision",
               "action": "evaluate",
+              "operator": false
+            },
+            {
+              "operation": "advertise_revision",
+              "owner": "distribution",
+              "route": "advertise",
+              "action": "advertise",
+              "operator": true
+            },
+            {
+              "operation": "discover_revision",
+              "owner": "distribution",
+              "route": "discover",
+              "action": "discover",
+              "operator": true
+            },
+            {
+              "operation": "dht_exchange",
+              "owner": "distribution",
+              "route": "exchange",
+              "action": "exchange",
               "operator": false
             }
           ]
@@ -925,7 +953,7 @@
         },
         "DIST-10": {
           "status": "bound",
-          "detail": "The host operator configures the peer using CONTAINERS_BLOCK_PEER and optionally CONTAINERS_BLOCK_PEER_TOKEN. The operator-only operation requests federated scope. Shared continuations use the same verified object.",
+          "detail": "A configured content peer takes precedence. Otherwise the enabled private federation supplies candidate providers over /mcp. Closure traversal verifies each received block and can reuse the verified local copy offline.",
           "operations": [
             {
               "operation": "execute_block_sequence",
@@ -933,6 +961,20 @@
               "route": "executeblocks",
               "action": "executeblocks",
               "operator": true
+            },
+            {
+              "operation": "discover_revision",
+              "owner": "distribution",
+              "route": "discover",
+              "action": "discover",
+              "operator": true
+            },
+            {
+              "operation": "verify_revision",
+              "owner": "uor-containers",
+              "route": "verifyrevision",
+              "action": "verifyrevision",
+              "operator": false
             }
           ]
         },
@@ -1056,7 +1098,7 @@
         },
         "RES-03": {
           "status": "partial",
-          "detail": "The decision models peer eligibility. Federated queries and peer authorization enforcement remain open.",
+          "detail": "Host configuration and the current access policy gate direct and discovered peers. Revision verification and block execution support federated misses. Named Prism lookup remains local.",
           "operations": [
             {
               "operation": "evaluate_object_space_resolver",
@@ -1064,6 +1106,27 @@
               "route": "decision",
               "action": "evaluate",
               "operator": false
+            },
+            {
+              "operation": "discover_revision",
+              "owner": "distribution",
+              "route": "discover",
+              "action": "discover",
+              "operator": true
+            },
+            {
+              "operation": "verify_revision",
+              "owner": "uor-containers",
+              "route": "verifyrevision",
+              "action": "verifyrevision",
+              "operator": false
+            },
+            {
+              "operation": "execute_block_sequence",
+              "owner": "run",
+              "route": "executeblocks",
+              "action": "executeblocks",
+              "operator": true
             }
           ]
         },
@@ -2251,6 +2314,56 @@
           "pattern": "^blake3:[0-9a-f]{64}$",
           "type": "string"
         },
+        "local_advertisement": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "acknowledged": {
+                  "items": {
+                    "maxLength": 2048,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "type": "array",
+                  "uniqueItems": true
+                },
+                "address": {
+                  "pattern": "^blake3:[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "blocks": {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "expires": {
+                  "type": "integer"
+                },
+                "provider": {
+                  "maxLength": 2048,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "revision": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "address",
+                "provider",
+                "revision",
+                "blocks",
+                "acknowledged",
+                "expires"
+              ],
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "providers": {
           "items": {
             "maxLength": 2048,
@@ -2263,7 +2376,8 @@
       },
       "required": [
         "address",
-        "providers"
+        "providers",
+        "local_advertisement"
       ],
       "type": "object"
     },
@@ -3097,11 +3211,11 @@
   "otherwise": "stop",
   "members": {
     "access-control": "7f75cdeed7588ce70bb6aca401619dab0e98e37d6eb796aea54fc1e25dc37951",
-    "client": "1f278d1aa73a12d00f9824e87ce36a16e040f41d017df5a7683d6157c0738151",
-    "distribution": "e562abdf4681664e3f737882814f27db529a72979105007a1afcd3cb2b132a31",
+    "client": "6af20f77cad3630a11e5d1dc37df49fd3ba82363dadfdefa9c0f3b73fb15121e",
+    "distribution": "0054358d8362449cc5bea39169cddf4faf7124011c2c12a5f63b30c212a0a282",
     "guest-network-authority": "0d242bf82da6365c6bdfa3508f560fb38f4b44611c169fe94fa81d1ddb4d32b5",
-    "object-space-resolver": "61ca9f678139f4c4e5b85344f3369ee5b3ee4011b09109b9fdade9b4617b24c1",
-    "run": "4974421559602a3666c01298f4b3bc0ab2be311c0c389801d6a6f7dc58fa7fa0",
-    "uor-containers": "3e585ec6246d6ad8285d7f7abd3db7be5b9b4d847a1ca2780f06cfceb4ac5f64"
+    "object-space-resolver": "65fe4af3e3f6554ba41535abc89160bb60c3bfbd84c71f907a6c6333a07f0298",
+    "run": "e82177fffff9149347e974f9256aab6f494bebb6098fbe1b591dfb2c5bf1b193",
+    "uor-containers": "f4edcc6e39ee795e28c899efff2e277ef79514984005950b429c0f86c75cb35b"
   }
 }

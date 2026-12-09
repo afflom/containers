@@ -32,6 +32,15 @@ export function suiteApi(docs){
       !docs['object-space-resolver'].specification.imports.includes('ipld.dag-cbor')))
     bindingError('Unsupported block sequence identity profile');
   const distribution=docs.distribution.specification;
+  const routing=distribution.routingProfile;
+  const declaresRouting=distribution.clauses.some(c=>c.id==='DIST-11') ||
+    distribution.api.operations.some(op=>op.route==='exchange');
+  if(declaresRouting || routing){
+    if(!routing || routing.transport!=='mcp.http' || routing.endpoint!=='/mcp' ||
+       routing.routing!=='Kademlia XOR' || routing.bucketSize!==20 || routing.parallelism!==3 ||
+       routing.providerValidityHours!==48 || !distribution.imports.includes('dht.routing'))
+      bindingError('Unsupported distribution routing profile');
+  }
   if(distribution.retentionProfile && (
      distribution.retentionProfile.terms!=='until-release' ||
      JSON.stringify(distribution.retentionProfile.scopes)!==JSON.stringify(['local','federated']) ||

@@ -496,15 +496,30 @@
       {
         "id": "RES-03",
         "implementation": {
-          "detail": "The decision models peer eligibility. Federated queries and peer authorization enforcement remain open.",
+          "detail": "Host configuration and the current access policy gate direct and discovered peers. Revision verification and block execution support federated misses. Named Prism lookup remains local.",
           "effects": {
+            "discover_revision": {
+              "action": "discover",
+              "owner": "distribution"
+            },
             "evaluate_object_space_resolver": {
               "action": "evaluate",
               "owner": "object-space-resolver"
+            },
+            "execute_block_sequence": {
+              "action": "executeblocks",
+              "owner": "run"
+            },
+            "verify_revision": {
+              "action": "verifyrevision",
+              "owner": "uor-containers"
             }
           },
           "operations": [
-            "evaluate_object_space_resolver"
+            "evaluate_object_space_resolver",
+            "discover_revision",
+            "verify_revision",
+            "execute_block_sequence"
           ],
           "requirement": "15068ae6a3c35b85e8b76e4d0c9287a821c05d5b4b655a1ba233f2390eec1196",
           "status": "partial"

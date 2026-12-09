@@ -226,20 +226,58 @@ export function openStore(folder){
   function keepProvider(address,provider,expires){
     replaceRecord(path.join(routing,'providers',keyOf(address)),sha(provider),{address,provider,expires});
   }
-  function rememberBlocks(r){
-    if(r.expires<=Date.now())return;
-    for(const address of r.blocks)servable.set(r.provider+' '+address,r.expires);
-  }
-  function stageAdvertisement(r){
-    replaceRecord(path.join(routing,'local'),keyOf(r.address),r);rememberBlocks(r);
-  }
-  function advertisement(address){
-    try{return readJSON(path.join(routing,'local',keyOf(address)));}
+  const pending=new Map();
+  function storedRecord(kind,address){
+    try{return readJSON(path.join(routing,kind,keyOf(address)));}
     catch(error){if(error.code==='ENOENT')return null;throw error;}
   }
-  function recordAdvertisement(r){replaceRecord(path.join(routing,'confirmed'),keyOf(r.address),r);}
-  function canServe(address,provider){return (servable.get(provider+' '+address)??0)>Date.now();}
-  for(const r of records(path.join(routing,'local')))rememberBlocks(r);
+  function confirmedAdvertisement(address,provider){
+    const entry=storedRecord('confirmed',address),receipt=entry?.receipt??entry;
+    if(receipt?.address!==address || receipt.provider!==provider ||
+       !(receipt.expires>Date.now()) || !receipt.acknowledged?.length)return null;
+    return receipt;
+  }
+  function stageAdvertisement(record){
+    let attempts=pending.get(record.address);
+    if(!attempts){attempts=new Set();pending.set(record.address,attempts);}
+    attempts.add(record);
+    return ()=>{
+      attempts.delete(record);
+      if(!attempts.size)pending.delete(record.address);
+    };
+  }
+  function canConfirm(address,provider){
+    for(const record of pending.get(address)??[]){
+      if(record.provider===provider && record.expires>Date.now())return true;
+    }
+    return !!confirmedAdvertisement(address,provider);
+  }
+  function rememberBlocks(receipt,blocks){
+    if(!(receipt.expires>Date.now()))return;
+    for(const address of blocks){
+      const key=receipt.provider+' '+address;
+      servable.set(key,Math.max(servable.get(key)??0,receipt.expires));
+    }
+  }
+  function recordAdvertisement(receipt,blocks){
+    replaceRecord(path.join(routing,'confirmed'),keyOf(receipt.address),{receipt,blocks});
+    rememberBlocks(receipt,blocks);
+  }
+  function canServe(address,provider){
+    const key=provider+' '+address;
+    if((servable.get(key)??0)>Date.now())return true;
+    servable.delete(key);return false;
+  }
+  for(const entry of records(path.join(routing,'confirmed'))){
+    if(entry.receipt){
+      rememberBlocks(entry.receipt,entry.blocks);
+    }else if(entry.expires>Date.now() && entry.acknowledged?.length){
+      // Older receipts kept the verified block manifest in the local record.
+      const manifest=storedRecord('local',entry.address);
+      if(manifest?.provider===entry.provider && manifest.revision===entry.revision &&
+         manifest.blocks.length===entry.blocks)rememberBlocks(entry,manifest.blocks);
+    }
+  }
   const blocks=blockStore(folder);
-  return {blocks,seed,head,providerRecords,keepProvider,stageAdvertisement,advertisement,recordAdvertisement,canServe,currentAddress,matchesHead,readRevision,snapshot,part,executable,spec,apply,requestPin,pinRecord,withdrawPin,retentionIntents,confirmRetention,confirmedRetention};
+  return {blocks,seed,head,providerRecords,keepProvider,stageAdvertisement,confirmedAdvertisement,canConfirm,recordAdvertisement,canServe,currentAddress,matchesHead,readRevision,snapshot,part,executable,spec,apply,requestPin,pinRecord,withdrawPin,retentionIntents,confirmRetention,confirmedRetention};
 }

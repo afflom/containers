@@ -20,14 +20,14 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 
 **DIST-09** The workspace MUST durably record intent before acknowledging acceptance. Client disconnect MUST preserve the recorded intent and distribution state. The workspace MUST continue reconciling that intent subject to current authority and reachability.
 
-**DIST-10** Local traversal MUST issue no peer query. On an authorized federated miss only the configured peer MAY be queried. A response MUST verify against the requested κ before admission. Transport framing MUST preserve the canonical block bytes.
+**DIST-10** Local traversal MUST issue no peer query. On a federated miss, the API MAY query the configured content peer or discover a provider within the enabled federation. The API MUST authorize the operation and destination before each outbound request and MUST verify returned bytes against the requested κ before admission. Transport framing MUST preserve the canonical block bytes.
 
 **DIST-11** When federation is enabled, run MUST implement advertisement, provider lookup and routing exchange within the workspace API. All workspace and peer operations MUST use its single HTTP MCP interface or the browser interface to that same API. Base execution MUST require neither a network connection nor an external DHT client or daemon.
 
 ## Controller implementation
 
-- DIST-01 (partial) · `request_pin`, `verify_revision`. The receiving workspace verifies every block under the declared revision κ before issuing retention evidence. DHT admission evidence remains open.
-- DIST-02 (partial) · `request_pin`, `evaluate_distribution`. Local retention operates offline. Federated retrieval checks current operation and destination policy before peer traffic. DHT publication authority remains open.
+- DIST-01 (partial) · `request_pin`, `verify_revision`, `advertise_revision`. Pin requests identify the revision closure and retention terms. Advertisement verifies the complete local closure and records matching routing acknowledgements. Finite retention terms remain open.
+- DIST-02 (partial) · `request_pin`, `evaluate_distribution`, `advertise_revision`, `discover_revision`, `dht_exchange`. Local execution and local retention run offline. Direct retrieval and private federation publication, callback and lookup enforce the current operation and destination policy. Guest network authority remains independent.
 - DIST-03 (bound) · `advertise_revision`, `discover_revision`, `dht_exchange`. The private MCP federation publishes a verified revision and records admission only after receiving the matching acknowledgement from its routing participants.
 - DIST-04 (partial) · `request_pin`, `get_pin`. The receiving workspace confirms only after verifying the entire revision locally. Observations bind the intent, scope, terms, participant, revision and block count. External participant receipt validation remains open.
 - DIST-05 (open) · `get_pin`. Renewal and republication transitions are modeled. A scheduler with retention and discovery deadlines remains open.
@@ -35,7 +35,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - DIST-07 (partial) · `request_pin`, `get_pin`, `release_pin`. The immutable intent and withdrawal marker govern retries and restart. External provider request correlation remains open.
 - DIST-08 (partial) · `release_pin`, `get_pin`. Local participant withdrawal terminates one intent, including in-flight repair. External provider release acknowledgement remains open.
 - DIST-09 (bound) · `request_pin`, `get_pin`. A durable enrolled intent survives MCP disconnect. The participant resumes eligible reconciliation at startup and checks current authority before outbound effects.
-- DIST-10 (bound) · `execute_block_sequence`. The host operator configures the peer using CONTAINERS_BLOCK_PEER and optionally CONTAINERS_BLOCK_PEER_TOKEN. The operator-only operation requests federated scope. Shared continuations use the same verified object.
+- DIST-10 (bound) · `execute_block_sequence`, `discover_revision`, `verify_revision`. A configured content peer takes precedence. Otherwise the enabled private federation supplies candidate providers over /mcp. Closure traversal verifies each received block and can reuse the verified local copy offline.
 - DIST-11 (bound) · `advertise_revision`, `discover_revision`, `dht_exchange`. The generated controller handles all three operations in process through /mcp. Every outgoing request uses the current federation policy.
 
 ## API operations
@@ -66,6 +66,15 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - The workspace API owns its routing table and provider records. Publication verifies the local closure and sends its κ to reachable routing participants.
 - Receiving a provider record checks the claimed provider at its authorized MCP origin. An acknowledgement binds the accepting participant, provider and revision κ.
 - Resolving a federated miss may discover a provider via the same HTTP MCP API. Supplied bytes must verify before use.
+- A pending advertisement answers the provider challenge only during publication. At least one matching acknowledgement commits the local advertisement and enables federation reads of its verified closure. Discovery returns the unexpired local receipt when present. Expired and interrupted attempts do not grant access. An unreachable routing table and an answered lookup with no providers are distinct outcomes.
+
+## Routing federation
+
+HTTP MCP carries FIND_NODE, ADD_PROVIDER, GET_PROVIDERS and a self-record check. The profile uses endpoint identities inside a private federation. Public libp2p wire interoperability is outside this profile.
+
+A private federation names a participant by its configured canonical MCP URL. Contact coordinates are SHA-256 of that URL; content routing coordinates are SHA-256 of the block multihash.
+
+CONTAINERS_FEDERATION_URL enables routing in run. CONTAINERS_FEDERATION_DOMAIN authorizes HTTPS port 443 within one DNS domain, or explicit loopback HTTP for a local federation. CONTAINERS_FEDERATION_BOOTSTRAP is a JSON array of authorized MCP starting contacts. CONTAINERS_FEDERATION_TOKEN is a separate shared credential scoped to routing and reading advertised blocks.
 
 ## Revision retention
 

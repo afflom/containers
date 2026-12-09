@@ -57,9 +57,6 @@ export function createFederation(store,currentContext){
   function localProviders(address){
     return store.providerRecords(address).filter(r=>r.expires>Date.now()).map(r=>r.provider);
   }
-  function localRecord(address){
-    return store.advertisement(address);
-  }
   function exchangeReply(address,providers){
     const key=keyFor(address);
     return {address,source:self,providers,closer:table.toArray().sort((a,b)=>compare(key,a,b)).slice(0,limit).map(c=>c.endpoint)};
@@ -69,8 +66,7 @@ export function createFederation(store,currentContext){
     const {address,method,source}=request.args;
     const grant=request.authenticatedGrant;
     if(method==='SELF'){
-      const record=localRecord(address);
-      return exchangeReply(address,record?.expires>Date.now()?[self]:[]);
+      return exchangeReply(address,store.canConfirm(address,self)?[self]:[]);
     }
     if(method==='ADD_PROVIDER'){
       if(!source || source===self)throw Error('Invalid provider submission');
@@ -89,7 +85,8 @@ export function createFederation(store,currentContext){
     ready();
     const key=keyFor(address), candidates=new Map(table.toArray().map(c=>[c.endpoint,c]));
     const seen=new Set(), responsive=[], providers=new Set(localProviders(address));
-    if(localRecord(address)?.expires>Date.now())providers.add(self);
+    if(store.confirmedAdvertisement(address,self))providers.add(self);
+    const attemptedNetwork=candidates.size>0;
     // Only successful respondents are eligible publication targets. Failed contacts do not occupy the frontier.
     while(seen.size<128){
       const next=[...candidates.values()].sort((a,b)=>compare(key,a,b)).slice(0,limit)
@@ -107,6 +104,7 @@ export function createFederation(store,currentContext){
         for(const p of reply.closer){allowedEndpoint(p);if(!seen.has(p)&&p!==self)candidates.set(p,contact(p));}
       }));
     }
+    if(attemptedNetwork && !responsive.length && !providers.size)throw Error('No routing participant responded');
     return {providers:[...providers].sort(),closest:responsive.sort((a,b)=>compare(key,a,b)).slice(0,limit)};
   }
   async function publish(request){
@@ -117,23 +115,28 @@ export function createFederation(store,currentContext){
     if(!closest.length)throw Error('No authorized routing participant acknowledged the lookup');
     permit('routing.publish',grant,self);
     const record={address,revision:report.revision,provider:self,blocks:[...blocks],expires:Date.now()+2*day};
-    store.stageAdvertisement(record);
-    const confirmed=[];
-    for(const {endpoint} of closest){
-      const reply=await rpc(endpoint,'dht_exchange',{method:'ADD_PROVIDER',address,source:self},grant,'routing.publish');
-      if(reply.source!==endpoint || reply.address!==address || !reply.providers?.includes(self))
-        throw Error('Mismatched provider acknowledgement');
-      confirmed.push(endpoint);
-    }
-    permit('routing.publish',grant,self);
-    const receipt={address,provider:self,revision:report.revision,blocks:blocks.size,acknowledged:confirmed,expires:record.expires};
-    store.recordAdvertisement(receipt);
-    return receipt;
+    const finish=store.stageAdvertisement(record);
+    try{
+      const acknowledged=[];
+      for(const {endpoint} of closest){
+        try{
+          const reply=await rpc(endpoint,'dht_exchange',{method:'ADD_PROVIDER',address,source:self},grant,'routing.publish');
+          if(reply.source===endpoint && reply.address===address && reply.providers?.includes(self))acknowledged.push(endpoint);
+        }catch(error){
+          if(error.constructor.name==='AccessRefused')throw error;
+        }
+      }
+      if(!acknowledged.length)throw Error('No matching provider acknowledgement');
+      permit('routing.publish',grant,self);
+      const receipt={address,provider:self,revision:report.revision,blocks:blocks.size,acknowledged,expires:record.expires};
+      store.recordAdvertisement(receipt,record.blocks);
+      return receipt;
+    }finally{finish();}
   }
   async function discover(request){
     const address=request.args.address;
     const result=await walk(address,'GET_PROVIDERS',request.authenticatedGrant,'routing.lookup');
-    return {address,providers:result.providers};
+    return {address,providers:result.providers,local_advertisement:store.confirmedAdvertisement(address,self)};
   }
   async function read(address,request){
     ready();

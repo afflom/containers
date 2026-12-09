@@ -26,7 +26,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 ## API operations
 
 - `get_executable` · Resolve the rendered Run WASM at a revision.
-- `execute_block_sequence` · Evaluate the selected revision’s Run dispatch over verified executable blocks. An operator may enable lookup at the host-configured peer.
+- `execute_block_sequence` · Evaluate Run dispatch over verified executable blocks. An operator may request federated lookup using the configured content peer or the enabled private federation.
 
 ## Object–Process Model
 

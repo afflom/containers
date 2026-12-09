@@ -18,7 +18,7 @@ Determine the next resolution action for an addressed representation under the h
 
 - RES-01 (bound) · `resolve_prism`. Local lookup is scoped to a revision and uses only the local store.
 - RES-02 (bound) · `resolve_prism`. Stored-object integrity and recomputation of the JSON label precede disclosure.
-- RES-03 (partial) · `evaluate_object_space_resolver`. The decision models peer eligibility. Federated queries and peer authorization enforcement remain open.
+- RES-03 (partial) · `evaluate_object_space_resolver`, `discover_revision`, `verify_revision`, `execute_block_sequence`. Host configuration and the current access policy gate direct and discovered peers. Revision verification and block execution support federated misses. Named Prism lookup remains local.
 - RES-04 (bound) · `get_prism_address`. The resolver uses the pinned UOR-ADDR implementation and checks its module identity.
 - RES-05 (bound) · `resolve_prism`. Resolution checks the selected manifest and member identity and leaves the workspace unchanged.
 - RES-06 (bound) · `put_block`, `read_block`. DAG-CBOR canonical encoding and links. Immutable insertion and verified lookup bind the complete block to κ.
