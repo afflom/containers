@@ -3,7 +3,7 @@ import asyncio, base64, json, os, socket, subprocess, sys, tempfile
 from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
 import httpx
-from verify import fixture_clock, connect, expect_error, materialize, sdk
+from verify import wait_serving, fixture_clock, connect, expect_error, materialize, sdk
 from urllib.parse import urlsplit
 
 @asynccontextmanager
@@ -19,14 +19,9 @@ async def participant(repo,seeds,port=None,connector=connect,clock_ms=0):
     if clock_ms:
         # Advance only this disposable participant's clock while using its saved records.
         env.update(fixture_clock(repo.parent,clock_ms))
-    p=subprocess.Popen([repo/'run','--port',str(port)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
+    p=subprocess.Popen([repo/'run','--port',str(port)],env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
     try:
-        async with httpx.AsyncClient(trust_env=False) as h:
-            for _ in range(150):
-                if p.poll() is not None:raise RuntimeError(p.stderr.read().decode())
-                try:
-                    (await h.get(url.removesuffix('/mcp')+'/')).raise_for_status();break
-                except httpx.ConnectError:await asyncio.sleep(.05)
+        await wait_serving(p)
         async with connector(url,'test-operator') as client:yield url,client
     finally:
         p.terminate();p.wait(10)

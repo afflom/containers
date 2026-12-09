@@ -1,7 +1,7 @@
 {
-  "revision": "665d81bee10a20e0293ba04002139cf8a76b687247567dcc0d91f3535452bc10",
+  "revision": "18a32595c13e4365ab5dc6f5ee6ef74ed6ef900914e4e960d102d3d836535fc7",
   "manifest": {
-    "base": "40ae519f0103d73871bf3f50a719e130101e4f6bc3c9719b914aa2253bb4f501",
+    "base": "665d81bee10a20e0293ba04002139cf8a76b687247567dcc0d91f3535452bc10",
     "members": {
       "access-control": {
         "inputs": "ce70c31f4ab8c62f15f30123f25a0271b8f76481a15c29e4ff3e82e7dfc79aca",
@@ -10,10 +10,10 @@
         "model": "17ac19935c60da4b9fb88177400786a4f7f924580f85da873486e14c80689a16"
       },
       "client": {
-        "inputs": "25e9dd1f5d3614536756ec0a2b639a24510cb5119b77bac532f72c1df38c9f1f",
-        "kappa": "blake3:4b61c867afa5ee19f3535cc531fde1f2ba5f47592bcb0cab7384fd6937d0f85e",
+        "inputs": "0bd8e0d46045dde02f43450b77f22050fba632624351102db1701a5ff5884913",
+        "kappa": "blake3:e3c96f9d9386966d3793061e67c387b1de66b6d502af482ecdb5b820cb2a5361",
         "markdown": "0719e13ea81f715aec34f114af3f955735b454e933e0864c9e8ae1d35877a01d",
-        "model": "a127de81c01e7ca2e0cbd48358ee2c15922617de49a29672d30cab0aa71c791e"
+        "model": "89cca676aa399a0f866feb9b7144eee0cfd7dc5ccbed583c51b8ee5ec91f8213"
       },
       "distribution": {
         "inputs": "047d97f695761efddca663ec1f3f177567570df36fdcfe0195d7f4c873fa79e0",
@@ -47,14 +47,14 @@
         "wasm": "5b37fb82ac99e9403faa21274b5fd2320a8f3351272b4e477f37843bad41c49d"
       },
       "uor-containers": {
-        "inputs": "01438f2ef31cccddc657532b018d830e3a1a296d50590c8fa74feed359e568a5",
+        "inputs": "df1e19fca35e5df221929635ea3abf522f219c8f06186de26891a58c640b944a",
         "kappa": "blake3:d6d42e7aa3c9332f35d6c973a621c783631bd62c01ca6585006481c71375b4ce",
         "markdown": "e5f80097d9995c303d9eebf5dd41470eb4b7b05444cae2a0795fdc5a8080c12f",
         "model": "0f74c0b1635e157341ca2fa42cf654cf381be84ec2d19f5c8efebc4a41ef060c"
       }
     }
   },
-  "revision_block": "blake3:159c63c1b084a2343d9cac84060a6a4ff943a883a9eab3194fe4b7af71ec3a18",
+  "revision_block": "blake3:6130a9dfbc925ec817c69a6eed1ff02e0f85efdd65d7781302ba64a9ec0aef5a",
   "executable_block": "blake3:101ad0f0338ca91b358287a8828019d7e084177332eca70f9f4a17a76606cfa8",
   "renderer": "bd955e4352eb3d2b3aed2bd009a8a1872eaa9ecff1c0a43ef88964dcb3e57ee4"
 }

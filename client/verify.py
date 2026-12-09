@@ -33,9 +33,7 @@ async def serving(repo):
     p = subprocess.Popen([str(repo / 'run'), '--port', str(port)], cwd='/', env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     url = f'http://127.0.0.1:{port}'
     try:
-        ready=await asyncio.wait_for(asyncio.to_thread(p.stdout.readline),60)
-        if not ready.startswith(b'Serving '):
-            raise RuntimeError(p.stderr.read().decode() or 'Run exited before serving')
+        await wait_serving(p)
         yield (url + '/mcp')
     finally:
         p.terminate()
@@ -353,3 +351,8 @@ def fixture_clock(directory, offset_ms):
     path=Path(directory).resolve()/('clock-'+str(int(offset_ms))+'.mjs')
     path.write_text('const now=Date.now.bind(Date);Date.now=()=>now()+'+str(int(offset_ms))+';')
     return {'BUN_OPTIONS':'--preload '+path.as_uri()}
+
+async def wait_serving(p):
+    ready=await asyncio.wait_for(asyncio.to_thread(p.stdout.readline),60)
+    if not ready.startswith(b'Serving '):
+        raise RuntimeError(p.stderr.read().decode() or 'Run exited before serving')

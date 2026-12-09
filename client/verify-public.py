@@ -14,7 +14,7 @@ import httpx
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from client import Client, connect
-from verify import fixture_clock, expect_error, materialize
+from verify import wait_serving, fixture_clock, expect_error, materialize
 
 
 def free_port():
@@ -28,16 +28,9 @@ async def serving(folder, port, settings):
     env = {k: v for k, v in os.environ.items() if not k.startswith('CONTAINERS_')
            and k not in ('GITHUB_TOKEN', 'NODE_OPTIONS')}
     process = subprocess.Popen([folder / 'run', '--port', str(port)], env={**env, **settings},
-                               stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     try:
-        for _ in range(150):
-            if process.poll() is not None:
-                raise RuntimeError(process.stderr.read().decode())
-            try:
-                with socket.create_connection(('127.0.0.1', port), timeout=0.1):
-                    break
-            except OSError:
-                await asyncio.sleep(0.05)
+        await wait_serving(process)
         yield
     finally:
         process.terminate()
@@ -121,7 +114,7 @@ async def main():
         key, cert = tmp/'key', tmp/'cert'
         subprocess.run(['openssl','req','-x509','-newkey','rsa:2048','-nodes','-days','1',
                         '-keyout',key,'-out',cert,'-subj','/CN=localhost',
-                        '-addext','subjectAltName=IP:127.0.0.1'],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+                        '-addext','subjectAltName=IP:127.0.0.1'],check=True,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
         sp, cp = free_port(), free_port()
         while cp==sp:
             cp=free_port()
