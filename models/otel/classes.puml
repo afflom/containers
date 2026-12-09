@@ -1,0 +1,5 @@
+@startuml
+RootPrism --> OpenTelemetry : contains
+Trace --> Span : contains
+TraceReceipt --> TraceBlock : identifies
+@enduml

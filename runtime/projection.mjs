@@ -38,6 +38,12 @@ export function projection(store,revision){
   add('client/contract.json',pretty(contract));
   add('client/client.py',client.specification.adapter);
   add('client/verify.py',client.specification.verificationAdapter);
+  const otel=manifest.members.otel && store.part(revision,'otel','model').specification;
+  if(otel){
+    for(const [name,source] of Object.entries(umlFiles(otel.uml)))add('models/otel/'+name,source);
+    add('client/verify-otel.py',client.specification.telemetryVerification);
+    add('client/requirements-otel.txt','-r requirements.txt\nopentelemetry-proto>=1,<2\n');
+  }
   const disclosure=store.part(revision,'distribution','model').specification.publicDisclosure;
   if(disclosure){
     add('client/verify-public.py',client.specification.publicVerification);
@@ -74,6 +80,10 @@ export function projection(store,revision){
   files['README.md'].content += '\nWith the workspace running locally, use `python client/verify.py http://127.0.0.1:8765/mcp` to reproduce the API migration check. This reads the live projection and applies its test changes only to disposable local copies.\n';
   if(profile) files['README.md'].content+='\nThe object-space resolver defines κ-addressed block sequences. Use put_block and read_block through MCP. execute_block_sequence evaluates the selected Run decision. The host may grant a peer by setting CONTAINERS_BLOCK_PEER to its MCP endpoint and CONTAINERS_BLOCK_PEER_TOKEN to its independent credential. Run python client/verify-blocks.py against the MCP URL to exercise offline and federated traversal.\n';
   if(disclosure)files['README.md'].content+='\n## Public distribution\n\n'+disclosure.binding+'\n\n'+disclosure.terms+'\n';
+  if(otel){
+    files['client/requirements.txt'].content=files['client/requirements.txt'].content.replace('mcp>=1.12','mcp>=1.29')+'blake3>=1,<2\ncbor2>=5,<7\n';
+    files['README.md'].content+='\n## OpenTelemetry\n\n'+otel.scope+' Use the generated client’s verify_with_trace and read_trace methods to retrieve the verified OTLP/JSON document.\n';
+  }
   add('.gitignore','.uor/\n');
   return {revision,files};
 }

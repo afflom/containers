@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "e93f42cdf8931fdef0ec8aa781f7470fdaf1ad4b55130ec533bda6b11695072f",
-  "root_model": "15d98832354bc4154eced4ce8bfed80abf139314c32481c17626fef617b1de60",
-  "client_model": "c48d8004c3fec679d5faba624d9f5193344566e2918c71f3688d0fb27601bfc5",
+  "revision": "1b52b9c45ca978225f8683a686b473e3d625e410acefe48393c1bb1045735bf9",
+  "root_model": "5bd2fd72d86097cc8859d59bf3032a2e536ba698b27290d1d142ec4007b82432",
+  "client_model": "8383028131f5c4e201f89e0b3d1bdfa13125e0b69a45fff296b315618381f127",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -435,6 +435,22 @@
         "address"
       ],
       "type": "object"
+    },
+    "evaluate_otel": {
+      "type": "object",
+      "properties": {
+        "sampling": {
+          "type": "string",
+          "enum": [
+            "sampled",
+            "unsampled"
+          ]
+        }
+      },
+      "required": [
+        "sampling"
+      ],
+      "additionalProperties": false
     },
     "evaluate_run": {
       "type": "object",
@@ -1374,6 +1390,91 @@
         }
       }
     },
+    "otel": {
+      "operations": [
+        "evaluate_otel"
+      ],
+      "requirements": [
+        "OTEL-01",
+        "OTEL-02",
+        "OTEL-03"
+      ],
+      "imports": [
+        "otel.trace",
+        "otel.otlp",
+        "w3c.trace-context",
+        "mcp.trace-context"
+      ],
+      "definition": {
+        "operation": "get_prism",
+        "arguments": {
+          "name": "otel"
+        }
+      },
+      "coverage": "partial",
+      "implementation": {
+        "OTEL-01": {
+          "status": "bound",
+          "detail": "The official trace SDK records only the stages executed. Parent sampling and the component decision govern recording.",
+          "operations": [
+            {
+              "operation": "verify_revision",
+              "owner": "uor-containers",
+              "route": "verifyrevision",
+              "action": "verifyrevision",
+              "operator": false
+            },
+            {
+              "operation": "evaluate_otel",
+              "owner": "otel",
+              "route": "decision",
+              "action": "evaluate",
+              "operator": false
+            }
+          ]
+        },
+        "OTEL-02": {
+          "status": "bound",
+          "detail": "The official OTLP serializer writes an immutable block. A generated client checks the block digest and the trace and server-span identities.",
+          "operations": [
+            {
+              "operation": "verify_revision",
+              "owner": "uor-containers",
+              "route": "verifyrevision",
+              "action": "verifyrevision",
+              "operator": false
+            },
+            {
+              "operation": "read_block",
+              "owner": "object-space-resolver",
+              "route": "readblock",
+              "action": "readblock",
+              "operator": false
+            }
+          ]
+        },
+        "OTEL-03": {
+          "status": "bound",
+          "detail": "The W3C propagator extracts traceparent, the local policy controls recording, and a fixed set of attributes identifies the active workspace and verified revision.",
+          "operations": [
+            {
+              "operation": "verify_revision",
+              "owner": "uor-containers",
+              "route": "verifyrevision",
+              "action": "verifyrevision",
+              "operator": false
+            },
+            {
+              "operation": "evaluate_otel",
+              "owner": "otel",
+              "route": "decision",
+              "action": "evaluate",
+              "operator": false
+            }
+          ]
+        }
+      }
+    },
     "run": {
       "operations": [
         "evaluate_run",
@@ -1533,7 +1634,8 @@
         "UOR-10",
         "UOR-11",
         "UOR-12",
-        "UOR-13"
+        "UOR-13",
+        "UOR-14"
       ],
       "imports": [
         "mcp.tools",
@@ -1792,6 +1894,26 @@
               "owner": "uor-containers",
               "route": "verifyrevision",
               "action": "verifyrevision",
+              "operator": false
+            }
+          ]
+        },
+        "UOR-14": {
+          "status": "bound",
+          "detail": "The generated suite checks the tracing profile, and the server span records the active revision, dispatch executable κ and successfully verified revision κ.",
+          "operations": [
+            {
+              "operation": "verify_revision",
+              "owner": "uor-containers",
+              "route": "verifyrevision",
+              "action": "verifyrevision",
+              "operator": false
+            },
+            {
+              "operation": "evaluate_otel",
+              "owner": "otel",
+              "route": "decision",
+              "action": "evaluate",
               "operator": false
             }
           ]
@@ -3042,6 +3164,29 @@
       ],
       "type": "object"
     },
+    "evaluate_otel": {
+      "type": "object",
+      "required": [
+        "component",
+        "outcome"
+      ],
+      "properties": {
+        "component": {
+          "type": "string",
+          "const": "otel"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "record",
+            "drop"
+          ]
+        },
+        "rule": {
+          "type": "string"
+        }
+      }
+    },
     "evaluate_run": {
       "type": "object",
       "required": [
@@ -3633,12 +3778,13 @@
   },
   "otherwise": "stop",
   "members": {
-    "access-control": "13fd4f5bb2ffc6404d5356e13de24a225f47ca1415eb291c67657ddf5515ca62",
-    "client": "c48d8004c3fec679d5faba624d9f5193344566e2918c71f3688d0fb27601bfc5",
+    "access-control": "17ac19935c60da4b9fb88177400786a4f7f924580f85da873486e14c80689a16",
+    "client": "8383028131f5c4e201f89e0b3d1bdfa13125e0b69a45fff296b315618381f127",
     "distribution": "22bafa0bcb2be9fef204f51d05e4345437311bce9700f89028bb756782492562",
     "guest-network-authority": "0d242bf82da6365c6bdfa3508f560fb38f4b44611c169fe94fa81d1ddb4d32b5",
     "object-space-resolver": "04ae90e287ce22e7d84e6efaa7c53fa6d17642089d4af88a650589eb98fd0044",
-    "run": "49afce5a9a52e1a1f2eebbd16c829c64bd84b9d2396ad28fa646755012047174",
-    "uor-containers": "15d98832354bc4154eced4ce8bfed80abf139314c32481c17626fef617b1de60"
+    "otel": "2161542fa499d95f6ab5d475ed10a3e29fca0031abbc383ac07a7e0015b74175",
+    "run": "74e83b5ab44e7949bfeeb3a9c58aa0f90e9df24b60c904cc44e15a64ee6f14ba",
+    "uor-containers": "5bd2fd72d86097cc8859d59bf3032a2e536ba698b27290d1d142ec4007b82432"
   }
 }

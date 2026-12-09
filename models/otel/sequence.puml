@@ -1,0 +1,9 @@
+@startuml
+Client -> WorkspaceAPI : verify revision with optional traceparent
+WorkspaceAPI -> AccessControl : authorize recording
+WorkspaceAPI -> Run : dispatch operation
+WorkspaceAPI -> AccessControl : authorize verification
+WorkspaceAPI -> Resolver : verify revision
+OpenTelemetry -> ObjectStore : store completed OTLP trace
+WorkspaceAPI -> Client : return verification and trace receipt
+@enduml

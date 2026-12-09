@@ -1,0 +1,335 @@
+{
+  "app": {
+    "examples": [
+      {
+        "request": "sampled",
+        "response": "record"
+      },
+      {
+        "request": "unsampled",
+        "response": "drop"
+      }
+    ],
+    "fields": [
+      {
+        "kind": "choice",
+        "name": "sampling",
+        "values": [
+          "sampled",
+          "unsampled"
+        ]
+      }
+    ],
+    "limits": [
+      "The access-control decision precedes recording. The current signal binding covers verification traces."
+    ],
+    "name": "otel",
+    "otherwise": "drop",
+    "outcomes": [
+      "record",
+      "drop"
+    ],
+    "properties": [
+      {
+        "kind": "always",
+        "then": "drop",
+        "when": [
+          {
+            "field": "sampling",
+            "op": "is",
+            "value": "unsampled"
+          }
+        ]
+      }
+    ],
+    "purpose": "Record an authorized sampled verification as a local OpenTelemetry trace.",
+    "rules": [
+      {
+        "then": "record",
+        "when": [
+          {
+            "field": "sampling",
+            "op": "is",
+            "value": "sampled"
+          }
+        ],
+        "why": "The parent permits recording or this request starts a new trace."
+      }
+    ],
+    "title": "OpenTelemetry"
+  },
+  "concerns": [
+    {
+      "model": "component",
+      "name": "Trace correlation",
+      "text": "Which operation and executable produced this verification trace?"
+    }
+  ],
+  "goal": "Correlate a verified operation with its execution evidence.",
+  "pattern": "decisionTable",
+  "repository": "afflom/containers",
+  "schema": "prism/prompt/1",
+  "specification": {
+    "api": {
+      "operations": []
+    },
+    "authorization": {
+      "binding": "policyReference",
+      "consumingSites": [
+        "otel/record",
+        "otel/decision"
+      ],
+      "owner": "access-control"
+    },
+    "clauses": [
+      {
+        "id": "OTEL-01",
+        "implementation": {
+          "detail": "The official trace SDK records only the stages executed. Parent sampling and the component decision govern recording.",
+          "effects": {
+            "evaluate_otel": {
+              "action": "evaluate",
+              "owner": "otel"
+            },
+            "verify_revision": {
+              "action": "verifyrevision",
+              "owner": "uor-containers"
+            }
+          },
+          "operations": [
+            "verify_revision",
+            "evaluate_otel"
+          ],
+          "requirement": "50cee93a28efe252138a720969833d7a9b99928bd9de506e1ac0be73c9f1f54c",
+          "status": "bound"
+        },
+        "model": [
+          "otel.trace",
+          "access-control",
+          "run"
+        ],
+        "statement": "The workspace MUST apply the selected access decision before recording a verification trace. A sampled authorized verification MUST correlate the actual Run dispatch, access check and verification spans under its server span. A failing effect MUST close its span with error status."
+      },
+      {
+        "id": "OTEL-02",
+        "implementation": {
+          "detail": "The official OTLP serializer writes an immutable block. A generated client checks the block digest and the trace and server-span identities.",
+          "effects": {
+            "read_block": {
+              "action": "readblock",
+              "owner": "object-space-resolver"
+            },
+            "verify_revision": {
+              "action": "verifyrevision",
+              "owner": "uor-containers"
+            }
+          },
+          "operations": [
+            "verify_revision",
+            "read_block"
+          ],
+          "requirement": "2281ca4f8e0ef03ad574db04e5dbb0cc5d218e8dd01e8e7e80211edd56c3f308",
+          "status": "bound"
+        },
+        "model": [
+          "otel.otlp",
+          "object-space-resolver"
+        ],
+        "statement": "The workspace MUST store completed traces as OTLP JSON in the local κ-addressed object store. The trace receipt MUST identify both the server span and its trace block. Recording MUST preserve the workspace head and require no network connection."
+      },
+      {
+        "id": "OTEL-03",
+        "implementation": {
+          "detail": "The W3C propagator extracts traceparent, the local policy controls recording, and a fixed set of attributes identifies the active workspace and verified revision.",
+          "effects": {
+            "evaluate_otel": {
+              "action": "evaluate",
+              "owner": "otel"
+            },
+            "verify_revision": {
+              "action": "verifyrevision",
+              "owner": "uor-containers"
+            }
+          },
+          "operations": [
+            "verify_revision",
+            "evaluate_otel"
+          ],
+          "requirement": "f077010b5f0d0f80532cfc940b55ee9d306b189825378cbda34660dc5ab381da",
+          "status": "bound"
+        },
+        "model": [
+          "w3c.trace-context",
+          "mcp.trace-context",
+          "access-control"
+        ],
+        "statement": "The workspace MUST accept valid W3C traceparent in MCP request metadata. Trace context MUST NOT grant authority. Request arguments, credentials, baggage, raw errors and response payloads MUST be excluded from recorded attributes."
+      }
+    ],
+    "imports": [
+      "otel.trace",
+      "otel.otlp",
+      "w3c.trace-context",
+      "mcp.trace-context"
+    ],
+    "opl": [
+      "Verifying uses the selected Workspace Revision and Run Executable. Observing uses the permitted sampling decision.",
+      "Observing records dispatch, authorization and verification as child spans when each occurs. Encoding produces a trace block. The receipt identifies its trace ID, server span ID and block κ.",
+      "A trace records an observation. The result and the workspace revision remain independent of telemetry availability."
+    ],
+    "parent": "uor-containers",
+    "scope": "The OpenTelemetry Prism records authorized verify_revision traces locally and returns the trace ID, server span ID and block κ through HTTP MCP.",
+    "sourceCoverage": {
+      "clauses": {
+        "OTEL-01": "OpenTelemetry Tracing API, span creation, parentage and status.",
+        "OTEL-02": "OTLP JSON Protobuf encoding and local block identity.",
+        "OTEL-03": "W3C Trace Context Level 1 and MCP SEP-414."
+      },
+      "open": "Metrics, logs, collector export and cross-peer outgoing context propagation.",
+      "status": "partial"
+    },
+    "tracing": {
+      "attributes": [
+        "containers.workspace.revision",
+        "containers.dispatch.executable.kappa",
+        "containers.verified.kappa"
+      ],
+      "binding": "An authorized verify_revision request returns its usual result. A recorded request also returns trace_id, span_id and address in result._meta[\"afflom.github.io/otel\"]. The generated client exposes verify_with_trace() and read_trace(receipt). The address identifies a local block containing an OTLP/JSON ExportTraceServiceRequest. Reading that block uses the existing read_block policy. Evidence belongs to the observing workspace and survives restart.",
+      "encoding": "OTLP/HTTP JSON",
+      "operations": [
+        "verify_revision"
+      ],
+      "propagation": "MCP _meta.traceparent takes precedence over the HTTP traceparent header. An invalid parent starts a new trace. An unsampled parent suppresses recording.",
+      "receipt": "afflom.github.io/otel",
+      "resource": "afflom/containers",
+      "sdk": {
+        "@opentelemetry/api": "1.10.0",
+        "@opentelemetry/core": "3.1.2",
+        "@opentelemetry/otlp-transformer": "0.302.0",
+        "@opentelemetry/resources": "3.1.2",
+        "@opentelemetry/sdk-trace": "3.1.2"
+      },
+      "spans": [
+        "verify_revision",
+        "run.dispatch",
+        "access-control.enforce",
+        "revision.verify"
+      ],
+      "storage": "block"
+    },
+    "uml": {
+      "associations": [
+        [
+          "RootPrism",
+          "contains",
+          "OpenTelemetry"
+        ],
+        [
+          "Trace",
+          "contains",
+          "Span"
+        ],
+        [
+          "TraceReceipt",
+          "identifies",
+          "TraceBlock"
+        ]
+      ],
+      "initial": "Requested",
+      "sequence": [
+        [
+          "Client",
+          "WorkspaceAPI",
+          "verify revision with optional traceparent"
+        ],
+        [
+          "WorkspaceAPI",
+          "AccessControl",
+          "authorize recording"
+        ],
+        [
+          "WorkspaceAPI",
+          "Run",
+          "dispatch operation"
+        ],
+        [
+          "WorkspaceAPI",
+          "AccessControl",
+          "authorize verification"
+        ],
+        [
+          "WorkspaceAPI",
+          "Resolver",
+          "verify revision"
+        ],
+        [
+          "OpenTelemetry",
+          "ObjectStore",
+          "store completed OTLP trace"
+        ],
+        [
+          "WorkspaceAPI",
+          "Client",
+          "return verification and trace receipt"
+        ]
+      ],
+      "terminal": [
+        "Recorded",
+        "Skipped"
+      ],
+      "transitions": [
+        {
+          "effect": "start server span",
+          "event": "permitted and sampled",
+          "from": "Requested",
+          "to": "Recording"
+        },
+        {
+          "effect": "continue operation",
+          "event": "denied or unsampled",
+          "from": "Requested",
+          "to": "Skipped"
+        },
+        {
+          "effect": "store ended spans",
+          "event": "complete or fail",
+          "from": "Recording",
+          "to": "Recorded"
+        },
+        {
+          "effect": "preserve operation result",
+          "event": "recording unavailable",
+          "from": "Recording",
+          "to": "Skipped"
+        }
+      ]
+    }
+  },
+  "stakeholders": [
+    {
+      "concerns": [
+        "Trace correlation"
+      ],
+      "name": "Workspace operator",
+      "text": "Verifies a revision and inspects its trace."
+    }
+  ],
+  "threats": [
+    {
+      "asset": "answer",
+      "control": {
+        "evidence": [
+          {
+            "kind": "gate",
+            "reference": "OTEL-03"
+          }
+        ],
+        "name": "Restrict recording and attributes",
+        "text": "Authorize the recording operation and record only modeled attributes."
+      },
+      "name": "Trace data disclosure",
+      "stride": "informationDisclosure",
+      "text": "Caller-supplied metadata or credentials could enter telemetry."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+@startuml
+[*] --> Requested
+Requested --> Recording : permitted and sampled / start server span
+Requested --> Skipped : denied or unsampled / continue operation
+Recording --> Recorded : complete or fail / store ended spans
+Recording --> Skipped : recording unavailable / preserve operation result
+Recorded --> [*]
+Skipped --> [*]
+@enduml

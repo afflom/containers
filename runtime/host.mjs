@@ -1,3 +1,4 @@
+import {beginTrace,observedSync} from './otel.mjs';
 import {createPublisher} from './ipni.mjs';
 import https from 'node:https';
 import {readFileSync} from 'node:fs';
@@ -70,7 +71,7 @@ function contractAt(revision){
   const docs=documentsAt(store,revision), suite=suiteApi(docs);
   const bytes=store.executable(revision);
   const dispatch=revision===boot?instance:new WebAssembly.Instance(new WebAssembly.Module(bytes),{http:{listen(){}}});
-  active={revision,docs,suite,dispatch,publisher,federation,wasm_sha256:sha(bytes)};
+  active={revision,docs,suite,dispatch,publisher,federation,executableAddress:executableRoot(bytes),wasm_sha256:sha(bytes)};
   return active;
 }
 async function handle(req,res){
@@ -115,11 +116,13 @@ async function handle(req,res){
   if(q?.jsonrpc!=='2.0'||typeof q.method!=='string'){json(res,400,{jsonrpc:'2.0',id:null,error:{code:-32600,message:'Invalid request'}});return;}
   if(!Object.hasOwn(q,'id')){res.writeHead(202);res.end();return;}
   const send=result=>json(res,200,{jsonrpc:'2.0',id:q.id,result});
-  const err=(code,message)=>json(res,200,{jsonrpc:'2.0',id:q.id,error:{code,message}});
+  const err=(code,message,data)=>json(res,200,{jsonrpc:'2.0',id:q.id,error:{code,message,...(data?{data}:{})}});
   let route=({'initialize':'initialize','ping':'ping','tools/list':'list'})[q.method]??(q.method==='tools/call'?suite.tools[q.params?.name]?.route:undefined);
   if(route==='workspace' && current!==boot)route='advanced';
-  const act=decide(route??'unknown',grant,run,dispatch);
-  if(act==='refuse'){err(route?-32003:-32601,route?'Operation refused':'Unknown method or tool');return;}
+  const observation=q.method==='tools/call'?beginTrace(request,q.params?.name,grant,
+    q.params?._meta?.traceparent??req.headers.traceparent):undefined;
+  const act=observedSync(observation,'run.dispatch',()=>decide(route??'unknown',grant,run,dispatch));
+  if(act==='refuse'){err(route?-32003:-32601,route?'Operation refused':'Unknown method or tool',observation?.finish(false));return;}
   if(['hello','pong','catalog'].includes(act)){
     try{enforce(suite.policy,q.method,grant);}catch(e){if(!(e instanceof AccessRefused))throw e;err(-32003,e.message);return;}
   }
@@ -133,13 +136,13 @@ async function handle(req,res){
   }
   const tool=suite.tools[q.params.name];
   const a=Object.hasOwn(q.params,'arguments')?q.params.arguments:{};
-  try{requireValid(tool.checkInput,a);}catch(e){err(-32602,e.message);return;}
+  try{requireValid(tool.checkInput,a);}catch(e){err(-32602,e.message,observation?.finish(false));return;}
   try{
     const revision=a.revision??current;
-    const value=await invoke(route,act,grant,{...request,revision,args:a,owner:tool.owner});
+    const value=await invoke(route,act,grant,{...request,observation,revision,args:a,owner:tool.owner});
     if(tool.checkOutput) requireValid(tool.checkOutput,value);
-    send({structuredContent:value,content:[{type:'text',text:JSON.stringify(value)}]});
-  }catch(e){send({isError:true,content:[{type:'text',text:e.message}]});}
+    send({...observation?.finish(true,value),structuredContent:value,content:[{type:'text',text:JSON.stringify(value)}]});
+  }catch(e){send({...observation?.finish(false),isError:true,content:[{type:'text',text:e.message}]});}
 }
 const bootRoot=store.currentAddress(boot);
 if(boot===store.seed.revision && store.seed.revision_block && bootRoot!==store.seed.revision_block)

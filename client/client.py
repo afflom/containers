@@ -32,6 +32,42 @@ class Client:
             validate(result.structuredContent, CONTRACT["results"][operation])
         return result.structuredContent
 
+    async def verify_with_trace(self, *, traceparent=None, **arguments):
+        """Return the verification result and its optional OpenTelemetry receipt."""
+        validate(arguments, CONTRACT["operations"]["verify_revision"])
+        meta = {"traceparent": traceparent} if traceparent is not None else None
+        response = await self.session.call_tool("verify_revision", arguments, meta=meta)
+        receipt = (response.meta or {}).get("afflom.github.io/otel")
+        if response.isError:
+            error = ValueError(response.content[0].text)
+            error.trace_receipt = receipt
+            raise error
+        validate(response.structuredContent, CONTRACT["results"]["verify_revision"])
+        return response.structuredContent, receipt
+
+    async def read_trace(self, receipt):
+        """Verify the trace block by κ and decode its OTLP/JSON payload."""
+        import base64
+        import cbor2
+        from blake3 import blake3
+        address = receipt["address"]
+        result = await self.call("read_block", address=address)
+        if result["address"] != address or result["outcome"] != "use":
+            raise ValueError("Trace block unavailable")
+        wire = base64.b64decode(result["bytes"], validate=True)
+        if "blake3:" + blake3(wire).hexdigest() != address:
+            raise ValueError("Trace block identity differs")
+        record = cbor2.loads(wire)
+        if set(record) != {"data"} or not isinstance(record["data"], bytes) or cbor2.dumps(record, canonical=True) != wire:
+            raise ValueError("Invalid trace block")
+        payload = json.loads(record["data"])
+        spans = [s for r in payload["resourceSpans"] for group in r["scopeSpans"] for s in group["spans"]]
+        if not spans or any(s["traceId"] != receipt["trace_id"] for s in spans) or not any(
+            s["spanId"] == receipt["span_id"] for s in spans
+        ):
+            raise ValueError("Trace receipt differs from recorded spans")
+        return payload
+
     async def apply_change(self, expected_revision, documents):
         if decision("request") != "write":
             raise ValueError("Client Prism refused change submission")

@@ -28,6 +28,8 @@ Determine whether the complete suite specification is eligible for emission from
 
 **UOR-13** A workspace MUST derive the revision κ from the canonical descriptor of the accepted snapshot. Given that κ it MUST verify the declared manifest, exact member set, all model and rendered objects, and the selected executable before reporting success. A verifier MUST preserve its accepted head and MUST apply the current peer policy to every remote lookup.
 
+**UOR-14** The root MUST include the OpenTelemetry component. For a recorded verification, the controller MUST distinguish the executing workspace revision and dispatch executable from the revision it verified. A trace or parent supplied by a caller MUST NOT grant authority.
+
 ## Controller implementation
 
 - UOR-01 (bound) · `evaluate_guest_network_authority`, `evaluate_object_space_resolver`. Guest and resolver decisions consume independent model inputs.
@@ -43,6 +45,7 @@ Determine whether the complete suite specification is eligible for emission from
 - UOR-11 (bound) · `verify_revision`. The local verification operation checks exact membership and each declared stored representation.
 - UOR-12 (bound) · `put_block`, `read_block`, `execute_block_sequence`. The resolver and Run bindings share one immutable block store and one block decoder.
 - UOR-13 (bound) · `verify_revision`. Local and peer verification compare all snapshot objects against the same manifest and resolve each sequence by κ.
+- UOR-14 (bound) · `verify_revision`, `evaluate_otel`. The generated suite checks the tracing profile, and the server span records the active revision, dispatch executable κ and successfully verified revision κ.
 
 ## API operations
 
@@ -75,6 +78,7 @@ Determine whether the complete suite specification is eligible for emission from
 - Verifying a Local Revision uses its Manifest, Member Models, Specification Media and Selected Executable. Verifying yields the identities of the checked objects.
 - Revision verification starts at the revision κ and consumes the manifest, each declared model and rendering, and the selected executable. Verification leaves the accepted revision unchanged.
 - Mutation compares the expected base with the current accepted revision. A change derives the next revision κ while retaining the κ links of unchanged member representations.
+- The root contains the OpenTelemetry Prism. Recording observes an operation under its applicable access decision and yields a trace block without advancing the root revision.
 
 ## Changing an accepted revision
 
@@ -111,7 +115,7 @@ The manifest records provenance. Ancestry, standards documents, DHT discovery an
 - distribution, transport and federation — The API owns a private Kademlia provider-record federation over HTTP MCP. Local operation remains offline. Until-release retention, authorized peer repair, advertisement and lookup are implemented. Private routing renewal and finite leases remain open. The public HTTPS MCP binding serves explicitly disclosed closures without shared credentials. Public provider lookup implements IPFS Delegated Routing V1 over HTTPS. Public IPNI advertisement and raw HTTPS retrieval bind disclosed closures. Native Amino routing and independent retention evidence remain open.
 - identity and object storage — Revision and executable identities are κ roots. The API verifies the snapshot closure and records provider acknowledgements in its private federation. Ancestry closure and independently verifiable third-party retention evidence remain open.
 - identity, policy and access control — The selected local XACML policy governs modeled host operations. The enforcement point checks the authenticated grant, applicable decision and mandatory obligations before the effect. General XACML engine conformance is outside the implemented profile.
-- logging and monitoring — Open: bind observable events, evidence and their imported information models.
+- logging and monitoring — OpenTelemetry is a member Prism. Operator verification traces bind Run dispatch, access decisions and verified revision identity to a κ-addressed OTLP/JSON document. Metrics, logs and network export remain open.
 - orchestration and lifecycle — Open: bind orchestration and lifecycle obligations to existing standards and owning Prisms.
 - security and threats — Partial: reconcile component threat models across the suite and bind mitigations to requirements.
 
@@ -129,8 +133,12 @@ The manifest records provenance. Ancestry, standards documents, DHT discovery an
 - [json.schema](https://unpkg.com/ajv@8.17.1/dist/refs/json-schema-2020-12/schema.json) · Draft 2020-12
 - [mcp.http](https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/2025-11-25/docs/specification/2025-11-25/basic/transports.mdx) · 2025-11-25
 - [mcp.tools](https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/2025-11-25/schema/2025-11-25/schema.json) · 2025-11-25
+- [mcp.trace-context](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/414-request-meta.md) · MCP SEP-414, final
+- [otel.otlp](https://opentelemetry.io/docs/specs/otlp/) · OpenTelemetry Protocol 1.12.0
+- [otel.trace](https://opentelemetry.io/docs/specs/otel/trace/api/) · OpenTelemetry Tracing API
 - [pinning](https://raw.githubusercontent.com/ipfs/pinning-services-api-spec/v1.0.0/ipfs-pinning-service.yaml) · 1.0.0
 - [uor.addr.json](https://raw.githubusercontent.com/UOR-Foundation/uor-addr/v0.4.0/CONFORMANCE.md) · UOR-ADDR v0.4.0
+- [w3c.trace-context](https://www.w3.org/TR/trace-context/) · W3C Trace Context Level 1, 2021-11-23
 - [wasm.core](https://www.w3.org/TR/2019/REC-wasm-core-1-20191205/) · W3C Recommendation, 2019-12-05, baseline host-import constructs
 - [xacml.core](https://docs.oasis-open.org/xacml/3.0/xacml-3.0-core-spec-os-en.html) · OASIS Standard, 2013-01-22
 - [xacml.schema](https://docs.oasis-open.org/xacml/3.0/xacml-core-v3-schema-wd-17.xsd) · OASIS XACML 3.0 Core, normative schema
@@ -375,6 +383,7 @@ The accepted revision selects [https://github.com/afflom/containers#workspace-ac
 - The enforcement point evaluates the current policy using the component action and the authenticated grant. A Permit releases the effect only after all its obligations succeed.
 - A distinct federation credential permits the routing exchange and reading published blocks. Each outbound call enforces the current destination policy.
 - A public caller has a distinct grant. The grant permits protocol initialization, ping, discovery of public tools, and reading a block covered by an active public disclosure. Other operations require their existing grants.
+- Recording a trace requires the operator grant and the current otel/record decision. Receiving a traceparent leaves all grants unchanged.
 
 # access-control Specification
 
@@ -1769,6 +1778,116 @@ Nothing here says the rules are the right rules. That is the part only you can j
 
 - `prism/spec.json` is this spec as data.
 - `src/ObjectSpaceResolver.lex.tex` is the LexLean model generated from it. It is the single source of the app.
+
+
+# OpenTelemetry
+
+Record an authorized sampled verification as a local OpenTelemetry trace.
+
+**OTEL-01** The workspace MUST apply the selected access decision before recording a verification trace. A sampled authorized verification MUST correlate the actual Run dispatch, access check and verification spans under its server span. A failing effect MUST close its span with error status.
+
+**OTEL-02** The workspace MUST store completed traces as OTLP JSON in the local κ-addressed object store. The trace receipt MUST identify both the server span and its trace block. Recording MUST preserve the workspace head and require no network connection.
+
+**OTEL-03** The workspace MUST accept valid W3C traceparent in MCP request metadata. Trace context MUST NOT grant authority. Request arguments, credentials, baggage, raw errors and response payloads MUST be excluded from recorded attributes.
+
+## Controller implementation
+
+- OTEL-01 (bound) · `verify_revision`, `evaluate_otel`. The official trace SDK records only the stages executed. Parent sampling and the component decision govern recording.
+- OTEL-02 (bound) · `verify_revision`, `read_block`. The official OTLP serializer writes an immutable block. A generated client checks the block digest and the trace and server-span identities.
+- OTEL-03 (bound) · `verify_revision`, `evaluate_otel`. The W3C propagator extracts traceparent, the local policy controls recording, and a fixed set of attributes identifies the active workspace and verified revision.
+
+## Object–Process Model
+
+- Verifying uses the selected Workspace Revision and Run Executable. Observing uses the permitted sampling decision.
+- Observing records dispatch, authorization and verification as child spans when each occurs. Encoding produces a trace block. The receipt identifies its trace ID, server span ID and block κ.
+- A trace records an observation. The result and the workspace revision remain independent of telemetry availability.
+
+# otel Specification
+
+<!-- Generated by Prism from prism/spec.json. Change the app through your agent with /prism, not by editing this file. -->
+
+## Purpose
+
+OpenTelemetry: Record an authorized sampled verification as a local OpenTelemetry trace.
+
+## Requirements
+
+### Requirement: Always drop when sampling is unsampled
+
+The app SHALL answer `drop` when sampling is unsampled.
+
+Verified: to be proved by Lean for every request (INV-001, theorem `inv001Holds`).
+
+#### Scenario: INV-001 holds
+
+- **WHEN** the request is `unsampled` (an acceptance example)
+- **THEN** the answer SHALL be `drop`
+- **AND** the app answers `drop`, decided by the fallback
+
+### Requirement: REQ-001 record when sampling is sampled
+
+The app SHALL answer `record` when sampling is sampled, because The parent permits recording or this request starts a new trace.
+
+Verified: tested by the acceptance vectors (`rule1`).
+
+#### Scenario: REQ-001 decides
+
+- **WHEN** the request is `sampled` (an acceptance example)
+- **THEN** the answer SHALL be `record`, decided by REQ-001
+
+### Requirement: Otherwise drop
+
+The app SHALL answer `drop` when no rule matches.
+
+Verified: tested by the acceptance vectors.
+
+#### Scenario: No rule matches
+
+- **WHEN** the request is `unsampled` (an acceptance example)
+- **THEN** the answer SHALL be `drop`
+
+### Requirement: Request and answers
+
+The app SHALL read one request as one line of 1 field separated by single spaces, in this order, and SHALL answer exactly one of `record`, `drop`, or `invalid` for anything else.
+
+| Field | Accepts | Means |
+| --- | --- | --- |
+| `sampling` | `sampled`, `unsampled` |  |
+
+| Answer | Means |
+| --- | --- |
+| `record` |  |
+| `drop` |  |
+| `invalid` | the request is malformed |
+
+Verified: reading a request is tested, not proved.
+
+#### Scenario: A malformed request is invalid
+
+- **WHEN** the request is not 1 field in this order
+- **THEN** the answer SHALL be `invalid`
+
+## Out of scope
+
+- The access-control decision precedes recording. The current signal binding covers verification traces.
+
+## Examples
+
+- `sampled` gives `record`
+- `unsampled` gives `drop`
+
+## What is proved and what is tested
+
+Lean proves each property marked proved above, for every request that decodes, with no exceptions and no sampling. The proof is about `judge`, the function the WebAssembly guest runs, because both come from the same model.
+
+The parsing of requests is tested, not proved: the acceptance vectors in the app replay through the built guest, including malformed and oversized requests.
+
+Nothing here says the rules are the right rules. That is the part only you can judge.
+
+## Files
+
+- `prism/spec.json` is this spec as data.
+- `src/Otel.lex.tex` is the LexLean model generated from it. It is the single source of the app.
 
 
 # Run

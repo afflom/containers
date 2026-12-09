@@ -1508,6 +1508,35 @@
           "UOR-12"
         ],
         "statement": "A workspace MUST derive the revision κ from the canonical descriptor of the accepted snapshot. Given that κ it MUST verify the declared manifest, exact member set, all model and rendered objects, and the selected executable before reporting success. A verifier MUST preserve its accepted head and MUST apply the current peer policy to every remote lookup."
+      },
+      {
+        "id": "UOR-14",
+        "implementation": {
+          "detail": "The generated suite checks the tracing profile, and the server span records the active revision, dispatch executable κ and successfully verified revision κ.",
+          "effects": {
+            "evaluate_otel": {
+              "action": "evaluate",
+              "owner": "otel"
+            },
+            "verify_revision": {
+              "action": "verifyrevision",
+              "owner": "uor-containers"
+            }
+          },
+          "operations": [
+            "verify_revision",
+            "evaluate_otel"
+          ],
+          "requirement": "0c6ccb2f14cd2cb86f7efbdabf38e9acbc985f1058780c316365c2547a1355da",
+          "status": "bound"
+        },
+        "model": [
+          "otel",
+          "run",
+          "access-control",
+          "object-space-resolver"
+        ],
+        "statement": "The root MUST include the OpenTelemetry component. For a recorded verification, the controller MUST distinguish the executing workspace revision and dispatch executable from the revision it verified. A trace or parent supplied by a caller MUST NOT grant authority."
       }
     ],
     "composition": {
@@ -1517,7 +1546,8 @@
       "guest": "guest-network-authority",
       "invariant": "Changing resolver scope alone preserves the guest decision; changing the guest grant alone preserves the resolver decision.",
       "resolver": "object-space-resolver",
-      "shared_inputs": []
+      "shared_inputs": [],
+      "telemetry": "otel"
     },
     "coverage": {
       "client and API": "Every member contributes its decision model, operation bindings and traceable requirements to the API. apply_change is typed by its operation model. Cross-standard conformance evidence is partial.",
@@ -1525,7 +1555,7 @@
       "distribution, transport and federation": "The API owns a private Kademlia provider-record federation over HTTP MCP. Local operation remains offline. Until-release retention, authorized peer repair, advertisement and lookup are implemented. Private routing renewal and finite leases remain open. The public HTTPS MCP binding serves explicitly disclosed closures without shared credentials. Public provider lookup implements IPFS Delegated Routing V1 over HTTPS. Public IPNI advertisement and raw HTTPS retrieval bind disclosed closures. Native Amino routing and independent retention evidence remain open.",
       "identity and object storage": "Revision and executable identities are κ roots. The API verifies the snapshot closure and records provider acknowledgements in its private federation. Ancestry closure and independently verifiable third-party retention evidence remain open.",
       "identity, policy and access control": "The selected local XACML policy governs modeled host operations. The enforcement point checks the authenticated grant, applicable decision and mandatory obligations before the effect. General XACML engine conformance is outside the implemented profile.",
-      "logging and monitoring": "Open: bind observable events, evidence and their imported information models.",
+      "logging and monitoring": "OpenTelemetry is a member Prism. Operator verification traces bind Run dispatch, access decisions and verified revision identity to a κ-addressed OTLP/JSON document. Metrics, logs and network export remain open.",
       "orchestration and lifecycle": "Open: bind orchestration and lifecycle obligations to existing standards and owning Prisms.",
       "security and threats": "Partial: reconcile component threat models across the suite and bind mitigations to requirements."
     },
@@ -1560,7 +1590,8 @@
       "distribution",
       "access-control",
       "run",
-      "client"
+      "client",
+      "otel"
     ],
     "mutation": {
       "authority": "workspace API",
@@ -1818,7 +1849,8 @@
       "Accepting a suite revision changes the Active API. Starting determines the Startup Revision of the listening process.",
       "Verifying a Local Revision uses its Manifest, Member Models, Specification Media and Selected Executable. Verifying yields the identities of the checked objects.",
       "Revision verification starts at the revision κ and consumes the manifest, each declared model and rendering, and the selected executable. Verification leaves the accepted revision unchanged.",
-      "Mutation compares the expected base with the current accepted revision. A change derives the next revision κ while retaining the κ links of unchanged member representations."
+      "Mutation compares the expected base with the current accepted revision. A change derives the next revision κ while retaining the κ links of unchanged member representations.",
+      "The root contains the OpenTelemetry Prism. Recording observes an operation under its applicable access decision and yields a trace block without advancing the root revision."
     ],
     "revisionClosure": {
       "externalReferences": "The manifest records provenance. Ancestry, standards documents, DHT discovery and retention evidence are outside the verified revision snapshot.",
@@ -1938,7 +1970,8 @@
         "UOR-10": "UOR composition requirement. HTTP MCP tool discovery and invocation are bound to mcp.tools and mcp.http.",
         "UOR-11": "UOR composition of local revision membership, the UOR-ADDR JSON binding, the object store integrity checks and the Run executable binding.",
         "UOR-12": "The resolver and Run bindings share one immutable block store and one block decoder.",
-        "UOR-13": "DAG-CBOR canonical encoding and CID links, composed with the RES-06 sequence and UOR-11 snapshot."
+        "UOR-13": "DAG-CBOR canonical encoding and CID links, composed with the RES-06 sequence and UOR-11 snapshot.",
+        "UOR-14": "Composition of the OpenTelemetry Tracing API, the modeled Run executable and XACML access decisions."
       },
       "open": "The API verifies the revision snapshot by κ and records authenticated private-federation acknowledgements. Ancestry closure, independently verifiable third-party evidence, and remaining platform and lifecycle facets are open.",
       "status": "partial"
@@ -2051,6 +2084,31 @@
         "sha256": "1ffe4c5577974012f5fa02af14ea88df4b7146679df1abaaad497c8d9230ca8a",
         "source": "https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/2025-11-25/schema/2025-11-25/schema.json"
       },
+      "mcp.trace-context": {
+        "edition": "MCP SEP-414, final",
+        "parts": [
+          "#specification"
+        ],
+        "sha256": "32d1b8c9c89327df513b9e79d3f5db62b4679532ee9bc24069063b01f0f7b529",
+        "source": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/414-request-meta.md"
+      },
+      "otel.otlp": {
+        "edition": "OpenTelemetry Protocol 1.12.0",
+        "parts": [
+          "#json-protobuf-encoding"
+        ],
+        "sha256": "8122807bd638cde6a1ea7509284b0c79c88c991fdcbc1099c19294990506a86e",
+        "source": "https://opentelemetry.io/docs/specs/otlp/"
+      },
+      "otel.trace": {
+        "edition": "OpenTelemetry Tracing API",
+        "parts": [
+          "#span",
+          "#spancontext"
+        ],
+        "sha256": "c17a5ed6ff1eab65ac84e61c9bb77fcd0c93c9b5e5df199b7ae2c67af6078d05",
+        "source": "https://opentelemetry.io/docs/specs/otel/trace/api/"
+      },
       "pinning": {
         "edition": "1.0.0",
         "parts": [
@@ -2069,6 +2127,14 @@
         ],
         "sha256": "d093eb853e38fe53c3c8b23685068a04fe29051ddb9a258d5e260a4b0f89be8f",
         "source": "https://raw.githubusercontent.com/UOR-Foundation/uor-addr/v0.4.0/CONFORMANCE.md"
+      },
+      "w3c.trace-context": {
+        "edition": "W3C Trace Context Level 1, 2021-11-23",
+        "parts": [
+          "#traceparent-header"
+        ],
+        "sha256": "9e7228d2a91c5aa4bef6e7f610366a2000274ee51699053e10c8ac3f0b8965be",
+        "source": "https://www.w3.org/TR/trace-context/"
       },
       "wasm.core": {
         "edition": "W3C Recommendation, 2019-12-05, baseline host-import constructs",

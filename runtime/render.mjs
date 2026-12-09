@@ -61,6 +61,10 @@ export async function markdown(doc){
   if(s.publicDisclosure){
     text+='## Public distribution\n\n'+s.publicDisclosure.binding+'\n\n'+s.publicDisclosure.terms+'\n\n';
   }
+  if(s.tracing){
+    text+='## Verification traces\n\n'+s.tracing.binding+'\n\n'+s.tracing.propagation+'\n\n';
+    text+='[Class model](../models/otel/classes.puml) · [State model](../models/otel/states.puml) · [Sequence model](../models/otel/sequence.puml)\n\n';
+  }
   if(s.routingProfile){
     const p=s.routingProfile;
     text+='## Routing federation\n\n'+p.protocol+'\n\n'+p.identity+'\n\n'+p.scope+'\n\n';

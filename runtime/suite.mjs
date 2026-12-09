@@ -57,6 +57,17 @@ export function suiteApi(docs){
        !['ipni.advertisement','ipni.http-provider','ipfs.gateway.raw'].every(x=>distribution.imports.includes(x)))
       bindingError('Unsupported IPNI publisher profile');
   }
+  if(docs.otel || root.specification.composition.telemetry){
+    const signal=docs.otel?.specification, profile=signal?.tracing;
+    if(root.specification.composition.telemetry!=='otel' ||
+       !['otel.trace','otel.otlp','w3c.trace-context','mcp.trace-context'].every(key=>signal?.imports.includes(key)) ||
+       profile?.encoding!=='OTLP/HTTP JSON' || JSON.stringify(profile.operations)!=='["verify_revision"]' ||
+       profile.receipt!=='afflom.github.io/otel' || profile.storage!=='block' ||
+       id(profile.attributes)!==id(['containers.workspace.revision','containers.dispatch.executable.kappa','containers.verified.kappa']) ||
+       id(profile.spans)!==id(['verify_revision','run.dispatch','access-control.enforce','revision.verify']) ||
+       !['sampled','unsampled'].every(s=>judge(docs.otel.app,{sampling:s}).outcome===(s==='sampled'?'record':'drop')))
+      bindingError('Unsupported OpenTelemetry tracing profile');
+  }
   const routing=distribution.routingProfile;
   const declaresRouting=distribution.clauses.some(c=>c.id==='DIST-11') ||
     distribution.api.operations.some(op=>op.route==='exchange');

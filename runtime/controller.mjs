@@ -1,3 +1,4 @@
+import {observedSync,observedAsync} from './otel.mjs';
 import {discoverPublic} from './public-routing.mjs';
 import {verifyClosure} from './revision-closure.mjs';
 import {enforce} from './policy.mjs';
@@ -104,6 +105,7 @@ export function invoke(route, action, grant, request) {
   if(!handler || action!==handler.action || grant==='none' || (handler.operator && grant!=='operator'))
     throw Error('Run refused controller binding for '+route);
   const operation=request.owner+'/'+(route==='advanced'?'workspace':route);
-  enforce(request.context.suite.policy,operation,grant,request);
-  return handler.execute({...request,authenticatedGrant:grant});
+  observedSync(request.observation,'access-control.enforce',()=>enforce(request.context.suite.policy,operation,grant,request));
+  const execute=()=>handler.execute({...request,authenticatedGrant:grant});
+  return request.observation?observedAsync(request.observation,'revision.verify',execute):execute();
 }

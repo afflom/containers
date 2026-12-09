@@ -23,6 +23,7 @@ The accepted revision selects [https://github.com/afflom/containers#workspace-ac
 - The enforcement point evaluates the current policy using the component action and the authenticated grant. A Permit releases the effect only after all its obligations succeed.
 - A distinct federation credential permits the routing exchange and reading published blocks. Each outbound call enforces the current destination policy.
 - A public caller has a distinct grant. The grant permits protocol initialization, ping, discovery of public tools, and reading a block covered by an active public disclosure. Other operations require their existing grants.
+- Recording a trace requires the operator grant and the current otel/record decision. Receiving a traceparent leaves all grants unchanged.
 
 # access-control Specification
 
