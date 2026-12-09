@@ -83,6 +83,30 @@ export function openStore(folder){
     if(Object.keys(before.members).length===Object.keys(docs).length &&
        Object.entries(ids).every(([name,identity])=>before.members[name]?.model===identity))
       return {revision:base,base,built:[],members:before.members,release:'pending'};
+    // Containment points from the root to its members. Authorization consumes the
+    // referenced policy model and its own imports. Parent names identify scope.
+    const dependencies=new Map();
+    function inputsFor(name,visiting=new Set()){
+      if(dependencies.has(name))return dependencies.get(name);
+      if(visiting.has(name))throw Error('Cyclic render dependency at '+name);
+      visiting.add(name);
+      const spec=docs[name].specification;
+      const imports=Object.fromEntries(spec.imports.map(key=>{
+        if(!Object.hasOwn(root.standardImports,key))throw Error('Unknown imported source '+key);
+        return [key,id(root.standardImports[key])];
+      }));
+      const references=new Set(name===ROOT ? root.members : []);
+      if(spec.authorization)references.add(spec.authorization.owner);
+      const bound=Object.create(null);
+      for(const dependency of references){
+        if(!Object.hasOwn(docs,dependency))throw Error('Unresolved component dependency '+dependency);
+        bound[dependency]=inputsFor(dependency,visiting);
+      }
+      visiting.delete(name);
+      const inputs=id([ids[name],imports,bound,renderer]);
+      dependencies.set(name,inputs);
+      return inputs;
+    }
     const entries={},built=[];
     for(const [n,d] of Object.entries(docs)){
       const s=d.specification;
@@ -90,8 +114,7 @@ export function openStore(folder){
       if(n!=='access-control')check(s.authorization?.owner==='access-control'&&s.authorization.binding==='policyReference'&&Object.hasOwn(docs['access-control'].specification,'policyReference'),'Unresolved authorization');
       if(s.renewal)check(s.renewal.permission==='access-control.policyReference'&&id(s.renewal.effects.republished)===id(['discovery'])&&['routingSource','pinningSource'].every(k=>s.imports.includes(s.renewal[k].import)),'Invalid renewal binding');
       const prev=before.members[n];
-      const inputs=id([ids[n],s.imports.map(key=>id(root.standardImports[key])),
-        s.authorization?ids['access-control']:null,n===ROOT?ids:null,renderer]);
+      const inputs=inputsFor(n);
       if(prev?.inputs===inputs){entries[n]=prev;continue;}
       const md=await markdown(d);
       entries[n]={model:ids[n],markdown:id(md),inputs};

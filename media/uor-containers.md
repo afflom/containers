@@ -32,7 +32,7 @@ Determine whether the complete suite specification is eligible for emission from
 - UOR-04 (bound) · `apply_change`. The external client submits changes through HTTP MCP. The workspace store commits the accepted revision.
 - UOR-05 (bound) · `request_pin`, `get_pin`. The workspace owns accepted intent independently of the client session.
 - UOR-06 (bound) · `apply_change`, `get_projection`, `verify_revision`. A candidate includes every member at one revision with checked import references and generated representations.
-- UOR-07 (partial) · `apply_change`. The store checks base revision, bindings and model invariants. Transitive renderer and verifier identity coverage for evidence reuse remains incomplete.
+- UOR-07 (bound) · `apply_change`. Commit checks the base revision, bindings and component invariants. Cached renders bind the model, its imported sources, declared component dependencies and the running renderer and builder.
 - UOR-08 (partial) · `apply_change`, `publish_release`, `evaluate_access_control`. Controller dispatch enforces host grants. The imported policy selection and obligation enforcement remain unresolved.
 - UOR-09 (bound) · `get_projection`, `get_executable`. Offline startup uses the launcher, host inputs and exact executable in the repository projection.
 - UOR-10 (bound) · `get_workspace`, `get_prism`. The controller composes the tool catalog and per-requirement bindings from the complete suite.

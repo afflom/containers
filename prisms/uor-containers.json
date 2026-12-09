@@ -1291,7 +1291,7 @@
       {
         "id": "UOR-07",
         "implementation": {
-          "detail": "The store checks base revision, bindings and model invariants. Transitive renderer and verifier identity coverage for evidence reuse remains incomplete.",
+          "detail": "Commit checks the base revision, bindings and component invariants. Cached renders bind the model, its imported sources, declared component dependencies and the running renderer and builder.",
           "effects": {
             "apply_change": {
               "action": "mutate",
@@ -1302,7 +1302,7 @@
             "apply_change"
           ],
           "requirement": "0dca66bf9aca6b1461bf614722d053645a29cbad71b59d58400b5a7c9ee3cf1e",
-          "status": "partial"
+          "status": "bound"
         },
         "model": [
           "mutation"

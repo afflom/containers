@@ -239,6 +239,29 @@ async def main(tmp):
             assert hashlib.sha256(base64.b64decode(exe['base64'])).hexdigest() == state['running']['wasm_sha256']
             assert b.CONTRACT['mutation']['base'] == alternate
             assert (await c.apply_change(nextrev, {'uor-containers': updated}))['revision'] == nextrev
+    # Change only the pin metadata for the policy source on a disposable branch.
+    # The policy model and all transitive consumers must get fresh evidence.
+    dependent = tmp / 'dependent'
+    materialize(seed, dependent)
+    async with serving(dependent) as url:
+        async with a.connect(url, token) as cli:
+            before=await cli.call('get_workspace')
+            root_doc=(await cli.call('get_prism',name='uor-containers'))['document']
+            root_doc['specification']['standardImports']['xacml.core']['edition'] += ' verification fixture'
+            result=await cli.apply_change(before['revision'],{'uor-containers':root_doc})
+            for name in before['members']:
+                if name!='uor-containers':
+                    assert before['members'][name]['model']==result['members'][name]['model']
+                assert before['members'][name]['inputs']!=result['members'][name]['inputs']
+            assert set(result['built'])==set(before['members'])
+            dist=(await cli.call('get_prism',name='distribution'))['document']
+            dist['specification']['scope']+=' Local verification fixture.'
+            local=await cli.apply_change(result['revision'],{'distribution':dist})
+            assert set(local['built'])=={'distribution','uor-containers'}
+            root_doc['specification']['standardImports']['xacml.core']['edition'] += ' second change'
+            affected=await cli.apply_change(local['revision'],{'uor-containers':root_doc})
+            assert set(affected['built'])==set(before['members'])
+
     # Exercise corruption only on a disposable copy, after the live contract has been loaded.
     async with serving(repo2) as url:
         async with b.connect(url, token) as c:

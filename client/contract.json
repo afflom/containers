@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "4c5e0bf96af590b0e000f7e2c7cbe36e6afc1515fb26b4dcb9803255d3aad752",
-  "root_model": "ef74825f1ee293ee0804116049eed7800b9e99e16aba50c4e02dcbfe69a99f31",
-  "client_model": "7c4b54bda060ccd63730ca2270ebf541146b5c8e4045510b43121a1a6a2e65e4",
+  "revision": "21741496476fa5a654e81d8f23750ace4c32769b3355450df63912c6dd80ca5d",
+  "root_model": "1e7bd5506d3b1830f27baf1615d72bcd702e7dea4ae8e2e079598d5f03f4baa9",
+  "client_model": "e2e73cd0158ed4e2fbb4d507b6d571eab898a8b60ad86f478fcead4b7e296195",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -1132,8 +1132,8 @@
           ]
         },
         "UOR-07": {
-          "status": "partial",
-          "detail": "The store checks base revision, bindings and model invariants. Transitive renderer and verifier identity coverage for evidence reuse remains incomplete.",
+          "status": "bound",
+          "detail": "Commit checks the base revision, bindings and component invariants. Cached renders bind the model, its imported sources, declared component dependencies and the running renderer and builder.",
           "operations": [
             {
               "operation": "apply_change",
@@ -2202,11 +2202,11 @@
   "otherwise": "stop",
   "members": {
     "access-control": "34b25eaa6de78e9d4fb1eebbfe73bcdc4286caaaade63d7b529eb41b5b049e0b",
-    "client": "7c4b54bda060ccd63730ca2270ebf541146b5c8e4045510b43121a1a6a2e65e4",
+    "client": "e2e73cd0158ed4e2fbb4d507b6d571eab898a8b60ad86f478fcead4b7e296195",
     "distribution": "cdc3c5f45e4d78e75f58cf9eaea6360e621ca22a9752777be5a07acd5256199b",
     "guest-network-authority": "0d242bf82da6365c6bdfa3508f560fb38f4b44611c169fe94fa81d1ddb4d32b5",
     "object-space-resolver": "301023de5b18410569675d9e936acc4686dae0e5dfee23d920855d5247a1d8c9",
-    "run": "4b5d14897ce1ba16996ddd00cdc7e414efba88fbf470955b75ae9ab150b985a2",
-    "uor-containers": "ef74825f1ee293ee0804116049eed7800b9e99e16aba50c4e02dcbfe69a99f31"
+    "run": "170b83983355453f565f592961ee7f1f09afec1438724b177a96c246dc8977c1",
+    "uor-containers": "1e7bd5506d3b1830f27baf1615d72bcd702e7dea4ae8e2e079598d5f03f4baa9"
   }
 }
