@@ -92,7 +92,8 @@ export function openStore(folder,sources){
     const current=head();
     return key===current || (typeof key==='string' && key.startsWith('blake3:') && key===currentAddress(current));
   }
-  async function apply(expected,changes){
+  async function apply(expected,changes,authorize){
+    authorize();
     check(matchesHead(expected),'Stale base revision');
     const base=head();
     const base_address=currentAddress(base);
@@ -160,6 +161,7 @@ export function openStore(folder,sources){
     const manifest={base,members:entries};const revision=id(manifest);
     writeOnce(objDir,revision,JSON.stringify(sorted(manifest)));
     const next=describeRevision(snapshot(revision),blocks.keep,prior);
+    authorize();
     check(writeOnce(nextDir,base,revision),'Stale base revision');
     accepted={revision,...next};
     return {revision,base,address:next.address,base_address,members:entries,built,release:'pending'};

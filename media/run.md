@@ -54,6 +54,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - Membership Verifying uses ordered κ values of existing DAG-CBOR member names. Comparing detects missing, unexpected or duplicate names and requires the root and Run component. The verifier carries its state within one call to verify_revision.
 - Disclosure Checking uses the current time and the latest deadline among covering disclosures. The selected Run Executable permits release while any covering deadline is in the future.
 - Run Rendering consumes the selected Access Control policy and the public read binding. Its first applicable rule and permit obligations determine the public read program. Run Executing consumes current disclosure facts to decide release.
+- Change Authorization is rendered from the selected Access Control policy for the modeled mutation. A change grant and a current base are necessary to advance the root.
 
 # run Specification
 

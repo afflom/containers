@@ -72,7 +72,13 @@ function json(res,code,body,type='application/json',release){
     const deadline=probe?0:store.coveringDeadline(address);
     return authorize(Number(probe),BigInt(deadline),BigInt(Date.now()))===1;
   }
-  const context={revision,docs,suite,dispatch,publicBlockAllowed,verification:blockVerification(dispatch),publisher,federation,executableAddress:entry,wasm_sha256:sha(bytes)};
+  const changeProgram = dispatch.exports.authorize_change;
+  if (typeof changeProgram !== 'function') throw Error('Missing Run change decision');
+  const grants = docs.run.app.fields.find(field => field.name === 'grant').values;
+  function changeAllowed(grant, matches) {
+    return changeProgram(grants.indexOf(grant), Number(matches)) === 1;
+  }
+  const context={revision,docs,suite,dispatch,changeAllowed,publicBlockAllowed,verification:blockVerification(dispatch),publisher,federation,executableAddress:entry,wasm_sha256:sha(bytes)};
 async function handle(req,res){
   const expectedOrigin=publicOrigin??('http://'+allowedHost);
   if(req.headers.host!==new URL(expectedOrigin).host || req.headers.origin && req.headers.origin!==expectedOrigin){json(res,403,'Origin refused');return;}
@@ -87,7 +93,13 @@ async function handle(req,res){
     const active=live();
     return context.publicBlockAllowed(address) && (active===context || active.publicBlockAllowed(address));
   }
-  const request={store,resolver,retention,mayRelease,current,revision:current,running,status,context,activePolicy:()=>live().suite.policy};
+  function authorizeChange(grant, base) {
+    const matches = store.matchesHead(base);
+    const active = live();
+    if (!context.changeAllowed(grant, matches) || (active !== context && !active.changeAllowed(grant, matches)))
+      throw new AccessRefused(matches ? 'Operation refused by selected change policy' : 'Stale base revision');
+  }
+  const request={store,resolver,retention,mayRelease,authorizeChange,current,revision:current,running,status,context,activePolicy:()=>live().suite.policy};
   if(publicOrigin && (req.url.startsWith('/ipfs/') || req.url.startsWith('/ipni/v1/ad/'))){
     const readPublicBlock=address=>{
       const act=decide('readblock','public',run,dispatch);

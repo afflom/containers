@@ -1,7 +1,8 @@
 @startuml
 Client -> WorkspaceAPI : submit change at expected revision
-WorkspaceAPI -> AccessControl : check grant
-WorkspaceAPI -> ObjectStore : resolve candidate and compare expected root
+WorkspaceAPI -> ObjectStore : compare expected revision or κ to accepted head
+WorkspaceAPI -> RunWasm : authorize change under admitted and serving policies
+WorkspaceAPI -> ObjectStore : resolve candidate and compare-and-set the accepted root
 ObjectStore -> WorkspaceAPI : return committed revision or refusal
 WorkspaceAPI -> Client : return receipt or refusal
 @enduml

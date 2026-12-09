@@ -14,7 +14,7 @@ Determine whether the complete suite specification is eligible for emission from
 
 **UOR-06** A feature mutation MUST update the root and every member as one suite revision. The workspace MUST resolve each component and its imported contracts at that revision and generate the specification and projections from the same accepted root.
 
-**UOR-07** The workspace MUST preserve the prior accepted revision on an unresolved binding, a failed component invariant or a stale base revision. It MAY reuse evidence only for identical model, dependency and verifier inputs.
+**UOR-07** The workspace MUST preserve the prior accepted revision on an unresolved binding, a failed component invariant or a stale base revision. It MAY reuse evidence only for identical model, dependency and verifier inputs. Run MUST authorize apply_change under the admitted and serving revisions before the accepted root advances.
 
 **UOR-08** Every protected operation MUST bind to the Access Control Prism. A consumer MUST enforce the applicable decision and obligations for its own operation.
 
@@ -40,7 +40,7 @@ Determine whether the complete suite specification is eligible for emission from
 - UOR-04 (bound) · `apply_change`. The external client submits changes through HTTP MCP. The workspace store commits the accepted revision.
 - UOR-05 (bound) · `request_pin`, `get_pin`. The workspace owns accepted intent independently of the client session.
 - UOR-06 (bound) · `apply_change`, `get_projection`, `verify_revision`. A candidate includes every member at one revision with checked import references and generated representations.
-- UOR-07 (bound) · `apply_change`. Commit checks the base revision, bindings and component invariants. Cached renders bind the model, its imported sources, declared component dependencies and the running renderer and builder.
+- UOR-07 (bound) · `apply_change`. Commit checks the base revision, bindings and component invariants. Cached renders bind the model, its imported sources, declared component dependencies and the running renderer and builder. The generated mutation program consumes the authenticated grant and current-base fact and refuses unfulfillable obligations. The store rechecks authority at the atomic root update.
 - UOR-08 (bound) · `apply_change`, `execute_block_sequence`, `publish_release`, `read_block`. Selected policy decisions and obligations bind protected effects. Public block reads enforce the admitted and current policies at response commit.
 - UOR-09 (bound) · `get_projection`, `get_executable`. Offline startup uses the launcher, host inputs and exact executable in the repository projection.
 - UOR-10 (bound) · `get_workspace`, `get_prism`. The controller composes the tool catalog and per-requirement bindings from the complete suite.
@@ -87,6 +87,7 @@ Determine whether the complete suite specification is eligible for emission from
 - Manifest Verifying consumes the target manifest, closure descriptor and root declaration. The admitted Run Executable decides exact membership, member naming, executable binding and equality of manifest digests.
 - A public read retains its admitted implementation. Releasing bytes also requires the policy of the revision serving at response commit.
 - Changing the Access Control Prism can change the Run Executable even when the Run Prism document is unchanged.
+- Change Authorization consumes the authenticated grant and the expected revision match. The admitted and serving Run programs authorize the transition before Object Storage advances the accepted root.
 
 ## Changing an accepted revision
 
@@ -394,6 +395,7 @@ The accepted revision selects [https://github.com/afflom/containers#workspace-ac
 - Recording a trace requires the operator grant and the current otel/record decision. Receiving a traceparent leaves all grants unchanged.
 - Public Block Releasing requires a permitted read and fulfillment of the DIST-12 disclosure obligation. The admitted policy and the currently serving policy govern release.
 - Selecting uses the public read operation and public grant against the ordered rules of the selected policy. An unfulfilled Permit ends selection. Rendering binds this decision to the revision executable.
+- Run Rendering consumes the selected mutation rule and the Access Control decision model. A matching Permit can authorize Changing only when its obligations can be fulfilled.
 
 # access-control Specification
 
@@ -1970,6 +1972,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - Membership Verifying uses ordered κ values of existing DAG-CBOR member names. Comparing detects missing, unexpected or duplicate names and requires the root and Run component. The verifier carries its state within one call to verify_revision.
 - Disclosure Checking uses the current time and the latest deadline among covering disclosures. The selected Run Executable permits release while any covering deadline is in the future.
 - Run Rendering consumes the selected Access Control policy and the public read binding. Its first applicable rule and permit obligations determine the public read program. Run Executing consumes current disclosure facts to decide release.
+- Change Authorization is rendered from the selected Access Control policy for the modeled mutation. A change grant and a current base are necessary to advance the root.
 
 # run Specification
 

@@ -69,9 +69,10 @@ const routes = Object.assign(Object.create(null), {
     const result=judge(context.docs[owner].app,args);
     return {component:owner,outcome:result.outcome,...(result.rule?{rule:result.rule}:{})};
   }),
-  change:operation('mutate',change=>[change.roles.base,change.roles.changes],({context,store,args})=>{
+  change:operation('mutate',change=>[change.roles.base,change.roles.changes],({context,store,args,authorizeChange,authenticatedGrant})=>{
     const roles=context.suite.change.roles;
-    return store.apply(args[roles.base],args[roles.changes]);
+    const base=args[roles.base];
+    return store.apply(base,args[roles.changes],()=>authorizeChange(authenticatedGrant,base));
   },true),
   pinrequest:operation('recordpin',['root','closure','scope','terms','intent'],({retention,args})=>retention.request(args),true),
   pinread:operation('readpin',['intent'],({retention,args})=>retention.get(args.intent),true),
@@ -106,7 +107,7 @@ export function invoke(route, action, grant, request) {
   const operation=request.owner+'/'+(route==='advanced'?'workspace':route);
   if(route==='readblock' && grant==='public'){
     if(!request.context.publicBlockAllowed(request.args.address))return {address:request.args.address,outcome:'unavailable'};
-  }else observedSync(request.observation,'access-control.enforce',()=>enforce(request.context.suite.policy,operation,grant,request));
+  }else if(route!=='change') observedSync(request.observation,'access-control.enforce',()=>enforce(request.context.suite.policy,operation,grant,request));
   const execute=()=>handler.execute({...request,authenticatedGrant:grant});
   return request.observation?observedAsync(request.observation,'revision.verify',execute):execute();
 }

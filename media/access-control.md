@@ -26,6 +26,7 @@ The accepted revision selects [https://github.com/afflom/containers#workspace-ac
 - Recording a trace requires the operator grant and the current otel/record decision. Receiving a traceparent leaves all grants unchanged.
 - Public Block Releasing requires a permitted read and fulfillment of the DIST-12 disclosure obligation. The admitted policy and the currently serving policy govern release.
 - Selecting uses the public read operation and public grant against the ordered rules of the selected policy. An unfulfilled Permit ends selection. Rendering binds this decision to the revision executable.
+- Run Rendering consumes the selected mutation rule and the Access Control decision model. A matching Permit can authorize Changing only when its obligations can be fulfilled.
 
 # access-control Specification
 

@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "718dbb40b38ced8e291da2f78c9f569f4e7a31acc06512165ec825059bc0f11d",
-  "root_model": "3ecb078c6a3627d1c8219e059324d60bcc52f0fa1421ca3bbb2fdde75aff7769",
-  "client_model": "237232a7d5af977ba8984f3942a58785e1486d5112db8edc6a2b49d04fab03d2",
+  "revision": "5af2fd7689df5908f9cdbd7b2fab10be41b06a8afca0ea4fa272f7a52d6c12eb",
+  "root_model": "bd28656d327910e577da34deca7ce07e25414795b21eaf796e27344dc4ce46ab",
+  "client_model": "b24541ca580d28259afedc3f0d63dc05887f4182483ea826c1d32d4626b581b0",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -1831,7 +1831,7 @@
         },
         "UOR-07": {
           "status": "bound",
-          "detail": "Commit checks the base revision, bindings and component invariants. Cached renders bind the model, its imported sources, declared component dependencies and the running renderer and builder.",
+          "detail": "Commit checks the base revision, bindings and component invariants. Cached renders bind the model, its imported sources, declared component dependencies and the running renderer and builder. The generated mutation program consumes the authenticated grant and current-base fact and refuses unfulfillable obligations. The store rechecks authority at the atomic root update.",
           "operations": [
             {
               "operation": "apply_change",
@@ -3928,13 +3928,13 @@
   },
   "otherwise": "stop",
   "members": {
-    "access-control": "112bdfc9aba1fac3a15b755a8277c834e3ca9f36393797196600478802332f91",
-    "client": "237232a7d5af977ba8984f3942a58785e1486d5112db8edc6a2b49d04fab03d2",
+    "access-control": "c0fbc21339095ca50fbb3b3e718c7fb06a5aeb2d0b4014f9916730977663ada5",
+    "client": "b24541ca580d28259afedc3f0d63dc05887f4182483ea826c1d32d4626b581b0",
     "distribution": "ef7dfbfd443f1a10345289eab6c040f291ceb734ff5c80b7e7e1ca42534dcfe7",
     "guest-network-authority": "0d242bf82da6365c6bdfa3508f560fb38f4b44611c169fe94fa81d1ddb4d32b5",
     "object-space-resolver": "67f2e3dff2b03bf88855cffd69adb06ffdd83eafac90fe3111093ae791eae497",
     "otel": "843b4efb9f5c9fe1f3bf289ed245a6ed4807ff6a0f0641da4af30b7a80983747",
-    "run": "f1087abb74b377aaf21a4c668ec4f0303ae00406c5a655e405abb16f3179bd40",
-    "uor-containers": "3ecb078c6a3627d1c8219e059324d60bcc52f0fa1421ca3bbb2fdde75aff7769"
+    "run": "c3763a89109f7ffe6eea6755050cdff75152a09809e971489dc2aadc237d76aa",
+    "uor-containers": "bd28656d327910e577da34deca7ce07e25414795b21eaf796e27344dc4ce46ab"
   }
 }

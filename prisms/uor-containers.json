@@ -1389,7 +1389,7 @@
       {
         "id": "UOR-07",
         "implementation": {
-          "detail": "Commit checks the base revision, bindings and component invariants. Cached renders bind the model, its imported sources, declared component dependencies and the running renderer and builder.",
+          "detail": "Commit checks the base revision, bindings and component invariants. Cached renders bind the model, its imported sources, declared component dependencies and the running renderer and builder. The generated mutation program consumes the authenticated grant and current-base fact and refuses unfulfillable obligations. The store rechecks authority at the atomic root update.",
           "effects": {
             "apply_change": {
               "action": "mutate",
@@ -1399,13 +1399,13 @@
           "operations": [
             "apply_change"
           ],
-          "requirement": "0dca66bf9aca6b1461bf614722d053645a29cbad71b59d58400b5a7c9ee3cf1e",
+          "requirement": "474a4bcb3ebb3de8d2e38d60182d50e973d371d02ffd385d45f5990634d35bb7",
           "status": "bound"
         },
         "model": [
           "mutation"
         ],
-        "statement": "The workspace MUST preserve the prior accepted revision on an unresolved binding, a failed component invariant or a stale base revision. It MAY reuse evidence only for identical model, dependency and verifier inputs."
+        "statement": "The workspace MUST preserve the prior accepted revision on an unresolved binding, a failed component invariant or a stale base revision. It MAY reuse evidence only for identical model, dependency and verifier inputs. Run MUST authorize apply_change under the admitted and serving revisions before the accepted root advances."
       },
       {
         "id": "UOR-08",
@@ -1737,6 +1737,12 @@
             "RootRevision"
           ]
         ],
+        "authorization": {
+          "obligation": "https://github.com/afflom/containers#UOR-07",
+          "owner": "access-control",
+          "policy": "policyReference.selected",
+          "program": "run.wasm.change"
+        },
         "clauses": [
           "UOR-03",
           "UOR-04",
@@ -1781,13 +1787,18 @@
           ],
           [
             "WorkspaceAPI",
-            "AccessControl",
-            "check grant"
+            "ObjectStore",
+            "compare expected revision or κ to accepted head"
+          ],
+          [
+            "WorkspaceAPI",
+            "RunWasm",
+            "authorize change under admitted and serving policies"
           ],
           [
             "WorkspaceAPI",
             "ObjectStore",
-            "resolve candidate and compare expected root"
+            "resolve candidate and compare-and-set the accepted root"
           ],
           [
             "ObjectStore",
@@ -1917,7 +1928,9 @@
             "component-only schema change",
             "component coverage and owner lookup",
             "offline pin intent survives disconnect and release",
-            "unbound operation refuses suite revision"
+            "unbound operation refuses suite revision",
+            "policy-only change revokes mutations",
+            "admitted mutation refused after revocation"
           ]
         }
       }
@@ -1948,7 +1961,8 @@
       "Revision Verifying consumes a Target Block Sequence. The Resolver supplies verified wire bytes. The admitted Run Executable decides κ equality and canonical sequence layout as each block arrives.",
       "Manifest Verifying consumes the target manifest, closure descriptor and root declaration. The admitted Run Executable decides exact membership, member naming, executable binding and equality of manifest digests.",
       "A public read retains its admitted implementation. Releasing bytes also requires the policy of the revision serving at response commit.",
-      "Changing the Access Control Prism can change the Run Executable even when the Run Prism document is unchanged."
+      "Changing the Access Control Prism can change the Run Executable even when the Run Prism document is unchanged.",
+      "Change Authorization consumes the authenticated grant and the expected revision match. The admitted and serving Run programs authorize the transition before Object Storage advances the accepted root."
     ],
     "revisionClosure": {
       "externalReferences": "The manifest records provenance. Ancestry, standards documents, DHT discovery and retention evidence are outside the verified revision snapshot.",

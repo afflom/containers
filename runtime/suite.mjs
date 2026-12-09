@@ -24,6 +24,13 @@ function decisionSchema(app){
 
 export function suiteApi(docs){
   const root=docs['uor-containers'], run=docs.run, change=changeContract(root,run);
+  const mutation = root.specification.operationModel.apply_change;
+  const auth = mutation.authorization, program = run.specification.wasm.change;
+  if (auth?.owner !== 'access-control' || auth.policy !== 'policyReference.selected' ||
+      auth.program !== 'run.wasm.change' || program?.export !== 'authorize_change' ||
+      program.operation !== mutation.owner + '/' + change.route || program.grant !== mutation.dispatch.grant ||
+      program.obligation !== auth.obligation || auth.obligation !== 'https://github.com/afflom/containers#UOR-07')
+    bindingError('Unresolved apply_change policy program');
   checkIdentityProfile(docs['object-space-resolver'].specification,root.specification.standardImports);
   if(run.specification.api.validation?.dialect !== 'https://json-schema.org/draft/2020-12/schema')
     bindingError('Unsupported controller schema dialect');

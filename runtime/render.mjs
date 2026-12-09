@@ -77,6 +77,18 @@ function disclosureExport(profile,policy){
     '(param $expires i64) (param $now i64) (result i32) '+decision+')';
 }
 
+function changeExport(profile, policy, app) {
+  if (!profile) return '';
+  const rule = permittedRule(policy, profile.operation, profile.grant);
+  const grant = app.fields.find(field => field.name === 'grant').values.indexOf(profile.grant);
+  if (grant < 0) throw Error('Unbound change grant');
+  // UOR-07 also binds the root transition when the selected Permit has no obligations.
+  const decision = rule && rule.ids.every(id => id === profile.obligation)
+    ? `(i32.and (i32.eq (local.get $grant) (i32.const ${grant})) (i32.eq (local.get $current) (i32.const 1)))`
+    : '(i32.const 0)';
+  return '(func (export "authorize_change") (param $grant i32) (param $current i32) (result i32) ' + decision + ')';
+}
+
 export function renderServer(doc,policy) {
   const {app, specification: {wasm}}=doc;
   const index=(field,value)=>app.fields.find(f=>f.name===field).values.indexOf(value);
@@ -89,7 +101,7 @@ export function renderServer(doc,policy) {
     return '(if '+match+' (then (return (i32.const '+app.outcomes.indexOf(rule.then)+'))))';
   });
   const fields=app.fields.map(f=>'(param $'+f.name+' i32)').join(' ');
-  const source='(module (import "http" "listen" (func $listen)) (start $listen) (func (export "dispatch") '+fields+' (result i32) '+rules.join(' ')+' (i32.const '+app.outcomes.indexOf(app.otherwise)+'))'+verificationExports(wasm.verification)+membershipExports(wasm.manifestVerification)+disclosureExport(wasm.publicRead,policy)+')'; 
+  const source='(module (import "http" "listen" (func $listen)) (start $listen) (func (export "dispatch") '+fields+' (result i32) '+rules.join(' ')+' (i32.const '+app.outcomes.indexOf(app.otherwise)+'))'+verificationExports(wasm.verification)+membershipExports(wasm.manifestVerification)+disclosureExport(wasm.publicRead,policy)+changeExport(wasm.change,policy,app)+')'; 
   if(wasm.mediaType!=='application/wasm')throw Error('Invalid executable representation');
   return Buffer.from(compile(source));
 }

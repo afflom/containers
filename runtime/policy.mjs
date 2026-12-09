@@ -1,19 +1,16 @@
 import {allowedEndpoint} from './federation.mjs';
 import {permittedRule} from './policy-model.mjs';
 export {compilePolicy} from './policy-model.mjs';
-export const baseObligation='https://github.com/afflom/containers#UOR-07';
 export const peerObligation='https://github.com/afflom/containers#RES-03';
 export class AccessRefused extends Error {}
 export function enforce(policy,operation,grant,request={}){
+  if(operation==='uor-containers/change')throw new AccessRefused('Changes require the selected Run decision');
   const rule=permittedRule(policy,operation,grant);
   if(!rule)throw new AccessRefused('Operation refused by selected policy');
   if(operation==='object-space-resolver/readblock' && grant==='public')
     throw new AccessRefused('Public block reads require the selected Run decision');
   for(const id of rule.ids){
-    if(id===baseObligation && operation==='uor-containers/change'){
-      const base=request.context.suite.change.roles.base;
-      if(!request.store.matchesHead(request.args[base]))throw new AccessRefused('Stale base revision');
-    }else if(id==='https://github.com/afflom/containers#DIST-02' && ['routing.publish','routing.lookup','routing.callback'].includes(operation) ||
+    if(id==='https://github.com/afflom/containers#DIST-02' && ['routing.publish','routing.lookup','routing.callback'].includes(operation) ||
              id===peerObligation && operation==='peer.lookup' && request.federation){
       if(!request.federation || allowedEndpoint(request.destination)!==request.destination)
         throw new AccessRefused('Federation destination refused by policy');

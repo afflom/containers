@@ -107,11 +107,70 @@ async def verify_access_policy(seed,tmp):
         await expect_error(api.call('get_pin',intent=args['intent']),'ENOENT')
         assert (await api.call('get_workspace'))['revision']==cur
 
+async def verify_change_policy(seed, tmp):
+    import xml.etree.ElementTree as ET
+    ns = '{urn:oasis:names:tc:xacml:3.0:core:schema:wd-17}'
+    repo = tmp / 'mutation-policy'
+    materialize(seed, repo)
+    async with serving(repo) as url, connect(url,'acceptance-operator') as api:
+        run = (await api.call('get_prism', name='run'))['document']
+        access = (await api.call('get_prism', name='access-control'))['document']
+        # In this disposable projection only, signal when the handler begins
+        # reading the request. The client owns the remainder of the body.
+        marker = tmp / 'admitted'
+        sources = run['specification']['hostSources']
+        before = '  const chunks=[];let size=0;'
+        assert sources['runtime/service.mjs'].count(before) == 1
+        signal = "  if(req.headers['x-test-admission']) (await import('node:fs')).writeFileSync(" + json.dumps(str(marker)) + ",revision);\n"
+        sources['runtime/service.mjs'] = sources['runtime/service.mjs'].replace(before,signal+before)
+        admitted = await api.apply_change(seed['revision'], {'run':run})
+        previous = (await api.call('get_executable'))['address']
+        body = asyncio.Future()
+        async def stream():
+            yield b' '
+            yield await body
+        headers = {'content-type':'application/json','authorization':'Bearer acceptance-operator','x-test-admission':'1'}
+        async with httpx.AsyncClient(trust_env=False, timeout=60) as http:
+            pending = asyncio.create_task(http.post(url, headers=headers, content=stream()))
+            try:
+                async with asyncio.timeout(15):
+                    while not marker.exists():
+                        await asyncio.sleep(.02)
+                assert marker.read_text() == admitted['revision']
+                document = ET.fromstring(access['specification']['policyDocument'])
+                permit = next(r for r in document.findall(ns+'Rule') if r.get('RuleId')=='uor-containers/change')
+                deny = copy.deepcopy(permit)
+                deny.set('RuleId','deny-mutation-first')
+                deny.set('Effect','Deny')
+                deny.remove(deny.find(ns+'ObligationExpressions'))
+                document.insert(list(document).index(permit), deny)
+                access['specification']['policyDocument'] = ET.tostring(document,encoding='unicode')
+                revoked = await api.apply_change(admitted['address'], {'access-control':access})
+                assert revoked['revision'] == (await api.call('get_workspace'))['activation']['serving']['revision']
+                assert previous != (await api.call('get_executable'))['address']
+                # A current base eliminates stale-head rejection as an explanation.
+                roles = seed['files']['client/contract.json']['content']
+                roles = json.loads(roles)['mutation']
+                arguments = {roles['base']:revoked['address'], roles['changes']:{'access-control':access}}
+                body.set_result(json.dumps({'jsonrpc':'2.0','id':1,'method':'tools/call','params':{'name':'apply_change','arguments':arguments}}).encode())
+                result = (await pending).json()['result']
+                assert result['isError'] and 'refused by selected change policy' in result['content'][0]['text']
+                await expect_error(api.apply_change(revoked['revision'],{'run':run}), 'refused by selected change policy')
+                assert (await api.call('get_workspace'))['revision'] == revoked['revision']
+            finally:
+                if not pending.done():
+                    pending.cancel()
+                    await asyncio.gather(pending,return_exceptions=True)
+    print('PASS mutation revocation across admitted and serving revisions with a current κ base.')
+
+
+
 async def main(tmp):
     async with connect(sys.argv[1], os.environ.get('CONTAINERS_API_TOKEN')) as source:
         status = await source.call('get_workspace')
         seed = await source.call('get_projection', revision=status['api']['revision'])
     await verify_access_policy(seed,tmp)
+    await verify_change_policy(seed,tmp)
     repo = tmp / 'snapshot-a'
     materialize(seed, repo)
     subprocess.run(['node',str(repo/'client'/'verify-release.mjs'),str(repo)],check=True)
