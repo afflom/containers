@@ -1,0 +1,6 @@
+@startuml
+class Block
+Block "0..*" --> "0..1" Block : next (κ)
+Resolver ..> Block : verifies
+Run ..> Block : consumes payload in sequence
+@enduml

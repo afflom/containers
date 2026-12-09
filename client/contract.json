@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "21741496476fa5a654e81d8f23750ace4c32769b3355450df63912c6dd80ca5d",
-  "root_model": "1e7bd5506d3b1830f27baf1615d72bcd702e7dea4ae8e2e079598d5f03f4baa9",
-  "client_model": "e2e73cd0158ed4e2fbb4d507b6d571eab898a8b60ad86f478fcead4b7e296195",
+  "revision": "919dbdde43907c068d06b8aba3e5c76d4014e96af14f10a88ba95b226a0e4798",
+  "root_model": "8dbab1a780a2b3208bd08f10b4e8b4f35a97f98580fda971e96ff8b48ddf1849",
+  "client_model": "6e3747a91b0481385f26434abee351e25bca19c040c96a2f4c02998a16a87e18",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -254,6 +254,36 @@
       ],
       "type": "object"
     },
+    "put_block": {
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "maxLength": 349528,
+          "type": "string"
+        },
+        "next": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "type": "object"
+    },
+    "read_block": {
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "address"
+      ],
+      "type": "object"
+    },
     "evaluate_run": {
       "type": "object",
       "properties": {
@@ -281,7 +311,10 @@
             "pinrelease",
             "prismaddress",
             "resolveprism",
-            "verifyrevision"
+            "verifyrevision",
+            "putblock",
+            "readblock",
+            "executeblocks"
           ]
         },
         "grant": {
@@ -308,6 +341,38 @@
         }
       },
       "required": [],
+      "type": "object"
+    },
+    "execute_block_sequence": {
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "grant": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "route": {
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "local",
+            "federated"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "address",
+        "scope",
+        "route",
+        "grant"
+      ],
       "type": "object"
     },
     "evaluate_uor_containers": {
@@ -552,7 +617,8 @@
         "DIST-06",
         "DIST-07",
         "DIST-08",
-        "DIST-09"
+        "DIST-09",
+        "DIST-10"
       ],
       "imports": [
         "pinning",
@@ -731,6 +797,19 @@
               "operator": true
             }
           ]
+        },
+        "DIST-10": {
+          "status": "bound",
+          "detail": "The host operator configures the peer using CONTAINERS_BLOCK_PEER and optionally CONTAINERS_BLOCK_PEER_TOKEN. The operator-only operation requests federated scope. Shared continuations use the same verified object.",
+          "operations": [
+            {
+              "operation": "execute_block_sequence",
+              "owner": "run",
+              "route": "executeblocks",
+              "action": "executeblocks",
+              "operator": true
+            }
+          ]
         }
       }
     },
@@ -771,19 +850,23 @@
       "operations": [
         "evaluate_object_space_resolver",
         "get_prism_address",
-        "resolve_prism"
+        "resolve_prism",
+        "put_block",
+        "read_block"
       ],
       "requirements": [
         "RES-01",
         "RES-02",
         "RES-03",
         "RES-04",
-        "RES-05"
+        "RES-05",
+        "RES-06"
       ],
       "imports": [
         "dht.routing",
         "uor.addr.json",
-        "json.jcs"
+        "json.jcs",
+        "ipld.dag-cbor"
       ],
       "definition": {
         "operation": "get_prism",
@@ -857,20 +940,42 @@
               "operator": false
             }
           ]
+        },
+        "RES-06": {
+          "status": "bound",
+          "detail": "DAG-CBOR canonical encoding and links. Immutable insertion and verified lookup bind the complete block to κ.",
+          "operations": [
+            {
+              "operation": "put_block",
+              "owner": "object-space-resolver",
+              "route": "putblock",
+              "action": "putblock",
+              "operator": true
+            },
+            {
+              "operation": "read_block",
+              "owner": "object-space-resolver",
+              "route": "readblock",
+              "action": "readblock",
+              "operator": false
+            }
+          ]
         }
       }
     },
     "run": {
       "operations": [
         "evaluate_run",
-        "get_executable"
+        "get_executable",
+        "execute_block_sequence"
       ],
       "requirements": [
         "RUN-01",
         "RUN-02",
         "RUN-03",
         "RUN-04",
-        "RUN-05"
+        "RUN-05",
+        "RUN-06"
       ],
       "imports": [
         "wasm.core",
@@ -978,6 +1083,19 @@
               "operator": true
             }
           ]
+        },
+        "RUN-06": {
+          "status": "bound",
+          "detail": "The streaming compiler verifies payload length and BLAKE3 against the revision-selected executable before instantiation.",
+          "operations": [
+            {
+              "operation": "execute_block_sequence",
+              "owner": "run",
+              "route": "executeblocks",
+              "action": "executeblocks",
+              "operator": true
+            }
+          ]
         }
       }
     },
@@ -1002,13 +1120,15 @@
         "UOR-08",
         "UOR-09",
         "UOR-10",
-        "UOR-11"
+        "UOR-11",
+        "UOR-12"
       ],
       "imports": [
         "mcp.tools",
         "mcp.http",
         "bcp14.2119",
-        "bcp14.8174"
+        "bcp14.8174",
+        "ipld.dag-cbor"
       ],
       "definition": {
         "operation": "get_prism",
@@ -1221,6 +1341,33 @@
               "route": "verifyrevision",
               "action": "verifyrevision",
               "operator": false
+            }
+          ]
+        },
+        "UOR-12": {
+          "status": "bound",
+          "detail": "The resolver and Run bindings share one immutable block store and one block decoder.",
+          "operations": [
+            {
+              "operation": "put_block",
+              "owner": "object-space-resolver",
+              "route": "putblock",
+              "action": "putblock",
+              "operator": true
+            },
+            {
+              "operation": "read_block",
+              "owner": "object-space-resolver",
+              "route": "readblock",
+              "action": "readblock",
+              "operator": false
+            },
+            {
+              "operation": "execute_block_sequence",
+              "owner": "run",
+              "route": "executeblocks",
+              "action": "executeblocks",
+              "operator": true
             }
           ]
         }
@@ -1669,6 +1816,62 @@
       ],
       "type": "object"
     },
+    "put_block": {
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "address"
+      ],
+      "type": "object"
+    },
+    "read_block": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "pattern": "^blake3:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "bytes": {
+              "type": "string"
+            },
+            "outcome": {
+              "const": "use"
+            }
+          },
+          "required": [
+            "address",
+            "outcome",
+            "bytes"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "pattern": "^blake3:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "outcome": {
+              "const": "unavailable"
+            }
+          },
+          "required": [
+            "address",
+            "outcome"
+          ],
+          "type": "object"
+        }
+      ],
+      "type": "object"
+    },
     "evaluate_run": {
       "type": "object",
       "required": [
@@ -1702,7 +1905,10 @@
             "withdrawpin",
             "prismaddress",
             "resolveprism",
-            "verifyrevision"
+            "verifyrevision",
+            "putblock",
+            "readblock",
+            "executeblocks"
           ]
         },
         "rule": {
@@ -1712,6 +1918,10 @@
     },
     "get_executable": {
       "properties": {
+        "address": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        },
         "base64": {
           "type": "string"
         },
@@ -1732,7 +1942,29 @@
         "revision",
         "media_type",
         "sha256",
-        "base64"
+        "base64",
+        "address"
+      ],
+      "type": "object"
+    },
+    "execute_block_sequence": {
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "outcome": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "address",
+        "outcome",
+        "revision"
       ],
       "type": "object"
     },
@@ -2202,11 +2434,11 @@
   "otherwise": "stop",
   "members": {
     "access-control": "34b25eaa6de78e9d4fb1eebbfe73bcdc4286caaaade63d7b529eb41b5b049e0b",
-    "client": "e2e73cd0158ed4e2fbb4d507b6d571eab898a8b60ad86f478fcead4b7e296195",
-    "distribution": "cdc3c5f45e4d78e75f58cf9eaea6360e621ca22a9752777be5a07acd5256199b",
+    "client": "6e3747a91b0481385f26434abee351e25bca19c040c96a2f4c02998a16a87e18",
+    "distribution": "30360a82ccf5d8a88355b34c8bc9c60642e63df614a8d15429fad15bf2fc754d",
     "guest-network-authority": "0d242bf82da6365c6bdfa3508f560fb38f4b44611c169fe94fa81d1ddb4d32b5",
-    "object-space-resolver": "301023de5b18410569675d9e936acc4686dae0e5dfee23d920855d5247a1d8c9",
-    "run": "170b83983355453f565f592961ee7f1f09afec1438724b177a96c246dc8977c1",
-    "uor-containers": "1e7bd5506d3b1830f27baf1615d72bcd702e7dea4ae8e2e079598d5f03f4baa9"
+    "object-space-resolver": "9b4dfaaa0d085163d2410900e7a679e79696181e69eb59bc154aa480835bc9d2",
+    "run": "b9ceed6fe3b1f9c9786c94545dd7d6e10fc6d15cab2b9be555fd03a88912cc7d",
+    "uor-containers": "8dbab1a780a2b3208bd08f10b4e8b4f35a97f98580fda971e96ff8b48ddf1849"
   }
 }

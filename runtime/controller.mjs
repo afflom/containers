@@ -1,3 +1,5 @@
+import {executableRoot,fromEnvelope} from './blocks.mjs';
+import {executeSequence} from './block-run.mjs';
 import {judge} from './prism/builder/vendor/prism-code/src/journey/spec.mjs';
 import {publishRepository,publishRelease} from './github.mjs';
 import {projection} from './projection.mjs';
@@ -18,13 +20,20 @@ const specification = operation('spec',[],({store,revision})=>({
   revision,media_type:'text/markdown',content:store.spec(revision),release:'pending'}));
 const executable = operation('wasm',[],({store,revision})=>{
   const bytes=store.executable(revision);
-  return {revision,media_type:'application/wasm',sha256:sha(bytes),base64:bytes.toString('base64')};
+  return {revision,address:executableRoot(bytes,store.blocks.keep),media_type:'application/wasm',sha256:sha(bytes),base64:bytes.toString('base64')};
 });
 const routes = Object.assign(Object.create(null), {
   workspace:operation('workspace',[],workspace),
   advanced:operation('advanced',[],workspace),
   prism:operation('model',['name'],({store,revision,args})=>({revision,document:store.part(revision,args.name,'model')})),
   specification, executable,
+  putblock:operation('putblock',['data'],({store,args})=>({address:store.blocks.put(fromEnvelope(args.data),args.next)}),true),
+  readblock:operation('readblock',['address'],({store,args})=>{
+    const block=store.blocks.get(args.address);
+    return block ? {address:args.address,outcome:'use',bytes:block.bytes.toString('base64')} :
+      {address:args.address,outcome:'unavailable'};
+  }),
+  executeblocks:operation('executeblocks',['address','scope','route','grant'],executeSequence,true),
   export:operation('projection',[],({store,revision})=>projection(store,revision)),
   verifyrevision:operation('verifyrevision',[],({store,revision})=>verifyRevision(store,revision)),
   prismaddress:operation('prismaddress',['name'],async({resolver,revision,args})=>{

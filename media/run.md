@@ -12,6 +12,8 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 
 **RUN-05** Release publication MUST verify the selected workspace revision and rendered executable against the target Git commit. A missing tag MUST be created at that commit. Publication MUST preserve existing tags and confirm the published release and its tag target.
 
+**RUN-06** Run MUST consume the verified payloads in continuation order. For the selected executable and equal dispatch inputs it MUST produce the same decision independent of transfer framing, host placement and peer availability when all required blocks are local.
+
 ## Controller implementation
 
 - RUN-01 (bound) · `get_executable`, `get_projection`. The projection includes the executable bytes rendered from the stored Run model.
@@ -19,10 +21,12 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - RUN-03 (bound) · `publish_release`, `get_workspace`. The controller checks the rendered Run decision and the publisher binds the selected revision to the tag target.
 - RUN-04 (bound) · `get_workspace`, `apply_change`. The controller distinguishes startup and accepted revisions after a change.
 - RUN-05 (bound) · `publish_release`. The publisher checks the manifest and executable at the selected commit, reconciles the release and verifies the tag target.
+- RUN-06 (bound) · `execute_block_sequence`. The streaming compiler verifies payload length and BLAKE3 against the revision-selected executable before instantiation.
 
 ## API operations
 
 - `get_executable` · Resolve the rendered Run WASM at a revision.
+- `execute_block_sequence` · Evaluate the selected revision’s Run dispatch over verified executable blocks. An operator may enable lookup at the host-configured peer.
 
 ## Object–Process Model
 
@@ -34,6 +38,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - Activating resolves the accepted suite and instantiates its rendered dispatch module for the existing listener.
 - Mirroring uses exactly the files of the selected projection. The Git commit retains its predecessor as history.
 - Binding uses an operation declared by its owning Prism and a host implementation. Dispatching invokes that implementation when the Run decision and effective grant allow it.
+- Executing follows continuation κ values until a terminal block and evaluates the selected Run dispatch with the supplied route and grant.
 
 # run Specification
 
@@ -347,6 +352,39 @@ Verified: tested by the acceptance vectors (`rule22`).
 - **WHEN** the request is `verifyrevision operator`
 - **THEN** the answer SHALL be `verifyrevision`, decided by REQ-022
 
+### Requirement: REQ-023 putblock when route is putblock and grant is operator
+
+The app SHALL answer `putblock` when route is putblock and grant is operator and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule23`).
+
+#### Scenario: REQ-023 decides
+
+- **WHEN** the request is `putblock operator`
+- **THEN** the answer SHALL be `putblock`, decided by REQ-023
+
+### Requirement: REQ-024 readblock when route is readblock
+
+The app SHALL answer `readblock` when route is readblock and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule24`).
+
+#### Scenario: REQ-024 decides
+
+- **WHEN** the request is `readblock operator`
+- **THEN** the answer SHALL be `readblock`, decided by REQ-024
+
+### Requirement: REQ-025 executeblocks when route is executeblocks and grant is operator
+
+The app SHALL answer `executeblocks` when route is executeblocks and grant is operator and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule25`).
+
+#### Scenario: REQ-025 decides
+
+- **WHEN** the request is `executeblocks operator`
+- **THEN** the answer SHALL be `executeblocks`, decided by REQ-025
+
 ### Requirement: Otherwise refuse
 
 The app SHALL answer `refuse` when no rule matches.
@@ -360,7 +398,7 @@ Verified: tested by the acceptance vectors.
 
 ### Requirement: The first matching rule decides
 
-The app SHALL try REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017, REQ-018, REQ-019, REQ-020, REQ-021, REQ-022 in that order, and the first rule that matches SHALL decide.
+The app SHALL try REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017, REQ-018, REQ-019, REQ-020, REQ-021, REQ-022, REQ-023, REQ-024, REQ-025 in that order, and the first rule that matches SHALL decide.
 
 Verified: tested by the acceptance vectors.
 
@@ -371,11 +409,11 @@ Verified: tested by the acceptance vectors.
 
 ### Requirement: Request and answers
 
-The app SHALL read one request as one line of 2 fields separated by single spaces, in this order, and SHALL answer exactly one of `spec`, `wasm`, `hello`, `pong`, `catalog`, `workspace`, `advanced`, `model`, `mutate`, `publish`, `projection`, `mirror`, `refuse`, `evaluate`, `recordpin`, `readpin`, `withdrawpin`, `prismaddress`, `resolveprism`, `verifyrevision`, or `invalid` for anything else.
+The app SHALL read one request as one line of 2 fields separated by single spaces, in this order, and SHALL answer exactly one of `spec`, `wasm`, `hello`, `pong`, `catalog`, `workspace`, `advanced`, `model`, `mutate`, `publish`, `projection`, `mirror`, `refuse`, `evaluate`, `recordpin`, `readpin`, `withdrawpin`, `prismaddress`, `resolveprism`, `verifyrevision`, `putblock`, `readblock`, `executeblocks`, or `invalid` for anything else.
 
 | Field | Accepts | Means |
 | --- | --- | --- |
-| `route` | `page`, `binary`, `initialize`, `ping`, `list`, `workspace`, `advanced`, `prism`, `specification`, `executable`, `change`, `release`, `export`, `mirror`, `unknown`, `decision`, `pinrequest`, `pinread`, `pinrelease`, `prismaddress`, `resolveprism`, `verifyrevision` |  |
+| `route` | `page`, `binary`, `initialize`, `ping`, `list`, `workspace`, `advanced`, `prism`, `specification`, `executable`, `change`, `release`, `export`, `mirror`, `unknown`, `decision`, `pinrequest`, `pinread`, `pinrelease`, `prismaddress`, `resolveprism`, `verifyrevision`, `putblock`, `readblock`, `executeblocks` |  |
 | `grant` | `operator`, `reader`, `none` |  |
 
 | Answer | Means |
@@ -400,6 +438,9 @@ The app SHALL read one request as one line of 2 fields separated by single space
 | `prismaddress` |  |
 | `resolveprism` |  |
 | `verifyrevision` |  |
+| `putblock` |  |
+| `readblock` |  |
+| `executeblocks` |  |
 | `invalid` | the request is malformed |
 
 Verified: reading a request is tested, not proved.

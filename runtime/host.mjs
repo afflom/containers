@@ -1,3 +1,5 @@
+import {executableRoot} from './blocks.mjs';
+import {compileSequence} from './block-run.mjs';
 import {requireValid} from './schema.mjs';
 import {invoke} from './controller.mjs';
 import {localResolver} from './resolver.mjs';
@@ -111,7 +113,11 @@ async function handle(req,res){
 }
 const bytes=store.executable(boot);
 const running=Object.freeze({revision:boot,wasm_sha256:sha(bytes)});
-instance=await open(bytes,{http:{listen(){
+const projected=(boot===store.seed.revision)?store.seed.executable_block:undefined;
+const entry=executableRoot(bytes,projected?undefined:store.blocks.keep);
+if(projected && entry!==projected) throw Error('Projected executable block κ mismatch');
+const module=await compileSequence(entry,bytes,address=>store.blocks.get(address));
+instance=await open(module,{http:{listen(){
   server=http.createServer((req,res)=>handle(req,res).catch(e=>{if(!res.headersSent)json(res,500,'Workspace request failed');else res.destroy();console.error(e.message);}));
   server.listen(port,address,()=>console.log('Serving '+boot+' at http://'+allowedHost+'/mcp'));
 }}});

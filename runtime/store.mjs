@@ -1,3 +1,4 @@
+import {blockStore} from './blocks.mjs';
 import {jsonAddress} from './resolver.mjs';
 import {suiteApi} from './suite.mjs';
 import {renderClient} from './contract.mjs';
@@ -152,5 +153,5 @@ export function openStore(folder){
     writeOnce(file('.uor','distribution'),id(['withdraw',intent]),JSON.stringify({intent}));
     return pinRecord(intent);
   }
-  return {seed,head,readRevision,snapshot,part,executable,spec,apply,requestPin,pinRecord,withdrawPin};
+  return {blocks:blockStore(folder),seed,head,readRevision,snapshot,part,executable,spec,apply,requestPin,pinRecord,withdrawPin};
 }

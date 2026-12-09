@@ -1374,6 +1374,28 @@
           "INV-016"
         ],
         "statement": "The workspace MUST durably record intent before acknowledging acceptance. Client disconnect MUST preserve the recorded intent and distribution state. The workspace MUST continue reconciling that intent subject to current authority and reachability."
+      },
+      {
+        "id": "DIST-10",
+        "implementation": {
+          "detail": "The host operator configures the peer using CONTAINERS_BLOCK_PEER and optionally CONTAINERS_BLOCK_PEER_TOKEN. The operator-only operation requests federated scope. Shared continuations use the same verified object.",
+          "effects": {
+            "execute_block_sequence": {
+              "action": "executeblocks",
+              "owner": "run"
+            }
+          },
+          "operations": [
+            "execute_block_sequence"
+          ],
+          "requirement": "cec65c158013a2b5b25ee61b4f96da5a879d91ea368170e480a04ee801c23962",
+          "status": "bound"
+        },
+        "model": [
+          "authorization",
+          "object-space-resolver"
+        ],
+        "statement": "Local traversal MUST issue no peer query. On an authorized federated miss only the configured peer MAY be queried. A response MUST verify against the requested κ before admission. Transport framing MUST preserve the canonical block bytes."
       }
     ],
     "events": {
@@ -1536,7 +1558,8 @@
         "DIST-06": "composition requirement; complete clause-level import trace pending",
         "DIST-07": "composition requirement; complete clause-level import trace pending",
         "DIST-08": "composition requirement; complete clause-level import trace pending",
-        "DIST-09": "composition requirement; complete clause-level import trace pending"
+        "DIST-09": "composition requirement; complete clause-level import trace pending",
+        "DIST-10": "The host operator configures the peer using CONTAINERS_BLOCK_PEER and optionally CONTAINERS_BLOCK_PEER_TOKEN. The operator-only operation requests federated scope. Shared continuations use the same verified object."
       },
       "open": "Kappa-to-distribution binding, proof of closure retention, repair and release semantics. The IPFS schema is a candidate adapter source.",
       "status": "partial"

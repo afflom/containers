@@ -313,6 +313,102 @@
             "type": "object"
           },
           "route": "resolveprism"
+        },
+        {
+          "description": "Store a canonical block from base64 payload octets and an optional continuation κ.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "data": {
+                "maxLength": 349528,
+                "type": "string"
+              },
+              "next": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "data"
+            ],
+            "type": "object"
+          },
+          "name": "put_block",
+          "outputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "address": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "address"
+            ],
+            "type": "object"
+          },
+          "route": "putblock"
+        },
+        {
+          "description": "Read verified canonical block bytes locally by κ.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "address": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "address"
+            ],
+            "type": "object"
+          },
+          "name": "read_block",
+          "outputSchema": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "address": {
+                    "pattern": "^blake3:[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "bytes": {
+                    "type": "string"
+                  },
+                  "outcome": {
+                    "const": "use"
+                  }
+                },
+                "required": [
+                  "address",
+                  "outcome",
+                  "bytes"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "address": {
+                    "pattern": "^blake3:[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "outcome": {
+                    "const": "unavailable"
+                  }
+                },
+                "required": [
+                  "address",
+                  "outcome"
+                ],
+                "type": "object"
+              }
+            ],
+            "type": "object"
+          },
+          "route": "readblock"
         }
       ]
     },
@@ -322,6 +418,36 @@
         "outcome.querypeer"
       ],
       "owner": "access-control"
+    },
+    "blockSequence": {
+      "codec": "DAG-CBOR",
+      "hash": "blake3-256",
+      "implementations": {
+        "@ipld/dag-cbor": {
+          "integrity": "sha512-84wSr4jv30biui7endhobYhXBQzQE4c/wdoWlFrKcfiwH+ofaPg8fwsM8okX9cOzkkrsAsNdDyH3ou+kiLquwQ==",
+          "version": "9.2.5"
+        },
+        "@noble/hashes": {
+          "integrity": "sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A==",
+          "version": "1.8.0"
+        },
+        "cborg": {
+          "integrity": "sha512-6/viltD51JklRhq4L7jC3zgy6gryuG5xfZ3kzpE+PravtyeQLeQmCYLREhQH7pWENg5pY4Yu/XCd6a7dKScVlw==",
+          "version": "4.5.8"
+        },
+        "multiformats": {
+          "integrity": "sha512-VqO6OSvLrFVAYYjgsr8tyv62/rCQhPgsZUXLTqoFLSgdkgiUYKYeArbt1uWLlEpkjxQe+P0+sHlbPEte1Bi06Q==",
+          "version": "13.4.1"
+        }
+      },
+      "link": "CIDv1 dag-cbor blake3-256",
+      "payloadLimit": 262144,
+      "uml": [
+        "class Block",
+        "Block \"0..*\" --> \"0..1\" Block : next (κ)",
+        "Resolver ..> Block : verifies",
+        "Run ..> Block : consumes payload in sequence"
+      ]
     },
     "clauses": [
       {
@@ -432,6 +558,32 @@
           "RES-02"
         ],
         "statement": "Local resolution MUST select a member of the requested revision and verify its stored representation and κ label before returning its document. A local miss MUST leave the workspace and its network authority unchanged."
+      },
+      {
+        "id": "RES-06",
+        "implementation": {
+          "detail": "DAG-CBOR canonical encoding and links. Immutable insertion and verified lookup bind the complete block to κ.",
+          "effects": {
+            "put_block": {
+              "action": "putblock",
+              "owner": "object-space-resolver"
+            },
+            "read_block": {
+              "action": "readblock",
+              "owner": "object-space-resolver"
+            }
+          },
+          "operations": [
+            "put_block",
+            "read_block"
+          ],
+          "requirement": "3d04b880112b0d13203512660d7dd5168c74c5907b0b3504e68ee1f2f4863aea",
+          "status": "bound"
+        },
+        "model": [
+          "blockSequence"
+        ],
+        "statement": "A block MUST be a canonical DAG-CBOR map containing data as a byte string and optionally next as a CIDv1 DAG-CBOR BLAKE3-256 link. Its κ MUST be BLAKE3-256 over the complete encoded map. The resolver MUST verify the bytes before use. The payload MUST contain at most 262144 octets and MUST be nonempty if next is present."
       }
     ],
     "identity": {
@@ -450,7 +602,8 @@
     "imports": [
       "dht.routing",
       "uor.addr.json",
-      "json.jcs"
+      "json.jcs",
+      "ipld.dag-cbor"
     ],
     "opl": [
       "Resolving requires Object Address and Resolver Policy.",
@@ -458,7 +611,9 @@
       "Resolving yields Resolution Decision.",
       "Resolution Decision can be use, refuse, unavailable, or query peer.",
       "Addressing uses a Member Prism of a selected Root Revision and yields its JSON κ Label.",
-      "Resolving uses the requested κ Label and a member of that revision. Verifying checks the stored member and recomputes its JSON κ Label. Only a match yields the document."
+      "Resolving uses the requested κ Label and a member of that revision. Verifying checks the stored member and recomputes its JSON κ Label. Only a match yields the document.",
+      "A block holds payload octets and optionally the κ of its continuation. More than one block can continue at the same block.",
+      "Resolving verifies the canonical block bytes against the requested κ. Executing consumes verified payloads in sequence."
     ],
     "scope": "Local lookup and the decision to query an authorized peer. Remote response handling is outside this decision.",
     "sourceCoverage": {
@@ -467,7 +622,8 @@
         "RES-02": "composition requirement; complete clause-level import trace pending",
         "RES-03": "composition requirement; complete clause-level import trace pending",
         "RES-04": "UOR-ADDR v0.4.0 JSON baseline, canonical form and default κ encoding. RFC 8785 §3.2 supplies JCS.",
-        "RES-05": "UOR composition of revision membership, store integrity and UOR-ADDR verification."
+        "RES-05": "UOR composition of revision membership, store integrity and UOR-ADDR verification.",
+        "RES-06": "DAG-CBOR canonical encoding and links. Immutable insertion and verified lookup bind the complete block to κ."
       },
       "open": "Local suite closure is covered by UOR-11. Executable κ identity, distributed graph closure and authorized peer response handling remain open.",
       "status": "partial"

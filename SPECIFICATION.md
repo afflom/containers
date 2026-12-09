@@ -24,6 +24,8 @@ Determine whether the complete suite specification is eligible for emission from
 
 **UOR-11** Verification of a local revision MUST check the manifest identity, exact suite membership, each stored model and rendered Markdown object, and the selected executable. It MUST recompute each JSON member address and compare every recorded identity before returning a successful result.
 
+**UOR-12** Storage, distribution and execution of a block sequence MUST identify every continuation solely by its κ. Replacing a continuation MUST give the changed entry a new κ and MUST preserve entries and tails already stored.
+
 ## Controller implementation
 
 - UOR-01 (bound) · `evaluate_guest_network_authority`, `evaluate_object_space_resolver`. Guest and resolver decisions consume independent model inputs.
@@ -37,6 +39,7 @@ Determine whether the complete suite specification is eligible for emission from
 - UOR-09 (bound) · `get_projection`, `get_executable`. Offline startup uses the launcher, host inputs and exact executable in the repository projection.
 - UOR-10 (bound) · `get_workspace`, `get_prism`. The controller composes the tool catalog and per-requirement bindings from the complete suite.
 - UOR-11 (bound) · `verify_revision`. The local verification operation checks exact membership and each declared stored representation.
+- UOR-12 (bound) · `put_block`, `read_block`, `execute_block_sequence`. The resolver and Run bindings share one immutable block store and one block decoder.
 
 ## API operations
 
@@ -105,6 +108,7 @@ Determine whether the complete suite specification is eligible for emission from
 - [wasm.core](https://www.w3.org/TR/2019/REC-wasm-core-1-20191205/) · W3C Recommendation, 2019-12-05, baseline host-import constructs
 - [xacml.core](https://docs.oasis-open.org/xacml/3.0/xacml-3.0-core-spec-os-en.html) · OASIS Standard, 2013-01-22
 - [xacml.schema](https://docs.oasis-open.org/xacml/3.0/xacml-core-v3-schema-wd-17.xsd) · OASIS XACML 3.0 Core, normative schema
+- [ipld.dag-cbor](https://ipld.io/specs/codecs/dag-cbor/spec/) · DAG-CBOR specification
 
 # uor-containers Specification
 
@@ -707,6 +711,8 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 
 **DIST-09** The workspace MUST durably record intent before acknowledging acceptance. Client disconnect MUST preserve the recorded intent and distribution state. The workspace MUST continue reconciling that intent subject to current authority and reachability.
 
+**DIST-10** Local traversal MUST issue no peer query. On an authorized federated miss only the configured peer MAY be queried. A response MUST verify against the requested κ before admission. Transport framing MUST preserve the canonical block bytes.
+
 ## Controller implementation
 
 - DIST-01 (partial) · `request_pin`, `verify_revision`. Local object identity can be checked. Distribution has no admission evidence receiver for a submitted closure.
@@ -718,6 +724,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - DIST-07 (partial) · `request_pin`, `get_pin`, `release_pin`. Repeating the same local intent is idempotent across restart. Reconciliation of remote requests remains open.
 - DIST-08 (partial) · `release_pin`, `get_pin`. Withdrawal affects only the named local intent. Remote confirmation of release remains open.
 - DIST-09 (partial) · `request_pin`, `get_pin`. Intent is recorded before acknowledgement and survives disconnect. Background reconciliation remains open.
+- DIST-10 (bound) · `execute_block_sequence`. The host operator configures the peer using CONTAINERS_BLOCK_PEER and optionally CONTAINERS_BLOCK_PEER_TOKEN. The operator-only operation requests federated scope. Shared continuations use the same verified object.
 
 ## API operations
 
@@ -1473,6 +1480,8 @@ Determine the next resolution action for an addressed representation under the h
 
 **RES-05** Local resolution MUST select a member of the requested revision and verify its stored representation and κ label before returning its document. A local miss MUST leave the workspace and its network authority unchanged.
 
+**RES-06** A block MUST be a canonical DAG-CBOR map containing data as a byte string and optionally next as a CIDv1 DAG-CBOR BLAKE3-256 link. Its κ MUST be BLAKE3-256 over the complete encoded map. The resolver MUST verify the bytes before use. The payload MUST contain at most 262144 octets and MUST be nonempty if next is present.
+
 ## Controller implementation
 
 - RES-01 (bound) · `resolve_prism`. Local lookup is scoped to a revision and uses only the local store.
@@ -1480,11 +1489,14 @@ Determine the next resolution action for an addressed representation under the h
 - RES-03 (partial) · `evaluate_object_space_resolver`. The decision models peer eligibility. Federated queries and peer authorization enforcement remain open.
 - RES-04 (bound) · `get_prism_address`. The resolver uses the pinned UOR-ADDR implementation and checks its module identity.
 - RES-05 (bound) · `resolve_prism`. Resolution checks the selected manifest and member identity and leaves the workspace unchanged.
+- RES-06 (bound) · `put_block`, `read_block`. DAG-CBOR canonical encoding and links. Immutable insertion and verified lookup bind the complete block to κ.
 
 ## API operations
 
 - `get_prism_address` · Compute the UOR-ADDR JSON label for a verified member of the selected revision.
 - `resolve_prism` · Resolve a local JSON member by its κ label within the selected revision and return its verified document.
+- `put_block` · Store a canonical block from base64 payload octets and an optional continuation κ.
+- `read_block` · Read verified canonical block bytes locally by κ.
 
 ## Object–Process Model
 
@@ -1494,6 +1506,8 @@ Determine the next resolution action for an addressed representation under the h
 - Resolution Decision can be use, refuse, unavailable, or query peer.
 - Addressing uses a Member Prism of a selected Root Revision and yields its JSON κ Label.
 - Resolving uses the requested κ Label and a member of that revision. Verifying checks the stored member and recomputes its JSON κ Label. Only a match yields the document.
+- A block holds payload octets and optionally the κ of its continuation. More than one block can continue at the same block.
+- Resolving verifies the canonical block bytes against the requested κ. Executing consumes verified payloads in sequence.
 
 # object-space-resolver Specification
 
@@ -1664,6 +1678,8 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 
 **RUN-05** Release publication MUST verify the selected workspace revision and rendered executable against the target Git commit. A missing tag MUST be created at that commit. Publication MUST preserve existing tags and confirm the published release and its tag target.
 
+**RUN-06** Run MUST consume the verified payloads in continuation order. For the selected executable and equal dispatch inputs it MUST produce the same decision independent of transfer framing, host placement and peer availability when all required blocks are local.
+
 ## Controller implementation
 
 - RUN-01 (bound) · `get_executable`, `get_projection`. The projection includes the executable bytes rendered from the stored Run model.
@@ -1671,10 +1687,12 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - RUN-03 (bound) · `publish_release`, `get_workspace`. The controller checks the rendered Run decision and the publisher binds the selected revision to the tag target.
 - RUN-04 (bound) · `get_workspace`, `apply_change`. The controller distinguishes startup and accepted revisions after a change.
 - RUN-05 (bound) · `publish_release`. The publisher checks the manifest and executable at the selected commit, reconciles the release and verifies the tag target.
+- RUN-06 (bound) · `execute_block_sequence`. The streaming compiler verifies payload length and BLAKE3 against the revision-selected executable before instantiation.
 
 ## API operations
 
 - `get_executable` · Resolve the rendered Run WASM at a revision.
+- `execute_block_sequence` · Evaluate the selected revision’s Run dispatch over verified executable blocks. An operator may enable lookup at the host-configured peer.
 
 ## Object–Process Model
 
@@ -1686,6 +1704,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - Activating resolves the accepted suite and instantiates its rendered dispatch module for the existing listener.
 - Mirroring uses exactly the files of the selected projection. The Git commit retains its predecessor as history.
 - Binding uses an operation declared by its owning Prism and a host implementation. Dispatching invokes that implementation when the Run decision and effective grant allow it.
+- Executing follows continuation κ values until a terminal block and evaluates the selected Run dispatch with the supplied route and grant.
 
 # run Specification
 
@@ -1999,6 +2018,39 @@ Verified: tested by the acceptance vectors (`rule22`).
 - **WHEN** the request is `verifyrevision operator`
 - **THEN** the answer SHALL be `verifyrevision`, decided by REQ-022
 
+### Requirement: REQ-023 putblock when route is putblock and grant is operator
+
+The app SHALL answer `putblock` when route is putblock and grant is operator and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule23`).
+
+#### Scenario: REQ-023 decides
+
+- **WHEN** the request is `putblock operator`
+- **THEN** the answer SHALL be `putblock`, decided by REQ-023
+
+### Requirement: REQ-024 readblock when route is readblock
+
+The app SHALL answer `readblock` when route is readblock and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule24`).
+
+#### Scenario: REQ-024 decides
+
+- **WHEN** the request is `readblock operator`
+- **THEN** the answer SHALL be `readblock`, decided by REQ-024
+
+### Requirement: REQ-025 executeblocks when route is executeblocks and grant is operator
+
+The app SHALL answer `executeblocks` when route is executeblocks and grant is operator and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule25`).
+
+#### Scenario: REQ-025 decides
+
+- **WHEN** the request is `executeblocks operator`
+- **THEN** the answer SHALL be `executeblocks`, decided by REQ-025
+
 ### Requirement: Otherwise refuse
 
 The app SHALL answer `refuse` when no rule matches.
@@ -2012,7 +2064,7 @@ Verified: tested by the acceptance vectors.
 
 ### Requirement: The first matching rule decides
 
-The app SHALL try REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017, REQ-018, REQ-019, REQ-020, REQ-021, REQ-022 in that order, and the first rule that matches SHALL decide.
+The app SHALL try REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017, REQ-018, REQ-019, REQ-020, REQ-021, REQ-022, REQ-023, REQ-024, REQ-025 in that order, and the first rule that matches SHALL decide.
 
 Verified: tested by the acceptance vectors.
 
@@ -2023,11 +2075,11 @@ Verified: tested by the acceptance vectors.
 
 ### Requirement: Request and answers
 
-The app SHALL read one request as one line of 2 fields separated by single spaces, in this order, and SHALL answer exactly one of `spec`, `wasm`, `hello`, `pong`, `catalog`, `workspace`, `advanced`, `model`, `mutate`, `publish`, `projection`, `mirror`, `refuse`, `evaluate`, `recordpin`, `readpin`, `withdrawpin`, `prismaddress`, `resolveprism`, `verifyrevision`, or `invalid` for anything else.
+The app SHALL read one request as one line of 2 fields separated by single spaces, in this order, and SHALL answer exactly one of `spec`, `wasm`, `hello`, `pong`, `catalog`, `workspace`, `advanced`, `model`, `mutate`, `publish`, `projection`, `mirror`, `refuse`, `evaluate`, `recordpin`, `readpin`, `withdrawpin`, `prismaddress`, `resolveprism`, `verifyrevision`, `putblock`, `readblock`, `executeblocks`, or `invalid` for anything else.
 
 | Field | Accepts | Means |
 | --- | --- | --- |
-| `route` | `page`, `binary`, `initialize`, `ping`, `list`, `workspace`, `advanced`, `prism`, `specification`, `executable`, `change`, `release`, `export`, `mirror`, `unknown`, `decision`, `pinrequest`, `pinread`, `pinrelease`, `prismaddress`, `resolveprism`, `verifyrevision` |  |
+| `route` | `page`, `binary`, `initialize`, `ping`, `list`, `workspace`, `advanced`, `prism`, `specification`, `executable`, `change`, `release`, `export`, `mirror`, `unknown`, `decision`, `pinrequest`, `pinread`, `pinrelease`, `prismaddress`, `resolveprism`, `verifyrevision`, `putblock`, `readblock`, `executeblocks` |  |
 | `grant` | `operator`, `reader`, `none` |  |
 
 | Answer | Means |
@@ -2052,6 +2104,9 @@ The app SHALL read one request as one line of 2 fields separated by single space
 | `prismaddress` |  |
 | `resolveprism` |  |
 | `verifyrevision` |  |
+| `putblock` |  |
+| `readblock` |  |
+| `executeblocks` |  |
 | `invalid` | the request is malformed |
 
 Verified: reading a request is tested, not proved.

@@ -1420,6 +1420,38 @@
           "executable"
         ],
         "statement": "Verification of a local revision MUST check the manifest identity, exact suite membership, each stored model and rendered Markdown object, and the selected executable. It MUST recompute each JSON member address and compare every recorded identity before returning a successful result."
+      },
+      {
+        "id": "UOR-12",
+        "implementation": {
+          "detail": "The resolver and Run bindings share one immutable block store and one block decoder.",
+          "effects": {
+            "execute_block_sequence": {
+              "action": "executeblocks",
+              "owner": "run"
+            },
+            "put_block": {
+              "action": "putblock",
+              "owner": "object-space-resolver"
+            },
+            "read_block": {
+              "action": "readblock",
+              "owner": "object-space-resolver"
+            }
+          },
+          "operations": [
+            "put_block",
+            "read_block",
+            "execute_block_sequence"
+          ],
+          "requirement": "cc5795ec8cdc038945c22a283ed2b928fc913549d8dadcf35d8a552136aa2d16",
+          "status": "bound"
+        },
+        "model": [
+          "members",
+          "object-space-resolver"
+        ],
+        "statement": "Storage, distribution and execution of a block sequence MUST identify every continuation solely by its κ. Replacing a continuation MUST give the changed entry a new κ and MUST preserve entries and tails already stored."
       }
     ],
     "composition": {
@@ -1449,7 +1481,8 @@
       "mcp.tools",
       "mcp.http",
       "bcp14.2119",
-      "bcp14.8174"
+      "bcp14.8174",
+      "ipld.dag-cbor"
     ],
     "interfaceGeneration": {
       "activation": "next request after root acceptance",
@@ -1747,7 +1780,8 @@
         "UOR-08": "composition requirement; complete clause-level import trace pending",
         "UOR-09": "UOR composition of the Run Prism, root executable selection and offline repository projection.",
         "UOR-10": "UOR composition requirement. HTTP MCP tool discovery and invocation are bound to mcp.tools and mcp.http.",
-        "UOR-11": "UOR composition of local revision membership, the UOR-ADDR JSON binding, the object store integrity checks and the Run executable binding."
+        "UOR-11": "UOR composition of local revision membership, the UOR-ADDR JSON binding, the object store integrity checks and the Run executable binding.",
+        "UOR-12": "The resolver and Run bindings share one immutable block store and one block decoder."
       },
       "open": "Bindings for whole-Prism revision, kappa identity, object storage, OPM/UML and remaining suite facets. Run now binds the executable projection to a core WASM representation. Its host ABI is draft.",
       "status": "partial"
@@ -1779,6 +1813,14 @@
         ],
         "sha256": "882e68511fddf99c5fec179e89626877c62545d579094fa00f4d64fa7c14fe6d",
         "source": "https://specs.ipfs.tech/routing/kad-dht/"
+      },
+      "ipld.dag-cbor": {
+        "edition": "DAG-CBOR specification",
+        "parts": [
+          "Canonical encoding and CID links"
+        ],
+        "sha256": "6be0a64dd62e1a3f193bc0d6f05e00d8e1386dee371da707a9160b671b207144",
+        "source": "https://ipld.io/specs/codecs/dag-cbor/spec/"
       },
       "json.jcs": {
         "edition": "RFC 8785",

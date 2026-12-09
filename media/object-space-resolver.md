@@ -12,6 +12,8 @@ Determine the next resolution action for an addressed representation under the h
 
 **RES-05** Local resolution MUST select a member of the requested revision and verify its stored representation and κ label before returning its document. A local miss MUST leave the workspace and its network authority unchanged.
 
+**RES-06** A block MUST be a canonical DAG-CBOR map containing data as a byte string and optionally next as a CIDv1 DAG-CBOR BLAKE3-256 link. Its κ MUST be BLAKE3-256 over the complete encoded map. The resolver MUST verify the bytes before use. The payload MUST contain at most 262144 octets and MUST be nonempty if next is present.
+
 ## Controller implementation
 
 - RES-01 (bound) · `resolve_prism`. Local lookup is scoped to a revision and uses only the local store.
@@ -19,11 +21,14 @@ Determine the next resolution action for an addressed representation under the h
 - RES-03 (partial) · `evaluate_object_space_resolver`. The decision models peer eligibility. Federated queries and peer authorization enforcement remain open.
 - RES-04 (bound) · `get_prism_address`. The resolver uses the pinned UOR-ADDR implementation and checks its module identity.
 - RES-05 (bound) · `resolve_prism`. Resolution checks the selected manifest and member identity and leaves the workspace unchanged.
+- RES-06 (bound) · `put_block`, `read_block`. DAG-CBOR canonical encoding and links. Immutable insertion and verified lookup bind the complete block to κ.
 
 ## API operations
 
 - `get_prism_address` · Compute the UOR-ADDR JSON label for a verified member of the selected revision.
 - `resolve_prism` · Resolve a local JSON member by its κ label within the selected revision and return its verified document.
+- `put_block` · Store a canonical block from base64 payload octets and an optional continuation κ.
+- `read_block` · Read verified canonical block bytes locally by κ.
 
 ## Object–Process Model
 
@@ -33,6 +38,8 @@ Determine the next resolution action for an addressed representation under the h
 - Resolution Decision can be use, refuse, unavailable, or query peer.
 - Addressing uses a Member Prism of a selected Root Revision and yields its JSON κ Label.
 - Resolving uses the requested κ Label and a member of that revision. Verifying checks the stored member and recomputes its JSON κ Label. Only a match yields the document.
+- A block holds payload octets and optionally the κ of its continuation. More than one block can continue at the same block.
+- Resolving verifies the canonical block bytes against the requested κ. Executing consumes verified payloads in sequence.
 
 # object-space-resolver Specification
 

@@ -20,6 +20,8 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 
 **DIST-09** The workspace MUST durably record intent before acknowledging acceptance. Client disconnect MUST preserve the recorded intent and distribution state. The workspace MUST continue reconciling that intent subject to current authority and reachability.
 
+**DIST-10** Local traversal MUST issue no peer query. On an authorized federated miss only the configured peer MAY be queried. A response MUST verify against the requested κ before admission. Transport framing MUST preserve the canonical block bytes.
+
 ## Controller implementation
 
 - DIST-01 (partial) · `request_pin`, `verify_revision`. Local object identity can be checked. Distribution has no admission evidence receiver for a submitted closure.
@@ -31,6 +33,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - DIST-07 (partial) · `request_pin`, `get_pin`, `release_pin`. Repeating the same local intent is idempotent across restart. Reconciliation of remote requests remains open.
 - DIST-08 (partial) · `release_pin`, `get_pin`. Withdrawal affects only the named local intent. Remote confirmation of release remains open.
 - DIST-09 (partial) · `request_pin`, `get_pin`. Intent is recorded before acknowledgement and survives disconnect. Background reconciliation remains open.
+- DIST-10 (bound) · `execute_block_sequence`. The host operator configures the peer using CONTAINERS_BLOCK_PEER and optionally CONTAINERS_BLOCK_PEER_TOKEN. The operator-only operation requests federated scope. Shared continuations use the same verified object.
 
 ## API operations
 
