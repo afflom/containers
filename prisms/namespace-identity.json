@@ -439,5 +439,23 @@
         }
       ]
     }
-  }
+  },
+  "threats": [
+    {
+      "asset": "answer",
+      "control": {
+        "evidence": [
+          {
+            "kind": "gate",
+            "reference": "ID-01"
+          }
+        ],
+        "name": "Verify the requester reference and separate signature purposes",
+        "text": "The local authenticated API selects the requester; the receiving API checks the genesis κ, proposal, review and namespace. A received envelope alone provides no proof of credential possession and no authority to sign a release."
+      },
+      "name": "Requester substitution",
+      "stride": "spoofing",
+      "text": "A transported change request attributes a revision to another participant."
+    }
+  ]
 }

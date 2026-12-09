@@ -9,7 +9,7 @@ import path from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
 import {markdown,renderServer} from './render.mjs';
 
-const sorted=v=>Array.isArray(v)?v.map(sorted):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,sorted(v[k])])):v;
+export const sorted=v=>Array.isArray(v)?v.map(sorted):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,sorted(v[k])])):v;
 export const sha=b=>createHash('sha256').update(b).digest('hex');
 export const id=v=>sha(JSON.stringify(sorted(v)));
 export const ROOT='uor-containers';

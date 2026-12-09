@@ -860,7 +860,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - `get_public_revision` · Inspect the effective disclosure and its version for a revision κ.
 - `deploy_approved_release` · Deploy approved release within the selected Containers workspace.
 - `publish_enrollment_request` · Pin the public enrollment directory and verify its documents through two independently operated public gateways.
-- `submit_release_proposal` · Submit a signed proposal review directory to the namespace IPNS publication and verify independent gateway readback.
+- `submit_release_proposal` · Record an attributed proposal in the local namespace. Explicit local scope stages it for API handoff. Public scope also requests keyless attestation and verified DHT distribution.
 - `discover_release_proposals` · Discover and verify signed proposal reviews from the configured namespace IPNS record.
 - `export_namespace_submission` · Export an accepted change request and its immutable review for a namespace participant.
 - `receive_namespace_submission` · Verify and record a change request for this namespace, before approval and deployment.
@@ -900,6 +900,8 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - Deploying produces a browsable UnixFS release directory including its Manager, HTTP worker, manifest and promotion evidence. The publisher binds the channel IPNS name to the directory. Independent gateway readback precedes local channel advancement.
 - A Manager opened independently of the publisher resolves the channel name at separate gateways, verifies the namespace signature and release manifest, and exposes the deployed artifacts after matching promotion readback.
 - Namespace intake verifies the immutable proposal, manifest, revision reference, requester and review before committing a κ-addressed receipt. Another authorized namespace API can receive the same envelope and return the same receipt. Received revisions still require closure resolution and release authorization.
+- A local-scope submission stays in its namespace intake. Public submission adds a durable publication intent. The release worker retries that intent when the credential and distribution bindings are available.
+- The proposer signature travels with an attested submission. Materialization verifies the revision and artifact hashes, sizes and UnixFS CIDs. A receiver can approve and deploy the verified candidate without installing the proposed revision as its own active implementation.
 
 ## Public distribution
 

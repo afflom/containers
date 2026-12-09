@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "6445f50d060bdc63eb59086368fec9b68fe77c4f3ee22664341fc80c2b781626",
+  "revision": "8c16bddb87dc6d6e315179b27acc1f3575039089a0555b49d632975e92ad6785",
   "root_model": "6489f2ab045f34ce959defe0f52515cbfe720b61b1612be40cd0977e2019820e",
-  "client_model": "856e295623c919ac6974ea34485b0fee9a7aeac4bfc964306a376494bbab2f27",
+  "client_model": "f3752bf3083a3e22ba61c7f4f1dce7bf224eb836a5c89c7cad9d620178912fa2",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -369,6 +369,13 @@
         "proposal": {
           "pattern": "^blake3:[0-9a-f]{64}$",
           "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "local",
+            "public"
+          ],
+          "type": "string"
         }
       },
       "required": [
@@ -419,6 +426,9 @@
             "proposal": {
               "type": "object"
             },
+            "proposerBundle": {
+              "type": "object"
+            },
             "review": {
               "type": "object"
             }
@@ -436,6 +446,14 @@
         },
         "proposal": {
           "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "local",
+            "federated",
+            "public"
+          ],
           "type": "string"
         }
       },
@@ -5188,14 +5206,14 @@
   "otherwise": "stop",
   "members": {
     "access-control": "e0b52e042390d5e7899f0ee9247f6b63413e82376ac85f4bfbc8099828e1c939",
-    "client": "856e295623c919ac6974ea34485b0fee9a7aeac4bfc964306a376494bbab2f27",
-    "distribution": "cc369b0b6e7d033530a997275e123fe13036ff258a5bf8f956931dde577a1bcc",
+    "client": "f3752bf3083a3e22ba61c7f4f1dce7bf224eb836a5c89c7cad9d620178912fa2",
+    "distribution": "b2ec51c46dc725cf699ee58020a58eed900529152e85ee194b1c23552f7ed8ae",
     "guest-network-authority": "05a0d6e0e0e37a2a25eca744b356a847b153ee54c9e2d42fbab175cc7ffd74b5",
-    "namespace-identity": "bb6df821dded6ffe045159a3203c0a36b0c99bfc3ff1e4f645cfbb5db05092a8",
+    "namespace-identity": "c7ef07f87e9be7dc9c59c50fae9a7847da9aaa5fde9830cc0a5f362d652624ba",
     "object-space-resolver": "a77ae8a8754edc53a26c697f46ff82068316055ec6441cbb6380de87d51b222d",
     "otel": "96dca2d68367376b7579bffe126cc499167b2a2be18ba9ff6412d2fa44da1661",
     "release-authority": "3fbb93072e774aadfd5871bb919dbf55512bc16a932eb91174250f27705a8a0e",
-    "run": "1ebcefa6c6234a74e0ecd0e389fe3bd543387955e5a49045731296b1cb2bef56",
+    "run": "63978abab55f04099fc60e10a7ef9aa3bd93bf9aae601db38dd10e41f7279fb5",
     "uor-containers": "6489f2ab045f34ce959defe0f52515cbfe720b61b1612be40cd0977e2019820e"
   }
 }

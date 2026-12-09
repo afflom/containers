@@ -35,13 +35,13 @@ class Client:
             validate(result.structuredContent, CONTRACT["results"][operation])
         return result.structuredContent
 
-    async def submit_to_namespace(self, proposal, destination):
+    async def submit_to_namespace(self, proposal, destination, *, scope="local"):
         """Record the local request and deliver its verified envelope through the destination API."""
         if self.namespace is None or self.namespace != destination.namespace:
             raise ValueError("Select the same explicit destination namespace on both clients")
-        await self.call("submit_release_proposal", proposal=proposal)
+        await self.call("submit_release_proposal", proposal=proposal, scope="local")
         packet = await self.call("export_namespace_submission", namespace=self.namespace, proposal=proposal)
-        return await destination.call("receive_namespace_submission", **packet)
+        return await destination.call("receive_namespace_submission", scope=scope, **packet)
 
     async def verify_with_trace(self, *, traceparent=None, **arguments):
         """Return the verification result and its optional OpenTelemetry receipt."""

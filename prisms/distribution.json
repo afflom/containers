@@ -2090,12 +2090,19 @@
           "route": "lifecycle"
         },
         {
-          "description": "Submit a signed proposal review directory to the namespace IPNS publication and verify independent gateway readback.",
+          "description": "Record an attributed proposal in the local namespace. Explicit local scope stages it for API handoff. Public scope also requests keyless attestation and verified DHT distribution.",
           "inputSchema": {
             "additionalProperties": false,
             "properties": {
               "proposal": {
                 "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "scope": {
+                "enum": [
+                  "local",
+                  "public"
+                ],
                 "type": "string"
               }
             },
@@ -2174,6 +2181,9 @@
                   "proposal": {
                     "type": "object"
                   },
+                  "proposerBundle": {
+                    "type": "object"
+                  },
                   "review": {
                     "type": "object"
                   }
@@ -2191,6 +2201,14 @@
               },
               "proposal": {
                 "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "scope": {
+                "enum": [
+                  "local",
+                  "federated",
+                  "public"
+                ],
                 "type": "string"
               }
             },
@@ -2981,7 +2999,9 @@
       "Inspection consumes local κ blocks first. On a miss, the agent may use its authorized federation or public provider routes. On explicit public lookup the browser can retrieve raw CID blocks from configured namespace gateways and verify κ before use.",
       "Deploying produces a browsable UnixFS release directory including its Manager, HTTP worker, manifest and promotion evidence. The publisher binds the channel IPNS name to the directory. Independent gateway readback precedes local channel advancement.",
       "A Manager opened independently of the publisher resolves the channel name at separate gateways, verifies the namespace signature and release manifest, and exposes the deployed artifacts after matching promotion readback.",
-      "Namespace intake verifies the immutable proposal, manifest, revision reference, requester and review before committing a κ-addressed receipt. Another authorized namespace API can receive the same envelope and return the same receipt. Received revisions still require closure resolution and release authorization."
+      "Namespace intake verifies the immutable proposal, manifest, revision reference, requester and review before committing a κ-addressed receipt. Another authorized namespace API can receive the same envelope and return the same receipt. Received revisions still require closure resolution and release authorization.",
+      "A local-scope submission stays in its namespace intake. Public submission adds a durable publication intent. The release worker retries that intent when the credential and distribution bindings are available.",
+      "The proposer signature travels with an attested submission. Materialization verifies the revision and artifact hashes, sizes and UnixFS CIDs. A receiver can approve and deploy the verified candidate without installing the proposed revision as its own active implementation."
     ],
     "parent": "uor-containers",
     "proposalDiscovery": {
@@ -3405,8 +3425,11 @@
     },
     "submission": {
       "local": "submit_release_proposal records a local namespace submission before any keyless attestation or public distribution",
+      "publicIntent": "Only the originating operator requests public distribution. Receiving or transferring a prepared change request does not schedule public advertisement.",
       "remote": "export_namespace_submission and receive_namespace_submission transfer a reviewed request. The receiver verifies its target, hashes and predecessor. Receipt does not identify the transport caller as the author or install executable code.",
+      "reproduction": "Before maintainer signing, the receiver re-renders the artifact bytes and the review from the verified source revision and comparison baseline. The revision under review is never activated by receipt.",
       "schema": "uor.namespace.submission.v1",
+      "signedIntake": "The receiver verifies a transported keyless proposer proof and resolves the exact revision and release artifacts by κ in the authorized scope. Only the complete verified candidate enters maintainer signing. Receiving a candidate leaves the serving revision unchanged.",
       "transport": "HTTP MCP"
     }
   },

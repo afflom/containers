@@ -57,7 +57,7 @@ function readBudget(){
   requireValue(Number.isSafeInteger(maximum) && maximum>0,'Invalid closure verification budget');
   return maximum;
 }
-export async function verifyClosure(request,observeBlock){
+export async function verifyClosure(request,observeBlock,verifiedSnapshot){
   request={...request,verification:request.context.verification,providerHints:new Set()};
   const {args}=request;
   let remaining=readBudget();
@@ -110,6 +110,7 @@ export async function verifyClosure(request,observeBlock){
   }
   const bytes=await read(address(root.executable));
   requireValue(verification.digest(manifest.members.run.wasm,sha(bytes)),'Executable differs from revision manifest');
-  const report=await inspectSnapshot({manifest,part:(name,field)=>parts[name][field],executable:()=>bytes},revision,verification,target);
+  const snapshot={manifest,part:(name,field)=>parts[name][field],executable:()=>bytes};
+  const report=await inspectSnapshot(snapshot,revision,verification,target);verifiedSnapshot?.(snapshot);
   return {...report,address:args.address};
 }
