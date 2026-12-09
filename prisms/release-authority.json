@@ -1,0 +1,794 @@
+{
+  "app": {
+    "examples": [
+      {
+        "request": "bound trusted bound sufficient authorized current unique matched independent",
+        "response": "eligible"
+      },
+      {
+        "request": "bound trusted bound sufficient authorized current competing matched independent",
+        "response": "conflict"
+      },
+      {
+        "request": "other trusted bound sufficient authorized current unique matched independent",
+        "response": "refuse"
+      },
+      {
+        "request": "bound trusted bound duplicate authorized current unique matched independent",
+        "response": "refuse"
+      },
+      {
+        "request": "bound candidate bound sufficient authorized current unique matched independent",
+        "response": "refuse"
+      }
+    ],
+    "fields": [
+      {
+        "kind": "choice",
+        "name": "namespace",
+        "values": [
+          "bound",
+          "absent",
+          "other"
+        ]
+      },
+      {
+        "kind": "choice",
+        "name": "authority",
+        "values": [
+          "trusted",
+          "unknown",
+          "candidate"
+        ]
+      },
+      {
+        "kind": "choice",
+        "name": "proposal",
+        "values": [
+          "bound",
+          "mismatch"
+        ]
+      },
+      {
+        "kind": "choice",
+        "name": "approval",
+        "values": [
+          "sufficient",
+          "insufficient",
+          "duplicate",
+          "invalid"
+        ]
+      },
+      {
+        "kind": "choice",
+        "name": "signer",
+        "values": [
+          "authorized",
+          "other",
+          "invalid"
+        ]
+      },
+      {
+        "kind": "choice",
+        "name": "predecessor",
+        "values": [
+          "current",
+          "stale",
+          "unknown"
+        ]
+      },
+      {
+        "kind": "choice",
+        "name": "successor",
+        "values": [
+          "unique",
+          "competing",
+          "unknown"
+        ]
+      },
+      {
+        "kind": "choice",
+        "name": "maintainer",
+        "values": [
+          "matched",
+          "unlisted",
+          "unverified"
+        ]
+      },
+      {
+        "kind": "choice",
+        "name": "gateways",
+        "values": [
+          "independent",
+          "single",
+          "sameoperator",
+          "unverified"
+        ]
+      }
+    ],
+    "limits": [
+      "Evaluation is side-effect free. Inputs summarize verification results. No caller-supplied observation is proof or permission to advance a channel. Unique means the governing publication protocol has established an exclusive successor. Seeing one record at a gateway is insufficient.",
+      "matched means issuer-verified subject matching the bound policy. independent means matching release-closure receipts from at least two public gateway origins with distinct operators. Eligibility is a modeled outcome, not a signature, pin or live availability observation."
+    ],
+    "name": "release-authority",
+    "otherwise": "refuse",
+    "outcomes": [
+      "eligible",
+      "conflict",
+      "refuse"
+    ],
+    "properties": [
+      {
+        "kind": "always",
+        "then": "refuse",
+        "when": [
+          {
+            "field": "namespace",
+            "op": "is",
+            "value": "absent"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "refuse",
+        "when": [
+          {
+            "field": "namespace",
+            "op": "is",
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "refuse",
+        "when": [
+          {
+            "field": "authority",
+            "op": "is",
+            "value": "unknown"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "refuse",
+        "when": [
+          {
+            "field": "authority",
+            "op": "is",
+            "value": "candidate"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "refuse",
+        "when": [
+          {
+            "field": "proposal",
+            "op": "is",
+            "value": "mismatch"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "refuse",
+        "when": [
+          {
+            "field": "approval",
+            "op": "is",
+            "value": "insufficient"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "refuse",
+        "when": [
+          {
+            "field": "approval",
+            "op": "is",
+            "value": "duplicate"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "refuse",
+        "when": [
+          {
+            "field": "approval",
+            "op": "is",
+            "value": "invalid"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "refuse",
+        "when": [
+          {
+            "field": "signer",
+            "op": "is",
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "refuse",
+        "when": [
+          {
+            "field": "signer",
+            "op": "is",
+            "value": "invalid"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "refuse",
+        "when": [
+          {
+            "field": "predecessor",
+            "op": "is",
+            "value": "stale"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "refuse",
+        "when": [
+          {
+            "field": "predecessor",
+            "op": "is",
+            "value": "unknown"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "refuse",
+        "when": [
+          {
+            "field": "maintainer",
+            "op": "is",
+            "value": "unlisted"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "refuse",
+        "when": [
+          {
+            "field": "maintainer",
+            "op": "is",
+            "value": "unverified"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "refuse",
+        "when": [
+          {
+            "field": "gateways",
+            "op": "is",
+            "value": "single"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "refuse",
+        "when": [
+          {
+            "field": "gateways",
+            "op": "is",
+            "value": "sameoperator"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "refuse",
+        "when": [
+          {
+            "field": "gateways",
+            "op": "is",
+            "value": "unverified"
+          }
+        ]
+      }
+    ],
+    "purpose": "Evaluate eligibility to promote a release from already verified observations in the explicitly bound namespace.",
+    "rules": [
+      {
+        "then": "conflict",
+        "when": [
+          {
+            "field": "namespace",
+            "op": "is",
+            "value": "bound"
+          },
+          {
+            "field": "authority",
+            "op": "is",
+            "value": "trusted"
+          },
+          {
+            "field": "proposal",
+            "op": "is",
+            "value": "bound"
+          },
+          {
+            "field": "approval",
+            "op": "is",
+            "value": "sufficient"
+          },
+          {
+            "field": "signer",
+            "op": "is",
+            "value": "authorized"
+          },
+          {
+            "field": "predecessor",
+            "op": "is",
+            "value": "current"
+          },
+          {
+            "field": "successor",
+            "op": "is",
+            "value": "competing"
+          },
+          {
+            "field": "maintainer",
+            "op": "is",
+            "value": "matched"
+          },
+          {
+            "field": "gateways",
+            "op": "is",
+            "value": "independent"
+          }
+        ],
+        "why": "Two independently eligible successors of the same predecessor require resolution under the namespace policy."
+      },
+      {
+        "then": "eligible",
+        "when": [
+          {
+            "field": "namespace",
+            "op": "is",
+            "value": "bound"
+          },
+          {
+            "field": "authority",
+            "op": "is",
+            "value": "trusted"
+          },
+          {
+            "field": "proposal",
+            "op": "is",
+            "value": "bound"
+          },
+          {
+            "field": "approval",
+            "op": "is",
+            "value": "sufficient"
+          },
+          {
+            "field": "signer",
+            "op": "is",
+            "value": "authorized"
+          },
+          {
+            "field": "predecessor",
+            "op": "is",
+            "value": "current"
+          },
+          {
+            "field": "successor",
+            "op": "is",
+            "value": "unique"
+          },
+          {
+            "field": "maintainer",
+            "op": "is",
+            "value": "matched"
+          },
+          {
+            "field": "gateways",
+            "op": "is",
+            "value": "independent"
+          }
+        ],
+        "why": "A single successor satisfies every namespace-bound promotion condition."
+      }
+    ],
+    "title": "Registry namespace release authority"
+  },
+  "concerns": [
+    {
+      "model": "component",
+      "name": "Release authority",
+      "text": "Who may advance the named channel from the trusted predecessor?"
+    }
+  ],
+  "goal": "Evaluate eligibility to promote a release from already verified observations in the explicitly bound namespace.",
+  "pattern": "decisionTable",
+  "repository": "uor/containers",
+  "schema": "prism/prompt/1",
+  "specification": {
+    "api": {
+      "operations": []
+    },
+    "authorization": {
+      "binding": "policyReference",
+      "consumingSites": [
+        "model evaluation",
+        "channel promotion"
+      ],
+      "owner": "access-control"
+    },
+    "clauses": [
+      {
+        "id": "AUTH-01",
+        "implementation": {
+          "detail": "The decision model refuses absent or mismatched namespaces. Enforcement on all existing mutation routes remains open.",
+          "effects": {
+            "evaluate_release_authority": {
+              "action": "evaluate",
+              "owner": "release-authority"
+            }
+          },
+          "operations": [
+            "evaluate_release_authority"
+          ],
+          "requirement": "c939bf8182f45121d1cccdb75152879aeaebc9cb650332fcd35d8f196cb9469e",
+          "status": "partial"
+        },
+        "model": [
+          "governance.namespace",
+          "app.rules"
+        ],
+        "statement": "Every release mutation MUST resolve an explicitly bound namespace and its trusted root. A mirror location MUST NOT supply a default namespace or release authority."
+      },
+      {
+        "id": "AUTH-02",
+        "implementation": {
+          "detail": "The decision consumes evaluated approval and root evidence. Cryptographic verification, enrollment and root rotation remain open.",
+          "effects": {
+            "evaluate_release_authority": {
+              "action": "evaluate",
+              "owner": "release-authority"
+            }
+          },
+          "operations": [
+            "evaluate_release_authority"
+          ],
+          "requirement": "a352dcdec5ce38ad84c1bdfc87bc31d1d1ab09be239889e037707fdd2b96d399",
+          "status": "partial"
+        },
+        "model": [
+          "governance.proposal",
+          "governance.approval",
+          "governance.rootRotation"
+        ],
+        "statement": "An approval MUST bind the exact proposal κ. The verifier MUST enforce the previously authorized policy, including distinct eligible maintainer identities, roles, signature evidence and threshold. Changes of authority MUST preserve authenticated root continuity."
+      },
+      {
+        "id": "AUTH-03",
+        "implementation": {
+          "detail": "Model evaluation distinguishes conflict, refusal and eligibility. Finalization and durable channel transition remain open.",
+          "effects": {
+            "evaluate_release_authority": {
+              "action": "evaluate",
+              "owner": "release-authority"
+            }
+          },
+          "operations": [
+            "evaluate_release_authority"
+          ],
+          "requirement": "bff8fab8aeae185eaa83e4fe09ebe2fc3215aaebb02dd9ad9e6dcd5a7ad012c2",
+          "status": "partial"
+        },
+        "model": [
+          "governance.promotion",
+          "governance.resolution"
+        ],
+        "statement": "Promotion MUST verify the namespace workload signature, the approval evidence and the expected channel predecessor. A verifier MUST preserve its last trusted checkpoint on conflicting successors."
+      },
+      {
+        "id": "AUTH-04",
+        "implementation": {
+          "detail": "The sole eligible subject and threshold are recorded. The model refuses unverified or unlisted subjects. Trusted issuer and workload verification remain open.",
+          "effects": {
+            "evaluate_release_authority": {
+              "action": "evaluate",
+              "owner": "release-authority"
+            }
+          },
+          "operations": [
+            "evaluate_release_authority"
+          ],
+          "requirement": "dcc6766ce2ef8e4771f7efca01897c2b10be5679a96ee6ff238e479e29ad632f",
+          "status": "partial"
+        },
+        "model": [
+          "release-authority.namespacePolicy"
+        ],
+        "statement": "Only eligible maintainers in the current policy MAY approve a proposal. The namespace signer MUST verify the approval before signing the promotion."
+      }
+    ],
+    "governance": {
+      "approval": "The trusted policy for the explicitly selected namespace supplies the eligible identities and threshold. Its current uor/containers maintainer policy requires the single listed verified email identity to sign the exact proposal κ using a trusted issuer. A local operator credential cannot satisfy this requirement.",
+      "bootstrap": "independently authenticated binding of the namespace name to its root κ",
+      "distribution": "The namespace distributes releases primarily through public IPFS gateways. Before publication, verify the same release closure through at least two independent public gateway operators and origins. Recheck after publication and report loss of redundancy. A mirror contributes no primary gateway evidence.",
+      "namespace": "explicit operation argument or explicitly bound session",
+      "policy": "accepted policy κ under that root before the proposed transition",
+      "promotion": [
+        "namespace and channel",
+        "proposal κ",
+        "release κ",
+        "governing policy κ",
+        "expected predecessor κ",
+        "maintainer approval bundle κ values"
+      ],
+      "proposal": [
+        "domain and schema version",
+        "namespace and root κ",
+        "release content κ",
+        "channel",
+        "expected predecessor κ or policy-authorized genesis",
+        "governing policy κ"
+      ],
+      "resolution": "Forked eligible successors remain unresolved until the namespace publication protocol establishes the authorized successor. Rollback is refused. Offline verification establishes validity relative to a pinned root and checkpoint. The current global head may be unknown.",
+      "rootRotation": "Verify namespace-root succession under the previously trusted root and the incoming root according to the selected rotation profile before accepting the new policy.",
+      "signer": "A keyless namespace workload authorized by the current policy signs the promotion. A mirror identity supplies no authority by itself."
+    },
+    "imports": [
+      "tuf.root",
+      "sigstore.bundle",
+      "sigstore.fulcio",
+      "ipfs.gateway.raw",
+      "ipld.dag-cbor",
+      "xacml.core"
+    ],
+    "namespacePolicy": {
+      "distribution": {
+        "content": "same release closure verified by κ using the declared CID representation",
+        "independence": "distinct operators and origins",
+        "minimumIndependentGateways": 2,
+        "monitoring": "Recheck availability. Below two verified independent gateways, report degraded distribution and repair before reporting healthy.",
+        "primary": "public IPFS gateways"
+      },
+      "format": "namespace-release-policy/1",
+      "namespace": "uor/containers",
+      "releaseAuthority": {
+        "approval": {
+          "eligibleMaintainers": [
+            {
+              "identityType": "verified-email",
+              "subject": "alexander.flom@gmail.com"
+            }
+          ],
+          "identityIssuer": null,
+          "signedSubject": "exact proposal κ",
+          "threshold": 1
+        },
+        "promotion": {
+          "approvedProposalRequired": true,
+          "principal": "uor/containers",
+          "signature": "keyless",
+          "workloadIdentity": null
+        },
+        "trustedRoot": null
+      }
+    },
+    "opl": [
+      "A Registry Namespace has an independently authenticated Trust Root. The Trust Root governs a Release Policy.",
+      "Proposing creates a Proposal that binds a release κ, namespace, channel, predecessor and current policy. Approving yields a Maintainer Approval over the proposal κ.",
+      "Promoting consumes the approved Proposal, its evidence and the authorized Namespace Signature. Its effect is advancing the named Channel from the expected predecessor.",
+      "Distributing makes these objects retrievable. Verifying replays the decision from the trusted root and retained evidence.",
+      "An eligible Maintainer signs the exact Proposal. Its verified approval permits the Namespace Signer to sign the Promotion.",
+      "Publishing consumes the verified Promotion and independent public Gateway observations. Losing redundancy changes Distribution Status to degraded and initiates repair."
+    ],
+    "parent": "uor-containers",
+    "scope": "Namespace release governance for the Containers specification and API and for any other explicitly bound registry namespace.",
+    "sourceCoverage": {
+      "clauses": {
+        "AUTH-01": "Workspace namespace boundary and TUF trusted-root bootstrap.",
+        "AUTH-02": "TUF thresholds and rotation combined with Sigstore identity and verification material. The combined approval profile is a workspace requirement.",
+        "AUTH-03": "Workspace channel transition with predecessor and fork handling. IPFS trustless gateway retrieval binds distribution to content.",
+        "AUTH-04": "Namespace policy composition using release approval and verified gateway retrieval."
+      },
+      "open": "Evidence format binding, issuer and time verification, conflict finality and deployment of a jointly governed initial root.",
+      "status": "partial"
+    },
+    "uml": {
+      "associations": [
+        [
+          "RegistryNamespace",
+          "binds",
+          "TrustRoot"
+        ],
+        [
+          "TrustRoot",
+          "authorizes",
+          "ReleasePolicy"
+        ],
+        [
+          "Proposal",
+          "binds",
+          "ChannelPredecessor"
+        ],
+        [
+          "MaintainerApproval",
+          "signs",
+          "Proposal"
+        ],
+        [
+          "Promotion",
+          "includes",
+          "MaintainerApproval"
+        ],
+        [
+          "NamespaceSigner",
+          "signs",
+          "Promotion"
+        ],
+        [
+          "Channel",
+          "selects",
+          "Promotion"
+        ],
+        [
+          "NamespaceRelease",
+          "available through two or more independent operators",
+          "PublicGateway"
+        ]
+      ],
+      "initial": "proposed",
+      "sequence": [
+        [
+          "Proposer",
+          "ObjectStore",
+          "submit proposal by kappa"
+        ],
+        [
+          "Maintainer",
+          "ObjectStore",
+          "submit keyless approval of proposal kappa"
+        ],
+        [
+          "NamespaceSigner",
+          "AccessControl",
+          "verify namespace policy and distinct approvals"
+        ],
+        [
+          "NamespaceSigner",
+          "ObjectStore",
+          "submit signed promotion"
+        ],
+        [
+          "Client",
+          "Distribution",
+          "retrieve content and evidence within permitted scope"
+        ],
+        [
+          "Client",
+          "ReleaseAuthority",
+          "verify root continuity, both signatures and channel succession"
+        ],
+        [
+          "Distribution",
+          "PublicGateways",
+          "verify release closure at independent gateways"
+        ],
+        [
+          "Distribution",
+          "Channel",
+          "publish verified namespace promotion subject to succession"
+        ]
+      ],
+      "terminal": [
+        "advanced",
+        "refused",
+        "conflict"
+      ],
+      "transitions": [
+        {
+          "effect": "bind approvals to proposal",
+          "event": "current policy threshold satisfied",
+          "from": "proposed",
+          "to": "approved"
+        },
+        {
+          "effect": "preserve channel",
+          "event": "invalid approval or scope",
+          "from": "proposed",
+          "to": "refused"
+        },
+        {
+          "effect": "bind evidence to promotion",
+          "event": "authorized workload signs",
+          "from": "approved",
+          "to": "signed"
+        },
+        {
+          "effect": "advance expected predecessor",
+          "event": "unique authorized successor and two independent verified public gateways",
+          "from": "signed",
+          "to": "advanced"
+        },
+        {
+          "effect": "preserve channel",
+          "event": "stale predecessor or invalid signature",
+          "from": "signed",
+          "to": "refused"
+        },
+        {
+          "effect": "preserve last trusted checkpoint",
+          "event": "competing eligible successors",
+          "from": "signed",
+          "to": "conflict"
+        },
+        {
+          "effect": "withhold publication and repair availability",
+          "event": "gateway redundancy insufficient",
+          "from": "signed",
+          "to": "signed"
+        }
+      ]
+    }
+  },
+  "stakeholders": [
+    {
+      "concerns": [
+        "Release authority"
+      ],
+      "name": "Namespace maintainer",
+      "text": "Namespace maintainer"
+    }
+  ],
+  "threats": [
+    {
+      "asset": "answer",
+      "control": {
+        "evidence": [
+          {
+            "kind": "gate",
+            "reference": "AUTH-02"
+          }
+        ],
+        "name": "Bind approvals and promotion to one proposal.",
+        "text": "Bind approvals and promotion to one proposal."
+      },
+      "name": "Cross-namespace replay",
+      "stride": "tampering",
+      "text": "A valid signature is replayed against another channel or namespace."
+    },
+    {
+      "asset": "answer",
+      "control": {
+        "evidence": [
+          {
+            "kind": "gate",
+            "reference": "AUTH-03"
+          }
+        ],
+        "name": "Preserve the trusted head on conflicting evidence.",
+        "text": "Preserve the trusted head on conflicting evidence."
+      },
+      "name": "Conflicting successors",
+      "stride": "tampering",
+      "text": "A resolver serves competing signed successors."
+    }
+  ]
+}

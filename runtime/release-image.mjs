@@ -1,42 +1,32 @@
-import {gzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
-
-export const assetName='containers-client-linux-x86_64';
-const sum=bytes=>createHash('sha256').update(bytes).digest('hex');
-const raw=file=>Buffer.from(file.content,file.encoding==='base64'?'base64':'utf8');
-const binary=bytes=>({mode:'100644',encoding:'base64',content:bytes.toString('base64')});
-
-export function addReleaseImage(files,revision,store,platform,client) {
-  const prefix='distribution/'+assetName;
-  const blocks=[],enginePaths=new Set(),parts=[];
-  const header=Buffer.from(client.launcher,'base64');
-  files[prefix+'.elf']=binary(header);
-  parts.push(prefix+'.elf');
-  let offset=header.length,next=platform.engine.entry;
-  while(next) {
-    const path='blocks/'+next.slice(7),block=store.blocks.get(next);
-    if(!block||!files[path]||enginePaths.has(path))throw Error('Incomplete release engine');
-    blocks.push([path,block.bytes.length]);enginePaths.add(path);parts.push(path);
-    offset+=block.bytes.length;next=block.next;
+// The public mirror serves the immutable bootstrap until a namespace promotion is verified.
+export function renderBootstrapMirror(store, files, registration) {
+  for (const [path, root] of Object.entries(registration.bootstrapFiles)) {
+    if (!/^distribution\/[A-Za-z0-9_.-]+$/.test(path)) throw Error('Invalid bootstrap mirror path');
+    const data = [];
+    for (let address = root; address;) {
+      const block = store.blocks.get(address);
+      if (!block) throw Error('Incomplete bootstrap mirror closure');
+      const wire = {mode:'100644',encoding:'base64',content:block.bytes.toString('base64')};
+      files['blocks/' + address.slice(7)] = wire;
+      data.push(block.data);
+      address = block.next;
+    }
+    const bytes = Buffer.concat(data);
+    const encoding = path.endsWith('.json') ? 'utf-8' : 'base64';
+    files[path] = {mode:'100644',encoding,content:bytes.toString(encoding==='base64'?'base64':'utf8')};
   }
-  const seedFiles=Object.fromEntries(Object.entries(files).filter(([k])=>
-    !enginePaths.has(k)&&(k==='run'||k==='workspace.json'||k==='client/contract.json'||
-    ['runtime/','blocks/','objects/','media/','prisms/'].some(p=>k.startsWith(p)))));
-  const seed=gzipSync(Buffer.from(JSON.stringify({files:seedFiles,blocks})),{level:9});
-  const footer=Buffer.alloc(24);footer.writeBigUInt64LE(BigInt(header.length));footer.writeBigUInt64LE(BigInt(offset),8);footer.write('UORIMG01',16);
-  parts.push(prefix+'.seed.gz',prefix+'.footer');
-  files[prefix+'.seed.gz']=binary(seed); files[prefix+'.footer']=binary(footer);
-  const hash=createHash('sha256');
-  for(const path of parts)hash.update(raw(files[path]));
-  const manifest={revision,name:assetName,platform:'linux-x86_64',size:offset+seed.length+footer.length,sha256:hash.digest('hex'),parts};
-  files['distribution/client.json']={mode:'100644',encoding:'utf-8',content:JSON.stringify(manifest,null,2)+'\n'};
-  files['index.html']={mode:'100644',encoding:'utf-8',content:client.page};
-  return manifest;
-}
-
-export function releaseBytes(files) {
-  const manifest=JSON.parse(files['distribution/client.json'].content);
-  const bytes=Buffer.concat(manifest.parts.map(path=>raw(files[path])));
-  if(bytes.length!==manifest.size || sum(bytes)!==manifest.sha256)throw Error('Release client digest mismatch');
-  return {bytes,manifest};
+  const index = JSON.parse(files['distribution/client.json'].content);
+  const hash = createHash('sha256');
+  let size = 0;
+  for (const path of index.parts) {
+    const part = files[path];
+    if (!part || part.encoding !== 'base64') throw Error('Missing bootstrap image part');
+    const bytes = Buffer.from(part.content, 'base64');
+    size += bytes.length;
+    hash.update(bytes);
+  }
+  if (index.revision!==registration.bootstrapRevision || size!==index.size ||
+      hash.digest('hex')!==index.sha256 || index.sha256!==registration.bootstrapSha256)
+    throw Error('Bootstrap mirror digest mismatch');
 }

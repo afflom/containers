@@ -67,7 +67,7 @@
   ],
   "goal": "Correlate a verified operation with its execution evidence.",
   "pattern": "decisionTable",
-  "repository": "afflom/containers",
+  "repository": "uor/containers",
   "schema": "prism/prompt/1",
   "specification": {
     "api": {

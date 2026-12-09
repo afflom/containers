@@ -95,6 +95,7 @@ Determine whether the complete suite specification is eligible for emission from
 - Pulling transforms a requested Image into an available Image by resolving its closure within the permitted scope. A complete local closure satisfies Pulling offline. Pinning records a separate retention intent.
 - Executing consumes an image revision κ, verifies its closure, and selects the executable declared by that image. The Container Engine starts the verified executable under its effective grant.
 - The Platform starts the Containers API image through run. After startup the API consumes inputs and produces outputs with zero calls from the API to its host.
+- The Containers specification and API are released in uor/containers. The namespace publishes through independently operated public IPFS gateways. Mirrors may reproduce a signed release from its κ.
 
 ## Changing an accepted revision
 
@@ -158,6 +159,9 @@ The manifest records provenance. Ancestry, standards documents, DHT discovery an
 - [wasm.core](https://www.w3.org/TR/2019/REC-wasm-core-1-20191205/) · W3C Recommendation, 2019-12-05, baseline host-import constructs
 - [xacml.core](https://docs.oasis-open.org/xacml/3.0/xacml-3.0-core-spec-os-en.html) · OASIS Standard, 2013-01-22
 - [xacml.schema](https://docs.oasis-open.org/xacml/3.0/xacml-core-v3-schema-wd-17.xsd) · OASIS XACML 3.0 Core, normative schema
+- [tuf.root](https://theupdateframework.github.io/specification/v1.0.34/) · TUF 1.0.34
+- [sigstore.bundle](https://docs.sigstore.dev/about/bundle/) · Sigstore bundle format, accessed 2026-12-09
+- [sigstore.fulcio](https://docs.sigstore.dev/certificate_authority/overview/) · Fulcio overview, accessed 2026-12-09
 
 # uor-containers Specification
 

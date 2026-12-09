@@ -1,8 +1,6 @@
-Download the [release client](https://afflom.github.io/containers/).
-
 # UOR Containers
 
-Draft workspace revision `eb86a79b69a7d0d8e30068812efa220e529df7c35923a315c17f4bd531b9d863`.
+Draft workspace revision `8cf2016a1654b6ef93b0349629c9e66b0ff8749e02fdc1fa685411f5121d9df1`.
 
 On Linux x86-64 with glibc, /proc, memfd execution and liblzma.so.5, run the checked-in native bootstrap. The verified engine and Run WASM ship in this clone. Startup works offline.
 
@@ -16,7 +14,7 @@ To reproduce the binary offline, pipe prisms/run.json into node runtime/compile-
 
 [Specification](SPECIFICATION.md) · [Root Prism](prisms/uor-containers.json) · [Run Prism](prisms/run.json)
 
-Changes accepted by this clone are written under .uor/. For release publication, configure GITHUB_TOKEN and call publish_release over authenticated HTTP MCP with the desired tag and revision. The server verifies the revision on GitHub and creates a missing tag at the verified commit. get_workspace reports the accepted revision and the running revision and WASM digest.
+Changes accepted by this clone are written under .uor/. Release publication requires an approved proposal, a verified namespace signature, and independent public IPFS gateways. Mirror publication does not advance a release channel. get_workspace reports the accepted revision and the running revision and WASM digest.
 
 ## External client and revision model
 

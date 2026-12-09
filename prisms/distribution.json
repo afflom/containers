@@ -879,16 +879,20 @@
     "state": "state"
   },
   "pattern": "stateMachine",
-  "repository": "afflom/containers",
+  "repository": "uor/containers",
   "schema": "prism/prompt/1",
   "specification": {
     "api": {
       "operations": [
         {
-          "description": "Publish the selected release client and verify its binary digest, revision and tag. A delegated publication returns submitted until the registry confirms the asset.",
+          "description": "Request publication under an explicit registry namespace. A verified maintainer approval, a namespace signature and independent public gateway evidence are required.",
           "inputSchema": {
             "additionalProperties": false,
             "properties": {
+              "namespace": {
+                "minLength": 1,
+                "type": "string"
+              },
               "revision": {
                 "minLength": 1,
                 "type": "string"
@@ -900,7 +904,8 @@
             },
             "required": [
               "revision",
-              "tag"
+              "tag",
+              "namespace"
             ],
             "type": "object"
           },
@@ -2526,12 +2531,29 @@
           "uor-containers.operationModel.image"
         ],
         "statement": "The Registry MUST resolve an image closure by revision κ within the permitted scope. A complete local closure MUST be usable offline. Pulling MUST preserve retention intent."
+      },
+      {
+        "id": "DIST-16",
+        "implementation": {
+          "detail": "The promotion model refuses single, unverified and same-operator coverage. Live checks, rechecks and repair remain open.",
+          "effects": {
+            "evaluate_release_authority": {
+              "action": "evaluate",
+              "owner": "release-authority"
+            }
+          },
+          "operations": [
+            "evaluate_release_authority"
+          ],
+          "requirement": "baaef91fb27210e58c2f12dbe4049c320f3f92a8e09854afeb3dd657b385405e",
+          "status": "partial"
+        },
+        "model": [
+          "release-authority.namespacePolicy"
+        ],
+        "statement": "Publication MUST verify release availability through at least two independent public IPFS gateway operators. The namespace MUST report degraded availability and initiate repair if that minimum is lost."
       }
     ],
-    "clientRelease": {
-      "tag": "v0.1.0",
-      "workflow": "name: Publish requested Containers client\non:\n  push:\n    branches: [main]\n    paths: ['distribution/request.json']\npermissions:\n  contents: write\nconcurrency:\n  group: containers-client-release\njobs:\n  publish:\n    runs-on: ubuntu-24.04\n    timeout-minutes: 10\n    steps:\n      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n        with:\n          persist-credentials: false\n      - name: Verify the release image\n        shell: bash\n        run: |\n          set -euo pipefail\n          jq -er '.parts[]' distribution/client.json | while IFS= read -r part; do cat -- \"$part\"; done > \"$RUNNER_TEMP/containers-client\"\n          digest=$(jq -er '.sha256' distribution/client.json)\n          echo \"$digest  $RUNNER_TEMP/containers-client\" | sha256sum --check\n          chmod +x \"$RUNNER_TEMP/containers-client\"\n      - name: Publish through the release client's HTTP MCP API\n        shell: bash\n        env:\n          GITHUB_TOKEN: ${{ github.token }}\n        run: |\n          set -euo pipefail\n          export CONTAINERS_API_TOKEN=\"$(openssl rand -hex 32)\"\n          app=\"$RUNNER_TEMP/containers-client\"\n          \"$app\" run --port 18755 >\"$RUNNER_TEMP/server.log\" 2>&1 &\n          server=$!\n          trap 'kill \"$server\" 2>/dev/null || true' EXIT\n          for n in {1..100}; do\n            if grep -q '^Serving ' \"$RUNNER_TEMP/server.log\"; then break; fi\n            kill -0 \"$server\" || { cat \"$RUNNER_TEMP/server.log\"; exit 1; }\n            sleep 1\n          done\n          jq --arg revision \"$(jq -er '.revision' distribution/client.json)\" -c '{jsonrpc:\"2.0\",id:1,method:\"tools/call\",params:{name:\"publish_release\",arguments:{tag,revision:$revision}}}' distribution/request.json |\n            env -u GITHUB_TOKEN \"$app\" run --connect http://127.0.0.1:18755/mcp |\n            jq -e '.result | select(.isError != true) | .structuredContent | select(.state == \"published\")'\n"
-    },
     "events": {
       "admitted": "Authenticated, correlated admission acknowledgement for the requested verified closure.",
       "disconnect": "The requesting MCP session ends. The workspace retains the intent and its outstanding obligations.",
@@ -2651,6 +2673,18 @@
       "ipni.http-provider",
       "ipfs.gateway.raw"
     ],
+    "mirrorRegistration": {
+      "bootstrapFiles": {
+        "distribution/client.json": "blake3:1ee41e58c041fc1a3e6587970916847527571fdddc046cfb555de8a652af15a8",
+        "distribution/containers-client-linux-x86_64.elf": "blake3:682c64fea31e7dc23fcec0b12a48bc47dcbb0841ffad440dc8528a929c50919e",
+        "distribution/containers-client-linux-x86_64.footer": "blake3:a9c5355f87cf058691caf5841b62e32def344bc68c701db7074f9688909ad6de",
+        "distribution/containers-client-linux-x86_64.seed.gz": "blake3:3a201365436f167d0a181f0aead78dd82508102f5d3ae8eda07107aee59d29ba"
+      },
+      "bootstrapRevision": "eb86a79b69a7d0d8e30068812efa220e529df7c35923a315c17f4bd531b9d863",
+      "bootstrapSha256": "36884918035c9fe4479d72cd904e5543679b21219d92e13e993e04e673357b9f",
+      "branch": "main",
+      "repository": "afflom/containers"
+    },
     "opl": [
       "Container Graph consists of a root object and the dependency closure selected for distribution.",
       "Submitting requires Container Graph and Distribution Authority. The external client initiates Submitting through the Containers API. Submitting yields Admission Evidence.",
@@ -2673,8 +2707,8 @@
       "Public Advertising requires an active Disclosure and Provider Identity. It produces a signed Advertisement for every block in the verified closure. Indexer acknowledgment yields submission evidence.",
       "Expiry and withdrawal end origin reads and require a signed removal of the advertised context. Repair uses the durable head and the current destination policy.",
       "Withdrawing ends one disclosure. A Block may belong to multiple disclosed revisions. Public Releasing requires at least one current covering disclosure when the API commits its response.",
-      "The Registry supplies verified image closures for Pulling through the Distribution and Object-Space Resolver Prisms. A release carries the Containers API image in its client binary. The Pages projection of the main branch root distributes the binary.",
-      "Publishing consumes the selected release tag and object-store projection. The client digest and revision bind the Pages download and release asset. Publication is confirmed when the tag resolves to the verified commit and the uploaded asset matches the client digest."
+      "Public gateway retrieval resolves immutable proposal, approval and promotion objects. Their presence or arrival order supplies no authority to advance a channel.",
+      "Distributing a namespace release requires its signed promotion and independently verified public IPFS gateway availability. Mirroring follows the canonical namespace object by κ."
     ],
     "parent": "uor-containers",
     "publicDisclosure": {
@@ -3081,7 +3115,8 @@
         "DIST-12": "Composition of the workspace revision closure, MCP HTTP transport and the selected XACML policy.",
         "DIST-13": "IPFS Delegated Routing V1 §§2, 4.1 and 12.1; GET provider observations in the JSON peer-record profile.",
         "DIST-14": "IPNI advertisements, HTTP Provider signed head and HTTP announcement; IPFS trustless raw block response.",
-        "DIST-15": "Workspace composition of existing resolver, distribution and revision closure clauses."
+        "DIST-15": "Workspace composition of existing resolver, distribution and revision closure clauses.",
+        "DIST-16": "Namespace policy composition using release approval and verified gateway retrieval."
       },
       "open": "Private provider-record republication, finite retention leases, native Amino participation and independent retention evidence remain open.",
       "status": "partial"

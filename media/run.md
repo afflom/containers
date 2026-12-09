@@ -6,11 +6,11 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 
 **RUN-02** The launcher MUST resolve the root-selected server, verify its artifact digest, and instantiate it with the supplied host capabilities. The module start function MUST initiate the listener.
 
-**RUN-03** The server MUST dispatch HTTP MCP operations through the rendered Run decision. Publishing a release MUST require workspace operator authority and a tag that contains the selected revision.
+**RUN-03** The server MUST dispatch HTTP MCP operations through the rendered Run decision. Publication MUST enforce namespace release authority in addition to caller authorization.
 
 **RUN-04** The workspace status MUST report the revision and SHA-256 of the WASM instantiated by this process, alongside the currently accepted revision. Accepting a change MUST preserve those running values until the process starts again.
 
-**RUN-05** Release publication MUST verify the selected workspace revision and rendered executable against the target Git commit. A missing tag MUST be created at that commit. Publication MUST preserve existing tags and confirm the published release and its tag target.
+**RUN-05** Publication MUST bind the verified release κ to a proposal approved under the current namespace policy. The namespace MUST sign its promotion and MUST verify the required independent gateway coverage before advancing the channel.
 
 **RUN-06** Run MUST consume the verified payloads in continuation order. For the selected executable and equal dispatch inputs it MUST produce the same decision independent of transfer framing, host placement and peer availability when all required blocks are local.
 
@@ -26,9 +26,9 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 
 - RUN-01 (bound) · `get_executable`, `get_projection`. The projection includes the executable bytes rendered from the stored Run model.
 - RUN-02 (bound) · `get_workspace`, `get_executable`. Native run verifies the selected bytes and instantiates the module with the listener capability.
-- RUN-03 (bound) · `publish_release`, `get_workspace`. The controller checks the rendered Run decision and the publisher binds the selected revision to the tag target.
+- RUN-03 (partial) · `publish_release`, `get_workspace`. Dispatch and operator checks are active. Namespace publication is refused while the trusted keyless verifier and signer binding are unresolved.
 - RUN-04 (bound) · `get_workspace`, `apply_change`. The controller distinguishes startup and accepted revisions after a change.
-- RUN-05 (bound) · `publish_release`. The publisher checks the manifest and executable at the selected commit, reconciles the release and verifies the tag target.
+- RUN-05 (partial) · `publish_release`. The modeled transition refuses missing approval, invalid workload authority and insufficient gateway coverage. Cryptographic promotion and ongoing availability checks remain open.
 - RUN-06 (bound) · `execute_block_sequence`. The streaming compiler verifies payload length and BLAKE3 against the revision-selected executable before instantiation.
 - RUN-07 (bound) · `get_workspace`, `verify_revision`. The bootstrap verifies the engine block sequence. Run binds the verified WASM and its selected controller modules to each admitted request.
 - RUN-08 (bound) · `verify_revision`. The resolver hashes canonical wire bytes. The Run exports compare all 256 digest bits, allow a short initial block, and require a full payload in every continuation block. Only a single terminal block may be empty.
@@ -46,7 +46,6 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - Starting requires Root Revision and Executable WASM. Starting invokes Listening.
 - Dispatching uses the current grant and yields a workspace operation.
 - Starting determines Running Revision and Running Executable. Accepting determines Current Revision.
-- Publishing uses Current Revision or a selected prior revision and yields a release bound to the verified Git commit.
 - Activating resolves the accepted suite and instantiates its rendered dispatch module for the existing listener.
 - Mirroring uses exactly the files of the selected projection. The Git commit retains its predecessor as history.
 - Binding uses an operation declared by its owning Prism and a host implementation. Dispatching invokes that implementation when the Run decision and effective grant allow it.
@@ -59,6 +58,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - Run Rendering consumes the selected Access Control policy and the public read binding. Its first applicable rule and permit obligations determine the public read program. Run Executing consumes current disclosure facts to decide release.
 - Change Authorization is rendered from the selected Access Control policy for the modeled mutation. A change grant and a current base are necessary to advance the root.
 - The native run command starts the release image. The image execution contract belongs to the root operation model. The current Run Prism supplies the existing executable, dispatch and activation bindings.
+- Publication consumes a namespace-authorized promotion of the verified release κ. A transport or mirror receipt cannot authorize it.
 
 # run Specification
 

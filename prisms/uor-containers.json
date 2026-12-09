@@ -435,7 +435,7 @@
   ],
   "goal": "Determine whether the complete suite specification is eligible for emission from its verified Prism model.",
   "pattern": "decisionTable",
-  "repository": "afflom/containers",
+  "repository": "uor/containers",
   "schema": "prism/prompt/1",
   "specification": {
     "access": {
@@ -1668,6 +1668,7 @@
       "distribution": "distribution",
       "guest": "guest-network-authority",
       "invariant": "Changing resolver scope alone preserves the guest decision; changing the guest grant alone preserves the resolver decision.",
+      "releaseAuthority": "release-authority",
       "resolver": "object-space-resolver",
       "shared_inputs": [],
       "telemetry": "otel"
@@ -1715,7 +1716,8 @@
       "access-control",
       "run",
       "client",
-      "otel"
+      "otel",
+      "release-authority"
     ],
     "mutation": {
       "authority": "workspace API",
@@ -1971,10 +1973,9 @@
         "executable": "executable",
         "identity": "revisionClosure",
         "release": {
-          "branch": "main",
           "client": "client",
-          "directory": "/",
-          "page": "https://afflom.github.io/containers/"
+          "distribution": "release-authority.namespacePolicy.distribution",
+          "identity": "signed namespace promotion κ"
         },
         "uml": {
           "associations": [
@@ -2130,8 +2131,15 @@
       "An Image is identified by its revision κ. Its closure contains the selected executable and the platform binding needed to start it.",
       "Pulling transforms a requested Image into an available Image by resolving its closure within the permitted scope. A complete local closure satisfies Pulling offline. Pinning records a separate retention intent.",
       "Executing consumes an image revision κ, verifies its closure, and selects the executable declared by that image. The Container Engine starts the verified executable under its effective grant.",
-      "The Platform starts the Containers API image through run. After startup the API consumes inputs and produces outputs with zero calls from the API to its host."
+      "The Platform starts the Containers API image through run. After startup the API consumes inputs and produces outputs with zero calls from the API to its host.",
+      "The Containers specification and API are released in uor/containers. The namespace publishes through independently operated public IPFS gateways. Mirrors may reproduce a signed release from its κ."
     ],
+    "releaseAuthority": {
+      "channels": [],
+      "component": "release-authority",
+      "defaultNamespace": null,
+      "namespacePolicy": "release-authority.namespacePolicy"
+    },
     "revisionClosure": {
       "externalReferences": "The manifest records provenance. Ancestry, standards documents, DHT discovery and retention evidence are outside the verified revision snapshot.",
       "identities": [
@@ -2426,6 +2434,35 @@
         ],
         "sha256": "a985452d58a9ecb0c777d2001f967cafd41d7a5d01714931dd4ca735377820c1",
         "source": "https://raw.githubusercontent.com/ipfs/pinning-services-api-spec/v1.0.0/ipfs-pinning-service.yaml"
+      },
+      "sigstore.bundle": {
+        "edition": "Sigstore bundle format, accessed 2026-12-09",
+        "parts": [
+          "Verification material",
+          "Timestamp",
+          "Content"
+        ],
+        "sha256": "d78df76ac515a36c2da4d1725cf5d064703d83ba7381750455ce4f9b6a93b4e4",
+        "source": "https://docs.sigstore.dev/about/bundle/"
+      },
+      "sigstore.fulcio": {
+        "edition": "Fulcio overview, accessed 2026-12-09",
+        "parts": [
+          "Keyless signing",
+          "OIDC identity"
+        ],
+        "sha256": "04b968318eaefcd169835bb37f2da30d36b0e096bb6deb9453d0500a2104b870",
+        "source": "https://docs.sigstore.dev/certificate_authority/overview/"
+      },
+      "tuf.root": {
+        "edition": "TUF 1.0.34",
+        "parts": [
+          "Role thresholds",
+          "Load trusted root metadata",
+          "Update the root metadata role"
+        ],
+        "sha256": "f2b6552b9255b91f86d6e4e606143efa102515c9ede08b685d4b1e3d15ebd848",
+        "source": "https://theupdateframework.github.io/specification/v1.0.34/"
       },
       "uor.addr.json": {
         "edition": "UOR-ADDR v0.4.0",

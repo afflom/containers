@@ -67,7 +67,7 @@
   ],
   "goal": "Decide whether a running guest may perform its requested network operation.",
   "pattern": "decisionTable",
-  "repository": "afflom/containers",
+  "repository": "uor/containers",
   "schema": "prism/prompt/1",
   "specification": {
     "api": {

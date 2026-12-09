@@ -6,13 +6,13 @@ Submit one expected-revision mutation over HTTP MCP and read the generated speci
 
 **CLIENT-02** The external client MUST submit a change through the HTTP MCP interface and identify the expected workspace revision.
 
-**CLIENT-03** Each release MUST distribute a client binary carrying its revision-pinned API image and complete offline startup closure. The Pages projection from the root of main MUST provide the binary.
+**CLIENT-03** Each release MUST distribute a client binary carrying its revision-pinned API image and complete offline startup closure through the authorized namespace distribution. A mirror MAY reproduce the verified binary.
 
 ## Controller implementation
 
 - CLIENT-01 (bound) · `get_workspace`, `get_prism`. The external client checks member identities and the advertised contract before yielding a session.
 - CLIENT-02 (bound) · `apply_change`. The generated client submits the modeled expected revision and reads accepted members back.
-- CLIENT-03 (partial) · `get_projection`, `publish_release`. The API generates a self-contained Linux x86-64 client, a digest-bound Pages download, and a release asset. The generated binary serves the embedded revision and offers an HTTP MCP stdio bridge.
+- CLIENT-03 (partial) · `get_projection`, `publish_release`. The mirror reproduces the v0.1.0 bootstrap binary. An authorized namespace release and its public IPFS gateway evidence remain outstanding.
 
 ## Object–Process Model
 

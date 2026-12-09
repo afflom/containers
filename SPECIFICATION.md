@@ -95,6 +95,7 @@ Determine whether the complete suite specification is eligible for emission from
 - Pulling transforms a requested Image into an available Image by resolving its closure within the permitted scope. A complete local closure satisfies Pulling offline. Pinning records a separate retention intent.
 - Executing consumes an image revision κ, verifies its closure, and selects the executable declared by that image. The Container Engine starts the verified executable under its effective grant.
 - The Platform starts the Containers API image through run. After startup the API consumes inputs and produces outputs with zero calls from the API to its host.
+- The Containers specification and API are released in uor/containers. The namespace publishes through independently operated public IPFS gateways. Mirrors may reproduce a signed release from its κ.
 
 ## Changing an accepted revision
 
@@ -158,6 +159,9 @@ The manifest records provenance. Ancestry, standards documents, DHT discovery an
 - [wasm.core](https://www.w3.org/TR/2019/REC-wasm-core-1-20191205/) · W3C Recommendation, 2019-12-05, baseline host-import constructs
 - [xacml.core](https://docs.oasis-open.org/xacml/3.0/xacml-3.0-core-spec-os-en.html) · OASIS Standard, 2013-01-22
 - [xacml.schema](https://docs.oasis-open.org/xacml/3.0/xacml-core-v3-schema-wd-17.xsd) · OASIS XACML 3.0 Core, normative schema
+- [tuf.root](https://theupdateframework.github.io/specification/v1.0.34/) · TUF 1.0.34
+- [sigstore.bundle](https://docs.sigstore.dev/about/bundle/) · Sigstore bundle format, accessed 2026-12-09
+- [sigstore.fulcio](https://docs.sigstore.dev/certificate_authority/overview/) · Fulcio overview, accessed 2026-12-09
 
 # uor-containers Specification
 
@@ -403,6 +407,8 @@ The accepted revision selects [https://github.com/afflom/containers#workspace-ac
 - Public Block Releasing requires a permitted read and fulfillment of the DIST-12 disclosure obligation. The admitted policy and the currently serving policy govern release.
 - Selecting uses the public read operation and public grant against the ordered rules of the selected policy. An unfulfilled Permit ends selection. Rendering binds this decision to the revision executable.
 - Run Rendering consumes the selected mutation rule and the Access Control decision model. A matching Permit can authorize Changing only when its obligations can be fulfilled.
+- Release Authorization consumes the existing namespace policy. It checks the identities, roles and signing evidence of both maintainers and the namespace workload before channel promotion.
+- The current uor/containers approval threshold is one. Only the verified subject in its maintainer policy can approve a proposal. Namespace signing consumes the approved proposal and is a separate workload identity.
 
 # access-control Specification
 
@@ -558,13 +564,13 @@ Submit one expected-revision mutation over HTTP MCP and read the generated speci
 
 **CLIENT-02** The external client MUST submit a change through the HTTP MCP interface and identify the expected workspace revision.
 
-**CLIENT-03** Each release MUST distribute a client binary carrying its revision-pinned API image and complete offline startup closure. The Pages projection from the root of main MUST provide the binary.
+**CLIENT-03** Each release MUST distribute a client binary carrying its revision-pinned API image and complete offline startup closure through the authorized namespace distribution. A mirror MAY reproduce the verified binary.
 
 ## Controller implementation
 
 - CLIENT-01 (bound) · `get_workspace`, `get_prism`. The external client checks member identities and the advertised contract before yielding a session.
 - CLIENT-02 (bound) · `apply_change`. The generated client submits the modeled expected revision and reads accepted members back.
-- CLIENT-03 (partial) · `get_projection`, `publish_release`. The API generates a self-contained Linux x86-64 client, a digest-bound Pages download, and a release asset. The generated binary serves the embedded revision and offers an HTTP MCP stdio bridge.
+- CLIENT-03 (partial) · `get_projection`, `publish_release`. The mirror reproduces the v0.1.0 bootstrap binary. An authorized namespace release and its public IPFS gateway evidence remain outstanding.
 
 ## Object–Process Model
 
@@ -792,6 +798,8 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 
 **DIST-15** The Registry MUST resolve an image closure by revision κ within the permitted scope. A complete local closure MUST be usable offline. Pulling MUST preserve retention intent.
 
+**DIST-16** Publication MUST verify release availability through at least two independent public IPFS gateway operators. The namespace MUST report degraded availability and initiate repair if that minimum is lost.
+
 ## Controller implementation
 
 - DIST-01 (partial) · `request_pin`, `verify_revision`, `advertise_revision`. Pin requests identify the revision closure and retention terms. Advertisement verifies the complete local closure and records matching routing acknowledgements. Finite retention terms remain open.
@@ -809,10 +817,11 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - DIST-13 (bound) · `discover_revision`. The generated discover_revision operation queries the configured router over HTTPS, recognizes JSON peer records, and never follows provider-supplied addresses.
 - DIST-14 (bound) · `advertise_revision`, `get_public_revision`, `read_block`. The API signs an IPNI chain, submits its head, and serves raw DAG-CBOR blocks from the same disclosure checked by read_block.
 - DIST-15 (partial) · `verify_revision`, `discover_revision`. Scoped revision verification can resolve missing blocks. The common image pull and execution path remains to be demonstrated for the packaged API image and a separately acquired image.
+- DIST-16 (partial) · `evaluate_release_authority`. The promotion model refuses single, unverified and same-operator coverage. Live checks, rechecks and repair remain open.
 
 ## API operations
 
-- `publish_release` · Publish the selected release client and verify its binary digest, revision and tag. A delegated publication returns submitted until the registry confirms the asset.
+- `publish_release` · Request publication under an explicit registry namespace. A verified maintainer approval, a namespace signature and independent public gateway evidence are required.
 - `publish_repository` · Publish a revision to the Git repository mirror.
 - `request_pin` · Record the intent and verify retention when it names a supported revision closure.
 - `get_pin` · Read the intent and recheck the participant’s complete local closure before reporting current retention.
@@ -846,8 +855,8 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - Public Advertising requires an active Disclosure and Provider Identity. It produces a signed Advertisement for every block in the verified closure. Indexer acknowledgment yields submission evidence.
 - Expiry and withdrawal end origin reads and require a signed removal of the advertised context. Repair uses the durable head and the current destination policy.
 - Withdrawing ends one disclosure. A Block may belong to multiple disclosed revisions. Public Releasing requires at least one current covering disclosure when the API commits its response.
-- The Registry supplies verified image closures for Pulling through the Distribution and Object-Space Resolver Prisms. A release carries the Containers API image in its client binary. The Pages projection of the main branch root distributes the binary.
-- Publishing consumes the selected release tag and object-store projection. The client digest and revision bind the Pages download and release asset. Publication is confirmed when the tag resolves to the verified commit and the uploaded asset matches the client digest.
+- Public gateway retrieval resolves immutable proposal, approval and promotion objects. Their presence or arrival order supplies no authority to advance a channel.
+- Distributing a namespace release requires its signed promotion and independently verified public IPFS gateway availability. Mirroring follows the canonical namespace object by κ.
 
 ## Public distribution
 
@@ -1934,6 +1943,338 @@ Nothing here says the rules are the right rules. That is the part only you can j
 - `src/Otel.lex.tex` is the LexLean model generated from it. It is the single source of the app.
 
 
+# Registry namespace release authority
+
+Evaluate eligibility to promote a release from already verified observations in the explicitly bound namespace.
+
+**AUTH-01** Every release mutation MUST resolve an explicitly bound namespace and its trusted root. A mirror location MUST NOT supply a default namespace or release authority.
+
+**AUTH-02** An approval MUST bind the exact proposal κ. The verifier MUST enforce the previously authorized policy, including distinct eligible maintainer identities, roles, signature evidence and threshold. Changes of authority MUST preserve authenticated root continuity.
+
+**AUTH-03** Promotion MUST verify the namespace workload signature, the approval evidence and the expected channel predecessor. A verifier MUST preserve its last trusted checkpoint on conflicting successors.
+
+**AUTH-04** Only eligible maintainers in the current policy MAY approve a proposal. The namespace signer MUST verify the approval before signing the promotion.
+
+## Controller implementation
+
+- AUTH-01 (partial) · `evaluate_release_authority`. The decision model refuses absent or mismatched namespaces. Enforcement on all existing mutation routes remains open.
+- AUTH-02 (partial) · `evaluate_release_authority`. The decision consumes evaluated approval and root evidence. Cryptographic verification, enrollment and root rotation remain open.
+- AUTH-03 (partial) · `evaluate_release_authority`. Model evaluation distinguishes conflict, refusal and eligibility. Finalization and durable channel transition remain open.
+- AUTH-04 (partial) · `evaluate_release_authority`. The sole eligible subject and threshold are recorded. The model refuses unverified or unlisted subjects. Trusted issuer and workload verification remain open.
+
+## Object–Process Model
+
+- A Registry Namespace has an independently authenticated Trust Root. The Trust Root governs a Release Policy.
+- Proposing creates a Proposal that binds a release κ, namespace, channel, predecessor and current policy. Approving yields a Maintainer Approval over the proposal κ.
+- Promoting consumes the approved Proposal, its evidence and the authorized Namespace Signature. Its effect is advancing the named Channel from the expected predecessor.
+- Distributing makes these objects retrievable. Verifying replays the decision from the trusted root and retained evidence.
+- An eligible Maintainer signs the exact Proposal. Its verified approval permits the Namespace Signer to sign the Promotion.
+- Publishing consumes the verified Promotion and independent public Gateway observations. Losing redundancy changes Distribution Status to degraded and initiates repair.
+
+# release-authority Specification
+
+<!-- Generated by Prism from prism/spec.json. Change the app through your agent with /prism, not by editing this file. -->
+
+## Purpose
+
+Registry namespace release authority: Evaluate eligibility to promote a release from already verified observations in the explicitly bound namespace.
+
+## Requirements
+
+### Requirement: Always refuse when namespace is absent
+
+The app SHALL answer `refuse` when namespace is absent.
+
+Verified: to be proved by Lean for every request (INV-001, theorem `inv001Holds`).
+
+#### Scenario: INV-001 holds
+
+- **WHEN** the request is `absent trusted bound sufficient authorized current unique matched independent`
+- **THEN** the answer SHALL be `refuse`
+- **AND** the app answers `refuse`, decided by the fallback
+
+### Requirement: Always refuse when namespace is other
+
+The app SHALL answer `refuse` when namespace is other.
+
+Verified: to be proved by Lean for every request (INV-002, theorem `inv002Holds`).
+
+#### Scenario: INV-002 holds
+
+- **WHEN** the request is `other trusted bound sufficient authorized current unique matched independent` (an acceptance example)
+- **THEN** the answer SHALL be `refuse`
+- **AND** the app answers `refuse`, decided by the fallback
+
+### Requirement: Always refuse when authority is unknown
+
+The app SHALL answer `refuse` when authority is unknown.
+
+Verified: to be proved by Lean for every request (INV-003, theorem `inv003Holds`).
+
+#### Scenario: INV-003 holds
+
+- **WHEN** the request is `bound unknown bound sufficient authorized current unique matched independent`
+- **THEN** the answer SHALL be `refuse`
+- **AND** the app answers `refuse`, decided by the fallback
+
+### Requirement: Always refuse when authority is candidate
+
+The app SHALL answer `refuse` when authority is candidate.
+
+Verified: to be proved by Lean for every request (INV-004, theorem `inv004Holds`).
+
+#### Scenario: INV-004 holds
+
+- **WHEN** the request is `bound candidate bound sufficient authorized current unique matched independent` (an acceptance example)
+- **THEN** the answer SHALL be `refuse`
+- **AND** the app answers `refuse`, decided by the fallback
+
+### Requirement: Always refuse when proposal is mismatch
+
+The app SHALL answer `refuse` when proposal is mismatch.
+
+Verified: to be proved by Lean for every request (INV-005, theorem `inv005Holds`).
+
+#### Scenario: INV-005 holds
+
+- **WHEN** the request is `bound trusted mismatch sufficient authorized current unique matched independent`
+- **THEN** the answer SHALL be `refuse`
+- **AND** the app answers `refuse`, decided by the fallback
+
+### Requirement: Always refuse when approval is insufficient
+
+The app SHALL answer `refuse` when approval is insufficient.
+
+Verified: to be proved by Lean for every request (INV-006, theorem `inv006Holds`).
+
+#### Scenario: INV-006 holds
+
+- **WHEN** the request is `bound trusted bound insufficient authorized current unique matched independent`
+- **THEN** the answer SHALL be `refuse`
+- **AND** the app answers `refuse`, decided by the fallback
+
+### Requirement: Always refuse when approval is duplicate
+
+The app SHALL answer `refuse` when approval is duplicate.
+
+Verified: to be proved by Lean for every request (INV-007, theorem `inv007Holds`).
+
+#### Scenario: INV-007 holds
+
+- **WHEN** the request is `bound trusted bound duplicate authorized current unique matched independent` (an acceptance example)
+- **THEN** the answer SHALL be `refuse`
+- **AND** the app answers `refuse`, decided by the fallback
+
+### Requirement: Always refuse when approval is invalid
+
+The app SHALL answer `refuse` when approval is invalid.
+
+Verified: to be proved by Lean for every request (INV-008, theorem `inv008Holds`).
+
+#### Scenario: INV-008 holds
+
+- **WHEN** the request is `bound trusted bound invalid authorized current unique matched independent`
+- **THEN** the answer SHALL be `refuse`
+- **AND** the app answers `refuse`, decided by the fallback
+
+### Requirement: Always refuse when signer is other
+
+The app SHALL answer `refuse` when signer is other.
+
+Verified: to be proved by Lean for every request (INV-009, theorem `inv009Holds`).
+
+#### Scenario: INV-009 holds
+
+- **WHEN** the request is `bound trusted bound sufficient other current unique matched independent`
+- **THEN** the answer SHALL be `refuse`
+- **AND** the app answers `refuse`, decided by the fallback
+
+### Requirement: Always refuse when signer is invalid
+
+The app SHALL answer `refuse` when signer is invalid.
+
+Verified: to be proved by Lean for every request (INV-010, theorem `inv010Holds`).
+
+#### Scenario: INV-010 holds
+
+- **WHEN** the request is `bound trusted bound sufficient invalid current unique matched independent`
+- **THEN** the answer SHALL be `refuse`
+- **AND** the app answers `refuse`, decided by the fallback
+
+### Requirement: Always refuse when predecessor is stale
+
+The app SHALL answer `refuse` when predecessor is stale.
+
+Verified: to be proved by Lean for every request (INV-011, theorem `inv011Holds`).
+
+#### Scenario: INV-011 holds
+
+- **WHEN** the request is `bound trusted bound sufficient authorized stale unique matched independent`
+- **THEN** the answer SHALL be `refuse`
+- **AND** the app answers `refuse`, decided by the fallback
+
+### Requirement: Always refuse when predecessor is unknown
+
+The app SHALL answer `refuse` when predecessor is unknown.
+
+Verified: to be proved by Lean for every request (INV-012, theorem `inv012Holds`).
+
+#### Scenario: INV-012 holds
+
+- **WHEN** the request is `bound trusted bound sufficient authorized unknown unique matched independent`
+- **THEN** the answer SHALL be `refuse`
+- **AND** the app answers `refuse`, decided by the fallback
+
+### Requirement: Always refuse when maintainer is unlisted
+
+The app SHALL answer `refuse` when maintainer is unlisted.
+
+Verified: to be proved by Lean for every request (INV-013, theorem `inv013Holds`).
+
+#### Scenario: INV-013 holds
+
+- **WHEN** the request is `bound trusted bound sufficient authorized current unique unlisted independent`
+- **THEN** the answer SHALL be `refuse`
+- **AND** the app answers `refuse`, decided by the fallback
+
+### Requirement: Always refuse when maintainer is unverified
+
+The app SHALL answer `refuse` when maintainer is unverified.
+
+Verified: to be proved by Lean for every request (INV-014, theorem `inv014Holds`).
+
+#### Scenario: INV-014 holds
+
+- **WHEN** the request is `bound trusted bound sufficient authorized current unique unverified independent`
+- **THEN** the answer SHALL be `refuse`
+- **AND** the app answers `refuse`, decided by the fallback
+
+### Requirement: Always refuse when gateways is single
+
+The app SHALL answer `refuse` when gateways is single.
+
+Verified: to be proved by Lean for every request (INV-015, theorem `inv015Holds`).
+
+#### Scenario: INV-015 holds
+
+- **WHEN** the request is `bound trusted bound sufficient authorized current unique matched single`
+- **THEN** the answer SHALL be `refuse`
+- **AND** the app answers `refuse`, decided by the fallback
+
+### Requirement: Always refuse when gateways is sameoperator
+
+The app SHALL answer `refuse` when gateways is sameoperator.
+
+Verified: to be proved by Lean for every request (INV-016, theorem `inv016Holds`).
+
+#### Scenario: INV-016 holds
+
+- **WHEN** the request is `bound trusted bound sufficient authorized current unique matched sameoperator`
+- **THEN** the answer SHALL be `refuse`
+- **AND** the app answers `refuse`, decided by the fallback
+
+### Requirement: Always refuse when gateways is unverified
+
+The app SHALL answer `refuse` when gateways is unverified.
+
+Verified: to be proved by Lean for every request (INV-017, theorem `inv017Holds`).
+
+#### Scenario: INV-017 holds
+
+- **WHEN** the request is `bound trusted bound sufficient authorized current unique matched unverified`
+- **THEN** the answer SHALL be `refuse`
+- **AND** the app answers `refuse`, decided by the fallback
+
+### Requirement: REQ-001 conflict when namespace is bound and authority is trusted and proposal is bound and approval is sufficient and signer is authorized and predecessor is current and successor is competing and maintainer is matched and gateways is independent
+
+The app SHALL answer `conflict` when namespace is bound and authority is trusted and proposal is bound and approval is sufficient and signer is authorized and predecessor is current and successor is competing and maintainer is matched and gateways is independent, because Two independently eligible successors of the same predecessor require resolution under the namespace policy.
+
+Verified: tested by the acceptance vectors (`rule1`).
+
+#### Scenario: REQ-001 decides
+
+- **WHEN** the request is `bound trusted bound sufficient authorized current competing matched independent` (an acceptance example)
+- **THEN** the answer SHALL be `conflict`, decided by REQ-001
+
+### Requirement: REQ-002 eligible when namespace is bound and authority is trusted and proposal is bound and approval is sufficient and signer is authorized and predecessor is current and successor is unique and maintainer is matched and gateways is independent
+
+The app SHALL answer `eligible` when namespace is bound and authority is trusted and proposal is bound and approval is sufficient and signer is authorized and predecessor is current and successor is unique and maintainer is matched and gateways is independent and no earlier rule matches, because A single successor satisfies every namespace-bound promotion condition.
+
+Verified: tested by the acceptance vectors (`rule2`).
+
+#### Scenario: REQ-002 decides
+
+- **WHEN** the request is `bound trusted bound sufficient authorized current unique matched independent` (an acceptance example)
+- **THEN** the answer SHALL be `eligible`, decided by REQ-002
+
+### Requirement: Otherwise refuse
+
+The app SHALL answer `refuse` when no rule matches.
+
+Verified: tested by the acceptance vectors.
+
+#### Scenario: No rule matches
+
+- **WHEN** the request is `other trusted bound sufficient authorized current unique matched independent` (an acceptance example)
+- **THEN** the answer SHALL be `refuse`
+
+### Requirement: Request and answers
+
+The app SHALL read one request as one line of 9 fields separated by single spaces, in this order, and SHALL answer exactly one of `eligible`, `conflict`, `refuse`, or `invalid` for anything else.
+
+| Field | Accepts | Means |
+| --- | --- | --- |
+| `namespace` | `bound`, `absent`, `other` |  |
+| `authority` | `trusted`, `unknown`, `candidate` |  |
+| `proposal` | `bound`, `mismatch` |  |
+| `approval` | `sufficient`, `insufficient`, `duplicate`, `invalid` |  |
+| `signer` | `authorized`, `other`, `invalid` |  |
+| `predecessor` | `current`, `stale`, `unknown` |  |
+| `successor` | `unique`, `competing`, `unknown` |  |
+| `maintainer` | `matched`, `unlisted`, `unverified` |  |
+| `gateways` | `independent`, `single`, `sameoperator`, `unverified` |  |
+
+| Answer | Means |
+| --- | --- |
+| `eligible` |  |
+| `conflict` |  |
+| `refuse` |  |
+| `invalid` | the request is malformed |
+
+Verified: reading a request is tested, not proved.
+
+#### Scenario: A malformed request is invalid
+
+- **WHEN** the request is not 9 fields in this order
+- **THEN** the answer SHALL be `invalid`
+
+## Out of scope
+
+- Evaluation is side-effect free. Inputs summarize verification results. No caller-supplied observation is proof or permission to advance a channel. Unique means the governing publication protocol has established an exclusive successor. Seein
+- matched means issuer-verified subject matching the bound policy. independent means matching release-closure receipts from at least two public gateway origins with distinct operators. Eligibility is a modeled outcome, not a signature, pin or
+
+## Examples
+
+- `bound trusted bound sufficient authorized current unique matched independent` gives `eligible`
+- `bound trusted bound sufficient authorized current competing matched independent` gives `conflict`
+- `other trusted bound sufficient authorized current unique matched independent` gives `refuse`
+- `bound trusted bound duplicate authorized current unique matched independent` gives `refuse`
+- `bound candidate bound sufficient authorized current unique matched independent` gives `refuse`
+
+## What is proved and what is tested
+
+Lean proves each property marked proved above, for every request that decodes, with no exceptions and no sampling. The proof is about `judge`, the function the WebAssembly guest runs, because both come from the same model.
+
+The parsing of requests is tested, not proved: the acceptance vectors in the app replay through the built guest, including malformed and oversized requests.
+
+Nothing here says the rules are the right rules. That is the part only you can judge.
+
+## Files
+
+- `prism/spec.json` is this spec as data.
+- `src/ReleaseAuthority.lex.tex` is the LexLean model generated from it. It is the single source of the app.
+
+
 # Run
 
 Start the HTTP listener from the rendered core WebAssembly module and dispatch workspace requests under the supplied host grant.
@@ -1942,11 +2283,11 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 
 **RUN-02** The launcher MUST resolve the root-selected server, verify its artifact digest, and instantiate it with the supplied host capabilities. The module start function MUST initiate the listener.
 
-**RUN-03** The server MUST dispatch HTTP MCP operations through the rendered Run decision. Publishing a release MUST require workspace operator authority and a tag that contains the selected revision.
+**RUN-03** The server MUST dispatch HTTP MCP operations through the rendered Run decision. Publication MUST enforce namespace release authority in addition to caller authorization.
 
 **RUN-04** The workspace status MUST report the revision and SHA-256 of the WASM instantiated by this process, alongside the currently accepted revision. Accepting a change MUST preserve those running values until the process starts again.
 
-**RUN-05** Release publication MUST verify the selected workspace revision and rendered executable against the target Git commit. A missing tag MUST be created at that commit. Publication MUST preserve existing tags and confirm the published release and its tag target.
+**RUN-05** Publication MUST bind the verified release κ to a proposal approved under the current namespace policy. The namespace MUST sign its promotion and MUST verify the required independent gateway coverage before advancing the channel.
 
 **RUN-06** Run MUST consume the verified payloads in continuation order. For the selected executable and equal dispatch inputs it MUST produce the same decision independent of transfer framing, host placement and peer availability when all required blocks are local.
 
@@ -1962,9 +2303,9 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 
 - RUN-01 (bound) · `get_executable`, `get_projection`. The projection includes the executable bytes rendered from the stored Run model.
 - RUN-02 (bound) · `get_workspace`, `get_executable`. Native run verifies the selected bytes and instantiates the module with the listener capability.
-- RUN-03 (bound) · `publish_release`, `get_workspace`. The controller checks the rendered Run decision and the publisher binds the selected revision to the tag target.
+- RUN-03 (partial) · `publish_release`, `get_workspace`. Dispatch and operator checks are active. Namespace publication is refused while the trusted keyless verifier and signer binding are unresolved.
 - RUN-04 (bound) · `get_workspace`, `apply_change`. The controller distinguishes startup and accepted revisions after a change.
-- RUN-05 (bound) · `publish_release`. The publisher checks the manifest and executable at the selected commit, reconciles the release and verifies the tag target.
+- RUN-05 (partial) · `publish_release`. The modeled transition refuses missing approval, invalid workload authority and insufficient gateway coverage. Cryptographic promotion and ongoing availability checks remain open.
 - RUN-06 (bound) · `execute_block_sequence`. The streaming compiler verifies payload length and BLAKE3 against the revision-selected executable before instantiation.
 - RUN-07 (bound) · `get_workspace`, `verify_revision`. The bootstrap verifies the engine block sequence. Run binds the verified WASM and its selected controller modules to each admitted request.
 - RUN-08 (bound) · `verify_revision`. The resolver hashes canonical wire bytes. The Run exports compare all 256 digest bits, allow a short initial block, and require a full payload in every continuation block. Only a single terminal block may be empty.
@@ -1982,7 +2323,6 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - Starting requires Root Revision and Executable WASM. Starting invokes Listening.
 - Dispatching uses the current grant and yields a workspace operation.
 - Starting determines Running Revision and Running Executable. Accepting determines Current Revision.
-- Publishing uses Current Revision or a selected prior revision and yields a release bound to the verified Git commit.
 - Activating resolves the accepted suite and instantiates its rendered dispatch module for the existing listener.
 - Mirroring uses exactly the files of the selected projection. The Git commit retains its predecessor as history.
 - Binding uses an operation declared by its owning Prism and a host implementation. Dispatching invokes that implementation when the Run decision and effective grant allow it.
@@ -1995,6 +2335,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - Run Rendering consumes the selected Access Control policy and the public read binding. Its first applicable rule and permit obligations determine the public read program. Run Executing consumes current disclosure facts to decide release.
 - Change Authorization is rendered from the selected Access Control policy for the modeled mutation. A change grant and a current base are necessary to advance the root.
 - The native run command starts the release image. The image execution contract belongs to the root operation model. The current Run Prism supplies the existing executable, dispatch and activation bindings.
+- Publication consumes a namespace-authorized promotion of the verified release κ. A transport or mirror receipt cannot authorize it.
 
 # run Specification
 

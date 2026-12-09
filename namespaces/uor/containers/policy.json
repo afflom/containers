@@ -1,0 +1,31 @@
+{
+  "distribution": {
+    "content": "same release closure verified by κ using the declared CID representation",
+    "independence": "distinct operators and origins",
+    "minimumIndependentGateways": 2,
+    "monitoring": "Recheck availability. Below two verified independent gateways, report degraded distribution and repair before reporting healthy.",
+    "primary": "public IPFS gateways"
+  },
+  "format": "namespace-release-policy/1",
+  "namespace": "uor/containers",
+  "releaseAuthority": {
+    "approval": {
+      "eligibleMaintainers": [
+        {
+          "identityType": "verified-email",
+          "subject": "alexander.flom@gmail.com"
+        }
+      ],
+      "identityIssuer": null,
+      "signedSubject": "exact proposal κ",
+      "threshold": 1
+    },
+    "promotion": {
+      "approvedProposalRequired": true,
+      "principal": "uor/containers",
+      "signature": "keyless",
+      "workloadIdentity": null
+    },
+    "trustedRoot": null
+  }
+}

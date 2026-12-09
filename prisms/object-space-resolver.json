@@ -186,7 +186,7 @@
   ],
   "goal": "Determine the next resolution action for an addressed representation under the host's permitted lookup scope.",
   "pattern": "decisionTable",
-  "repository": "afflom/containers",
+  "repository": "uor/containers",
   "schema": "prism/prompt/1",
   "specification": {
     "api": {

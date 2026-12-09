@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "eb86a79b69a7d0d8e30068812efa220e529df7c35923a315c17f4bd531b9d863",
-  "root_model": "adfdb7e3224943f24314a6b74b624ce30760f9fb3cccb9fbf4d07c6acf8e7778",
-  "client_model": "6fdda9e1c465de0f820886d8941cb4800ce23d7b27b1a2a72025f3c1a9ab38b1",
+  "revision": "8cf2016a1654b6ef93b0349629c9e66b0ff8749e02fdc1fa685411f5121d9df1",
+  "root_model": "7c50c373cdf2cff716cf50d29a786a42384f2e9edcc32a5a692cb295e5e5bc6e",
+  "client_model": "3d520ddca04c1c6d27aa7461620585a76a5a0b96674ba5dd185596a028fe2376",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -92,6 +92,10 @@
     "publish_release": {
       "additionalProperties": false,
       "properties": {
+        "namespace": {
+          "minLength": 1,
+          "type": "string"
+        },
         "revision": {
           "minLength": 1,
           "type": "string"
@@ -103,7 +107,8 @@
       },
       "required": [
         "revision",
-        "tag"
+        "tag",
+        "namespace"
       ],
       "type": "object"
     },
@@ -449,6 +454,96 @@
       },
       "required": [
         "sampling"
+      ],
+      "additionalProperties": false
+    },
+    "evaluate_release_authority": {
+      "type": "object",
+      "properties": {
+        "namespace": {
+          "type": "string",
+          "enum": [
+            "bound",
+            "absent",
+            "other"
+          ]
+        },
+        "authority": {
+          "type": "string",
+          "enum": [
+            "trusted",
+            "unknown",
+            "candidate"
+          ]
+        },
+        "proposal": {
+          "type": "string",
+          "enum": [
+            "bound",
+            "mismatch"
+          ]
+        },
+        "approval": {
+          "type": "string",
+          "enum": [
+            "sufficient",
+            "insufficient",
+            "duplicate",
+            "invalid"
+          ]
+        },
+        "signer": {
+          "type": "string",
+          "enum": [
+            "authorized",
+            "other",
+            "invalid"
+          ]
+        },
+        "predecessor": {
+          "type": "string",
+          "enum": [
+            "current",
+            "stale",
+            "unknown"
+          ]
+        },
+        "successor": {
+          "type": "string",
+          "enum": [
+            "unique",
+            "competing",
+            "unknown"
+          ]
+        },
+        "maintainer": {
+          "type": "string",
+          "enum": [
+            "matched",
+            "unlisted",
+            "unverified"
+          ]
+        },
+        "gateways": {
+          "type": "string",
+          "enum": [
+            "independent",
+            "single",
+            "sameoperator",
+            "unverified"
+          ]
+        }
+      },
+      "required": [
+        "namespace",
+        "authority",
+        "proposal",
+        "approval",
+        "signer",
+        "predecessor",
+        "successor",
+        "maintainer",
+        "gateways"
       ],
       "additionalProperties": false
     },
@@ -820,7 +915,7 @@
         },
         "CLIENT-03": {
           "status": "partial",
-          "detail": "The API generates a self-contained Linux x86-64 client, a digest-bound Pages download, and a release asset. The generated binary serves the embedded revision and offers an HTTP MCP stdio bridge.",
+          "detail": "The mirror reproduces the v0.1.0 bootstrap binary. An authorized namespace release and its public IPFS gateway evidence remain outstanding.",
           "operations": [
             {
               "operation": "get_projection",
@@ -869,7 +964,8 @@
         "DIST-12",
         "DIST-13",
         "DIST-14",
-        "DIST-15"
+        "DIST-15",
+        "DIST-16"
       ],
       "imports": [
         "pinning",
@@ -1242,6 +1338,19 @@
               "operator": true
             }
           ]
+        },
+        "DIST-16": {
+          "status": "partial",
+          "detail": "The promotion model refuses single, unverified and same-operator coverage. Live checks, rechecks and repair remain open.",
+          "operations": [
+            {
+              "operation": "evaluate_release_authority",
+              "owner": "release-authority",
+              "route": "decision",
+              "action": "evaluate",
+              "operator": false
+            }
+          ]
         }
       }
     },
@@ -1531,6 +1640,86 @@
         }
       }
     },
+    "release-authority": {
+      "operations": [
+        "evaluate_release_authority"
+      ],
+      "requirements": [
+        "AUTH-01",
+        "AUTH-02",
+        "AUTH-03",
+        "AUTH-04"
+      ],
+      "imports": [
+        "tuf.root",
+        "sigstore.bundle",
+        "sigstore.fulcio",
+        "ipfs.gateway.raw",
+        "ipld.dag-cbor",
+        "xacml.core"
+      ],
+      "definition": {
+        "operation": "get_prism",
+        "arguments": {
+          "name": "release-authority"
+        }
+      },
+      "coverage": "partial",
+      "implementation": {
+        "AUTH-01": {
+          "status": "partial",
+          "detail": "The decision model refuses absent or mismatched namespaces. Enforcement on all existing mutation routes remains open.",
+          "operations": [
+            {
+              "operation": "evaluate_release_authority",
+              "owner": "release-authority",
+              "route": "decision",
+              "action": "evaluate",
+              "operator": false
+            }
+          ]
+        },
+        "AUTH-02": {
+          "status": "partial",
+          "detail": "The decision consumes evaluated approval and root evidence. Cryptographic verification, enrollment and root rotation remain open.",
+          "operations": [
+            {
+              "operation": "evaluate_release_authority",
+              "owner": "release-authority",
+              "route": "decision",
+              "action": "evaluate",
+              "operator": false
+            }
+          ]
+        },
+        "AUTH-03": {
+          "status": "partial",
+          "detail": "Model evaluation distinguishes conflict, refusal and eligibility. Finalization and durable channel transition remain open.",
+          "operations": [
+            {
+              "operation": "evaluate_release_authority",
+              "owner": "release-authority",
+              "route": "decision",
+              "action": "evaluate",
+              "operator": false
+            }
+          ]
+        },
+        "AUTH-04": {
+          "status": "partial",
+          "detail": "The sole eligible subject and threshold are recorded. The model refuses unverified or unlisted subjects. Trusted issuer and workload verification remain open.",
+          "operations": [
+            {
+              "operation": "evaluate_release_authority",
+              "owner": "release-authority",
+              "route": "decision",
+              "action": "evaluate",
+              "operator": false
+            }
+          ]
+        }
+      }
+    },
     "run": {
       "operations": [
         "evaluate_run",
@@ -1604,8 +1793,8 @@
           ]
         },
         "RUN-03": {
-          "status": "bound",
-          "detail": "The controller checks the rendered Run decision and the publisher binds the selected revision to the tag target.",
+          "status": "partial",
+          "detail": "Dispatch and operator checks are active. Namespace publication is refused while the trusted keyless verifier and signer binding are unresolved.",
           "operations": [
             {
               "operation": "publish_release",
@@ -1644,8 +1833,8 @@
           ]
         },
         "RUN-05": {
-          "status": "bound",
-          "detail": "The publisher checks the manifest and executable at the selected commit, reconciles the release and verifies the tag target.",
+          "status": "partial",
+          "detail": "The modeled transition refuses missing approval, invalid workload authority and insufficient gateway coverage. Cryptographic promotion and ongoing availability checks remain open.",
           "operations": [
             {
               "operation": "publish_release",
@@ -3376,6 +3565,30 @@
         }
       }
     },
+    "evaluate_release_authority": {
+      "type": "object",
+      "required": [
+        "component",
+        "outcome"
+      ],
+      "properties": {
+        "component": {
+          "type": "string",
+          "const": "release-authority"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "eligible",
+            "conflict",
+            "refuse"
+          ]
+        },
+        "rule": {
+          "type": "string"
+        }
+      }
+    },
     "evaluate_run": {
       "type": "object",
       "required": [
@@ -4033,13 +4246,14 @@
   },
   "otherwise": "stop",
   "members": {
-    "access-control": "c0fbc21339095ca50fbb3b3e718c7fb06a5aeb2d0b4014f9916730977663ada5",
-    "client": "6fdda9e1c465de0f820886d8941cb4800ce23d7b27b1a2a72025f3c1a9ab38b1",
-    "distribution": "e1e61bfb4ca616ab936b275790bd2972b8096718ca30a5a1af619e34db258280",
-    "guest-network-authority": "0d242bf82da6365c6bdfa3508f560fb38f4b44611c169fe94fa81d1ddb4d32b5",
-    "object-space-resolver": "b9489777a4da678bbd8ffd43134b2522d19595efc8c9e7558c06776885875cf3",
-    "otel": "843b4efb9f5c9fe1f3bf289ed245a6ed4807ff6a0f0641da4af30b7a80983747",
-    "run": "14b3e6f90a73ed7c2e2f9af6a52e53bea32a633c483df44d7ce4254974cb66e5",
-    "uor-containers": "adfdb7e3224943f24314a6b74b624ce30760f9fb3cccb9fbf4d07c6acf8e7778"
+    "access-control": "6c7c3f15c71debbe55801de385df653bceac63edd6eec9c37289f49ffa6999b6",
+    "client": "3d520ddca04c1c6d27aa7461620585a76a5a0b96674ba5dd185596a028fe2376",
+    "distribution": "ecd8d13aa226bb89bdcbf0070a7dbdf51c9d8d9cb39f209fa23d603f06781b9b",
+    "guest-network-authority": "3ec1a8d5d47447b4e3a1611331e606e8c0ca9de0b44a72dc7cc2c8e11cc88016",
+    "object-space-resolver": "d7d290fd5bfce5ac2d399a3c7634d63357ef3432d635792b15a8338027135b24",
+    "otel": "9d67e69f4d37dc9c25384bf38d8a2cd908ae1d3bd585dc94ba66a608c0db7747",
+    "release-authority": "982d6a836ef6aada5f2e88063c7ac18a9991b9c8b4cfb540dce2594a0b37ad73",
+    "run": "6c6d6bdfda97337a1e030d5b8ebadd64dd7533a4d5ee574e198dcd2e7dcb8056",
+    "uor-containers": "7c50c373cdf2cff716cf50d29a786a42384f2e9edcc32a5a692cb295e5e5bc6e"
   }
 }
