@@ -35,6 +35,10 @@ export async function markdown(doc){
     for(const op of s.api.operations)text+='- `'+op.name+'` · '+op.description+'\n';
     text+='\n';
   }
+  if(s.policyDocument && s.policyReference?.selected){
+    const ref=s.policyReference.selected;
+    text+='## Applicable policy\n\nThe accepted revision selects ['+ref.id+'](models/access-control/policy.xml), version '+ref.version+', with '+s.policyReference.enforcement+' enforcement.\n\n';
+  }
   if(s.opl)text+='## Object–Process Model\n\n'+s.opl.map(x=>'- '+x).join('\n')+'\n\n';
   if(s.blockSequence){
     const b=s.blockSequence;

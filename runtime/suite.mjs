@@ -98,6 +98,6 @@ export function suiteApi(docs){
     for(const requirement of Object.values(member.implementation))implementation[requirement.status]++;
   }
   const policySpec=docs['access-control'].specification;
-  const policy=policySpec.policyDocument===undefined && policySpec.policyReference?.status==='unresolved' ? null : compilePolicy(policySpec);
+  const policy=policySpec.policyDocument===undefined && policySpec.policyReference?.status==='unresolved' ? null : compilePolicy(policySpec,docs['access-control'].app);
   return {policy,tools,features,implementation,inputs:Object.fromEntries(Object.entries(tools).map(([name,t])=>[name,t.inputSchema])),change};
 }

@@ -122,7 +122,8 @@ const entry=executableRoot(bytes,projected?undefined:store.blocks.keep);
 if(projected && entry!==projected) throw Error('Projected executable block κ mismatch');
 const module=await compileSequence(entry,bytes,address=>store.blocks.get(address));
 instance=await open(module,{http:{listen(){
-  enforce(compilePolicy(store.part(boot,'access-control','model').specification),'http.listen','host');
+  const access=store.part(boot,'access-control','model');
+  enforce(compilePolicy(access.specification,access.app),'http.listen','host');
   server=http.createServer((req,res)=>handle(req,res).catch(e=>{if(!res.headersSent)json(res,e instanceof AccessRefused?403:500,e instanceof AccessRefused?'Operation refused':'Workspace request failed');else res.destroy();console.error(e.message);}));
   server.listen(port,address,()=>console.log('Serving '+boot+' at http://'+allowedHost+'/mcp'));
 }}});

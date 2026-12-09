@@ -18,6 +18,8 @@ export function projection(store,revision){
   }
   const root=store.part(revision,ROOT,'model');
   const client=store.part(revision,'client','model');
+  const access=store.part(revision,'access-control','model').specification;
+  if(access.policyDocument) add('models/access-control/policy.xml',access.policyDocument);
   const op=root.specification.operationModel.apply_change;
   const suite=suiteApi(documentsAt(store,revision));
   const contract=renderClient(root,run,client,revision,suite);

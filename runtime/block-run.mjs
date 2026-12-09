@@ -16,7 +16,7 @@ function peerEndpoint() {
 }
 async function peerBlock(address, activePolicy, grant) {
   const url = peerEndpoint();
-  const destination=process.env.CONTAINERS_BLOCK_PEER;
+  const destination=url.href;
   const headers = {'content-type':'application/json',accept:'application/json, text/event-stream'};
   if (process.env.CONTAINERS_BLOCK_PEER_TOKEN) headers.authorization = 'Bearer '+process.env.CONTAINERS_BLOCK_PEER_TOKEN;
   async function post(message) {

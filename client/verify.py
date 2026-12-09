@@ -63,7 +63,19 @@ async def verify_access_policy(seed,tmp):
     ns='{urn:oasis:names:tc:xacml:3.0:core:schema:wd-17}'
     target=tmp/'policy-snapshot'
     materialize(seed,target)
-    async with serving(target) as url, connect(url,'acceptance-operator') as api:
+    from contextlib import AsyncExitStack
+    from unittest.mock import patch
+    contacts=[]
+    async def observe(reader,writer):
+        contacts.append(True)
+        writer.close()
+        await writer.wait_closed()
+    async with AsyncExitStack() as stack:
+        listener=await stack.enter_async_context(await asyncio.start_server(observe,'127.0.0.1',0))
+        peer_port=listener.sockets[0].getsockname()[1]
+        stack.enter_context(patch.dict(os.environ,CONTAINERS_BLOCK_PEER=f'http://127.0.0.1:{peer_port}/mcp'))
+        url=await stack.enter_async_context(serving(target))
+        api=await stack.enter_async_context(connect(url,'acceptance-operator'))
         old=seed['revision']
         state=await api.call('verify_revision')
         executable=await api.call('get_executable')
@@ -90,6 +102,8 @@ async def verify_access_policy(seed,tmp):
         changed=await api.apply_change(old,{'access-control':model})
         cur=changed['revision']
         assert cur!=old
+        await expect_error(api.call('execute_block_sequence',address='blake3:'+'0'*64,scope='federated',route='change',grant='operator'),'refused by selected policy')
+        assert not contacts
         await expect_error(api.call('put_block',data='YWJj'),'unfulfilled policy obligation')
         assert (await api.call('read_block',address='blake3:7185648956a1a98ca6e20bafe13ef6733880347cb22be31f107ec662ba1af553'))['outcome']=='unavailable'
         await expect_error(api.call('get_executable',revision=old),'refused by selected policy')

@@ -1,3 +1,4 @@
+import {judge} from './prism/builder/vendor/prism-code/src/journey/spec.mjs';
 import {DOMParser} from './vendor/policy-xml.mjs';
 
 const ns='urn:oasis:names:tc:xacml:3.0:core:schema:wd-17';
@@ -53,7 +54,7 @@ function parseRule(node){
   }):[];
   return {id:node.getAttribute('RuleId'),target:parseTarget(target),effect,ids};
 }
-export function compilePolicy(spec){
+export function compilePolicy(spec,model){
   const ref=spec.policyReference, source=spec.policyDocument;
   check(ref?.selected?.type==='PolicyIdReference' && ref.enforcement==='deny-biased' &&
     spec.imports.includes('xacml.core') && typeof source==='string' && !source.includes('<!'));
@@ -64,19 +65,21 @@ export function compilePolicy(spec){
     policy.getAttribute('RuleCombiningAlgId')===first && parseTarget(target).length===0);
   const rules=ruleNodes.map(parseRule);
   check(rules.length && new Set(rules.map(r=>r.id)).size===rules.length);
-  return rules;
+  return {rules,model};
 }
 export class AccessRefused extends Error {}
-export function enforce(rules,operation,grant,request={}){
+export function enforce(policy,operation,grant,request={}){
   const input={operation,grant};
-  const rule=rules.find(r=>r.target.every(any=>any.some(all=>all.every(m=>input[m.field]===m.value))));
-  if(rule?.effect!=='Permit')throw new AccessRefused('Operation refused by selected policy');
+  const rule=policy.rules.find(r=>r.target.every(any=>any.some(all=>all.every(m=>input[m.field]===m.value))));
+  const decision=rule?.effect ?? 'NotApplicable';
+  const modeled=judge(policy.model,{decision:'xacml-'+decision.toLowerCase()}).outcome;
+  if(decision!=='Permit' || modeled!=='permit')throw new AccessRefused('Operation refused by selected policy');
   for(const id of rule.ids){
     if(id===baseObligation && operation==='uor-containers/change'){
       const base=request.context.suite.change.roles.base;
       if(request.args[base]!==request.store.head())throw new AccessRefused('Stale base revision');
     }else if(id===peerObligation && operation==='peer.lookup'){
-      if(!request.destination || request.destination!==process.env.CONTAINERS_BLOCK_PEER)
+      if(!process.env.CONTAINERS_BLOCK_PEER || request.destination!==new URL(process.env.CONTAINERS_BLOCK_PEER).href)
         throw new AccessRefused('Peer destination refused by policy');
     }else throw new AccessRefused('Operation refused: unfulfilled policy obligation '+id);
   }
