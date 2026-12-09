@@ -1,0 +1,24 @@
+name: Attest namespace release proposal
+on:
+  push:
+    branches: [main]
+    paths: [distribution/signing-requests.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  attest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Attest the immutable proposal
+        run: node runtime/attest-submission.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: verified-proposer-attestations
+          path: proposer-attestations.json
+          if-no-files-found: error

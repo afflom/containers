@@ -28,6 +28,7 @@ Resolve a credential within the selected namespace.
 - The authenticated operator of a Containers API installation has a persistent requester principal in each selected namespace. Its κ is computed from its public genesis. The namespace maintainer principal and its authorization are resolved independently.
 - The Containers signing provider produces a keyless possession proof during first enrollment. The credential must equal the independent genesis grant.
 - Replay genesis grant, predecessor links, credential changes and their purpose-specific keyless proofs through the signed binding head. Historical validity is evaluated at that head.
+- The HTTPS signing participant reconstructs namespace identity from verified binding evidence in durable storage. First enrollment and signing-session completion commit atomically.
 
 # namespace-identity Specification
 

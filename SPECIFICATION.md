@@ -1678,6 +1678,7 @@ Resolve a credential within the selected namespace.
 - The authenticated operator of a Containers API installation has a persistent requester principal in each selected namespace. Its κ is computed from its public genesis. The namespace maintainer principal and its authorization are resolved independently.
 - The Containers signing provider produces a keyless possession proof during first enrollment. The credential must equal the independent genesis grant.
 - Replay genesis grant, predecessor links, credential changes and their purpose-specific keyless proofs through the signed binding head. Historical validity is evaluated at that head.
+- The HTTPS signing participant reconstructs namespace identity from verified binding evidence in durable storage. First enrollment and signing-session completion commit atomically.
 
 # namespace-identity Specification
 
@@ -2160,6 +2161,7 @@ Evaluate eligibility to promote a release from already verified observations in 
 - Replay genesis grant, predecessor links, credential changes and their purpose-specific keyless proofs through the signed binding head. Historical validity is evaluated at that head.
 - The Console begins at the independently pinned policy checkpoint or genesis and retains its verified head during the session. A fresh session replays earlier same-policy transitions by κ. Incomplete ancestry, conflict, or unavailable evidence does not advance the checkpoint. A cross-policy checkpoint requires independently authenticated continuity.
 - Prepared proposals under a prior policy retain their original policy κ. A v1 approval does not authorize a v2 channel transition. Historical v1 evidence is interpreted with its pinned v1 verifier.
+- The proposer workload attests only the immutable submission. The browser maintainer authorizes the channel transition. A public mirror opens the signing participant at its modeled HTTPS origin.
 
 # release-authority Specification
 

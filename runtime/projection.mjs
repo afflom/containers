@@ -1,5 +1,5 @@
 import {enrollmentProjection} from './enrollment.mjs';
-import {publishedCatalog,managerReview} from './lifecycle.mjs';
+import {publishedCatalog,managerReview,exportSubmission} from './lifecycle.mjs';
 import {renderReleasePage,releaseCatalog} from './releases.mjs';
 import {renderBootstrapMirror} from './release-image.mjs';
 import {blockLink,sequenceRoot} from './blocks.mjs';
@@ -46,6 +46,18 @@ export function projection(store,revision){
   const authority=root.specification.releaseAuthority?.component;
   if(authority){
     const model=store.part(revision,authority,'model').specification;
+    if(model.proposerAttestationWorkflow){
+      add('.github/workflows/attest-namespace-proposal.yml',model.proposerAttestationWorkflow);
+      const ns=model.namespacePolicy.namespace,entries=[];
+      for(const key of store.releaseRecords?.candidates('change-submission')??[]){
+        try{
+          const submitted=exportSubmission({store,args:{namespace:ns,proposal:key}});
+          const e=submitted.envelope;
+          if(e.review.revision===revision)entries.push({key,proposal:e.proposal,manifest:e.manifest,review:e.review,...(e.proposerBundle?{bundle:e.proposerBundle}:{})});
+        }catch{}
+      }
+      add('distribution/signing-requests.json',pretty({revisionKappa:store.currentAddress(revision),channels:root.specification.releaseAuthority.channels,entries}));
+    }
     for(const [name,source] of Object.entries(umlFiles(model.uml)))add('models/release-authority/'+name,source);
   }
   const imageModel = root.specification.operationModel?.image;

@@ -92,13 +92,13 @@ async function boot(seed){
  const configured=manager.hostedApi?.endpoint??null;
  if(configured!==(seed.endpoint??null))throw Error('Signing participant differs from revision');
  const native=seed.servedByApi===true && seed.managementOrigin===self.location.origin && seed.managementOrigin!=='null';
- const peer=native?new URL(workflow.transport,seed.managementOrigin).href:configured;
+ const peer=native?new URL(workflow.transport,seed.managementOrigin).href:configured&&new URL(configured).origin===self.location.origin?configured:null;
  const verified=new Map(),sessions=new Set();
  async function participant(name,args={}){
   if(!peer)throw Error('The namespace has no public signing participant bound');
   const url=new URL(peer);
   if((url.protocol!=='https:'&&!(native&&url.protocol==='http:'&&['127.0.0.1','localhost','[::1]'].includes(url.hostname)))||url.href!==url.origin+'/mcp')throw Error('Invalid namespace participant');
-  const res=await fetch(url,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(45000),headers:{'Content-Type':'application/json','MCP-Protocol-Version':'2025-11-25'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args,_meta:{'uor/namespace':seed.namespace}}})});
+  const res=await fetch(url,{method:'POST',credentials:'same-origin',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(45000),headers:{'Content-Type':'application/json','MCP-Protocol-Version':'2025-11-25'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args,_meta:{'uor/namespace':seed.namespace}}})});
   if(!res.ok)throw Error('Namespace participant returned HTTP '+res.status);
   const reply=await res.json();if(reply.error||reply.result?.isError)throw Error(reply.error?.message??reply.result?.content?.[0]?.text??'Operation refused');
   if(!reply.result?.structuredContent)throw Error('Missing namespace receipt');

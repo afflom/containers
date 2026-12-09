@@ -1009,6 +1009,7 @@
       "approval": "Verify the principal and binding head at signature admission. The keyless credential must be active at that head and the principal must be eligible under the independently selected policy.",
       "bootstrap": "independently authenticated binding of the namespace name to its root κ",
       "distribution": "The namespace distributes releases primarily through public IPFS gateways. Before publication, verify the same release closure through at least two independent public gateway operators and origins. Recheck after publication and report loss of redundancy. A mirror contributes no primary gateway evidence.",
+      "hostedSigning": "The HTTPS Console operates on a durable first-party MCP signing participant. It checks the independently supplied bootstrap credential and the exact namespace transition, preserves completed signatures through restart, and queues public evidence for the publisher. Concurrent approvals for the same predecessor are mutually exclusive.",
       "interactiveSigning": "Bind the complete transition at the start of the OIDC session and recheck it when accepting the bundle.",
       "namespace": "explicit operation argument or explicitly bound session",
       "policy": "accepted policy κ under that root before the proposed transition",
@@ -1118,9 +1119,11 @@
       "UTF-8 compact JSON in the declared field order; the genesis predecessor is JSON null. κ values address the exact bytes.",
       "Replay genesis grant, predecessor links, credential changes and their purpose-specific keyless proofs through the signed binding head. Historical validity is evaluated at that head.",
       "The Console begins at the independently pinned policy checkpoint or genesis and retains its verified head during the session. A fresh session replays earlier same-policy transitions by κ. Incomplete ancestry, conflict, or unavailable evidence does not advance the checkpoint. A cross-policy checkpoint requires independently authenticated continuity.",
-      "Prepared proposals under a prior policy retain their original policy κ. A v1 approval does not authorize a v2 channel transition. Historical v1 evidence is interpreted with its pinned v1 verifier."
+      "Prepared proposals under a prior policy retain their original policy κ. A v1 approval does not authorize a v2 channel transition. Historical v1 evidence is interpreted with its pinned v1 verifier.",
+      "The proposer workload attests only the immutable submission. The browser maintainer authorizes the channel transition. A public mirror opens the signing participant at its modeled HTTPS origin."
     ],
     "parent": "uor-containers",
+    "proposerAttestationWorkflow": "name: Attest namespace release proposal\non:\n  push:\n    branches: [main]\n    paths: [distribution/signing-requests.json]\n  workflow_dispatch:\npermissions:\n  contents: read\n  id-token: write\njobs:\n  attest:\n    runs-on: ubuntu-latest\n    timeout-minutes: 6\n    steps:\n      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n        with:\n          persist-credentials: false\n      - name: Attest the immutable proposal\n        run: node runtime/attest-submission.mjs\n      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02\n        with:\n          name: verified-proposer-attestations\n          path: proposer-attestations.json\n          if-no-files-found: error\n",
     "scope": "Namespace release governance for the Containers specification and API and for any other explicitly bound registry namespace.",
     "sourceCoverage": {
       "clauses": {
