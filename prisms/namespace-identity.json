@@ -308,6 +308,14 @@
         "statement": "A change of provider MUST preserve the namespace principal. A new binding MUST verify both possession and existing authority, except for the anchored genesis enrollment."
       }
     ],
+    "credentialBinding": {
+      "admission": "OIDC credential must match an active binding when the transition signature is recorded",
+      "bootstrap": "One eligible issuer and account may prove possession to establish the first binding at a null predecessor.",
+      "historicalVerification": "The signed binding head fixes the verified history used for the original decision.",
+      "link": "existing independent authorization plus possession by the new credential",
+      "principal": "κ of the independently trusted genesis",
+      "remove": "authorization by a retained credential; preserve at least one binding"
+    },
     "imports": [
       "sigstore.bundle",
       "sigstore.fulcio",
@@ -320,7 +328,8 @@
       "An approval records its namespace principal and binding head. Promotion checks the active credential and carries the original binding evidence.",
       "The object store renders an immutable first-enrollment request. Static mirrors and IPFS distribute its signing bytes and review page. The API admits proofs against the current binding head.",
       "The authenticated operator of a Containers API installation has a persistent requester principal in each selected namespace. Its κ is computed from its public genesis. The namespace maintainer principal and its authorization are resolved independently.",
-      "The Containers signing provider produces a keyless possession proof during first enrollment. The credential must equal the independent genesis grant."
+      "The Containers signing provider produces a keyless possession proof during first enrollment. The credential must equal the independent genesis grant.",
+      "Replay genesis grant, predecessor links, credential changes and their purpose-specific keyless proofs through the signed binding head. Historical validity is evaluated at that head."
     ],
     "parent": "uor-containers",
     "participantRegistry": {

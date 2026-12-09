@@ -481,7 +481,7 @@
     "api": {
       "operations": [
         {
-          "description": "Store the candidate proposal by κ and return the exact base64-encoded proposer and maintainer signing statements. Preparation advances no channel.",
+          "description": "Prepare a proposal and its proposer statement. Approval bytes become available from get_release_status once the proposer and the maintainer binding are present.",
           "inputSchema": {
             "additionalProperties": false,
             "properties": {
@@ -532,8 +532,15 @@
             "additionalProperties": false,
             "properties": {
               "approvalStatement": {
-                "minLength": 1,
-                "type": "string"
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                ]
               },
               "content": {
                 "minLength": 1,
@@ -806,76 +813,151 @@
       {
         "id": "AUTH-02",
         "implementation": {
-          "detail": "The decision consumes evaluated approval and root evidence. Cryptographic verification, enrollment and root rotation remain open.",
+          "detail": "Session and admission check the signed binding. Authenticated production root rotation remains unqualified.",
           "effects": {
+            "begin_release_signing": {
+              "action": "lifecycle",
+              "owner": "release-authority"
+            },
+            "deploy_approved_release": {
+              "action": "lifecycle",
+              "owner": "distribution"
+            },
             "evaluate_release_authority": {
               "action": "evaluate",
+              "owner": "release-authority"
+            },
+            "get_release_status": {
+              "action": "lifecycle",
+              "owner": "release-authority"
+            },
+            "submit_release_signature": {
+              "action": "lifecycle",
               "owner": "release-authority"
             }
           },
           "operations": [
-            "evaluate_release_authority"
+            "evaluate_release_authority",
+            "begin_release_signing",
+            "submit_release_signature",
+            "deploy_approved_release",
+            "get_release_status"
           ],
-          "requirement": "a352dcdec5ce38ad84c1bdfc87bc31d1d1ab09be239889e037707fdd2b96d399",
+          "requirement": "ab15a9e0c9456b257274bb79e7e34c06b587548dee6fc0d953399743dabc2163",
           "status": "partial"
         },
         "model": [
-          "governance.proposal",
-          "governance.approval",
-          "governance.rootRotation"
+          "transitionEncoding",
+          "governance",
+          "uml"
         ],
-        "statement": "An approval MUST bind the exact proposal κ. The verifier MUST enforce the previously authorized policy, including distinct eligible maintainer identities, roles, signature evidence and threshold. Changes of authority MUST preserve authenticated root continuity."
+        "statement": "An eligible principal MUST sign the exact v2 transition using a credential active at the signed binding head. Trust policy changes MUST preserve authenticated root continuity."
       },
       {
         "id": "AUTH-03",
         "implementation": {
-          "detail": "Model evaluation distinguishes conflict, refusal and eligibility. Finalization and durable channel transition remain open.",
+          "detail": "The recipient and publisher replay the same public transition verifier. Public gateway observations require a configured live channel.",
           "effects": {
+            "begin_release_signing": {
+              "action": "lifecycle",
+              "owner": "release-authority"
+            },
+            "deploy_approved_release": {
+              "action": "lifecycle",
+              "owner": "distribution"
+            },
             "evaluate_release_authority": {
               "action": "evaluate",
+              "owner": "release-authority"
+            },
+            "get_release_status": {
+              "action": "lifecycle",
+              "owner": "release-authority"
+            },
+            "submit_release_signature": {
+              "action": "lifecycle",
               "owner": "release-authority"
             }
           },
           "operations": [
-            "evaluate_release_authority"
+            "evaluate_release_authority",
+            "begin_release_signing",
+            "submit_release_signature",
+            "deploy_approved_release",
+            "get_release_status"
           ],
-          "requirement": "bff8fab8aeae185eaa83e4fe09ebe2fc3215aaebb02dd9ad9e6dcd5a7ad012c2",
+          "requirement": "6c1d513851e03ce1e490f89e4119d78a3888f9a40e7fad141c85551a063cc37c",
           "status": "partial"
         },
         "model": [
-          "governance.promotion",
-          "governance.resolution"
+          "transitionEncoding",
+          "governance",
+          "uml"
         ],
-        "statement": "Promotion MUST verify the namespace workload signature, the approval evidence and the expected channel predecessor. A verifier MUST preserve its last trusted checkpoint on conflicting successors."
+        "statement": "A recipient MUST verify the principal signature, binding history, proposer attestation and expected predecessor. Conflicting successors MUST preserve the last trusted checkpoint."
       },
       {
         "id": "AUTH-04",
         "implementation": {
-          "detail": "Namespace principal, bootstrap grant, keyless binding transitions and maintainer approval verification are implemented. Production enrollment requires the owner’s signature.",
+          "detail": "The publisher verifies the admitted principal bundle and records the channel only after independent readback. Production publication remains unobserved.",
           "effects": {
+            "begin_release_signing": {
+              "action": "lifecycle",
+              "owner": "release-authority"
+            },
+            "deploy_approved_release": {
+              "action": "lifecycle",
+              "owner": "distribution"
+            },
             "evaluate_release_authority": {
               "action": "evaluate",
+              "owner": "release-authority"
+            },
+            "get_release_status": {
+              "action": "lifecycle",
+              "owner": "release-authority"
+            },
+            "submit_release_signature": {
+              "action": "lifecycle",
               "owner": "release-authority"
             }
           },
           "operations": [
-            "evaluate_release_authority"
+            "evaluate_release_authority",
+            "begin_release_signing",
+            "submit_release_signature",
+            "deploy_approved_release",
+            "get_release_status"
           ],
-          "requirement": "dcc6766ce2ef8e4771f7efca01897c2b10be5679a96ee6ff238e479e29ad632f",
+          "requirement": "bc4da63e0ac5e0ed8096ff9112a8bfbcbaacb46f26d24023bbc1445d71cf4d89",
           "status": "partial"
         },
         "model": [
-          "release-authority.namespacePolicy"
+          "transitionEncoding",
+          "governance",
+          "uml"
         ],
-        "statement": "Only eligible maintainers in the current policy MAY approve a proposal. The namespace signer MUST verify the approval before signing the promotion."
+        "statement": "The publishing worker MUST use the accepted principal signature as channel authority. Retries MUST preserve its signed bytes and report publication only after independent readback."
       },
       {
         "id": "AUTH-05",
         "implementation": {
-          "detail": "Distinct keyless signatures are verified over the exact role statements. Namespace promotion requires a separately bound workload and independent namespace policy pin.",
+          "detail": "Proposer evidence and maintainer transition evidence are verified over separate immutable statements.",
           "effects": {
+            "begin_release_signing": {
+              "action": "lifecycle",
+              "owner": "release-authority"
+            },
+            "deploy_approved_release": {
+              "action": "lifecycle",
+              "owner": "distribution"
+            },
             "evaluate_release_authority": {
               "action": "evaluate",
+              "owner": "release-authority"
+            },
+            "get_release_status": {
+              "action": "lifecycle",
               "owner": "release-authority"
             },
             "list_release_proposals": {
@@ -885,38 +967,63 @@
             "prepare_release_proposal": {
               "action": "prepareproposal",
               "owner": "release-authority"
+            },
+            "submit_release_signature": {
+              "action": "lifecycle",
+              "owner": "release-authority"
             }
           },
           "operations": [
             "prepare_release_proposal",
             "evaluate_release_authority",
-            "list_release_proposals"
+            "list_release_proposals",
+            "begin_release_signing",
+            "submit_release_signature",
+            "deploy_approved_release",
+            "get_release_status"
           ],
-          "requirement": "8314b290679b7250ec97318f0857cb1c50c21ba397883eefdc887012966c4f0f",
+          "requirement": "14b4efe4ab00bace24e95435da2810de6ef01cff46c5c5d2c2d7cf34701c9af4",
           "status": "partial"
         },
         "model": [
-          "uor-containers.operationModel.release",
-          "release-authority.governance"
+          "transitionEncoding",
+          "governance",
+          "uml"
         ],
-        "statement": "A proposer MUST keylessly attest to the proposal. The maintainer MUST approve the same proposal under a distinct signing purpose. The namespace MUST verify both before signing a promotion."
+        "statement": "Proposal submission and channel authorization MUST use distinct signing purposes. Verify both signatures under the pinned policy before publication."
       }
     ],
+    "decisionInputs": {
+      "approval": "eligible principal threshold satisfied",
+      "authority": "independently pinned governing policy",
+      "gateways": "two independent gateway operators return identical verified publication",
+      "maintainer": "principal κ listed by governing policy",
+      "namespace": "explicit namespace matches proposal and selected trust root",
+      "predecessor": "current trusted channel checkpoint",
+      "proposal": "κ of the reviewed proposal, matching release and policy",
+      "proposer": "valid proposal-purpose attestation bound by the signed transition",
+      "signer": "valid transition-purpose signature for the bound credential",
+      "successor": "single eligible successor"
+    },
     "governance": {
-      "approval": "The namespace policy grants approval to a persistent namespace principal κ. Verify the approval-purpose bundle and resolve its issuer and certificate subject through the principal’s active binding history. A channel promotion includes this history for independent verification.",
+      "approval": "Verify the principal and binding head at signature admission. The keyless credential must be active at that head and the principal must be eligible under the independently selected policy.",
       "bootstrap": "independently authenticated binding of the namespace name to its root κ",
       "distribution": "The namespace distributes releases primarily through public IPFS gateways. Before publication, verify the same release closure through at least two independent public gateway operators and origins. Recheck after publication and report loss of redundancy. A mirror contributes no primary gateway evidence.",
-      "interactiveSigning": "The namespace API provides the keyless signature. The Console receives a user challenge and opaque session. Challenges bind an immutable purpose, proposal or change, and expiration. The API verifies current state and the active signer binding at completion.",
+      "interactiveSigning": "Bind the complete transition at the start of the OIDC session and recheck it when accepting the bundle.",
       "namespace": "explicit operation argument or explicitly bound session",
       "policy": "accepted policy κ under that root before the proposed transition",
       "promotion": [
-        "namespace and channel",
-        "proposal κ",
-        "release κ",
-        "governing policy κ",
-        "expected predecessor κ",
-        "maintainer approval bundle κ values",
-        "proposer attestation bundle κ"
+        "type",
+        "namespace",
+        "policy",
+        "channel",
+        "expectedPredecessor",
+        "proposal",
+        "release",
+        "revision",
+        "proposerAttestation",
+        "principal",
+        "bindingHead"
       ],
       "proposal": [
         "domain and schema version",
@@ -927,9 +1034,9 @@
         "governing policy κ"
       ],
       "proposer": "An identified proposer, including an automated workload, keylessly signs the proposal-purpose statement. Check issuer, subject and signed bytes when admitting the proposal. Approval separately requires the listed maintainer and an approval-purpose statement over the same proposal κ.",
-      "resolution": "Forked eligible successors remain unresolved until the namespace publication protocol establishes the authorized successor. Rollback is refused. Offline verification establishes validity relative to a pinned root and checkpoint. The current global head may be unknown.",
+      "resolution": "A publisher claims a single successor for a predecessor. A recipient advances from a trusted checkpoint or genesis only after matching independent gateway observations. A historical proof authenticates the recorded transition without asserting global freshness.",
       "rootRotation": "Verify namespace-root succession under the previously trusted root and the incoming root according to the selected rotation profile before accepting the new policy.",
-      "signer": "A keyless namespace workload authorized by the current policy signs the promotion. A mirror identity supplies no authority by itself."
+      "signer": "The eligible namespace principal keylessly authorizes the exact channel transition. The publishing worker can retry the accepted transition. Any changed signed field requires a new signature."
     },
     "imports": [
       "tuf.root",
@@ -959,7 +1066,7 @@
         "primary": "public IPFS gateways",
         "proposalName": null
       },
-      "format": "namespace-release-policy/1",
+      "format": "namespace-release-policy/2",
       "identities": {
         "bootstrap": {
           "issuer": "https://accounts.google.com",
@@ -984,33 +1091,34 @@
               "principal": "blake3:f91b507ddf338cb9e2702200c6bbeb2edfc3a13a228b63731b2bc20cf9e7794b"
             }
           ],
-          "signedSubject": "exact proposal κ",
+          "signedSubject": "uor.release.channel-transition.v2",
           "threshold": 1
         },
         "promotion": {
-          "approvedProposalRequired": true,
-          "principal": "uor/containers",
-          "signature": "keyless",
-          "workloadIdentity": null
+          "authorization": "principal-channel-transition/v2",
+          "checkpoint": {},
+          "statementType": "uor.release.channel-transition.v2",
+          "threshold": 1
         },
         "trustedRoot": null
       }
     },
     "opl": [
       "A Registry Namespace has an independently authenticated Trust Root. The Trust Root governs a Release Policy.",
-      "Proposing creates a Proposal that binds a release κ, namespace, channel, predecessor and current policy. Approving yields a Maintainer Approval over the proposal κ.",
-      "Promoting consumes the approved Proposal, its evidence and the authorized Namespace Signature. Its effect is advancing the named Channel from the expected predecessor.",
       "Distributing makes these objects retrievable. Verifying replays the decision from the trusted root and retained evidence.",
-      "An eligible Maintainer signs the exact Proposal. Its verified approval permits the Namespace Signer to sign the Promotion.",
       "Publishing consumes the verified Promotion and independent public Gateway observations. Losing redundancy changes Distribution Status to degraded and initiates repair.",
-      "Verify a role-bound proposer signature, a separate maintainer approval and the namespace promotion under the governing policy.",
-      "A human approval resolves to a persistent namespace principal. The namespace promotion signature is verified against a separately enrolled workload authority.",
-      "Persisting a verified maintainer approval authorizes automatic release processing. The API resumes approved or namespace-signed proposals from its store after restart. Channel advancement requires independent gateway retrieval.",
       "An operator can share a prepared candidate for public review. Sharing preserves the prepared state. Only a verified proposer-purpose signature makes a proposal eligible for maintainer approval.",
       "The proposal binds its requester statement and derived model changes through its release manifest. The verified proposer identity attests to the statement. Maintainer approval targets the same proposal κ.",
       "Namespace gateway bindings supply read routes. Availability of the released bytes at each route is a separate observation. A configured gateway grants no release authority.",
-      "An authorized submit operation attests the selected prepared proposal using the proposer workload credential. Maintainer approval targets that proposal. A separate namespace workload signs the promotion.",
-      "A change requester is identified by principal κ in the release manifest and review. The keyless proposer credential, maintainer principal and namespace signer provide independent evidence. Receipt of a change request grants no release authority."
+      "Verify the principal and binding head at signature admission. The keyless credential must be active at that head and the principal must be eligible under the independently selected policy.",
+      "The eligible namespace principal keylessly authorizes the exact channel transition. The publishing worker can retry the accepted transition. Any changed signed field requires a new signature.",
+      "Bind the complete transition at the start of the OIDC session and recheck it when accepting the bundle.",
+      "A publisher claims a single successor for a predecessor. A recipient advances from a trusted checkpoint or genesis only after matching independent gateway observations. A historical proof authenticates the recorded transition without asserting global freshness.",
+      "The principal authorizes uor.release.channel-transition.v2 with these signed fields in order: type, namespace, policy, channel, expectedPredecessor, proposal, release, revision, proposerAttestation, principal, bindingHead.",
+      "UTF-8 compact JSON in the declared field order; the genesis predecessor is JSON null. κ values address the exact bytes.",
+      "Replay genesis grant, predecessor links, credential changes and their purpose-specific keyless proofs through the signed binding head. Historical validity is evaluated at that head.",
+      "The Console begins at the independently pinned policy checkpoint or genesis and retains its verified head during the session. A fresh session replays earlier same-policy transitions by κ. Incomplete ancestry, conflict, or unavailable evidence does not advance the checkpoint. A cross-policy checkpoint requires independently authenticated continuity.",
+      "Prepared proposals under a prior policy retain their original policy κ. A v1 approval does not authorize a v2 channel transition. Historical v1 evidence is interpreted with its pinned v1 verifier."
     ],
     "parent": "uor-containers",
     "scope": "Namespace release governance for the Containers specification and API and for any other explicitly bound registry namespace.",
@@ -1022,8 +1130,41 @@
         "AUTH-04": "Namespace policy composition using release approval and verified gateway retrieval.",
         "AUTH-05": "Sigstore bundle and namespace promotion."
       },
-      "open": "Evidence format binding, issuer and time verification, conflict finality and deployment of a jointly governed initial root.",
+      "open": "Jointly governed root provisioning and rotation, global fork resolution across independently publishing replicas, and live independent-gateway qualification remain open.",
       "status": "partial"
+    },
+    "threatModelCoverage": {
+      "credentialSubstitution": "AUTH-02",
+      "publicationRetry": "AUTH-04",
+      "signaturePurposeConfusion": "AUTH-05",
+      "staleOrCompetingHead": "AUTH-03"
+    },
+    "transitionConformance": {
+      "enrollment": "Only the genesis-authorized bootstrap credential can establish the first binding; issuer and subject are authentication evidence.",
+      "publication": "No separate promotion token is consumed. An approved exact transition survives retries. One lagging gateway withholds advancement.",
+      "retrieval": "Replay the pinned genesis and credential history, verify both role signatures and manifest, and verify ancestry to a checkpoint prior to reporting the observed channel head.",
+      "rotation": "Link requires both authorize and possession. Removal requires another retained binding. Historical transitions replay the old head; fresh signing uses the current head.",
+      "signature": "Substituting any signed field, binding proof, credential, or signature purpose is refused. An orphan or expired interactive session grants no approval."
+    },
+    "transitionEncoding": {
+      "checkpoint": "The Console begins at the independently pinned policy checkpoint or genesis and retains its verified head during the session. A fresh session replays earlier same-policy transitions by κ. Incomplete ancestry, conflict, or unavailable evidence does not advance the checkpoint. A cross-policy checkpoint requires independently authenticated continuity.",
+      "compatibility": "Prepared proposals under a prior policy retain their original policy κ. A v1 approval does not authorize a v2 channel transition. Historical v1 evidence is interpreted with its pinned v1 verifier.",
+      "encoding": "UTF-8 compact JSON in the declared field order; the genesis predecessor is JSON null. κ values address the exact bytes.",
+      "fields": [
+        "type",
+        "namespace",
+        "policy",
+        "channel",
+        "expectedPredecessor",
+        "proposal",
+        "release",
+        "revision",
+        "proposerAttestation",
+        "principal",
+        "bindingHead"
+      ],
+      "history": "Replay genesis grant, predecessor links, credential changes and their purpose-specific keyless proofs through the signed binding head. Historical validity is evaluated at that head.",
+      "type": "uor.release.channel-transition.v2"
     },
     "uml": {
       "associations": [
@@ -1043,19 +1184,9 @@
           "ChannelPredecessor"
         ],
         [
-          "MaintainerApproval",
-          "signs",
-          "Proposal"
-        ],
-        [
           "Promotion",
           "includes",
           "MaintainerApproval"
-        ],
-        [
-          "NamespaceSigner",
-          "signs",
-          "Promotion"
         ],
         [
           "Channel",
@@ -1088,9 +1219,19 @@
           "Proposal"
         ],
         [
-          "MaintainerApproval",
-          "signs approval role",
-          "Proposal"
+          "MaintainerPrincipal",
+          "signs",
+          "ChannelTransition"
+        ],
+        [
+          "ChannelTransition",
+          "binds",
+          "CredentialBindingHead"
+        ],
+        [
+          "Publisher",
+          "distributes",
+          "SignedChannelTransition"
         ]
       ],
       "initial": "prepared",
@@ -1126,44 +1267,34 @@
           "present changes and modeled controls"
         ],
         [
+          "Console",
+          "Maintainer",
+          "show proposal, principal, binding head and intended channel"
+        ],
+        [
           "Maintainer",
           "ReleaseAuthority",
-          "approve the same proposal in the approval role"
+          "keylessly sign exact transition"
         ],
         [
-          "Maintainer",
-          "ObjectStore",
-          "submit keyless approval of proposal kappa"
-        ],
-        [
-          "NamespaceSigner",
-          "AccessControl",
-          "verify namespace policy and distinct approvals"
-        ],
-        [
-          "NamespaceSigner",
-          "ObjectStore",
-          "submit signed promotion"
-        ],
-        [
-          "Client",
-          "Distribution",
-          "retrieve content and evidence within permitted scope"
-        ],
-        [
-          "Client",
           "ReleaseAuthority",
-          "verify root continuity, both signatures and channel succession"
+          "ObjectStore",
+          "admit verified transition at active binding head"
         ],
         [
+          "Publisher",
           "Distribution",
-          "PublicGateways",
-          "verify release closure at independent gateways"
+          "retry the same signed transition"
         ],
         [
-          "Distribution",
+          "Recipient",
+          "Identity",
+          "replay binding history from pinned policy"
+        ],
+        [
+          "Recipient",
           "Channel",
-          "publish verified namespace promotion subject to succession"
+          "verify proposal, transition, predecessor and independent gateway observations"
         ]
       ],
       "terminal": [
@@ -1191,34 +1322,28 @@
           "to": "refused"
         },
         {
-          "effect": "bind evidence to promotion",
-          "event": "authorized workload signs",
-          "from": "approved",
-          "to": "signed"
-        },
-        {
           "effect": "advance expected predecessor",
           "event": "unique authorized successor and two independent verified public gateways",
-          "from": "signed",
+          "from": "approved",
           "to": "advanced"
         },
         {
           "effect": "preserve channel",
           "event": "stale predecessor or invalid signature",
-          "from": "signed",
+          "from": "approved",
           "to": "refused"
         },
         {
           "effect": "preserve last trusted checkpoint",
           "event": "competing eligible successors",
-          "from": "signed",
+          "from": "approved",
           "to": "conflict"
         },
         {
           "effect": "withhold publication and repair availability",
           "event": "gateway redundancy insufficient",
-          "from": "signed",
-          "to": "signed"
+          "from": "approved",
+          "to": "approved"
         }
       ]
     }

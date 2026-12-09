@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "95db255eb8d194b93724c918e965752ff645f53a6f929ec68c602a1cfb2dede9",
-  "root_model": "3e26984aa4d001ee0793b20ae33154f421f965a375d199565fef3554998587f2",
-  "client_model": "09288f9d9ffba58d64cda75493def2afcfc6fc452cffe6074e6a2e1d06b72d89",
+  "revision": "66a234d5134c6b8e4bed3b7e01a973b7ff53f2987272c161d5817435a4c74b38",
+  "root_model": "c3ae608d6dea8048618fce33bb418e9bc257aad3de40de78812a5fddd4b9a368",
+  "client_model": "dcd9069aedf5926aa475fdf23cf9808887e0be97c583439418d15532631519c8",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -2366,33 +2366,89 @@
         },
         "AUTH-02": {
           "status": "partial",
-          "detail": "The decision consumes evaluated approval and root evidence. Cryptographic verification, enrollment and root rotation remain open.",
+          "detail": "Session and admission check the signed binding. Authenticated production root rotation remains unqualified.",
           "operations": [
             {
               "operation": "evaluate_release_authority",
               "owner": "release-authority",
               "route": "decision",
               "action": "evaluate",
+              "operator": false
+            },
+            {
+              "operation": "begin_release_signing",
+              "owner": "release-authority",
+              "route": "lifecycle",
+              "action": "lifecycle",
+              "operator": false
+            },
+            {
+              "operation": "submit_release_signature",
+              "owner": "release-authority",
+              "route": "lifecycle",
+              "action": "lifecycle",
+              "operator": false
+            },
+            {
+              "operation": "deploy_approved_release",
+              "owner": "distribution",
+              "route": "lifecycle",
+              "action": "lifecycle",
+              "operator": false
+            },
+            {
+              "operation": "get_release_status",
+              "owner": "release-authority",
+              "route": "lifecycle",
+              "action": "lifecycle",
               "operator": false
             }
           ]
         },
         "AUTH-03": {
           "status": "partial",
-          "detail": "Model evaluation distinguishes conflict, refusal and eligibility. Finalization and durable channel transition remain open.",
+          "detail": "The recipient and publisher replay the same public transition verifier. Public gateway observations require a configured live channel.",
           "operations": [
             {
               "operation": "evaluate_release_authority",
               "owner": "release-authority",
               "route": "decision",
               "action": "evaluate",
+              "operator": false
+            },
+            {
+              "operation": "begin_release_signing",
+              "owner": "release-authority",
+              "route": "lifecycle",
+              "action": "lifecycle",
+              "operator": false
+            },
+            {
+              "operation": "submit_release_signature",
+              "owner": "release-authority",
+              "route": "lifecycle",
+              "action": "lifecycle",
+              "operator": false
+            },
+            {
+              "operation": "deploy_approved_release",
+              "owner": "distribution",
+              "route": "lifecycle",
+              "action": "lifecycle",
+              "operator": false
+            },
+            {
+              "operation": "get_release_status",
+              "owner": "release-authority",
+              "route": "lifecycle",
+              "action": "lifecycle",
               "operator": false
             }
           ]
         },
         "AUTH-04": {
           "status": "partial",
-          "detail": "Namespace principal, bootstrap grant, keyless binding transitions and maintainer approval verification are implemented. Production enrollment requires the owner’s signature.",
+          "detail": "The publisher verifies the admitted principal bundle and records the channel only after independent readback. Production publication remains unobserved.",
           "operations": [
             {
               "operation": "evaluate_release_authority",
@@ -2400,12 +2456,40 @@
               "route": "decision",
               "action": "evaluate",
               "operator": false
+            },
+            {
+              "operation": "begin_release_signing",
+              "owner": "release-authority",
+              "route": "lifecycle",
+              "action": "lifecycle",
+              "operator": false
+            },
+            {
+              "operation": "submit_release_signature",
+              "owner": "release-authority",
+              "route": "lifecycle",
+              "action": "lifecycle",
+              "operator": false
+            },
+            {
+              "operation": "deploy_approved_release",
+              "owner": "distribution",
+              "route": "lifecycle",
+              "action": "lifecycle",
+              "operator": false
+            },
+            {
+              "operation": "get_release_status",
+              "owner": "release-authority",
+              "route": "lifecycle",
+              "action": "lifecycle",
+              "operator": false
             }
           ]
         },
         "AUTH-05": {
           "status": "partial",
-          "detail": "Distinct keyless signatures are verified over the exact role statements. Namespace promotion requires a separately bound workload and independent namespace policy pin.",
+          "detail": "Proposer evidence and maintainer transition evidence are verified over separate immutable statements.",
           "operations": [
             {
               "operation": "prepare_release_proposal",
@@ -2423,6 +2507,34 @@
             },
             {
               "operation": "list_release_proposals",
+              "owner": "release-authority",
+              "route": "lifecycle",
+              "action": "lifecycle",
+              "operator": false
+            },
+            {
+              "operation": "begin_release_signing",
+              "owner": "release-authority",
+              "route": "lifecycle",
+              "action": "lifecycle",
+              "operator": false
+            },
+            {
+              "operation": "submit_release_signature",
+              "owner": "release-authority",
+              "route": "lifecycle",
+              "action": "lifecycle",
+              "operator": false
+            },
+            {
+              "operation": "deploy_approved_release",
+              "owner": "distribution",
+              "route": "lifecycle",
+              "action": "lifecycle",
+              "operator": false
+            },
+            {
+              "operation": "get_release_status",
               "owner": "release-authority",
               "route": "lifecycle",
               "action": "lifecycle",
@@ -4376,8 +4488,15 @@
       "additionalProperties": false,
       "properties": {
         "approvalStatement": {
-          "minLength": 1,
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "minLength": 1,
+              "type": "string"
+            }
+          ]
         },
         "content": {
           "minLength": 1,
@@ -5208,15 +5327,15 @@
   },
   "otherwise": "stop",
   "members": {
-    "access-control": "c8e81d865614c380a45b641903453aa532db0f2d5c3f0ef51bc2a3a79f4dc621",
-    "client": "09288f9d9ffba58d64cda75493def2afcfc6fc452cffe6074e6a2e1d06b72d89",
-    "distribution": "b2ec51c46dc725cf699ee58020a58eed900529152e85ee194b1c23552f7ed8ae",
+    "access-control": "17117a267b9d19e2fc37f42a76083bb8ede2259cebdde51c73e9f3aca4b69b72",
+    "client": "dcd9069aedf5926aa475fdf23cf9808887e0be97c583439418d15532631519c8",
+    "distribution": "63757d64bbbe877f0137dd241b4d03ef24cc1518bbcaa986123b88dc3cfa4941",
     "guest-network-authority": "05a0d6e0e0e37a2a25eca744b356a847b153ee54c9e2d42fbab175cc7ffd74b5",
-    "namespace-identity": "574c6bc7a82a771d435d8e3b36f46ce387b6c17dbfb4b8cff490b1f3e74756a3",
+    "namespace-identity": "219f15576d6aba2dd077ff580cc79d7ec5fe04332683d28507dd8989ba384a4e",
     "object-space-resolver": "a77ae8a8754edc53a26c697f46ff82068316055ec6441cbb6380de87d51b222d",
     "otel": "96dca2d68367376b7579bffe126cc499167b2a2be18ba9ff6412d2fa44da1661",
-    "release-authority": "522a09b3bc388a14b323157c1bd11b5f2536d1f9bac6537c920e997da41c3e2f",
-    "run": "48a33e75100c82c85277ba18aa9ce597b4e3444e4089c79e8861653782eb1a93",
-    "uor-containers": "3e26984aa4d001ee0793b20ae33154f421f965a375d199565fef3554998587f2"
+    "release-authority": "d8fcb831398e9ab6aeecb8055be446966b85ccb12af797b47d7b3f7f09c8897d",
+    "run": "e6cdf253ee96ff2f2024473635b66c853c3cd3d2563c2238d9863368f3920151",
+    "uor-containers": "c3ae608d6dea8048618fce33bb418e9bc257aad3de40de78812a5fddd4b9a368"
   }
 }

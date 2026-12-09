@@ -37,7 +37,7 @@ function workerProgram(src){
   return ['const blockCodec=(()=>{'+codecProgram+'})();',src['runtime/vendor/browser-sigstore.mjs'],
     src['runtime/namespace-view.mjs'].replace('export async function namespaceView','async function namespaceView'),
     src['runtime/proposal-evidence.mjs'].replaceAll('export function ','function '),
-    src['runtime/browser-runtime.mjs']].join('\n');
+    src['runtime/principal-evidence.mjs'].replaceAll('export function ','function '),src['runtime/browser-runtime.mjs']].join('\n');
 }
 export function browserBinding(store,revision){
   const docs=documentsAt(store,revision),run=docs.run,src=run.specification.hostSources,bytes=store.executable(revision);

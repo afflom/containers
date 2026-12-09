@@ -1,7 +1,7 @@
 {
   "namespace": "uor/containers",
-  "policy": "blake3:1f301e0442df1b6cc617ff8c97dc1ccedbe9fd36cf5ba9ccce58028e3897485b",
-  "cid": "bafyr4ia7gapaiqw7dnwmmf77rsl5yhgo3pu72nwplou4ztsyakhdrf2ilm",
+  "policy": "blake3:ebbbf7870919758270c9c156d54eabcb77665c10d33214426a39c5123d910468",
+  "cid": "bafyr4ihlxp3yocizowbhbsobk3ku5k6lo5tfyegtgikee2rzyujd3eiena",
   "role": "mirror",
   "bootstrapRevision": "eb86a79b69a7d0d8e30068812efa220e529df7c35923a315c17f4bd531b9d863"
 }

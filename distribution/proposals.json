@@ -1,6 +1,6 @@
 {
   "namespace": "uor/containers",
-  "revision": "95db255eb8d194b93724c918e965752ff645f53a6f929ec68c602a1cfb2dede9",
+  "revision": "66a234d5134c6b8e4bed3b7e01a973b7ff53f2987272c161d5817435a4c74b38",
   "proposals": [
     {
       "reviewKappa": "blake3:c05c36c6a690ea5863956553df550e946ce2875591b3cceb37ee45e5f0c90c87",
@@ -958,7 +958,7 @@
         }
       },
       "submission": "blake3:d4d077d0258aee500b7b9d567e3675c726762add4176bdd897c7ee57bc342f12",
-      "state": "prepared",
+      "state": "superseded",
       "pendingReason": null,
       "publication": null,
       "proposer": null,
@@ -1508,6 +1508,1582 @@
       "requester": null,
       "submission": null,
       "state": "superseded",
+      "pendingReason": null,
+      "publication": null,
+      "proposer": null,
+      "approver": null
+    },
+    {
+      "reviewKappa": "blake3:8519da3d214a58f8298144f933a43d11bb40c564d11dcf087f647d73533d28a0",
+      "review": {
+        "type": "uor.proposal.review.v1",
+        "request": {
+          "requester": "Codex",
+          "title": "Authorize release transitions with the enrolled uor/containers principal",
+          "rationale": "The bound principal signs the exact channel transition. Recipients replay identity evidence and channel ancestry. The publishing worker distributes the accepted signature without a second promotion identity."
+        },
+        "revision": "66a234d5134c6b8e4bed3b7e01a973b7ff53f2987272c161d5817435a4c74b38",
+        "revisionKappa": "blake3:b709df39463b2eda458e165b0809abbda9ae0a5d4b1dcd4da9a44af933032bca",
+        "baseline": "95db255eb8d194b93724c918e965752ff645f53a6f929ec68c602a1cfb2dede9",
+        "comparison": "Prior workspace revision; first channel release",
+        "groups": [
+          "Object process model",
+          "System and interfaces",
+          "Security and access",
+          "Threats and controls",
+          "Other facet changes"
+        ],
+        "facets": [
+          {
+            "name": "access-control",
+            "state": "Modified",
+            "before": "c8e81d865614c380a45b641903453aa532db0f2d5c3f0ef51bc2a3a79f4dc621",
+            "after": "17117a267b9d19e2fc37f42a76083bb8ede2259cebdde51c73e9f3aca4b69b72",
+            "scope": "Enforce the selected revision-local XACML 3.0 policy. Its initial grants come from the modeled Run dispatch. The supported profile uses a PolicyIdReference, first-applicable rules, string-equality action and authenticated role targets, and zero-argument obligation expressions.",
+            "changes": [
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Removed",
+                "before": "Release Authorization consumes the existing namespace policy. It checks the identities, roles and signing evidence of both maintainers and the namespace workload before channel promotion.",
+                "after": null
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "Release Authorization checks the governing policy, the proposer attestation, and the eligible principal’s transition signature at its verified binding head. The publishing worker distributes those bytes after authorization."
+              }
+            ],
+            "threats": []
+          },
+          {
+            "name": "client",
+            "state": "Modified",
+            "before": "09288f9d9ffba58d64cda75493def2afcfc6fc452cffe6074e6a2e1d06b72d89",
+            "after": "dcd9069aedf5926aa475fdf23cf9808887e0be97c583439418d15532631519c8",
+            "scope": "The external client communicates with one workspace using Streamable HTTP MCP. It pins the root contract and discovers the operations the running server exposes.",
+            "changes": [
+              {
+                "group": "System and interfaces",
+                "path": "specification.managementConsole.document",
+                "kind": "Modified",
+                "before": "blake3:4fce564e0f3fa6b530c6dba061ed918de5593d13e3e169cdf3cdac785d8a7a55",
+                "after": "blake3:4e655a3ad31dac53dba38be88354020077ecd97035f558215a345bdb7686d3cf"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.managementConsole.signingWorkflow.purpose",
+                "kind": "Modified",
+                "before": "uor.release.approve.v1",
+                "after": "uor.release.channel-transition.v2"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.managementConsole.signingWorkflow.states",
+                "kind": "Modified",
+                "before": "[{\"event\":\"verify genesis possession proof\",\"from\":\"unenrolled\",\"to\":\"enrolled\"},{\"event\":\"verify proposer bundle and reviewed proposal address\",\"from\":\"proposed\",\"to\":\"ready for approval\"},{\"event\":\"request approval of the exact proposal\",\"from\":\"ready for approval\",\"to\":\"awaiting maintainer\"},{\"event\":\"verify current enrolled identity and approval signatur… [blake3:ea896acdc54350268022dd7f44a9960dd786828314220a83c962a157d6f4bfef]",
+                "after": "[{\"event\":\"verify genesis possession proof\",\"from\":\"unenrolled\",\"to\":\"enrolled\"},{\"event\":\"verify proposer bundle and reviewed proposal address\",\"from\":\"proposed\",\"to\":\"ready for approval\"},{\"event\":\"request approval of the exact proposal\",\"from\":\"ready for approval\",\"to\":\"awaiting maintainer\"},{\"event\":\"verify current enrolled identity and approval signatur… [blake3:eee3a1259c23c218c33a7123726537036ecfeaa33f3ae171bbb2beaa46083f73]"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.managementConsole.uml.sequence",
+                "kind": "Modified",
+                "before": "[\"Maintainer -> Console : select reviewed proposal\",\"Console -> Containers HTTP MCP : verify signed review evidence\",\"Console -> Containers HTTP MCP : begin approval\",\"Maintainer -> OIDC provider : confirm device code\",\"Containers -> Sigstore : issue keyless signature over approval statement\",\"Containers -> Namespace Identity : verify credential binding\",\"Re… [blake3:482163e1041b452b8e26d97d29942f54c84fbe318ea8c9df000a708bdc676e06]",
+                "after": "[[\"Proposer\",\"ObjectStore\",\"prepare unsigned proposal by kappa\"],[\"Proposer\",\"ReleaseAuthority\",\"submit keyless proposer attestation\"],[\"Requester\",\"Distribution\",\"submit signed proposal and bound model review\"],[\"Distribution\",\"PublicGateway\",\"verify named proposal directory at independent origins\"],[\"BrowserAPI\",\"Distribution\",\"resolve namespace IPNS and v… [blake3:7c611a4bb322f06ecdd353d22b0296abd378d66165d6e02bf57dbb206c8a6190]"
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "An independent recipient supplies a trusted policy κ, policy bytes, channel, promotion evidence and release manifest to client/verify-transition.mjs. It verifies a historical transition without consulting a mutable channel or claiming current availability."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.releaseVerificationAdapter",
+                "kind": "Modified",
+                "before": "blake3:bd84fac3e848f33689761e753662109d8571385fafe8250a9c843e5bae67b7d6",
+                "after": "blake3:d37b0385ccca0d881eddc6f37bcec9b226c4a5e00f7bc2809546e901e198f625"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.transitionQualification",
+                "kind": "Added",
+                "before": null,
+                "after": "// Exercise statement and binding semantics without contacting a provider or gateway.\n// Production verification uses the separately pinned Sigstore trust material.\nimport assert from 'node:assert/strict';\nimport {generateKeyPairSync,sign,verify} from 'node:crypto';\nimport {sequenceRoot} from '../runtime/blocks.mjs';\nimport {releaseTransition,verifyTransitio… [blake3:5fb528b9364fe0bd5fb563a772ce1ef4e67931b12aadd94726bd2654ca894b0b]"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.transitionVerifier",
+                "kind": "Added",
+                "before": null,
+                "after": "// Verify an archived release against a policy κ obtained independently by the recipient.\nimport {readFileSync} from 'node:fs';\nimport {sequenceRoot} from '../runtime/blocks.mjs';\nimport {verifyTransition} from '../runtime/principal-evidence.mjs';\nimport sigstore from '../runtime/vendor/release-sigstore.cjs';\nconst [pin,policyPath,channel,evidencePath,manife… [blake3:b4a73e7ad045827b47be93ef57a953c74e469a3bc2e426e50eb8ac20a2b15be5]"
+              }
+            ],
+            "threats": []
+          },
+          {
+            "name": "distribution",
+            "state": "Modified",
+            "before": "b2ec51c46dc725cf699ee58020a58eed900529152e85ee194b1c23552f7ed8ae",
+            "after": "63757d64bbbe877f0137dd241b4d03ef24cc1518bbcaa986123b88dc3cfa4941",
+            "scope": "The external client submits intent and reads status over HTTP MCP. The workspace records accepted intent in its object store and owns publication, retention, repair and release. Federation is optional and independent of local HTTP service.",
+            "changes": [
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Removed",
+                "before": "A Manager opened independently of the publisher resolves the channel name at separate gateways, verifies the namespace signature and release manifest, and exposes the deployed artifacts after matching promotion readback.",
+                "after": null
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "A Manager opened independently of the publisher resolves the channel name at separate gateways, replays principal binding history and verifies the channel transition and release manifest, and exposes the deployed artifacts after matching promotion readback."
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "Publish promotion evidence as a κ-addressed DAG-CBOR block sequence in the CAR and verify its raw blocks on independent public gateways. A recipient can follow predecessor κ links back to its trusted checkpoint or genesis."
+              }
+            ],
+            "threats": [
+              {
+                "name": "Unbound confirmation",
+                "scenario": "A receipt from another intent or a discovery result is accepted as retention.",
+                "control": "Classify unrelated evidence as observed.",
+                "evidence": [
+                  {
+                    "kind": "proof",
+                    "reference": "INV-003"
+                  }
+                ]
+              },
+              {
+                "name": "Expired retention",
+                "scenario": "The workspace serves a pin status based on expired evidence.",
+                "control": "Process expiry as loss even when offline.",
+                "evidence": [
+                  {
+                    "kind": "proof",
+                    "reference": "INV-005"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "guest-network-authority",
+            "state": "Unchanged",
+            "before": "05a0d6e0e0e37a2a25eca744b356a847b153ee54c9e2d42fbab175cc7ffd74b5",
+            "after": "05a0d6e0e0e37a2a25eca744b356a847b153ee54c9e2d42fbab175cc7ffd74b5",
+            "scope": null,
+            "changes": [],
+            "threats": [
+              {
+                "name": "Resolver authority inherited",
+                "scenario": "A guest request outside its grant acquires the host resolver's authority.",
+                "control": "Deny guest requests outside their effective grant.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "guest-network-authority / excludes"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "namespace-identity",
+            "state": "Modified",
+            "before": "574c6bc7a82a771d435d8e3b36f46ce387b6c17dbfb4b8cff490b1f3e74756a3",
+            "after": "219f15576d6aba2dd077ff580cc79d7ec5fe04332683d28507dd8989ba384a4e",
+            "scope": "Namespace-scoped identity, issuer bindings and continuity.",
+            "changes": [
+              {
+                "group": "Security and access",
+                "path": "specification.credentialBinding",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"admission\":\"OIDC credential must match an active binding when the transition signature is recorded\",\"bootstrap\":\"One eligible issuer and account may prove possession to establish the first binding at a null predecessor.\",\"historicalVerification\":\"The signed binding head fixes the verified history used for the original decision.\",\"link\":\"existing independen… [blake3:ea3504968bc6d8865a75559e5db08c014c0c979b13073f15e56a427e982fac24]"
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "Replay genesis grant, predecessor links, credential changes and their purpose-specific keyless proofs through the signed binding head. Historical validity is evaluated at that head."
+              }
+            ],
+            "threats": [
+              {
+                "name": "Requester substitution",
+                "scenario": "A transported change request attributes a revision to another participant.",
+                "control": "The local authenticated API selects the requester; the receiving API checks the genesis κ, proposal, review and namespace. A received envelope alone provides no proof of credential possession and no authority to sign a release.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "ID-01"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "object-space-resolver",
+            "state": "Unchanged",
+            "before": "a77ae8a8754edc53a26c697f46ff82068316055ec6441cbb6380de87d51b222d",
+            "after": "a77ae8a8754edc53a26c697f46ff82068316055ec6441cbb6380de87d51b222d",
+            "scope": "Local lookup and the decision to query an authorized peer. Remote response handling is outside this decision.",
+            "changes": [],
+            "threats": [
+              {
+                "name": "Object substitution",
+                "scenario": "A representation with a mismatched identity reaches the consumer.",
+                "control": "Refuse a mismatched local representation.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "object-space-resolver / mismatch local and mismatch federated"
+                  }
+                ]
+              },
+              {
+                "name": "Query disclosure",
+                "scenario": "An isolated lookup sends its object address to a peer.",
+                "control": "Exclude peer lookup in local scope.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "object-space-resolver / absent local"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "otel",
+            "state": "Unchanged",
+            "before": "96dca2d68367376b7579bffe126cc499167b2a2be18ba9ff6412d2fa44da1661",
+            "after": "96dca2d68367376b7579bffe126cc499167b2a2be18ba9ff6412d2fa44da1661",
+            "scope": "The OpenTelemetry Prism records authorized verify_revision traces locally and returns the trace ID, server span ID and block κ through HTTP MCP.",
+            "changes": [],
+            "threats": [
+              {
+                "name": "Trace data disclosure",
+                "scenario": "Caller-supplied metadata or credentials could enter telemetry.",
+                "control": "Authorize the recording operation and record only modeled attributes.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "OTEL-03"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "release-authority",
+            "state": "Modified",
+            "before": "522a09b3bc388a14b323157c1bd11b5f2536d1f9bac6537c920e997da41c3e2f",
+            "after": "d8fcb831398e9ab6aeecb8055be446966b85ccb12af797b47d7b3f7f09c8897d",
+            "scope": "Namespace release governance for the Containers specification and API and for any other explicitly bound registry namespace.",
+            "changes": [
+              {
+                "group": "System and interfaces",
+                "path": "specification.api.operations.prepare_release_proposal.description",
+                "kind": "Modified",
+                "before": "Store the candidate proposal by κ and return the exact base64-encoded proposer and maintainer signing statements. Preparation advances no channel.",
+                "after": "Prepare a proposal and its proposer statement. Approval bytes become available from get_release_status once the proposer and the maintainer binding are present."
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.api.operations.prepare_release_proposal.outputSchema.properties.approvalStatement.anyOf",
+                "kind": "Added",
+                "before": null,
+                "after": "[{\"type\":\"null\"},{\"minLength\":1,\"type\":\"string\"}]"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.api.operations.prepare_release_proposal.outputSchema.properties.approvalStatement.minLength",
+                "kind": "Removed",
+                "before": "1",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.api.operations.prepare_release_proposal.outputSchema.properties.approvalStatement.type",
+                "kind": "Removed",
+                "before": "string",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.implementation.detail",
+                "kind": "Modified",
+                "before": "The decision consumes evaluated approval and root evidence. Cryptographic verification, enrollment and root rotation remain open.",
+                "after": "Session and admission check the signed binding. Authenticated production root rotation remains unqualified."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.implementation.effects.begin_release_signing",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"release-authority\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.implementation.effects.deploy_approved_release",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"distribution\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.implementation.effects.get_release_status",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"release-authority\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.implementation.effects.submit_release_signature",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"release-authority\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "begin_release_signing"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "submit_release_signature"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "deploy_approved_release"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "get_release_status"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.implementation.requirement",
+                "kind": "Modified",
+                "before": "a352dcdec5ce38ad84c1bdfc87bc31d1d1ab09be239889e037707fdd2b96d399",
+                "after": "ab15a9e0c9456b257274bb79e7e34c06b587548dee6fc0d953399743dabc2163"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.model",
+                "kind": "Removed",
+                "before": "governance.proposal",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.model",
+                "kind": "Removed",
+                "before": "governance.approval",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.model",
+                "kind": "Removed",
+                "before": "governance.rootRotation",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.model",
+                "kind": "Added",
+                "before": null,
+                "after": "transitionEncoding"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.model",
+                "kind": "Added",
+                "before": null,
+                "after": "governance"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.model",
+                "kind": "Added",
+                "before": null,
+                "after": "uml"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.statement",
+                "kind": "Modified",
+                "before": "An approval MUST bind the exact proposal κ. The verifier MUST enforce the previously authorized policy, including distinct eligible maintainer identities, roles, signature evidence and threshold. Changes of authority MUST preserve authenticated root continuity.",
+                "after": "An eligible principal MUST sign the exact v2 transition using a credential active at the signed binding head. Trust policy changes MUST preserve authenticated root continuity."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.implementation.detail",
+                "kind": "Modified",
+                "before": "Model evaluation distinguishes conflict, refusal and eligibility. Finalization and durable channel transition remain open.",
+                "after": "The recipient and publisher replay the same public transition verifier. Public gateway observations require a configured live channel."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.implementation.effects.begin_release_signing",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"release-authority\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.implementation.effects.deploy_approved_release",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"distribution\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.implementation.effects.get_release_status",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"release-authority\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.implementation.effects.submit_release_signature",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"release-authority\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "begin_release_signing"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "submit_release_signature"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "deploy_approved_release"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "get_release_status"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.implementation.requirement",
+                "kind": "Modified",
+                "before": "bff8fab8aeae185eaa83e4fe09ebe2fc3215aaebb02dd9ad9e6dcd5a7ad012c2",
+                "after": "6c1d513851e03ce1e490f89e4119d78a3888f9a40e7fad141c85551a063cc37c"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.model",
+                "kind": "Removed",
+                "before": "governance.promotion",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.model",
+                "kind": "Removed",
+                "before": "governance.resolution",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.model",
+                "kind": "Added",
+                "before": null,
+                "after": "transitionEncoding"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.model",
+                "kind": "Added",
+                "before": null,
+                "after": "governance"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.model",
+                "kind": "Added",
+                "before": null,
+                "after": "uml"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.statement",
+                "kind": "Modified",
+                "before": "Promotion MUST verify the namespace workload signature, the approval evidence and the expected channel predecessor. A verifier MUST preserve its last trusted checkpoint on conflicting successors.",
+                "after": "A recipient MUST verify the principal signature, binding history, proposer attestation and expected predecessor. Conflicting successors MUST preserve the last trusted checkpoint."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.implementation.detail",
+                "kind": "Modified",
+                "before": "Namespace principal, bootstrap grant, keyless binding transitions and maintainer approval verification are implemented. Production enrollment requires the owner’s signature.",
+                "after": "The publisher verifies the admitted principal bundle and records the channel only after independent readback. Production publication remains unobserved."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.implementation.effects.begin_release_signing",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"release-authority\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.implementation.effects.deploy_approved_release",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"distribution\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.implementation.effects.get_release_status",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"release-authority\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.implementation.effects.submit_release_signature",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"release-authority\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "begin_release_signing"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "submit_release_signature"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "deploy_approved_release"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "get_release_status"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.implementation.requirement",
+                "kind": "Modified",
+                "before": "dcc6766ce2ef8e4771f7efca01897c2b10be5679a96ee6ff238e479e29ad632f",
+                "after": "bc4da63e0ac5e0ed8096ff9112a8bfbcbaacb46f26d24023bbc1445d71cf4d89"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.model",
+                "kind": "Removed",
+                "before": "release-authority.namespacePolicy",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.model",
+                "kind": "Added",
+                "before": null,
+                "after": "transitionEncoding"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.model",
+                "kind": "Added",
+                "before": null,
+                "after": "governance"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.model",
+                "kind": "Added",
+                "before": null,
+                "after": "uml"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.statement",
+                "kind": "Modified",
+                "before": "Only eligible maintainers in the current policy MAY approve a proposal. The namespace signer MUST verify the approval before signing the promotion.",
+                "after": "The publishing worker MUST use the accepted principal signature as channel authority. Retries MUST preserve its signed bytes and report publication only after independent readback."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.implementation.detail",
+                "kind": "Modified",
+                "before": "Distinct keyless signatures are verified over the exact role statements. Namespace promotion requires a separately bound workload and independent namespace policy pin.",
+                "after": "Proposer evidence and maintainer transition evidence are verified over separate immutable statements."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.implementation.effects.begin_release_signing",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"release-authority\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.implementation.effects.deploy_approved_release",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"distribution\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.implementation.effects.get_release_status",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"release-authority\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.implementation.effects.submit_release_signature",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"release-authority\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "begin_release_signing"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "submit_release_signature"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "deploy_approved_release"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "get_release_status"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.implementation.requirement",
+                "kind": "Modified",
+                "before": "8314b290679b7250ec97318f0857cb1c50c21ba397883eefdc887012966c4f0f",
+                "after": "14b4efe4ab00bace24e95435da2810de6ef01cff46c5c5d2c2d7cf34701c9af4"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.model",
+                "kind": "Removed",
+                "before": "uor-containers.operationModel.release",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.model",
+                "kind": "Removed",
+                "before": "release-authority.governance",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.model",
+                "kind": "Added",
+                "before": null,
+                "after": "transitionEncoding"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.model",
+                "kind": "Added",
+                "before": null,
+                "after": "governance"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.model",
+                "kind": "Added",
+                "before": null,
+                "after": "uml"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.statement",
+                "kind": "Modified",
+                "before": "A proposer MUST keylessly attest to the proposal. The maintainer MUST approve the same proposal under a distinct signing purpose. The namespace MUST verify both before signing a promotion.",
+                "after": "Proposal submission and channel authorization MUST use distinct signing purposes. Verify both signatures under the pinned policy before publication."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.decisionInputs",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"approval\":\"eligible principal threshold satisfied\",\"authority\":\"independently pinned governing policy\",\"gateways\":\"two independent gateway operators return identical verified publication\",\"maintainer\":\"principal κ listed by governing policy\",\"namespace\":\"explicit namespace matches proposal and selected trust root\",\"predecessor\":\"current trusted channel che… [blake3:7dd9470c643f87b4636487d787800d3e3eb21d0beeabd0940a207e976ce1b8a5]"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.approval",
+                "kind": "Modified",
+                "before": "The namespace policy grants approval to a persistent namespace principal κ. Verify the approval-purpose bundle and resolve its issuer and certificate subject through the principal’s active binding history. A channel promotion includes this history for independent verification.",
+                "after": "Verify the principal and binding head at signature admission. The keyless credential must be active at that head and the principal must be eligible under the independently selected policy."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.interactiveSigning",
+                "kind": "Modified",
+                "before": "The namespace API provides the keyless signature. The Console receives a user challenge and opaque session. Challenges bind an immutable purpose, proposal or change, and expiration. The API verifies current state and the active signer binding at completion.",
+                "after": "Bind the complete transition at the start of the OIDC session and recheck it when accepting the bundle."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Removed",
+                "before": "namespace and channel",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Removed",
+                "before": "proposal κ",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Removed",
+                "before": "release κ",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Removed",
+                "before": "governing policy κ",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Removed",
+                "before": "expected predecessor κ",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Removed",
+                "before": "maintainer approval bundle κ values",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Removed",
+                "before": "proposer attestation bundle κ",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "type"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "namespace"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "policy"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "channel"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "expectedPredecessor"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "proposal"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "release"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "revision"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "proposerAttestation"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "principal"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "bindingHead"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.resolution",
+                "kind": "Modified",
+                "before": "Forked eligible successors remain unresolved until the namespace publication protocol establishes the authorized successor. Rollback is refused. Offline verification establishes validity relative to a pinned root and checkpoint. The current global head may be unknown.",
+                "after": "A publisher claims a single successor for a predecessor. A recipient advances from a trusted checkpoint or genesis only after matching independent gateway observations. A historical proof authenticates the recorded transition without asserting global freshness."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.signer",
+                "kind": "Modified",
+                "before": "A keyless namespace workload authorized by the current policy signs the promotion. A mirror identity supplies no authority by itself.",
+                "after": "The eligible namespace principal keylessly authorizes the exact channel transition. The publishing worker can retry the accepted transition. Any changed signed field requires a new signature."
+              },
+              {
+                "group": "Security and access",
+                "path": "specification.namespacePolicy.format",
+                "kind": "Modified",
+                "before": "namespace-release-policy/1",
+                "after": "namespace-release-policy/2"
+              },
+              {
+                "group": "Security and access",
+                "path": "specification.namespacePolicy.releaseAuthority.approval.signedSubject",
+                "kind": "Modified",
+                "before": "exact proposal κ",
+                "after": "uor.release.channel-transition.v2"
+              },
+              {
+                "group": "Security and access",
+                "path": "specification.namespacePolicy.releaseAuthority.promotion.approvedProposalRequired",
+                "kind": "Removed",
+                "before": "true",
+                "after": null
+              },
+              {
+                "group": "Security and access",
+                "path": "specification.namespacePolicy.releaseAuthority.promotion.authorization",
+                "kind": "Added",
+                "before": null,
+                "after": "principal-channel-transition/v2"
+              },
+              {
+                "group": "Security and access",
+                "path": "specification.namespacePolicy.releaseAuthority.promotion.checkpoint",
+                "kind": "Added",
+                "before": null,
+                "after": "{}"
+              },
+              {
+                "group": "Security and access",
+                "path": "specification.namespacePolicy.releaseAuthority.promotion.principal",
+                "kind": "Removed",
+                "before": "uor/containers",
+                "after": null
+              },
+              {
+                "group": "Security and access",
+                "path": "specification.namespacePolicy.releaseAuthority.promotion.signature",
+                "kind": "Removed",
+                "before": "keyless",
+                "after": null
+              },
+              {
+                "group": "Security and access",
+                "path": "specification.namespacePolicy.releaseAuthority.promotion.statementType",
+                "kind": "Added",
+                "before": null,
+                "after": "uor.release.channel-transition.v2"
+              },
+              {
+                "group": "Security and access",
+                "path": "specification.namespacePolicy.releaseAuthority.promotion.threshold",
+                "kind": "Added",
+                "before": null,
+                "after": "1"
+              },
+              {
+                "group": "Security and access",
+                "path": "specification.namespacePolicy.releaseAuthority.promotion.workloadIdentity",
+                "kind": "Removed",
+                "before": "null",
+                "after": null
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Removed",
+                "before": "Proposing creates a Proposal that binds a release κ, namespace, channel, predecessor and current policy. Approving yields a Maintainer Approval over the proposal κ.",
+                "after": null
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Removed",
+                "before": "Promoting consumes the approved Proposal, its evidence and the authorized Namespace Signature. Its effect is advancing the named Channel from the expected predecessor.",
+                "after": null
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Removed",
+                "before": "An eligible Maintainer signs the exact Proposal. Its verified approval permits the Namespace Signer to sign the Promotion.",
+                "after": null
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Removed",
+                "before": "Verify a role-bound proposer signature, a separate maintainer approval and the namespace promotion under the governing policy.",
+                "after": null
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Removed",
+                "before": "A human approval resolves to a persistent namespace principal. The namespace promotion signature is verified against a separately enrolled workload authority.",
+                "after": null
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Removed",
+                "before": "Persisting a verified maintainer approval authorizes automatic release processing. The API resumes approved or namespace-signed proposals from its store after restart. Channel advancement requires independent gateway retrieval.",
+                "after": null
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Removed",
+                "before": "An authorized submit operation attests the selected prepared proposal using the proposer workload credential. Maintainer approval targets that proposal. A separate namespace workload signs the promotion.",
+                "after": null
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Removed",
+                "before": "A change requester is identified by principal κ in the release manifest and review. The keyless proposer credential, maintainer principal and namespace signer provide independent evidence. Receipt of a change request grants no release authority.",
+                "after": null
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "Verify the principal and binding head at signature admission. The keyless credential must be active at that head and the principal must be eligible under the independently selected policy."
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "The eligible namespace principal keylessly authorizes the exact channel transition. The publishing worker can retry the accepted transition. Any changed signed field requires a new signature."
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "Bind the complete transition at the start of the OIDC session and recheck it when accepting the bundle."
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "A publisher claims a single successor for a predecessor. A recipient advances from a trusted checkpoint or genesis only after matching independent gateway observations. A historical proof authenticates the recorded transition without asserting global freshness."
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "The principal authorizes uor.release.channel-transition.v2 with these signed fields in order: type, namespace, policy, channel, expectedPredecessor, proposal, release, revision, proposerAttestation, principal, bindingHead."
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "UTF-8 compact JSON in the declared field order; the genesis predecessor is JSON null. κ values address the exact bytes."
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "Replay genesis grant, predecessor links, credential changes and their purpose-specific keyless proofs through the signed binding head. Historical validity is evaluated at that head."
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "The Console begins at the independently pinned policy checkpoint or genesis and retains its verified head during the session. A fresh session replays earlier same-policy transitions by κ. Incomplete ancestry, conflict, or unavailable evidence does not advance the checkpoint. A cross-policy checkpoint requires independently authenticated continuity."
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "Prepared proposals under a prior policy retain their original policy κ. A v1 approval does not authorize a v2 channel transition. Historical v1 evidence is interpreted with its pinned v1 verifier."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.sourceCoverage.open",
+                "kind": "Modified",
+                "before": "Evidence format binding, issuer and time verification, conflict finality and deployment of a jointly governed initial root.",
+                "after": "Jointly governed root provisioning and rotation, global fork resolution across independently publishing replicas, and live independent-gateway qualification remain open."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.threatModelCoverage",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"credentialSubstitution\":\"AUTH-02\",\"publicationRetry\":\"AUTH-04\",\"signaturePurposeConfusion\":\"AUTH-05\",\"staleOrCompetingHead\":\"AUTH-03\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.transitionConformance",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"enrollment\":\"Only the genesis-authorized bootstrap credential can establish the first binding; issuer and subject are authentication evidence.\",\"publication\":\"No separate promotion token is consumed. An approved exact transition survives retries. One lagging gateway withholds advancement.\",\"retrieval\":\"Replay the pinned genesis and credential history, veri… [blake3:9374d97202234e0e0dc06bf451b19ba5235cef6563558145508493d36e5a8cd0]"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.transitionEncoding",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"checkpoint\":\"The Console begins at the independently pinned policy checkpoint or genesis and retains its verified head during the session. A fresh session replays earlier same-policy transitions by κ. Incomplete ancestry, conflict, or unavailable evidence does not advance the checkpoint. A cross-policy checkpoint requires independently authenticated contin… [blake3:900ecf4b3771c6b7da35790aac7fa2d516a5fca88807c14659343640ba96eb8b]"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.uml.associations",
+                "kind": "Modified",
+                "before": "[[\"RegistryNamespace\",\"binds\",\"TrustRoot\"],[\"TrustRoot\",\"authorizes\",\"ReleasePolicy\"],[\"Proposal\",\"binds\",\"ChannelPredecessor\"],[\"MaintainerApproval\",\"signs\",\"Proposal\"],[\"Promotion\",\"includes\",\"MaintainerApproval\"],[\"NamespaceSigner\",\"signs\",\"Promotion\"],[\"Channel\",\"selects\",\"Promotion\"],[\"NamespaceRelease\",\"available through two or more independent operato… [blake3:46f47bd76587d1621501e17ec1949fd62925f19bd6e03a26ea1225cb675cf427]",
+                "after": "[[\"RegistryNamespace\",\"binds\",\"TrustRoot\"],[\"TrustRoot\",\"authorizes\",\"ReleasePolicy\"],[\"Proposal\",\"binds\",\"ChannelPredecessor\"],[\"Promotion\",\"includes\",\"MaintainerApproval\"],[\"Channel\",\"selects\",\"Promotion\"],[\"NamespaceRelease\",\"available through two or more independent operators\",\"PublicGateway\"],[\"Release\",\"binds\",\"RevisionClosure\"],[\"Release\",\"contains\",\"… [blake3:0f45051ddfb98f0feca38809b14d30783f405760ddcb7cfff9621925bed22170]"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.uml.sequence",
+                "kind": "Modified",
+                "before": "[[\"Proposer\",\"ObjectStore\",\"prepare unsigned proposal by kappa\"],[\"Proposer\",\"ReleaseAuthority\",\"submit keyless proposer attestation\"],[\"Requester\",\"Distribution\",\"submit signed proposal and bound model review\"],[\"Distribution\",\"PublicGateway\",\"verify named proposal directory at independent origins\"],[\"BrowserAPI\",\"Distribution\",\"resolve namespace IPNS and v… [blake3:6087cccf40013e742758fcab2b5d326ef72bc2d0aa57ed914e1d82709982ead4]",
+                "after": "[[\"Proposer\",\"ObjectStore\",\"prepare unsigned proposal by kappa\"],[\"Proposer\",\"ReleaseAuthority\",\"submit keyless proposer attestation\"],[\"Requester\",\"Distribution\",\"submit signed proposal and bound model review\"],[\"Distribution\",\"PublicGateway\",\"verify named proposal directory at independent origins\"],[\"BrowserAPI\",\"Distribution\",\"resolve namespace IPNS and v… [blake3:7c611a4bb322f06ecdd353d22b0296abd378d66165d6e02bf57dbb206c8a6190]"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.uml.transitions",
+                "kind": "Modified",
+                "before": "[{\"effect\":\"make proposal available for maintainer approval\",\"event\":\"verify proposer signature over exact proposal κ\",\"from\":\"prepared\",\"to\":\"proposed\"},{\"effect\":\"bind approvals to proposal\",\"event\":\"current policy threshold satisfied\",\"from\":\"proposed\",\"to\":\"approved\"},{\"effect\":\"preserve channel\",\"event\":\"invalid approval or scope\",\"from\":\"proposed\",\"to\"… [blake3:4bc3674eb6fbf696657c3bb7ea05a741a26c31ca92039d3651f03db4cae5855e]",
+                "after": "[{\"effect\":\"make proposal available for maintainer approval\",\"event\":\"verify proposer signature over exact proposal κ\",\"from\":\"prepared\",\"to\":\"proposed\"},{\"effect\":\"bind approvals to proposal\",\"event\":\"current policy threshold satisfied\",\"from\":\"proposed\",\"to\":\"approved\"},{\"effect\":\"preserve channel\",\"event\":\"invalid approval or scope\",\"from\":\"proposed\",\"to\"… [blake3:59ec53a8f4de9966294870376d402e548a7b4f8f5581e0c4ff5f2b05cc976bf4]"
+              }
+            ],
+            "threats": [
+              {
+                "name": "Cross-namespace replay",
+                "scenario": "A valid signature is replayed against another channel or namespace.",
+                "control": "Bind approvals and promotion to one proposal.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "AUTH-02"
+                  }
+                ]
+              },
+              {
+                "name": "Conflicting successors",
+                "scenario": "A resolver serves competing signed successors.",
+                "control": "Preserve the trusted head on conflicting evidence.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "AUTH-03"
+                  }
+                ]
+              },
+              {
+                "name": "Substituted proposal review",
+                "scenario": "A mirror or gateway substitutes requester details or model implications for the signed proposal.",
+                "control": "Verify the proposer-purpose signature, manifest κ, review κ, namespace and policy before using discovered data.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "AUTH-05"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "run",
+            "state": "Modified",
+            "before": "48a33e75100c82c85277ba18aa9ce597b4e3444e4089c79e8861653782eb1a93",
+            "after": "e6cdf253ee96ff2f2024473635b66c853c3cd3d2563c2238d9863368f3920151",
+            "scope": "Core WASM selects the operation and starts HTTP. The host supplies sockets, JSON framing, object I/O and authorized publication. The source tree supplies the local host capability implementation.",
+            "changes": [
+              {
+                "group": "Security and access",
+                "path": "specification.hostSources.runtime/browser-binding.mjs",
+                "kind": "Modified",
+                "before": "blake3:02aaa77e5cb578e2f26296ae45d4283661e057c33e735ee6043472f280eca9a7",
+                "after": "blake3:4a28ad0cde642fc698dc9ff3888ce99df8cb427eb7e9e8e17ce176851ef7a768"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/browser-runtime.mjs",
+                "kind": "Modified",
+                "before": "blake3:b2f98be810c936df418ee76dec8584a5824b58b361a0b564729ac09cf1c042b9",
+                "after": "blake3:503bccb10ef630832cd940d65053cf834f8b110b267b514f1735dfb0eeb3ec1f"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/lifecycle.mjs",
+                "kind": "Modified",
+                "before": "blake3:bdd29c526e10a41ce7ed398d726302b96a2f461d0c9f300df780d07e77d2785f",
+                "after": "blake3:efc13aaef788861428d0e9021df19e0290d70f43a528a73051d8980c3c8c9f7d"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/principal-evidence.mjs",
+                "kind": "Added",
+                "before": null,
+                "after": "blake3:eb3ff022ab8c900db66e1e5f0a9caa2565e78c2ed7bd943755d47c4f8f00c245"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/projection.mjs",
+                "kind": "Modified",
+                "before": "blake3:307ada3a0f37d31fb4136b26a02698ff5f9c1ab02845d5af2d457f85127344b9",
+                "after": "blake3:e3256c6b18a8a72e71de31964a87af2f7911a0f2ca18ff70d3d9bb189e511b28"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/releases.mjs",
+                "kind": "Modified",
+                "before": "blake3:f534448d1d858d1ceae92e5b0a60131ae0def33d1e27145ff866f1f79885ee05",
+                "after": "blake3:5048e45a3979d992d6e704f9486635cfa8da8299f9bfa2cf6c053c5fb0688c7c"
+              }
+            ],
+            "threats": []
+          },
+          {
+            "name": "uor-containers",
+            "state": "Modified",
+            "before": "3e26984aa4d001ee0793b20ae33154f421f965a375d199565fef3554998587f2",
+            "after": "c3ae608d6dea8048618fce33bb418e9bc257aad3de40de78812a5fddd4b9a368",
+            "scope": "Composition and revision of the UOR Containers Prism and its member Prisms, including their shared HTTP and Access Control contracts.",
+            "changes": [
+              {
+                "group": "Other facet changes",
+                "path": "specification.coverage.identity and releases",
+                "kind": "Modified",
+                "before": "The namespace principal κ persists across provider changes. Release candidates include a self-contained client, specification, namespace policy and management console. Publication requires a namespace workload credential, an independent namespace-policy pin, IPFS retention and two verified public gateways.",
+                "after": "The eligible namespace principal keylessly authorizes the exact channel transition. The publishing worker can retry the accepted transition. Any changed signed field requires a new signature."
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.invariants",
+                "kind": "Removed",
+                "before": "Any change to the proposal invalidates signatures over the previous proposal for this transition. An approval and proposer signature use different signed statements.",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.invariants",
+                "kind": "Added",
+                "before": null,
+                "after": "An eligible principal MUST sign the exact v2 transition using a credential active at the signed binding head. Trust policy changes MUST preserve authenticated root continuity."
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.invariants",
+                "kind": "Added",
+                "before": null,
+                "after": "A recipient MUST verify the principal signature, binding history, proposer attestation and expected predecessor. Conflicting successors MUST preserve the last trusted checkpoint."
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.invariants",
+                "kind": "Added",
+                "before": null,
+                "after": "The publishing worker MUST use the accepted principal signature as channel authority. Retries MUST preserve its signed bytes and report publication only after independent readback."
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.invariants",
+                "kind": "Added",
+                "before": null,
+                "after": "Proposal submission and channel authorization MUST use distinct signing purposes. Verify both signatures under the pinned policy before publication."
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.MaintainerApproval",
+                "kind": "Removed",
+                "before": "same proposal κ",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.MaintainerApproval",
+                "kind": "Removed",
+                "before": "approve purpose",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.MaintainerApproval",
+                "kind": "Removed",
+                "before": "keyless signature bundle κ",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.MaintainerApproval",
+                "kind": "Removed",
+                "before": "namespace principal κ",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.MaintainerApproval",
+                "kind": "Removed",
+                "before": "identity binding head κ",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.MaintainerApproval",
+                "kind": "Added",
+                "before": null,
+                "after": "exact channel transition"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.MaintainerApproval",
+                "kind": "Added",
+                "before": null,
+                "after": "principal κ"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.MaintainerApproval",
+                "kind": "Added",
+                "before": null,
+                "after": "credential binding head κ"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.MaintainerApproval",
+                "kind": "Added",
+                "before": null,
+                "after": "verified keyless signature bundle"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Removed",
+                "before": "namespace signer",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Removed",
+                "before": "proposal κ",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Removed",
+                "before": "approval evidence",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Removed",
+                "before": "release κ",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Removed",
+                "before": "channel and predecessor",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Removed",
+                "before": "namespace signature bundle κ",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "type"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "namespace"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "policy"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "channel"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "expectedPredecessor"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "proposal"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "release"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "revision"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "proposerAttestation"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "principal"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "bindingHead"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.uml.associations",
+                "kind": "Modified",
+                "before": "[[\"RegistryNamespace\",\"binds\",\"TrustRoot\"],[\"TrustRoot\",\"authorizes\",\"ReleasePolicy\"],[\"Proposal\",\"binds\",\"ChannelPredecessor\"],[\"MaintainerApproval\",\"signs\",\"Proposal\"],[\"Promotion\",\"includes\",\"MaintainerApproval\"],[\"NamespaceSigner\",\"signs\",\"Promotion\"],[\"Channel\",\"selects\",\"Promotion\"],[\"NamespaceRelease\",\"available through two or more independent operato… [blake3:46f47bd76587d1621501e17ec1949fd62925f19bd6e03a26ea1225cb675cf427]",
+                "after": "[[\"RegistryNamespace\",\"binds\",\"TrustRoot\"],[\"TrustRoot\",\"authorizes\",\"ReleasePolicy\"],[\"Proposal\",\"binds\",\"ChannelPredecessor\"],[\"Promotion\",\"includes\",\"MaintainerApproval\"],[\"Channel\",\"selects\",\"Promotion\"],[\"NamespaceRelease\",\"available through two or more independent operators\",\"PublicGateway\"],[\"Release\",\"binds\",\"RevisionClosure\"],[\"Release\",\"contains\",\"… [blake3:0f45051ddfb98f0feca38809b14d30783f405760ddcb7cfff9621925bed22170]"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.uml.sequence",
+                "kind": "Modified",
+                "before": "[[\"Proposer\",\"ObjectStore\",\"prepare unsigned proposal by kappa\"],[\"Proposer\",\"ReleaseAuthority\",\"submit keyless proposer attestation\"],[\"Maintainer\",\"ReleaseAuthority\",\"approve the same proposal in the approval role\"],[\"Maintainer\",\"ObjectStore\",\"submit keyless approval of proposal kappa\"],[\"NamespaceSigner\",\"AccessControl\",\"verify namespace policy and disti… [blake3:c67dd8fcdbc75d47f6e5a27f9907836cfe934334742cdb29cd07f81815cbf073]",
+                "after": "[[\"Proposer\",\"ObjectStore\",\"prepare unsigned proposal by kappa\"],[\"Proposer\",\"ReleaseAuthority\",\"submit keyless proposer attestation\"],[\"Requester\",\"Distribution\",\"submit signed proposal and bound model review\"],[\"Distribution\",\"PublicGateway\",\"verify named proposal directory at independent origins\"],[\"BrowserAPI\",\"Distribution\",\"resolve namespace IPNS and v… [blake3:7c611a4bb322f06ecdd353d22b0296abd378d66165d6e02bf57dbb206c8a6190]"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.uml.transitions",
+                "kind": "Modified",
+                "before": "[{\"effect\":\"make proposal available for maintainer approval\",\"event\":\"verify proposer signature over exact proposal κ\",\"from\":\"prepared\",\"to\":\"proposed\"},{\"effect\":\"bind approvals to proposal\",\"event\":\"current policy threshold satisfied\",\"from\":\"proposed\",\"to\":\"approved\"},{\"effect\":\"preserve channel\",\"event\":\"invalid approval or scope\",\"from\":\"proposed\",\"to\"… [blake3:4bc3674eb6fbf696657c3bb7ea05a741a26c31ca92039d3651f03db4cae5855e]",
+                "after": "[{\"effect\":\"make proposal available for maintainer approval\",\"event\":\"verify proposer signature over exact proposal κ\",\"from\":\"prepared\",\"to\":\"proposed\"},{\"effect\":\"bind approvals to proposal\",\"event\":\"current policy threshold satisfied\",\"from\":\"proposed\",\"to\":\"approved\"},{\"effect\":\"preserve channel\",\"event\":\"invalid approval or scope\",\"from\":\"proposed\",\"to\"… [blake3:59ec53a8f4de9966294870376d402e548a7b4f8f5581e0c4ff5f2b05cc976bf4]"
+              }
+            ],
+            "threats": []
+          }
+        ],
+        "baselineKappa": "blake3:2f8add95328360656c5857e9ac0a05953bb3f70a0033bb8fad2ca8dcc4720c1d",
+        "ancestry": [
+          "blake3:ae7837352b2ab2692948adc83a54eb0d160f43eaa7e677ee0eb8717fcadab5cd"
+        ],
+        "requesterPrincipal": "blake3:6c8b3ab0f7c2d29ac489dcae5abfb0c84a8d32c4fadc903cfafa076c1585c796",
+        "revisionRequester": {
+          "genesis": {
+            "id": "urn:uuid:befb147e-8155-46a6-9cbc-e22860ff947a",
+            "namespace": "uor/containers",
+            "type": "uor.namespace.principal.v1"
+          },
+          "principal": "blake3:6c8b3ab0f7c2d29ac489dcae5abfb0c84a8d32c4fadc903cfafa076c1585c796"
+        }
+      },
+      "proposal": "blake3:308491a5ea02726aca25fa5dcca02ae8da86d40714450797adb61248e5462e08",
+      "namespace": "uor/containers",
+      "channel": "stable",
+      "revision": "66a234d5134c6b8e4bed3b7e01a973b7ff53f2987272c161d5817435a4c74b38",
+      "release": "blake3:19dfa0e3227e0e9c1ca3d4df4a63306e8a91ad17aea63795f8c15ae4f27073b9",
+      "expectedPredecessor": null,
+      "policy": "blake3:ebbbf7870919758270c9c156d54eabcb77665c10d33214426a39c5123d910468",
+      "artifacts": [
+        {
+          "name": "SPECIFICATION.md",
+          "sha256": "14fa947d838ee4b84a484c8b71bb7e9fcf71b3b20ebdc802e6653b20162d90ea",
+          "size": 170558,
+          "cid": "bafkreiau7kkh3a4o4s4euscmrny3w7u7z5y3hmqoxxeafztfhmqbmlmq5i"
+        },
+        {
+          "name": "policy.json",
+          "sha256": "f8d25172d04b592deae84c06ab0425e27f0d3a17a0d0e48097acccf30395d731",
+          "size": 1742,
+          "cid": "bafkreihy2jixfucllew6v2cma2vqijpcp4gtuf5a2dsibf5mztzqhfoxge"
+        },
+        {
+          "name": "console.html",
+          "sha256": "9de472855d2070dfae7c2c181a91b0e6795c7f8700a023d99809885857122d55",
+          "size": 1971318,
+          "cid": "bafybeig6pip2ia75kw2oz3poaaeqo7blmzg4rleuadnyg5lcu75edfkzri"
+        },
+        {
+          "name": "manager-http.js",
+          "sha256": "fb42721188c7d7be8f3d27d12eb647cb7285e387dd9fb5a74a844a75f2409263",
+          "size": 954,
+          "cid": "bafkreih3ijzbdcgh267i6pjh2exlmr6lokc6hb65t622osuejj27eqesmm"
+        },
+        {
+          "name": "containers-client-linux-x86_64",
+          "sha256": "1c8e591d1912ad6f5d15fc0a5b70581e0961e688f7c454bc8526c3110150e712",
+          "size": 43189690,
+          "cid": "bafybeicwftg75x24bsjgyhthzvvgbk2s6fghlwn5l2xzapvanv6fy4c5ye"
+        },
+        {
+          "name": "review.json",
+          "sha256": "28b11a7cbba5ef6b270ffef8dbb44aae342a0a53488a7f35085b0fde993c5690",
+          "size": 56677,
+          "cid": "bafkreibiwenhzo5f55vsod767dn3isvogqvauu2irj7tkcc3b7pjspcwsa"
+        }
+      ],
+      "requester": {
+        "principal": "blake3:6c8b3ab0f7c2d29ac489dcae5abfb0c84a8d32c4fadc903cfafa076c1585c796",
+        "genesis": {
+          "id": "urn:uuid:befb147e-8155-46a6-9cbc-e22860ff947a",
+          "namespace": "uor/containers",
+          "type": "uor.namespace.principal.v1"
+        }
+      },
+      "submission": "blake3:5e9fabae4b5df6653f1399897e8b89a85c1991ed82555b8c55724c5c6e82829e",
+      "state": "prepared",
       "pendingReason": null,
       "publication": null,
       "proposer": null,
@@ -2483,6 +4059,1565 @@
         }
       },
       "submission": "blake3:c66280dcee6ae6526d4b04768f4b93ba4226d6a244897be07079f2b56d956277",
+      "state": "superseded",
+      "pendingReason": null,
+      "publication": null,
+      "proposer": null,
+      "approver": null
+    },
+    {
+      "reviewKappa": "blake3:c7388cea0c0eb4526418ec6bce01ca1dc3be6671226e3663bb7f356b54af4032",
+      "review": {
+        "type": "uor.proposal.review.v1",
+        "request": {
+          "requester": "Codex",
+          "title": "Authorize release transitions with the enrolled uor/containers principal",
+          "rationale": "The bound principal signs the exact channel transition. Recipients replay identity evidence and channel ancestry. The publishing worker distributes the accepted signature without a second promotion identity."
+        },
+        "revision": "244cc96c01cda0aca02f698eb6811491740a42459c1577197572d47d44ee17bd",
+        "revisionKappa": "blake3:b4a4c53fe42ebe1b21b6cac8b952fe05ddeb50b29adcf9db384798906373b313",
+        "baseline": "95db255eb8d194b93724c918e965752ff645f53a6f929ec68c602a1cfb2dede9",
+        "comparison": "Prior workspace revision; first channel release",
+        "groups": [
+          "Object process model",
+          "System and interfaces",
+          "Security and access",
+          "Threats and controls",
+          "Other facet changes"
+        ],
+        "facets": [
+          {
+            "name": "access-control",
+            "state": "Unchanged",
+            "before": "c8e81d865614c380a45b641903453aa532db0f2d5c3f0ef51bc2a3a79f4dc621",
+            "after": "c8e81d865614c380a45b641903453aa532db0f2d5c3f0ef51bc2a3a79f4dc621",
+            "scope": "Enforce the selected revision-local XACML 3.0 policy. Its initial grants come from the modeled Run dispatch. The supported profile uses a PolicyIdReference, first-applicable rules, string-equality action and authenticated role targets, and zero-argument obligation expressions.",
+            "changes": [],
+            "threats": []
+          },
+          {
+            "name": "client",
+            "state": "Modified",
+            "before": "09288f9d9ffba58d64cda75493def2afcfc6fc452cffe6074e6a2e1d06b72d89",
+            "after": "dcd9069aedf5926aa475fdf23cf9808887e0be97c583439418d15532631519c8",
+            "scope": "The external client communicates with one workspace using Streamable HTTP MCP. It pins the root contract and discovers the operations the running server exposes.",
+            "changes": [
+              {
+                "group": "System and interfaces",
+                "path": "specification.managementConsole.document",
+                "kind": "Modified",
+                "before": "blake3:4fce564e0f3fa6b530c6dba061ed918de5593d13e3e169cdf3cdac785d8a7a55",
+                "after": "blake3:4e655a3ad31dac53dba38be88354020077ecd97035f558215a345bdb7686d3cf"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.managementConsole.signingWorkflow.purpose",
+                "kind": "Modified",
+                "before": "uor.release.approve.v1",
+                "after": "uor.release.channel-transition.v2"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.managementConsole.signingWorkflow.states",
+                "kind": "Modified",
+                "before": "[{\"event\":\"verify genesis possession proof\",\"from\":\"unenrolled\",\"to\":\"enrolled\"},{\"event\":\"verify proposer bundle and reviewed proposal address\",\"from\":\"proposed\",\"to\":\"ready for approval\"},{\"event\":\"request approval of the exact proposal\",\"from\":\"ready for approval\",\"to\":\"awaiting maintainer\"},{\"event\":\"verify current enrolled identity and approval signatur… [blake3:ea896acdc54350268022dd7f44a9960dd786828314220a83c962a157d6f4bfef]",
+                "after": "[{\"event\":\"verify genesis possession proof\",\"from\":\"unenrolled\",\"to\":\"enrolled\"},{\"event\":\"verify proposer bundle and reviewed proposal address\",\"from\":\"proposed\",\"to\":\"ready for approval\"},{\"event\":\"request approval of the exact proposal\",\"from\":\"ready for approval\",\"to\":\"awaiting maintainer\"},{\"event\":\"verify current enrolled identity and approval signatur… [blake3:eee3a1259c23c218c33a7123726537036ecfeaa33f3ae171bbb2beaa46083f73]"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.managementConsole.uml.sequence",
+                "kind": "Modified",
+                "before": "[\"Maintainer -> Console : select reviewed proposal\",\"Console -> Containers HTTP MCP : verify signed review evidence\",\"Console -> Containers HTTP MCP : begin approval\",\"Maintainer -> OIDC provider : confirm device code\",\"Containers -> Sigstore : issue keyless signature over approval statement\",\"Containers -> Namespace Identity : verify credential binding\",\"Re… [blake3:482163e1041b452b8e26d97d29942f54c84fbe318ea8c9df000a708bdc676e06]",
+                "after": "[[\"Proposer\",\"ObjectStore\",\"prepare unsigned proposal by kappa\"],[\"Proposer\",\"ReleaseAuthority\",\"submit keyless proposer attestation\"],[\"Requester\",\"Distribution\",\"submit signed proposal and bound model review\"],[\"Distribution\",\"PublicGateway\",\"verify named proposal directory at independent origins\"],[\"BrowserAPI\",\"Distribution\",\"resolve namespace IPNS and v… [blake3:7c611a4bb322f06ecdd353d22b0296abd378d66165d6e02bf57dbb206c8a6190]"
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "An independent recipient supplies a trusted policy κ, policy bytes, channel, promotion evidence and release manifest to client/verify-transition.mjs. It verifies a historical transition without consulting a mutable channel or claiming current availability."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.releaseVerificationAdapter",
+                "kind": "Modified",
+                "before": "blake3:bd84fac3e848f33689761e753662109d8571385fafe8250a9c843e5bae67b7d6",
+                "after": "blake3:d37b0385ccca0d881eddc6f37bcec9b226c4a5e00f7bc2809546e901e198f625"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.transitionQualification",
+                "kind": "Added",
+                "before": null,
+                "after": "// Exercise statement and binding semantics without contacting a provider or gateway.\n// Production verification uses the separately pinned Sigstore trust material.\nimport assert from 'node:assert/strict';\nimport {generateKeyPairSync,sign,verify} from 'node:crypto';\nimport {sequenceRoot} from '../runtime/blocks.mjs';\nimport {releaseTransition,verifyTransitio… [blake3:5fb528b9364fe0bd5fb563a772ce1ef4e67931b12aadd94726bd2654ca894b0b]"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.transitionVerifier",
+                "kind": "Added",
+                "before": null,
+                "after": "// Verify an archived release against a policy κ obtained independently by the recipient.\nimport {readFileSync} from 'node:fs';\nimport {sequenceRoot} from '../runtime/blocks.mjs';\nimport {verifyTransition} from '../runtime/principal-evidence.mjs';\nimport sigstore from '../runtime/vendor/release-sigstore.cjs';\nconst [pin,policyPath,channel,evidencePath,manife… [blake3:b4a73e7ad045827b47be93ef57a953c74e469a3bc2e426e50eb8ac20a2b15be5]"
+              }
+            ],
+            "threats": []
+          },
+          {
+            "name": "distribution",
+            "state": "Modified",
+            "before": "b2ec51c46dc725cf699ee58020a58eed900529152e85ee194b1c23552f7ed8ae",
+            "after": "63757d64bbbe877f0137dd241b4d03ef24cc1518bbcaa986123b88dc3cfa4941",
+            "scope": "The external client submits intent and reads status over HTTP MCP. The workspace records accepted intent in its object store and owns publication, retention, repair and release. Federation is optional and independent of local HTTP service.",
+            "changes": [
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Removed",
+                "before": "A Manager opened independently of the publisher resolves the channel name at separate gateways, verifies the namespace signature and release manifest, and exposes the deployed artifacts after matching promotion readback.",
+                "after": null
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "A Manager opened independently of the publisher resolves the channel name at separate gateways, replays principal binding history and verifies the channel transition and release manifest, and exposes the deployed artifacts after matching promotion readback."
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "Publish promotion evidence as a κ-addressed DAG-CBOR block sequence in the CAR and verify its raw blocks on independent public gateways. A recipient can follow predecessor κ links back to its trusted checkpoint or genesis."
+              }
+            ],
+            "threats": [
+              {
+                "name": "Unbound confirmation",
+                "scenario": "A receipt from another intent or a discovery result is accepted as retention.",
+                "control": "Classify unrelated evidence as observed.",
+                "evidence": [
+                  {
+                    "kind": "proof",
+                    "reference": "INV-003"
+                  }
+                ]
+              },
+              {
+                "name": "Expired retention",
+                "scenario": "The workspace serves a pin status based on expired evidence.",
+                "control": "Process expiry as loss even when offline.",
+                "evidence": [
+                  {
+                    "kind": "proof",
+                    "reference": "INV-005"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "guest-network-authority",
+            "state": "Unchanged",
+            "before": "05a0d6e0e0e37a2a25eca744b356a847b153ee54c9e2d42fbab175cc7ffd74b5",
+            "after": "05a0d6e0e0e37a2a25eca744b356a847b153ee54c9e2d42fbab175cc7ffd74b5",
+            "scope": null,
+            "changes": [],
+            "threats": [
+              {
+                "name": "Resolver authority inherited",
+                "scenario": "A guest request outside its grant acquires the host resolver's authority.",
+                "control": "Deny guest requests outside their effective grant.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "guest-network-authority / excludes"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "namespace-identity",
+            "state": "Modified",
+            "before": "574c6bc7a82a771d435d8e3b36f46ce387b6c17dbfb4b8cff490b1f3e74756a3",
+            "after": "219f15576d6aba2dd077ff580cc79d7ec5fe04332683d28507dd8989ba384a4e",
+            "scope": "Namespace-scoped identity, issuer bindings and continuity.",
+            "changes": [
+              {
+                "group": "Security and access",
+                "path": "specification.credentialBinding",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"admission\":\"OIDC credential must match an active binding when the transition signature is recorded\",\"bootstrap\":\"One eligible issuer and account may prove possession to establish the first binding at a null predecessor.\",\"historicalVerification\":\"The signed binding head fixes the verified history used for the original decision.\",\"link\":\"existing independen… [blake3:ea3504968bc6d8865a75559e5db08c014c0c979b13073f15e56a427e982fac24]"
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "Replay genesis grant, predecessor links, credential changes and their purpose-specific keyless proofs through the signed binding head. Historical validity is evaluated at that head."
+              }
+            ],
+            "threats": [
+              {
+                "name": "Requester substitution",
+                "scenario": "A transported change request attributes a revision to another participant.",
+                "control": "The local authenticated API selects the requester; the receiving API checks the genesis κ, proposal, review and namespace. A received envelope alone provides no proof of credential possession and no authority to sign a release.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "ID-01"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "object-space-resolver",
+            "state": "Unchanged",
+            "before": "a77ae8a8754edc53a26c697f46ff82068316055ec6441cbb6380de87d51b222d",
+            "after": "a77ae8a8754edc53a26c697f46ff82068316055ec6441cbb6380de87d51b222d",
+            "scope": "Local lookup and the decision to query an authorized peer. Remote response handling is outside this decision.",
+            "changes": [],
+            "threats": [
+              {
+                "name": "Object substitution",
+                "scenario": "A representation with a mismatched identity reaches the consumer.",
+                "control": "Refuse a mismatched local representation.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "object-space-resolver / mismatch local and mismatch federated"
+                  }
+                ]
+              },
+              {
+                "name": "Query disclosure",
+                "scenario": "An isolated lookup sends its object address to a peer.",
+                "control": "Exclude peer lookup in local scope.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "object-space-resolver / absent local"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "otel",
+            "state": "Unchanged",
+            "before": "96dca2d68367376b7579bffe126cc499167b2a2be18ba9ff6412d2fa44da1661",
+            "after": "96dca2d68367376b7579bffe126cc499167b2a2be18ba9ff6412d2fa44da1661",
+            "scope": "The OpenTelemetry Prism records authorized verify_revision traces locally and returns the trace ID, server span ID and block κ through HTTP MCP.",
+            "changes": [],
+            "threats": [
+              {
+                "name": "Trace data disclosure",
+                "scenario": "Caller-supplied metadata or credentials could enter telemetry.",
+                "control": "Authorize the recording operation and record only modeled attributes.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "OTEL-03"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "release-authority",
+            "state": "Modified",
+            "before": "522a09b3bc388a14b323157c1bd11b5f2536d1f9bac6537c920e997da41c3e2f",
+            "after": "d8fcb831398e9ab6aeecb8055be446966b85ccb12af797b47d7b3f7f09c8897d",
+            "scope": "Namespace release governance for the Containers specification and API and for any other explicitly bound registry namespace.",
+            "changes": [
+              {
+                "group": "System and interfaces",
+                "path": "specification.api.operations.prepare_release_proposal.description",
+                "kind": "Modified",
+                "before": "Store the candidate proposal by κ and return the exact base64-encoded proposer and maintainer signing statements. Preparation advances no channel.",
+                "after": "Prepare a proposal and its proposer statement. Approval bytes become available from get_release_status once the proposer and the maintainer binding are present."
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.api.operations.prepare_release_proposal.outputSchema.properties.approvalStatement.anyOf",
+                "kind": "Added",
+                "before": null,
+                "after": "[{\"type\":\"null\"},{\"minLength\":1,\"type\":\"string\"}]"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.api.operations.prepare_release_proposal.outputSchema.properties.approvalStatement.minLength",
+                "kind": "Removed",
+                "before": "1",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.api.operations.prepare_release_proposal.outputSchema.properties.approvalStatement.type",
+                "kind": "Removed",
+                "before": "string",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.implementation.detail",
+                "kind": "Modified",
+                "before": "The decision consumes evaluated approval and root evidence. Cryptographic verification, enrollment and root rotation remain open.",
+                "after": "Session and admission check the signed binding. Authenticated production root rotation remains unqualified."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.implementation.effects.begin_release_signing",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"release-authority\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.implementation.effects.deploy_approved_release",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"distribution\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.implementation.effects.get_release_status",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"release-authority\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.implementation.effects.submit_release_signature",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"release-authority\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "begin_release_signing"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "submit_release_signature"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "deploy_approved_release"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "get_release_status"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.implementation.requirement",
+                "kind": "Modified",
+                "before": "a352dcdec5ce38ad84c1bdfc87bc31d1d1ab09be239889e037707fdd2b96d399",
+                "after": "ab15a9e0c9456b257274bb79e7e34c06b587548dee6fc0d953399743dabc2163"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.model",
+                "kind": "Removed",
+                "before": "governance.proposal",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.model",
+                "kind": "Removed",
+                "before": "governance.approval",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.model",
+                "kind": "Removed",
+                "before": "governance.rootRotation",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.model",
+                "kind": "Added",
+                "before": null,
+                "after": "transitionEncoding"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.model",
+                "kind": "Added",
+                "before": null,
+                "after": "governance"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.model",
+                "kind": "Added",
+                "before": null,
+                "after": "uml"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-02.statement",
+                "kind": "Modified",
+                "before": "An approval MUST bind the exact proposal κ. The verifier MUST enforce the previously authorized policy, including distinct eligible maintainer identities, roles, signature evidence and threshold. Changes of authority MUST preserve authenticated root continuity.",
+                "after": "An eligible principal MUST sign the exact v2 transition using a credential active at the signed binding head. Trust policy changes MUST preserve authenticated root continuity."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.implementation.detail",
+                "kind": "Modified",
+                "before": "Model evaluation distinguishes conflict, refusal and eligibility. Finalization and durable channel transition remain open.",
+                "after": "The recipient and publisher replay the same public transition verifier. Public gateway observations require a configured live channel."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.implementation.effects.begin_release_signing",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"release-authority\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.implementation.effects.deploy_approved_release",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"distribution\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.implementation.effects.get_release_status",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"release-authority\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.implementation.effects.submit_release_signature",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"release-authority\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "begin_release_signing"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "submit_release_signature"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "deploy_approved_release"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "get_release_status"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.implementation.requirement",
+                "kind": "Modified",
+                "before": "bff8fab8aeae185eaa83e4fe09ebe2fc3215aaebb02dd9ad9e6dcd5a7ad012c2",
+                "after": "6c1d513851e03ce1e490f89e4119d78a3888f9a40e7fad141c85551a063cc37c"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.model",
+                "kind": "Removed",
+                "before": "governance.promotion",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.model",
+                "kind": "Removed",
+                "before": "governance.resolution",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.model",
+                "kind": "Added",
+                "before": null,
+                "after": "transitionEncoding"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.model",
+                "kind": "Added",
+                "before": null,
+                "after": "governance"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.model",
+                "kind": "Added",
+                "before": null,
+                "after": "uml"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-03.statement",
+                "kind": "Modified",
+                "before": "Promotion MUST verify the namespace workload signature, the approval evidence and the expected channel predecessor. A verifier MUST preserve its last trusted checkpoint on conflicting successors.",
+                "after": "A recipient MUST verify the principal signature, binding history, proposer attestation and expected predecessor. Conflicting successors MUST preserve the last trusted checkpoint."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.implementation.detail",
+                "kind": "Modified",
+                "before": "Namespace principal, bootstrap grant, keyless binding transitions and maintainer approval verification are implemented. Production enrollment requires the owner’s signature.",
+                "after": "The publisher verifies the admitted principal bundle and records the channel only after independent readback. Production publication remains unobserved."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.implementation.effects.begin_release_signing",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"release-authority\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.implementation.effects.deploy_approved_release",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"distribution\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.implementation.effects.get_release_status",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"release-authority\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.implementation.effects.submit_release_signature",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"release-authority\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "begin_release_signing"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "submit_release_signature"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "deploy_approved_release"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "get_release_status"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.implementation.requirement",
+                "kind": "Modified",
+                "before": "dcc6766ce2ef8e4771f7efca01897c2b10be5679a96ee6ff238e479e29ad632f",
+                "after": "bc4da63e0ac5e0ed8096ff9112a8bfbcbaacb46f26d24023bbc1445d71cf4d89"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.model",
+                "kind": "Removed",
+                "before": "release-authority.namespacePolicy",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.model",
+                "kind": "Added",
+                "before": null,
+                "after": "transitionEncoding"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.model",
+                "kind": "Added",
+                "before": null,
+                "after": "governance"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.model",
+                "kind": "Added",
+                "before": null,
+                "after": "uml"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-04.statement",
+                "kind": "Modified",
+                "before": "Only eligible maintainers in the current policy MAY approve a proposal. The namespace signer MUST verify the approval before signing the promotion.",
+                "after": "The publishing worker MUST use the accepted principal signature as channel authority. Retries MUST preserve its signed bytes and report publication only after independent readback."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.implementation.detail",
+                "kind": "Modified",
+                "before": "Distinct keyless signatures are verified over the exact role statements. Namespace promotion requires a separately bound workload and independent namespace policy pin.",
+                "after": "Proposer evidence and maintainer transition evidence are verified over separate immutable statements."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.implementation.effects.begin_release_signing",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"release-authority\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.implementation.effects.deploy_approved_release",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"distribution\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.implementation.effects.get_release_status",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"release-authority\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.implementation.effects.submit_release_signature",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"release-authority\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "begin_release_signing"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "submit_release_signature"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "deploy_approved_release"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "get_release_status"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.implementation.requirement",
+                "kind": "Modified",
+                "before": "8314b290679b7250ec97318f0857cb1c50c21ba397883eefdc887012966c4f0f",
+                "after": "14b4efe4ab00bace24e95435da2810de6ef01cff46c5c5d2c2d7cf34701c9af4"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.model",
+                "kind": "Removed",
+                "before": "uor-containers.operationModel.release",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.model",
+                "kind": "Removed",
+                "before": "release-authority.governance",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.model",
+                "kind": "Added",
+                "before": null,
+                "after": "transitionEncoding"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.model",
+                "kind": "Added",
+                "before": null,
+                "after": "governance"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.model",
+                "kind": "Added",
+                "before": null,
+                "after": "uml"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.AUTH-05.statement",
+                "kind": "Modified",
+                "before": "A proposer MUST keylessly attest to the proposal. The maintainer MUST approve the same proposal under a distinct signing purpose. The namespace MUST verify both before signing a promotion.",
+                "after": "Proposal submission and channel authorization MUST use distinct signing purposes. Verify both signatures under the pinned policy before publication."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.decisionInputs",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"approval\":\"eligible principal threshold satisfied\",\"authority\":\"independently pinned governing policy\",\"gateways\":\"two independent gateway operators return identical verified publication\",\"maintainer\":\"principal κ listed by governing policy\",\"namespace\":\"explicit namespace matches proposal and selected trust root\",\"predecessor\":\"current trusted channel che… [blake3:7dd9470c643f87b4636487d787800d3e3eb21d0beeabd0940a207e976ce1b8a5]"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.approval",
+                "kind": "Modified",
+                "before": "The namespace policy grants approval to a persistent namespace principal κ. Verify the approval-purpose bundle and resolve its issuer and certificate subject through the principal’s active binding history. A channel promotion includes this history for independent verification.",
+                "after": "Verify the principal and binding head at signature admission. The keyless credential must be active at that head and the principal must be eligible under the independently selected policy."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.interactiveSigning",
+                "kind": "Modified",
+                "before": "The namespace API provides the keyless signature. The Console receives a user challenge and opaque session. Challenges bind an immutable purpose, proposal or change, and expiration. The API verifies current state and the active signer binding at completion.",
+                "after": "Bind the complete transition at the start of the OIDC session and recheck it when accepting the bundle."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Removed",
+                "before": "namespace and channel",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Removed",
+                "before": "proposal κ",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Removed",
+                "before": "release κ",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Removed",
+                "before": "governing policy κ",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Removed",
+                "before": "expected predecessor κ",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Removed",
+                "before": "maintainer approval bundle κ values",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Removed",
+                "before": "proposer attestation bundle κ",
+                "after": null
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "type"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "namespace"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "policy"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "channel"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "expectedPredecessor"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "proposal"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "release"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "revision"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "proposerAttestation"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "principal"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "bindingHead"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.resolution",
+                "kind": "Modified",
+                "before": "Forked eligible successors remain unresolved until the namespace publication protocol establishes the authorized successor. Rollback is refused. Offline verification establishes validity relative to a pinned root and checkpoint. The current global head may be unknown.",
+                "after": "A publisher claims a single successor for a predecessor. A recipient advances from a trusted checkpoint or genesis only after matching independent gateway observations. A historical proof authenticates the recorded transition without asserting global freshness."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.governance.signer",
+                "kind": "Modified",
+                "before": "A keyless namespace workload authorized by the current policy signs the promotion. A mirror identity supplies no authority by itself.",
+                "after": "The eligible namespace principal keylessly authorizes the exact channel transition. The publishing worker can retry the accepted transition. Any changed signed field requires a new signature."
+              },
+              {
+                "group": "Security and access",
+                "path": "specification.namespacePolicy.format",
+                "kind": "Modified",
+                "before": "namespace-release-policy/1",
+                "after": "namespace-release-policy/2"
+              },
+              {
+                "group": "Security and access",
+                "path": "specification.namespacePolicy.releaseAuthority.approval.signedSubject",
+                "kind": "Modified",
+                "before": "exact proposal κ",
+                "after": "uor.release.channel-transition.v2"
+              },
+              {
+                "group": "Security and access",
+                "path": "specification.namespacePolicy.releaseAuthority.promotion.approvedProposalRequired",
+                "kind": "Removed",
+                "before": "true",
+                "after": null
+              },
+              {
+                "group": "Security and access",
+                "path": "specification.namespacePolicy.releaseAuthority.promotion.authorization",
+                "kind": "Added",
+                "before": null,
+                "after": "principal-channel-transition/v2"
+              },
+              {
+                "group": "Security and access",
+                "path": "specification.namespacePolicy.releaseAuthority.promotion.checkpoint",
+                "kind": "Added",
+                "before": null,
+                "after": "{}"
+              },
+              {
+                "group": "Security and access",
+                "path": "specification.namespacePolicy.releaseAuthority.promotion.principal",
+                "kind": "Removed",
+                "before": "uor/containers",
+                "after": null
+              },
+              {
+                "group": "Security and access",
+                "path": "specification.namespacePolicy.releaseAuthority.promotion.signature",
+                "kind": "Removed",
+                "before": "keyless",
+                "after": null
+              },
+              {
+                "group": "Security and access",
+                "path": "specification.namespacePolicy.releaseAuthority.promotion.statementType",
+                "kind": "Added",
+                "before": null,
+                "after": "uor.release.channel-transition.v2"
+              },
+              {
+                "group": "Security and access",
+                "path": "specification.namespacePolicy.releaseAuthority.promotion.threshold",
+                "kind": "Added",
+                "before": null,
+                "after": "1"
+              },
+              {
+                "group": "Security and access",
+                "path": "specification.namespacePolicy.releaseAuthority.promotion.workloadIdentity",
+                "kind": "Removed",
+                "before": "null",
+                "after": null
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Removed",
+                "before": "Proposing creates a Proposal that binds a release κ, namespace, channel, predecessor and current policy. Approving yields a Maintainer Approval over the proposal κ.",
+                "after": null
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Removed",
+                "before": "Promoting consumes the approved Proposal, its evidence and the authorized Namespace Signature. Its effect is advancing the named Channel from the expected predecessor.",
+                "after": null
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Removed",
+                "before": "An eligible Maintainer signs the exact Proposal. Its verified approval permits the Namespace Signer to sign the Promotion.",
+                "after": null
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Removed",
+                "before": "Verify a role-bound proposer signature, a separate maintainer approval and the namespace promotion under the governing policy.",
+                "after": null
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Removed",
+                "before": "A human approval resolves to a persistent namespace principal. The namespace promotion signature is verified against a separately enrolled workload authority.",
+                "after": null
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Removed",
+                "before": "Persisting a verified maintainer approval authorizes automatic release processing. The API resumes approved or namespace-signed proposals from its store after restart. Channel advancement requires independent gateway retrieval.",
+                "after": null
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Removed",
+                "before": "An authorized submit operation attests the selected prepared proposal using the proposer workload credential. Maintainer approval targets that proposal. A separate namespace workload signs the promotion.",
+                "after": null
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Removed",
+                "before": "A change requester is identified by principal κ in the release manifest and review. The keyless proposer credential, maintainer principal and namespace signer provide independent evidence. Receipt of a change request grants no release authority.",
+                "after": null
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "Verify the principal and binding head at signature admission. The keyless credential must be active at that head and the principal must be eligible under the independently selected policy."
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "The eligible namespace principal keylessly authorizes the exact channel transition. The publishing worker can retry the accepted transition. Any changed signed field requires a new signature."
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "Bind the complete transition at the start of the OIDC session and recheck it when accepting the bundle."
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "A publisher claims a single successor for a predecessor. A recipient advances from a trusted checkpoint or genesis only after matching independent gateway observations. A historical proof authenticates the recorded transition without asserting global freshness."
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "The principal authorizes uor.release.channel-transition.v2 with these signed fields in order: type, namespace, policy, channel, expectedPredecessor, proposal, release, revision, proposerAttestation, principal, bindingHead."
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "UTF-8 compact JSON in the declared field order; the genesis predecessor is JSON null. κ values address the exact bytes."
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "Replay genesis grant, predecessor links, credential changes and their purpose-specific keyless proofs through the signed binding head. Historical validity is evaluated at that head."
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "The Console begins at the independently pinned policy checkpoint or genesis and retains its verified head during the session. A fresh session replays earlier same-policy transitions by κ. Incomplete ancestry, conflict, or unavailable evidence does not advance the checkpoint. A cross-policy checkpoint requires independently authenticated continuity."
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "Prepared proposals under a prior policy retain their original policy κ. A v1 approval does not authorize a v2 channel transition. Historical v1 evidence is interpreted with its pinned v1 verifier."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.sourceCoverage.open",
+                "kind": "Modified",
+                "before": "Evidence format binding, issuer and time verification, conflict finality and deployment of a jointly governed initial root.",
+                "after": "Jointly governed root provisioning and rotation, global fork resolution across independently publishing replicas, and live independent-gateway qualification remain open."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.threatModelCoverage",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"credentialSubstitution\":\"AUTH-02\",\"publicationRetry\":\"AUTH-04\",\"signaturePurposeConfusion\":\"AUTH-05\",\"staleOrCompetingHead\":\"AUTH-03\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.transitionConformance",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"enrollment\":\"Only the genesis-authorized bootstrap credential can establish the first binding; issuer and subject are authentication evidence.\",\"publication\":\"No separate promotion token is consumed. An approved exact transition survives retries. One lagging gateway withholds advancement.\",\"retrieval\":\"Replay the pinned genesis and credential history, veri… [blake3:9374d97202234e0e0dc06bf451b19ba5235cef6563558145508493d36e5a8cd0]"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.transitionEncoding",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"checkpoint\":\"The Console begins at the independently pinned policy checkpoint or genesis and retains its verified head during the session. A fresh session replays earlier same-policy transitions by κ. Incomplete ancestry, conflict, or unavailable evidence does not advance the checkpoint. A cross-policy checkpoint requires independently authenticated contin… [blake3:900ecf4b3771c6b7da35790aac7fa2d516a5fca88807c14659343640ba96eb8b]"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.uml.associations",
+                "kind": "Modified",
+                "before": "[[\"RegistryNamespace\",\"binds\",\"TrustRoot\"],[\"TrustRoot\",\"authorizes\",\"ReleasePolicy\"],[\"Proposal\",\"binds\",\"ChannelPredecessor\"],[\"MaintainerApproval\",\"signs\",\"Proposal\"],[\"Promotion\",\"includes\",\"MaintainerApproval\"],[\"NamespaceSigner\",\"signs\",\"Promotion\"],[\"Channel\",\"selects\",\"Promotion\"],[\"NamespaceRelease\",\"available through two or more independent operato… [blake3:46f47bd76587d1621501e17ec1949fd62925f19bd6e03a26ea1225cb675cf427]",
+                "after": "[[\"RegistryNamespace\",\"binds\",\"TrustRoot\"],[\"TrustRoot\",\"authorizes\",\"ReleasePolicy\"],[\"Proposal\",\"binds\",\"ChannelPredecessor\"],[\"Promotion\",\"includes\",\"MaintainerApproval\"],[\"Channel\",\"selects\",\"Promotion\"],[\"NamespaceRelease\",\"available through two or more independent operators\",\"PublicGateway\"],[\"Release\",\"binds\",\"RevisionClosure\"],[\"Release\",\"contains\",\"… [blake3:0f45051ddfb98f0feca38809b14d30783f405760ddcb7cfff9621925bed22170]"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.uml.sequence",
+                "kind": "Modified",
+                "before": "[[\"Proposer\",\"ObjectStore\",\"prepare unsigned proposal by kappa\"],[\"Proposer\",\"ReleaseAuthority\",\"submit keyless proposer attestation\"],[\"Requester\",\"Distribution\",\"submit signed proposal and bound model review\"],[\"Distribution\",\"PublicGateway\",\"verify named proposal directory at independent origins\"],[\"BrowserAPI\",\"Distribution\",\"resolve namespace IPNS and v… [blake3:6087cccf40013e742758fcab2b5d326ef72bc2d0aa57ed914e1d82709982ead4]",
+                "after": "[[\"Proposer\",\"ObjectStore\",\"prepare unsigned proposal by kappa\"],[\"Proposer\",\"ReleaseAuthority\",\"submit keyless proposer attestation\"],[\"Requester\",\"Distribution\",\"submit signed proposal and bound model review\"],[\"Distribution\",\"PublicGateway\",\"verify named proposal directory at independent origins\"],[\"BrowserAPI\",\"Distribution\",\"resolve namespace IPNS and v… [blake3:7c611a4bb322f06ecdd353d22b0296abd378d66165d6e02bf57dbb206c8a6190]"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.uml.transitions",
+                "kind": "Modified",
+                "before": "[{\"effect\":\"make proposal available for maintainer approval\",\"event\":\"verify proposer signature over exact proposal κ\",\"from\":\"prepared\",\"to\":\"proposed\"},{\"effect\":\"bind approvals to proposal\",\"event\":\"current policy threshold satisfied\",\"from\":\"proposed\",\"to\":\"approved\"},{\"effect\":\"preserve channel\",\"event\":\"invalid approval or scope\",\"from\":\"proposed\",\"to\"… [blake3:4bc3674eb6fbf696657c3bb7ea05a741a26c31ca92039d3651f03db4cae5855e]",
+                "after": "[{\"effect\":\"make proposal available for maintainer approval\",\"event\":\"verify proposer signature over exact proposal κ\",\"from\":\"prepared\",\"to\":\"proposed\"},{\"effect\":\"bind approvals to proposal\",\"event\":\"current policy threshold satisfied\",\"from\":\"proposed\",\"to\":\"approved\"},{\"effect\":\"preserve channel\",\"event\":\"invalid approval or scope\",\"from\":\"proposed\",\"to\"… [blake3:59ec53a8f4de9966294870376d402e548a7b4f8f5581e0c4ff5f2b05cc976bf4]"
+              }
+            ],
+            "threats": [
+              {
+                "name": "Cross-namespace replay",
+                "scenario": "A valid signature is replayed against another channel or namespace.",
+                "control": "Bind approvals and promotion to one proposal.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "AUTH-02"
+                  }
+                ]
+              },
+              {
+                "name": "Conflicting successors",
+                "scenario": "A resolver serves competing signed successors.",
+                "control": "Preserve the trusted head on conflicting evidence.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "AUTH-03"
+                  }
+                ]
+              },
+              {
+                "name": "Substituted proposal review",
+                "scenario": "A mirror or gateway substitutes requester details or model implications for the signed proposal.",
+                "control": "Verify the proposer-purpose signature, manifest κ, review κ, namespace and policy before using discovered data.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "AUTH-05"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "run",
+            "state": "Modified",
+            "before": "48a33e75100c82c85277ba18aa9ce597b4e3444e4089c79e8861653782eb1a93",
+            "after": "e6cdf253ee96ff2f2024473635b66c853c3cd3d2563c2238d9863368f3920151",
+            "scope": "Core WASM selects the operation and starts HTTP. The host supplies sockets, JSON framing, object I/O and authorized publication. The source tree supplies the local host capability implementation.",
+            "changes": [
+              {
+                "group": "Security and access",
+                "path": "specification.hostSources.runtime/browser-binding.mjs",
+                "kind": "Modified",
+                "before": "blake3:02aaa77e5cb578e2f26296ae45d4283661e057c33e735ee6043472f280eca9a7",
+                "after": "blake3:4a28ad0cde642fc698dc9ff3888ce99df8cb427eb7e9e8e17ce176851ef7a768"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/browser-runtime.mjs",
+                "kind": "Modified",
+                "before": "blake3:b2f98be810c936df418ee76dec8584a5824b58b361a0b564729ac09cf1c042b9",
+                "after": "blake3:503bccb10ef630832cd940d65053cf834f8b110b267b514f1735dfb0eeb3ec1f"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/lifecycle.mjs",
+                "kind": "Modified",
+                "before": "blake3:bdd29c526e10a41ce7ed398d726302b96a2f461d0c9f300df780d07e77d2785f",
+                "after": "blake3:efc13aaef788861428d0e9021df19e0290d70f43a528a73051d8980c3c8c9f7d"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/principal-evidence.mjs",
+                "kind": "Added",
+                "before": null,
+                "after": "blake3:eb3ff022ab8c900db66e1e5f0a9caa2565e78c2ed7bd943755d47c4f8f00c245"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/projection.mjs",
+                "kind": "Modified",
+                "before": "blake3:307ada3a0f37d31fb4136b26a02698ff5f9c1ab02845d5af2d457f85127344b9",
+                "after": "blake3:e3256c6b18a8a72e71de31964a87af2f7911a0f2ca18ff70d3d9bb189e511b28"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/releases.mjs",
+                "kind": "Modified",
+                "before": "blake3:f534448d1d858d1ceae92e5b0a60131ae0def33d1e27145ff866f1f79885ee05",
+                "after": "blake3:5048e45a3979d992d6e704f9486635cfa8da8299f9bfa2cf6c053c5fb0688c7c"
+              }
+            ],
+            "threats": []
+          },
+          {
+            "name": "uor-containers",
+            "state": "Modified",
+            "before": "3e26984aa4d001ee0793b20ae33154f421f965a375d199565fef3554998587f2",
+            "after": "c3ae608d6dea8048618fce33bb418e9bc257aad3de40de78812a5fddd4b9a368",
+            "scope": "Composition and revision of the UOR Containers Prism and its member Prisms, including their shared HTTP and Access Control contracts.",
+            "changes": [
+              {
+                "group": "Other facet changes",
+                "path": "specification.coverage.identity and releases",
+                "kind": "Modified",
+                "before": "The namespace principal κ persists across provider changes. Release candidates include a self-contained client, specification, namespace policy and management console. Publication requires a namespace workload credential, an independent namespace-policy pin, IPFS retention and two verified public gateways.",
+                "after": "The eligible namespace principal keylessly authorizes the exact channel transition. The publishing worker can retry the accepted transition. Any changed signed field requires a new signature."
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.invariants",
+                "kind": "Removed",
+                "before": "Any change to the proposal invalidates signatures over the previous proposal for this transition. An approval and proposer signature use different signed statements.",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.invariants",
+                "kind": "Added",
+                "before": null,
+                "after": "An eligible principal MUST sign the exact v2 transition using a credential active at the signed binding head. Trust policy changes MUST preserve authenticated root continuity."
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.invariants",
+                "kind": "Added",
+                "before": null,
+                "after": "A recipient MUST verify the principal signature, binding history, proposer attestation and expected predecessor. Conflicting successors MUST preserve the last trusted checkpoint."
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.invariants",
+                "kind": "Added",
+                "before": null,
+                "after": "The publishing worker MUST use the accepted principal signature as channel authority. Retries MUST preserve its signed bytes and report publication only after independent readback."
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.invariants",
+                "kind": "Added",
+                "before": null,
+                "after": "Proposal submission and channel authorization MUST use distinct signing purposes. Verify both signatures under the pinned policy before publication."
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.MaintainerApproval",
+                "kind": "Removed",
+                "before": "same proposal κ",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.MaintainerApproval",
+                "kind": "Removed",
+                "before": "approve purpose",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.MaintainerApproval",
+                "kind": "Removed",
+                "before": "keyless signature bundle κ",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.MaintainerApproval",
+                "kind": "Removed",
+                "before": "namespace principal κ",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.MaintainerApproval",
+                "kind": "Removed",
+                "before": "identity binding head κ",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.MaintainerApproval",
+                "kind": "Added",
+                "before": null,
+                "after": "exact channel transition"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.MaintainerApproval",
+                "kind": "Added",
+                "before": null,
+                "after": "principal κ"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.MaintainerApproval",
+                "kind": "Added",
+                "before": null,
+                "after": "credential binding head κ"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.MaintainerApproval",
+                "kind": "Added",
+                "before": null,
+                "after": "verified keyless signature bundle"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Removed",
+                "before": "namespace signer",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Removed",
+                "before": "proposal κ",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Removed",
+                "before": "approval evidence",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Removed",
+                "before": "release κ",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Removed",
+                "before": "channel and predecessor",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Removed",
+                "before": "namespace signature bundle κ",
+                "after": null
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "type"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "namespace"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "policy"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "channel"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "expectedPredecessor"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "proposal"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "release"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "revision"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "proposerAttestation"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "principal"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.objects.Promotion",
+                "kind": "Added",
+                "before": null,
+                "after": "bindingHead"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.uml.associations",
+                "kind": "Modified",
+                "before": "[[\"RegistryNamespace\",\"binds\",\"TrustRoot\"],[\"TrustRoot\",\"authorizes\",\"ReleasePolicy\"],[\"Proposal\",\"binds\",\"ChannelPredecessor\"],[\"MaintainerApproval\",\"signs\",\"Proposal\"],[\"Promotion\",\"includes\",\"MaintainerApproval\"],[\"NamespaceSigner\",\"signs\",\"Promotion\"],[\"Channel\",\"selects\",\"Promotion\"],[\"NamespaceRelease\",\"available through two or more independent operato… [blake3:46f47bd76587d1621501e17ec1949fd62925f19bd6e03a26ea1225cb675cf427]",
+                "after": "[[\"RegistryNamespace\",\"binds\",\"TrustRoot\"],[\"TrustRoot\",\"authorizes\",\"ReleasePolicy\"],[\"Proposal\",\"binds\",\"ChannelPredecessor\"],[\"Promotion\",\"includes\",\"MaintainerApproval\"],[\"Channel\",\"selects\",\"Promotion\"],[\"NamespaceRelease\",\"available through two or more independent operators\",\"PublicGateway\"],[\"Release\",\"binds\",\"RevisionClosure\"],[\"Release\",\"contains\",\"… [blake3:0f45051ddfb98f0feca38809b14d30783f405760ddcb7cfff9621925bed22170]"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.uml.sequence",
+                "kind": "Modified",
+                "before": "[[\"Proposer\",\"ObjectStore\",\"prepare unsigned proposal by kappa\"],[\"Proposer\",\"ReleaseAuthority\",\"submit keyless proposer attestation\"],[\"Maintainer\",\"ReleaseAuthority\",\"approve the same proposal in the approval role\"],[\"Maintainer\",\"ObjectStore\",\"submit keyless approval of proposal kappa\"],[\"NamespaceSigner\",\"AccessControl\",\"verify namespace policy and disti… [blake3:c67dd8fcdbc75d47f6e5a27f9907836cfe934334742cdb29cd07f81815cbf073]",
+                "after": "[[\"Proposer\",\"ObjectStore\",\"prepare unsigned proposal by kappa\"],[\"Proposer\",\"ReleaseAuthority\",\"submit keyless proposer attestation\"],[\"Requester\",\"Distribution\",\"submit signed proposal and bound model review\"],[\"Distribution\",\"PublicGateway\",\"verify named proposal directory at independent origins\"],[\"BrowserAPI\",\"Distribution\",\"resolve namespace IPNS and v… [blake3:7c611a4bb322f06ecdd353d22b0296abd378d66165d6e02bf57dbb206c8a6190]"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.operationModel.release.uml.transitions",
+                "kind": "Modified",
+                "before": "[{\"effect\":\"make proposal available for maintainer approval\",\"event\":\"verify proposer signature over exact proposal κ\",\"from\":\"prepared\",\"to\":\"proposed\"},{\"effect\":\"bind approvals to proposal\",\"event\":\"current policy threshold satisfied\",\"from\":\"proposed\",\"to\":\"approved\"},{\"effect\":\"preserve channel\",\"event\":\"invalid approval or scope\",\"from\":\"proposed\",\"to\"… [blake3:4bc3674eb6fbf696657c3bb7ea05a741a26c31ca92039d3651f03db4cae5855e]",
+                "after": "[{\"effect\":\"make proposal available for maintainer approval\",\"event\":\"verify proposer signature over exact proposal κ\",\"from\":\"prepared\",\"to\":\"proposed\"},{\"effect\":\"bind approvals to proposal\",\"event\":\"current policy threshold satisfied\",\"from\":\"proposed\",\"to\":\"approved\"},{\"effect\":\"preserve channel\",\"event\":\"invalid approval or scope\",\"from\":\"proposed\",\"to\"… [blake3:59ec53a8f4de9966294870376d402e548a7b4f8f5581e0c4ff5f2b05cc976bf4]"
+              }
+            ],
+            "threats": []
+          }
+        ],
+        "baselineKappa": "blake3:2f8add95328360656c5857e9ac0a05953bb3f70a0033bb8fad2ca8dcc4720c1d",
+        "ancestry": [],
+        "requesterPrincipal": "blake3:6c8b3ab0f7c2d29ac489dcae5abfb0c84a8d32c4fadc903cfafa076c1585c796",
+        "revisionRequester": {
+          "genesis": {
+            "id": "urn:uuid:befb147e-8155-46a6-9cbc-e22860ff947a",
+            "namespace": "uor/containers",
+            "type": "uor.namespace.principal.v1"
+          },
+          "principal": "blake3:6c8b3ab0f7c2d29ac489dcae5abfb0c84a8d32c4fadc903cfafa076c1585c796"
+        }
+      },
+      "proposal": "blake3:6fc926a38687cda2936635f32d33d4a62c96a9156a57e343846a562ff016f843",
+      "namespace": "uor/containers",
+      "channel": "stable",
+      "revision": "244cc96c01cda0aca02f698eb6811491740a42459c1577197572d47d44ee17bd",
+      "release": "blake3:46a15110f0e5d0914f38c77aaba86f704a3790a4e47003ccf7fb2c608c6c74c9",
+      "expectedPredecessor": null,
+      "policy": "blake3:ebbbf7870919758270c9c156d54eabcb77665c10d33214426a39c5123d910468",
+      "artifacts": [
+        {
+          "name": "SPECIFICATION.md",
+          "sha256": "5b0ea54e34e6b29672084b34f53315df32d5227f53eb3e4f071a340501fadf99",
+          "size": 170520,
+          "cid": "bafkreic3b2su4nhgwklhecclgt2tgfo7glkse72t5m7e6by2gqcqd6w7te"
+        },
+        {
+          "name": "policy.json",
+          "sha256": "f8d25172d04b592deae84c06ab0425e27f0d3a17a0d0e48097acccf30395d731",
+          "size": 1742,
+          "cid": "bafkreihy2jixfucllew6v2cma2vqijpcp4gtuf5a2dsibf5mztzqhfoxge"
+        },
+        {
+          "name": "console.html",
+          "sha256": "546a5b0ebfc3ea0da647e6b5c8c6855a956f29dec60c018baecfb2dca11e5113",
+          "size": 1971246,
+          "cid": "bafybeidkcakrcmr7bd2dkv2jur22n6feyazpt7sems3zbz4niu67wwkgea"
+        },
+        {
+          "name": "manager-http.js",
+          "sha256": "fb42721188c7d7be8f3d27d12eb647cb7285e387dd9fb5a74a844a75f2409263",
+          "size": 954,
+          "cid": "bafkreih3ijzbdcgh267i6pjh2exlmr6lokc6hb65t622osuejj27eqesmm"
+        },
+        {
+          "name": "containers-client-linux-x86_64",
+          "sha256": "9002e4e3af210b6eeb5d86f114fcbe2280e7b026cf94d3c19c2f4308948f0fe7",
+          "size": 43189618,
+          "cid": "bafybeihqdsl3rc2mxc4snbkyzwxkmrt5kfokslxbfmefno7ze4puspioem"
+        },
+        {
+          "name": "review.json",
+          "sha256": "e8779387e44b643e810fa6cbbf8ff1bf2a32d9d25d6f9a49691c016dddb0f663",
+          "size": 55992,
+          "cid": "bafkreihio6jypzclmq7icd5gzo7y74n7fizntus5n6nes2i4afw53mhwmm"
+        }
+      ],
+      "requester": {
+        "principal": "blake3:6c8b3ab0f7c2d29ac489dcae5abfb0c84a8d32c4fadc903cfafa076c1585c796",
+        "genesis": {
+          "id": "urn:uuid:befb147e-8155-46a6-9cbc-e22860ff947a",
+          "namespace": "uor/containers",
+          "type": "uor.namespace.principal.v1"
+        }
+      },
+      "submission": "blake3:2d3af48122e3e970629bb38e71fa1aa51fc98e54d3e2f1e8b110762f6c40eaad",
       "state": "prepared",
       "pendingReason": null,
       "publication": null,
@@ -3419,7 +6554,7 @@
       ],
       "requester": null,
       "submission": null,
-      "state": "prepared",
+      "state": "superseded",
       "pendingReason": null,
       "publication": null,
       "proposer": null,
@@ -3806,7 +6941,7 @@
       ],
       "requester": null,
       "submission": null,
-      "state": "prepared",
+      "state": "superseded",
       "pendingReason": null,
       "publication": null,
       "proposer": null,
@@ -4398,7 +7533,7 @@
         }
       },
       "submission": "blake3:5196093e8d5601de8676dde9792c622b4c4ba453a5bb50ec5bac01aba127f2c5",
-      "state": "prepared",
+      "state": "superseded",
       "pendingReason": null,
       "publication": null,
       "proposer": null,
@@ -5421,7 +8556,7 @@
         }
       },
       "submission": "blake3:856c173964ede2d1e78ffeb0bc957ac8d740bfbd82a55cb136389efb69d33c3a",
-      "state": "prepared",
+      "state": "superseded",
       "pendingReason": null,
       "publication": null,
       "proposer": null,
@@ -5786,7 +8921,7 @@
       ],
       "requester": null,
       "submission": null,
-      "state": "prepared",
+      "state": "superseded",
       "pendingReason": null,
       "publication": null,
       "proposer": null,

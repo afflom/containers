@@ -5,12 +5,10 @@ Requester -> Distribution : submit signed proposal and bound model review
 Distribution -> PublicGateway : verify named proposal directory at independent origins
 BrowserAPI -> Distribution : resolve namespace IPNS and verify proposal evidence
 Manager -> Maintainer : present changes and modeled controls
-Maintainer -> ReleaseAuthority : approve the same proposal in the approval role
-Maintainer -> ObjectStore : submit keyless approval of proposal kappa
-NamespaceSigner -> AccessControl : verify namespace policy and distinct approvals
-NamespaceSigner -> ObjectStore : submit signed promotion
-Client -> Distribution : retrieve content and evidence within permitted scope
-Client -> ReleaseAuthority : verify root continuity, both signatures and channel succession
-Distribution -> PublicGateways : verify release closure at independent gateways
-Distribution -> Channel : publish verified namespace promotion subject to succession
+Console -> Maintainer : show proposal, principal, binding head and intended channel
+Maintainer -> ReleaseAuthority : keylessly sign exact transition
+ReleaseAuthority -> ObjectStore : admit verified transition at active binding head
+Publisher -> Distribution : retry the same signed transition
+Recipient -> Identity : replay binding history from pinned policy
+Recipient -> Channel : verify proposal, transition, predecessor and independent gateway observations
 @enduml

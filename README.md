@@ -1,6 +1,6 @@
 # UOR Containers
 
-Draft workspace revision `95db255eb8d194b93724c918e965752ff645f53a6f929ec68c602a1cfb2dede9`.
+Draft workspace revision `66a234d5134c6b8e4bed3b7e01a973b7ff53f2987272c161d5817435a4c74b38`.
 
 On Linux x86-64 with glibc, /proc, memfd execution and liblzma.so.5, run the checked-in native bootstrap. The verified engine and Run WASM ship in this clone. Startup works offline.
 
@@ -14,7 +14,7 @@ To reproduce the binary offline, pipe prisms/run.json into node runtime/compile-
 
 [Specification](SPECIFICATION.md) · [Root Prism](prisms/uor-containers.json) · [Run Prism](prisms/run.json)
 
-Changes accepted by this clone are written under .uor/. Release publication requires an approved proposal, a verified namespace signature, and independent public IPFS gateways. Mirror publication does not advance a release channel. get_workspace reports the accepted revision and the running revision and WASM digest.
+Changes accepted by this clone are written under .uor/. Release publication requires a verified proposer attestation, the eligible principal’s keyless signature on the exact channel transition, and matching independent public IPFS gateway observations. Mirror publication does not advance a release channel. get_workspace reports the accepted revision and the running revision and WASM digest.
 
 ## External client and revision model
 

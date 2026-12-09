@@ -29,6 +29,7 @@ Submit one expected-revision mutation over HTTP MCP and read the generated speci
 - The Manager carries the immutable κ blocks for its component Prisms. Browser and agent expose the same namespace inspection operation. Opening a projected Manager requires no connection to the delivery origin.
 - Browser signing requests pass through the browser MCP controller. It checks the verified review against the namespace participant, starts the issuer challenge and observes the recorded identity, approval and deployment.
 - The Manager presents the requester principal from the immutable proposal alongside the proposer and approver evidence. It distinguishes a received request from a signed proposal.
+- An independent recipient supplies a trusted policy κ, policy bytes, channel, promotion evidence and release manifest to client/verify-transition.mjs. It verifies a historical transition without consulting a mutable channel or claiming current availability.
 
 # client Specification
 

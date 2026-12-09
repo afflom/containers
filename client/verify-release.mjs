@@ -16,7 +16,7 @@ assert.equal(createHash('sha256').update(statement).digest('hex'),request.sha256
 assert.deepEqual(JSON.parse(statement),{change:request.change,type:'uor.identity.possession.v1'});
 assert.equal(page,read('platform/console.html').toString());
 assert.equal(page,read('enrollment/index.html').toString());
-assert.ok(page.includes('Prism Container Platform Manager'));
+assert.ok(page.includes('Prism Container Platform Management Console'));
 assert.doesNotMatch(page,/127\.0\.0\.1|localhost|cosign sign-blob|type="file"/);
 const config=JSON.parse(page.match(/const config=(.*);/)[1]);
 assert.deepEqual(config.catalog,catalog);

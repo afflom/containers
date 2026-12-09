@@ -135,7 +135,7 @@ The manifest records provenance. Ancestry, standards documents, DHT discovery an
 - computation and platforms — Partial: Run binds core WASM. Complete host ABI and platform conformance.
 - distribution, transport and federation — The API owns a private Kademlia provider-record federation over HTTP MCP. Local operation remains offline. Until-release retention, authorized peer repair, advertisement and lookup are implemented. Private routing renewal and finite leases remain open. The public HTTPS MCP binding serves explicitly disclosed closures without shared credentials. Public provider lookup implements IPFS Delegated Routing V1 over HTTPS. Public IPNI advertisement and raw HTTPS retrieval bind disclosed closures. Native Amino routing and independent retention evidence remain open.
 - identity and object storage — Revision and executable identities are κ roots. The API verifies the snapshot closure and records provider acknowledgements in its private federation. Ancestry closure and independently verifiable third-party retention evidence remain open.
-- identity and releases — The namespace principal κ persists across provider changes. Release candidates include a self-contained client, specification, namespace policy and management console. Publication requires a namespace workload credential, an independent namespace-policy pin, IPFS retention and two verified public gateways.
+- identity and releases — The eligible namespace principal keylessly authorizes the exact channel transition. The publishing worker can retry the accepted transition. Any changed signed field requires a new signature.
 - identity, policy and access control — The selected local XACML policy governs modeled host operations. The enforcement point checks the authenticated grant, applicable decision and mandatory obligations before the effect. General XACML engine conformance is outside the implemented profile.
 - logging and monitoring — OpenTelemetry is a member Prism. Operator verification traces bind Run dispatch, access decisions and verified revision identity to a κ-addressed OTLP/JSON document. Metrics, logs and network export remain open.
 - orchestration and lifecycle — Open: bind orchestration and lifecycle obligations to existing standards and owning Prisms.
@@ -412,7 +412,7 @@ The accepted revision selects [urn:uor:containers:workspace-access](models/acces
 - Public Block Releasing requires a permitted read and fulfillment of the DIST-12 disclosure obligation. The admitted policy and the currently serving policy govern release.
 - Selecting uses the public read operation and public grant against the ordered rules of the selected policy. An unfulfilled Permit ends selection. Rendering binds this decision to the revision executable.
 - Run Rendering consumes the selected mutation rule and the Access Control decision model. A matching Permit can authorize Changing only when its obligations can be fulfilled.
-- Release Authorization consumes the existing namespace policy. It checks the identities, roles and signing evidence of both maintainers and the namespace workload before channel promotion.
+- Release Authorization checks the governing policy, the proposer attestation, and the eligible principal’s transition signature at its verified binding head. The publishing worker distributes those bytes after authorization.
 - The current uor/containers approval threshold is one. Only the namespace principal in its maintainer policy can approve a proposal. Namespace signing consumes the approved proposal and is a separate workload identity.
 - An operator may prepare an unsigned proposal. A proposer identity confers no approval or namespace signing grant.
 - The namespace principal holds approval authority. Enrolling, linking and removing OIDC-derived credentials preserves that principal.
@@ -598,6 +598,7 @@ Submit one expected-revision mutation over HTTP MCP and read the generated speci
 - The Manager carries the immutable κ blocks for its component Prisms. Browser and agent expose the same namespace inspection operation. Opening a projected Manager requires no connection to the delivery origin.
 - Browser signing requests pass through the browser MCP controller. It checks the verified review against the namespace participant, starts the issuer challenge and observes the recorded identity, approval and deployment.
 - The Manager presents the requester principal from the immutable proposal alongside the proposer and approver evidence. It distinguishes a received request from a signed proposal.
+- An independent recipient supplies a trusted policy κ, policy bytes, channel, promotion evidence and release manifest to client/verify-transition.mjs. It verifies a historical transition without consulting a mutable channel or claiming current availability.
 
 # client Specification
 
@@ -899,10 +900,11 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - Submitting distributes the proposer-signed review directory to IPFS and publishes its IPNS name. Discovering resolves the namespace name and verifies the immutable review and proposer signature. Mirroring reproduces a dated observation and grants no authority.
 - Inspection consumes local κ blocks first. On a miss, the agent may use its authorized federation or public provider routes. On explicit public lookup the browser can retrieve raw CID blocks from configured namespace gateways and verify κ before use.
 - Deploying produces a browsable UnixFS release directory including its Manager, HTTP worker, manifest and promotion evidence. The publisher binds the channel IPNS name to the directory. Independent gateway readback precedes local channel advancement.
-- A Manager opened independently of the publisher resolves the channel name at separate gateways, verifies the namespace signature and release manifest, and exposes the deployed artifacts after matching promotion readback.
+- A Manager opened independently of the publisher resolves the channel name at separate gateways, replays principal binding history and verifies the channel transition and release manifest, and exposes the deployed artifacts after matching promotion readback.
 - Namespace intake verifies the immutable proposal, manifest, revision reference, requester and review before committing a κ-addressed receipt. Another authorized namespace API can receive the same envelope and return the same receipt. Received revisions still require closure resolution and release authorization.
 - A local-scope submission stays in its namespace intake. Public submission adds a durable publication intent. The release worker retries that intent when the credential and distribution bindings are available.
 - The proposer signature travels with an attested submission. Materialization verifies the revision and artifact hashes, sizes and UnixFS CIDs. A receiver can approve and deploy the verified candidate without installing the proposed revision as its own active implementation.
+- Publish promotion evidence as a κ-addressed DAG-CBOR block sequence in the CAR and verify its raw blocks on independent public gateways. A recipient can follow predecessor κ links back to its trusted checkpoint or genesis.
 
 ## Public distribution
 
@@ -1675,6 +1677,7 @@ Resolve a credential within the selected namespace.
 - The object store renders an immutable first-enrollment request. Static mirrors and IPFS distribute its signing bytes and review page. The API admits proofs against the current binding head.
 - The authenticated operator of a Containers API installation has a persistent requester principal in each selected namespace. Its κ is computed from its public genesis. The namespace maintainer principal and its authorization are resolved independently.
 - The Containers signing provider produces a keyless possession proof during first enrollment. The credential must equal the independent genesis grant.
+- Replay genesis grant, predecessor links, credential changes and their purpose-specific keyless proofs through the signed binding head. Historical validity is evaluated at that head.
 
 # namespace-identity Specification
 
@@ -2114,25 +2117,25 @@ Evaluate eligibility to promote a release from already verified observations in 
 
 **AUTH-01** Every release mutation MUST resolve an explicitly bound namespace and its trusted root. A mirror location MUST NOT supply a default namespace or release authority.
 
-**AUTH-02** An approval MUST bind the exact proposal κ. The verifier MUST enforce the previously authorized policy, including distinct eligible maintainer identities, roles, signature evidence and threshold. Changes of authority MUST preserve authenticated root continuity.
+**AUTH-02** An eligible principal MUST sign the exact v2 transition using a credential active at the signed binding head. Trust policy changes MUST preserve authenticated root continuity.
 
-**AUTH-03** Promotion MUST verify the namespace workload signature, the approval evidence and the expected channel predecessor. A verifier MUST preserve its last trusted checkpoint on conflicting successors.
+**AUTH-03** A recipient MUST verify the principal signature, binding history, proposer attestation and expected predecessor. Conflicting successors MUST preserve the last trusted checkpoint.
 
-**AUTH-04** Only eligible maintainers in the current policy MAY approve a proposal. The namespace signer MUST verify the approval before signing the promotion.
+**AUTH-04** The publishing worker MUST use the accepted principal signature as channel authority. Retries MUST preserve its signed bytes and report publication only after independent readback.
 
-**AUTH-05** A proposer MUST keylessly attest to the proposal. The maintainer MUST approve the same proposal under a distinct signing purpose. The namespace MUST verify both before signing a promotion.
+**AUTH-05** Proposal submission and channel authorization MUST use distinct signing purposes. Verify both signatures under the pinned policy before publication.
 
 ## Controller implementation
 
 - AUTH-01 (partial) · `evaluate_release_authority`. The decision model refuses absent or mismatched namespaces. Enforcement on all existing mutation routes remains open.
-- AUTH-02 (partial) · `evaluate_release_authority`. The decision consumes evaluated approval and root evidence. Cryptographic verification, enrollment and root rotation remain open.
-- AUTH-03 (partial) · `evaluate_release_authority`. Model evaluation distinguishes conflict, refusal and eligibility. Finalization and durable channel transition remain open.
-- AUTH-04 (partial) · `evaluate_release_authority`. Namespace principal, bootstrap grant, keyless binding transitions and maintainer approval verification are implemented. Production enrollment requires the owner’s signature.
-- AUTH-05 (partial) · `prepare_release_proposal`, `evaluate_release_authority`, `list_release_proposals`. Distinct keyless signatures are verified over the exact role statements. Namespace promotion requires a separately bound workload and independent namespace policy pin.
+- AUTH-02 (partial) · `evaluate_release_authority`, `begin_release_signing`, `submit_release_signature`, `deploy_approved_release`, `get_release_status`. Session and admission check the signed binding. Authenticated production root rotation remains unqualified.
+- AUTH-03 (partial) · `evaluate_release_authority`, `begin_release_signing`, `submit_release_signature`, `deploy_approved_release`, `get_release_status`. The recipient and publisher replay the same public transition verifier. Public gateway observations require a configured live channel.
+- AUTH-04 (partial) · `evaluate_release_authority`, `begin_release_signing`, `submit_release_signature`, `deploy_approved_release`, `get_release_status`. The publisher verifies the admitted principal bundle and records the channel only after independent readback. Production publication remains unobserved.
+- AUTH-05 (partial) · `prepare_release_proposal`, `evaluate_release_authority`, `list_release_proposals`, `begin_release_signing`, `submit_release_signature`, `deploy_approved_release`, `get_release_status`. Proposer evidence and maintainer transition evidence are verified over separate immutable statements.
 
 ## API operations
 
-- `prepare_release_proposal` · Store the candidate proposal by κ and return the exact base64-encoded proposer and maintainer signing statements. Preparation advances no channel.
+- `prepare_release_proposal` · Prepare a proposal and its proposer statement. Approval bytes become available from get_release_status once the proposer and the maintainer binding are present.
 - `build_release_candidate` · Build release candidate within the selected Containers workspace.
 - `get_release_status` · Get release status within the selected Containers workspace. Request signing evidence to verify the exact reviewed proposal and proposer bundle before approval.
 - `begin_release_signing` · Begin release signing within the selected Containers workspace.
@@ -2143,19 +2146,20 @@ Evaluate eligibility to promote a release from already verified observations in 
 ## Object–Process Model
 
 - A Registry Namespace has an independently authenticated Trust Root. The Trust Root governs a Release Policy.
-- Proposing creates a Proposal that binds a release κ, namespace, channel, predecessor and current policy. Approving yields a Maintainer Approval over the proposal κ.
-- Promoting consumes the approved Proposal, its evidence and the authorized Namespace Signature. Its effect is advancing the named Channel from the expected predecessor.
 - Distributing makes these objects retrievable. Verifying replays the decision from the trusted root and retained evidence.
-- An eligible Maintainer signs the exact Proposal. Its verified approval permits the Namespace Signer to sign the Promotion.
 - Publishing consumes the verified Promotion and independent public Gateway observations. Losing redundancy changes Distribution Status to degraded and initiates repair.
-- Verify a role-bound proposer signature, a separate maintainer approval and the namespace promotion under the governing policy.
-- A human approval resolves to a persistent namespace principal. The namespace promotion signature is verified against a separately enrolled workload authority.
-- Persisting a verified maintainer approval authorizes automatic release processing. The API resumes approved or namespace-signed proposals from its store after restart. Channel advancement requires independent gateway retrieval.
 - An operator can share a prepared candidate for public review. Sharing preserves the prepared state. Only a verified proposer-purpose signature makes a proposal eligible for maintainer approval.
 - The proposal binds its requester statement and derived model changes through its release manifest. The verified proposer identity attests to the statement. Maintainer approval targets the same proposal κ.
 - Namespace gateway bindings supply read routes. Availability of the released bytes at each route is a separate observation. A configured gateway grants no release authority.
-- An authorized submit operation attests the selected prepared proposal using the proposer workload credential. Maintainer approval targets that proposal. A separate namespace workload signs the promotion.
-- A change requester is identified by principal κ in the release manifest and review. The keyless proposer credential, maintainer principal and namespace signer provide independent evidence. Receipt of a change request grants no release authority.
+- Verify the principal and binding head at signature admission. The keyless credential must be active at that head and the principal must be eligible under the independently selected policy.
+- The eligible namespace principal keylessly authorizes the exact channel transition. The publishing worker can retry the accepted transition. Any changed signed field requires a new signature.
+- Bind the complete transition at the start of the OIDC session and recheck it when accepting the bundle.
+- A publisher claims a single successor for a predecessor. A recipient advances from a trusted checkpoint or genesis only after matching independent gateway observations. A historical proof authenticates the recorded transition without asserting global freshness.
+- The principal authorizes uor.release.channel-transition.v2 with these signed fields in order: type, namespace, policy, channel, expectedPredecessor, proposal, release, revision, proposerAttestation, principal, bindingHead.
+- UTF-8 compact JSON in the declared field order; the genesis predecessor is JSON null. κ values address the exact bytes.
+- Replay genesis grant, predecessor links, credential changes and their purpose-specific keyless proofs through the signed binding head. Historical validity is evaluated at that head.
+- The Console begins at the independently pinned policy checkpoint or genesis and retains its verified head during the session. A fresh session replays earlier same-policy transitions by κ. Incomplete ancestry, conflict, or unavailable evidence does not advance the checkpoint. A cross-policy checkpoint requires independently authenticated continuity.
+- Prepared proposals under a prior policy retain their original policy κ. A v1 approval does not authorize a v2 channel transition. Historical v1 evidence is interpreted with its pinned v1 verifier.
 
 # release-authority Specification
 

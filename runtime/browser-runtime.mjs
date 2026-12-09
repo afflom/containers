@@ -120,9 +120,14 @@ async function boot(seed){
   for(const field of ['proposal','namespace','release','policy','reviewKappa','revision','channel','expectedPredecessor']){
     if(packet[field]!==live[field])throw Error('Namespace status differs from verified evidence');
   }
+  if(live.transition){
+    const id=await identity(),entry=live.signingEvidence;
+    const wanted=releaseTransition(entry.key,entry.proposal,address(data(entry.bundle)),id.principal,id.head);
+    if(!id.head||address(data(wanted))!==address(data(live.transition)))throw Error('Unbound release signing statement');
+  }
   verified.set(args.proposal,packet);
   return {...packet,state:live.state,approver:live.approver,publication:live.publication,pendingReason:live.pendingReason,
-    submission:live.submission,locallyResolved:true,signable:live.state==='proposed',evidenceSource:'namespace'};
+    submission:live.submission,transition:live.transition,locallyResolved:true,signable:live.state==='proposed'&&!!live.transition,evidenceSource:'namespace'};
  }
  async function begin(name,args){
   const id=await identity();
@@ -131,7 +136,15 @@ async function boot(seed){
    if(!(await liveStatus({proposal:args.proposal})).signable)throw Error('Verified signed proposal required');
   }else if(args.change!==seed.change||args.role!=='possession'||id.head)throw Error('Invalid first enrollment');
   if(![workflow.approval,workflow.enrollment].includes(name))throw Error('Unknown signing purpose');
+  const offered=name===workflow.approval?await liveStatus({proposal:args.proposal}):null;
   const challenge=await participant(name,args);
+  if(offered){
+    const v=challenge.transition;
+    if(!v||v.type!==workflow.purpose||v.principal!==id.principal||v.bindingHead!==id.head||
+      address(data(v))!==address(data(offered.transition))||v.proposal!==offered.proposal||v.release!==offered.release||
+      v.policy!==offered.policy||v.namespace!==seed.namespace||v.channel!==offered.channel||v.expectedPredecessor!==offered.expectedPredecessor)
+      throw Error('Namespace signing statement differs from the review');
+  }
   const provider=new URL(challenge.verificationUri);
   if(provider.protocol!=='https:'||provider.origin!=='https://oauth2.sigstore.dev'||provider.username||provider.password||
     typeof challenge.userCode!=='string'||!challenge.userCode||typeof challenge.session!=='string'||!challenge.session||
@@ -157,17 +170,32 @@ async function boot(seed){
  async function readChannel(channel,name){
   const key=codec.CID.parse(name);
   if(key.version!==1||key.code!==0x72||key.toString()!==name)throw Error('Invalid release channel name');
-  const signer=authority.releaseAuthority.promotion.workloadIdentity;
-  if(!signer?.subject||!signer.issuer)return;
   const sources=authority.distribution.gateways??[],observations=await Promise.allSettled(sources.map(async g=>{
    const origin=new URL(g.origin);if(origin.protocol!=='https:'||origin.origin!==g.origin||!g.operator)throw Error('Invalid release gateway');
    const base=origin.origin+'/ipns/'+name+'/';
    const evidence=await jsonFile(base+'promotion.json',2*1024*1024),e=evidence.value,v=e.promotion;
-   if(v?.type!=='uor.release.promote.v1'||v.namespace!==seed.namespace||v.channel!==channel||
-     v.policy!==address(te.encode(JSON.stringify(authority,null,2)+'\n'))||address(data(e.proposal))!==v.proposal||e.proposal.release!==v.release||
-     e.proposal.expectedPredecessor!==v.expectedPredecessor||address(data(e.proposer))!==v.proposer||address(data(e.approval))!==v.approval)throw Error('Foreign promotion');
-   const proof=verifier.check(e.signature,data(v),{subjectAlternativeName:signer.subject,extensions:{issuer:signer.issuer}});
-   if(proof.subject!==signer.subject||proof.issuer!==signer.issuer)throw Error('Foreign namespace signer');
+   verifyTransition(authority,address(te.encode(JSON.stringify(b.policy,null,2)+'\n')),channel,e,{address,bytes:data,check:verifier.check});
+   const retained=channelObservations.get(channel)?.promotion??authority.releaseAuthority.promotion.checkpoint?.[channel]??null;
+   const observed=address(evidence.raw);
+   let ancestor=v.expectedPredecessor;
+   const seen=new Set([observed]);
+   while(observed!==retained&&ancestor!==retained){
+     if(!ancestor||seen.has(ancestor)||seen.size>1024)throw Error('Unresolved channel ancestry');
+     seen.add(ancestor);
+     const chunks=[];let size=0,link=ancestor;
+     while(link){
+       const raw=await readRaw(link,'public');
+       if('blake3:'+hex(codec.blake3(raw))!==link)throw Error('Incorrect predecessor block');
+       const block=codec.decode(raw);size+=block.data.length;
+       if(size>2*1024*1024||!block.data.length)throw Error('Invalid predecessor evidence size');
+       chunks.push(block.data);link=block.next?'blake3:'+hex(block.next.multihash.digest):null;
+     }
+     const wire=new Uint8Array(await new Blob(chunks).arrayBuffer());
+     if(address(wire)!==ancestor)throw Error('Noncanonical predecessor evidence');
+     const parent=JSON.parse(td.decode(wire));
+     const validated=verifyTransition(authority,address(te.encode(JSON.stringify(b.policy,null,2)+'\n')),channel,parent,{address,bytes:data,check:verifier.check});
+     ancestor=validated.expectedPredecessor;
+   }
    const manifest=await jsonFile(base+'release.json',1024*1024);
    if(address(manifest.raw)!==v.release||manifest.value.namespace!==seed.namespace||manifest.value.revision!==e.proposal.revision||manifest.value.type!=='uor.release.manifest.v1')throw Error('Invalid release manifest');
    const artifacts=manifest.value.artifacts.map(a=>{if(typeof a.name!=='string'||codec.CID.parse(a.cid).toString()!==a.cid)throw Error('Invalid release artifact');return {name:a.name,cid:a.cid};});
@@ -179,17 +207,25 @@ async function boot(seed){
    const {promotion,release,artifacts,g}=obs.value;const witnessed=groups.get(promotion)??[];
    if(!witnessed.some(o=>o.operator===g.operator||o.origin===g.origin))witnessed.push(g);
    groups.set(promotion,witnessed);
-   if(witnessed.length>=2){channelObservations.set(channel,{promotion,release,artifacts,gateways:witnessed,channelName:name});return;}
+
   }
+  const quorum=[...groups].filter(([,gateways])=>gateways.length>=2);
+  if(quorum.length!==1)return false;
+  const [promotion,gateways]=quorum[0];
+  const retained=channelObservations.get(channel)?.promotion;
+  if([...groups.keys()].some(head=>head!==promotion&&head!==retained))return false;
+  const winner=observations.find(o=>o.status==='fulfilled'&&o.value.promotion===promotion).value;
+  channelObservations.set(channel,{promotion,release:winner.release,artifacts:winner.artifacts,gateways,channelName:name});
+  return true;
  }
  async function channels(){
-  const catalog=structuredClone(seed.catalog);
+  const catalog={namespace:seed.namespace,channels:seed.catalog.channels.map(c=>({name:c.name,head:null})),releases:[]};
   await Promise.all(catalog.channels.map(async c=>{
    const name=authority.distribution.channelNames?.[c.name];if(!name)return;
-   try{await readChannel(c.name,name);}catch{}
+   let observed=false;try{observed=await readChannel(c.name,name);}catch{}
    const record=channelObservations.get(c.name);
    if(!record){c.observation='Awaiting verified IPNS promotion';return;}
-   c.head=record.promotion;c.observation='Verified namespace promotion';
+   c.head=record.promotion;c.observation=observed?'Verified principal-signed release':'Last verified head; current gateway confirmation unavailable';
    if(!catalog.releases.some(r=>r.promotion===record.promotion))catalog.releases.push(record);
   }));
   return catalog;

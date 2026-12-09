@@ -1,3 +1,4 @@
+import {releaseTransition,verifyTransition} from './principal-evidence.mjs';
 import {readFileSync} from 'node:fs';
 import {sorted,id} from './store.mjs';
 import {verifyClosure} from './revision-closure.mjs';
@@ -12,7 +13,7 @@ import {publishDirectory,resolveDirectory,routingProfile} from './proposal-direc
 import {enrollmentProjection,managerDocument} from './enrollment.mjs';
 import {identityState,identityTask,acceptIdentity,resolveApprover,identityEvidence} from './identities.mjs';
 import {randomBytes,createHash} from 'node:crypto';
-import {sequenceRoot} from './blocks.mjs';
+import {sequenceRoot,blockLink} from './blocks.mjs';
 import {projection} from './projection.mjs';
 import {prepareProposal,releaseCatalog} from './releases.mjs';
 import {addReleaseImage,releaseBytes} from './candidate-image.mjs';
@@ -119,6 +120,7 @@ export function releaseStatus(req){
   const key=req.args.proposal;
   if(!req.store.releaseRecords.get('candidate',key))return incoming(req.store,key);
   const status=inspect(req,key);
+  if(status.state==='proposed' && identityState(req).head)status.transition=approvalFor(req,key);
   if(req.args.includeSigningEvidence && status.proposer && status.reviewKappa && !['conflict','superseded'].includes(status.state))
     return {...status,signingEvidence:packet(req,key)};
   return status;
@@ -128,12 +130,21 @@ function current(req,key) {
   if(['conflict','superseded'].includes(info.state))throw Error('Proposal superseded or channel predecessor changed');
   const {policy,policyBytes,root}=policyAt(req.store,req.store.head());
   if(!root.releaseAuthority.channels.includes(info.channel)||info.namespace!==policy.namespace||address(policyBytes)!==info.policy||load(req.store,key).namespaceRoot!==info.policy)throw Error('Governing namespace policy changed');
+  if(info.state!=='published' && chain(req.store,info.namespace,info.channel).head!==info.expectedPredecessor)
+    throw Error('Channel predecessor changed');
   return {info,policy};
 }
 const roleStatement=(proposal,role)=>bytes({proposal,type:role==='approval'?'uor.release.approve.v1':'uor.release.propose.v1'});
+function approvalFor(req,key){
+  const {policy,info}=current(req,key),id=identityState(req),proposer=record(req.store,'proposer',key);
+  if(policy.releaseAuthority.promotion.authorization!=='principal-channel-transition/v2'||!id.head||!proposer||
+     !policy.releaseAuthority.approval.eligibleMaintainers.some(m=>m.principal===id.principal))throw Error('An enrolled principal and a verified proposer are required');
+  return releaseTransition(key,load(req.store,key),proposer.bundle,id.principal,id.head);
+}
 function verifyRole(req,policy,key,role,bundle){
   if(!['approval','proposer'].includes(role))throw Error('Unknown signature purpose');
-  const credential=sigstore.check(bundle,roleStatement(key,role),{});
+  const payload=role==='approval'?bytes(approvalFor(req,key)):roleStatement(key,role);
+  const credential=sigstore.check(bundle,payload,{});
   return role==='approval'?resolveApprover(req,policy,credential):credential;
 }
 export async function acceptBundle(req,bundle=req.args.bundle) {
@@ -141,7 +152,7 @@ export async function acceptBundle(req,bundle=req.args.bundle) {
   const {info,policy}=current(req,proposal);
   if(role==='approval'&&!record(store,'proposer',proposal))throw Error('Proposer signature required');
   const identity=verifyRole(req,policy,proposal,role,bundle);
-  const value={identity,bundle:save(store,bytes(bundle))};
+  const value={identity,bundle:save(store,bytes(bundle)),...(role==="approval"?{statement:approvalFor(req,proposal)}:{})};
   write(store,role,proposal,value);
   if(!req.submitting && role==='proposer' && info.reviewKappa && profileName(policy))void submitProposal({...req,args:{proposal}}).catch(()=>{});
   if(role==='approval' && info.state!=='published')void attemptDeployment(req).catch(e=>console.error('Release reconciliation failed:',e.message));
@@ -161,12 +172,13 @@ export async function beginSigning(req) {
   if(info && (role==='approval' && info.state!=='proposed' || role==='proposer' && info.state!=='prepared'))throw Error('Signature unavailable in this proposal state');
   for(const [key,s] of sessions)if(s.until<=Date.now())sessions.delete(key);
   if(sessions.size>=64)throw Error('Too many active signing sessions');
+  const transition=!change&&role==="approval"?approvalFor(req,proposal):null;
   const verifier=randomBytes(32).toString('base64url');
   const challenge=createHash('sha256').update(verifier).digest('base64url');
   const d=await form('/device/code',{client_id:'sigstore',scope:'openid email',code_challenge:challenge,code_challenge_method:'S256'});
   if(d.error||!d.device_code||!d.user_code || new URL(d.verification_uri).origin!==new URL(oidc).origin)throw Error('Sigstore device authorization unavailable');
   const id=randomBytes(32).toString('base64url'),interval=Math.max(5,Number(d.interval)||5);
-  sessions.set(id,{proposal,change,role,verifier,code:d.device_code,until:Date.now()+Math.min(900,Number(d.expires_in)||600)*1000,next:0,interval,busy:false});
+  sessions.set(id,{proposal,change,role,transition,verifier,code:d.device_code,until:Date.now()+Math.min(900,Number(d.expires_in)||600)*1000,next:0,interval,busy:false});
   const session=sessions.get(id);
   async function poll(){
     if(!sessions.has(id)||Date.now()>=session.until){sessions.delete(id);return;}
@@ -174,7 +186,7 @@ export async function beginSigning(req) {
     if(!session.result && !session.failure && sessions.has(id))setTimeout(poll,session.interval*1000).unref();
   }
   setTimeout(poll,interval*1000).unref();
-  return {session:id,userCode:d.user_code,verificationUri:d.verification_uri,interval};
+  return {session:id,userCode:d.user_code,verificationUri:d.verification_uri,interval,...(transition?{transition}:{})};
 }
 export async function finishSigning(req){
   const s=sessions.get(req.args.session);
@@ -184,7 +196,8 @@ export async function finishSigning(req){
   if(s.busy||Date.now()<s.next)return {state:'waiting',interval:s.interval};
   s.next=Date.now()+s.interval*1000;s.busy=true;
   try{
-    const payload=s.change?identityTask(req,s.change,s.role).payload:roleStatement(s.proposal,s.role);
+    const payload=s.change?identityTask(req,s.change,s.role).payload:s.transition?bytes(s.transition):roleStatement(s.proposal,s.role);
+    if(s.transition&&!bytes(approvalFor(req,s.proposal)).equals(payload))throw Error('Signing transition changed');
     if(!s.change)current(req,s.proposal);
     const v=await form('/token',{client_id:'sigstore',grant_type:'urn:ietf:params:oauth:grant-type:device_code',device_code:s.code,code_verifier:s.verifier});
     if(v.error==='authorization_pending'||v.error==='slow_down'){if(v.error==='slow_down')s.interval+=5;return {state:'waiting',interval:s.interval};}
@@ -203,11 +216,6 @@ function workloadCredential(role){
   if(!token || token.length>65536)throw Error('Workload OIDC credential file is invalid');
   return token;
 }
-function signerFor(policy){
-  const signer=policy.releaseAuthority.promotion.workloadIdentity;
-  if(!signer?.subject||!signer.issuer)throw Error('Namespace signing identity is not enrolled');
-  return {subjectAlternativeName:signer.subject,extensions:{issuer:signer.issuer}};
-}
 async function deploy(req) {
   const {store}=req,key=req.args.proposal,{policy,info}=current(req,key);
   if(info.state==='published')return info;
@@ -215,23 +223,11 @@ async function deploy(req) {
   if(!a||!p)throw Error('Verified proposer and maintainer signatures required');
   // An independently provisioned policy pin prevents a workspace edit from authorizing a new signer.
   if(process.env.CONTAINERS_RELEASE_POLICY!==info.policy)throw Error('Namespace policy requires an independently enrolled pin');
-  for(const [role,v] of [['approval',a],['proposer',p]])verifyRole(req,policy,key,role,load(store,v.bundle));
+  if(!a.statement || !identityState(req).history.includes(a.identity.bindingHead))throw Error('Approval lacks admitted principal transition');
   const name=channelTarget(policy,info.channel);
-  const signer=signerFor(policy);
-  const value={type:'uor.release.promote.v1',namespace:info.namespace,channel:info.channel,expectedPredecessor:info.expectedPredecessor,proposal:key,release:info.release,policy:info.policy,proposer:p.bundle,approval:a.bundle,approver:a.identity.principal,bindingHead:a.identity.bindingHead};
-  let sign=record(store,'promotion',key);
-  if(!sign){
-    const token=workloadCredential('NAMESPACE');
-    if(!token)throw Error('Namespace workload signing capability unavailable');
-    let bundle;try{bundle=await sigstore.sign(bytes(value),token);}catch{throw Error('Namespace keyless signature issuance failed');}
-    sigstore.check(bundle,bytes(value),signer);
-    current(req,key);
-    write(store,'promotion',key,{value,bundle:save(store,bytes(bundle))});
-    sign=record(store,'promotion',key);
-  }
-  const bundle=load(store,sign.bundle);
-  if(JSON.stringify(sign.value)!==JSON.stringify(value))throw Error('Promotion binding differs');
-  sigstore.check(bundle,bytes(value),signer);
+  const evidence={identity:identityEvidence(req,a.identity.bindingHead,read),proposal:load(store,key),
+    proposer:load(store,p.bundle),approval:load(store,a.bundle),promotion:a.statement};
+  verifyTransition(policy,info.policy,info.channel,evidence,{address,bytes,check:sigstore.check});
   const manifest=load(store,info.release),files=[];
   async function add(name,data){
     const f=await unixfs.file(data);files.push({...f,data,name});return f.root.toString();
@@ -241,12 +237,17 @@ async function deploy(req) {
     if(data.length!==a.size||digest(data)!==a.sha256||await add(a.name,data)!==a.cid)throw Error('Release artifact differs from proposal');
   }
   const manifestCID=await add('release.json',bytes(manifest));
-  const evidence={identity:identityEvidence(req,a.identity.bindingHead,read),proposal:load(store,key),proposer:load(store,p.bundle),approval:load(store,a.bundle),promotion:value,signature:bundle};
   const promotionCID=await add('promotion.json',bytes(evidence));
-  const working=await pinAndVerify(policy,()=>unixfs.archive(files),files.map(f=>f.root.toString()),files.map(f=>({path:f.root.toString(),data:f.data})));
+  const historyBlocks=new Map();
+  const promotion=sequenceRoot(bytes(evidence),(key,wire)=>{
+    const cid=blockLink(key);historyBlocks.set(cid.toString(),{cid,bytes:wire});store.blocks.keep(key,wire);
+  });
+  const evidenceRoot=blockLink(promotion);
+  const archive=[...files,{root:evidenceRoot,blocks:historyBlocks}];
+  const reads=[...files.map(f=>({path:f.root.toString(),data:f.data})),
+    ...Array.from(historyBlocks,([cid,b])=>({path:cid+'?format=raw',data:b.bytes}))];
+  const working=await pinAndVerify(policy,()=>unixfs.archive(archive),archive.map(f=>f.root.toString()),reads);
   current(req,key);
-  verifyRole(req,policy,key,'approval',load(store,a.bundle));
-  const promotion=address(bytes(evidence));save(store,bytes(evidence));
   const page=files.find(f=>f.name==='console.html'),worker=files.find(f=>f.name==='manager-http.js');
   if(!page||!worker)throw Error('Release manifest lacks the Manager or HTTP worker');
   const predecessor=[info.namespace,info.channel,info.expectedPredecessor];

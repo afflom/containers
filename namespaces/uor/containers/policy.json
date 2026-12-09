@@ -18,7 +18,7 @@
     "primary": "public IPFS gateways",
     "proposalName": null
   },
-  "format": "namespace-release-policy/1",
+  "format": "namespace-release-policy/2",
   "identities": {
     "bootstrap": {
       "issuer": "https://accounts.google.com",
@@ -43,14 +43,14 @@
           "principal": "blake3:f91b507ddf338cb9e2702200c6bbeb2edfc3a13a228b63731b2bc20cf9e7794b"
         }
       ],
-      "signedSubject": "exact proposal κ",
+      "signedSubject": "uor.release.channel-transition.v2",
       "threshold": 1
     },
     "promotion": {
-      "approvedProposalRequired": true,
-      "principal": "uor/containers",
-      "signature": "keyless",
-      "workloadIdentity": null
+      "authorization": "principal-channel-transition/v2",
+      "checkpoint": {},
+      "statementType": "uor.release.channel-transition.v2",
+      "threshold": 1
     },
     "trustedRoot": null
   }

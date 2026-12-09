@@ -26,7 +26,7 @@ export function prepareProposal({store,revision,args}) {
   // The role is part of the signed bytes, even if one principal acts in both roles.
   const statement=type=>Buffer.from(JSON.stringify({proposal,type})).toString('base64');
   return {proposal,content:bytes.toString('base64'),proposerStatement:statement('uor.release.propose.v1'),
-    approvalStatement:statement('uor.release.approve.v1'),status:'unsigned'};
+    approvalStatement:null,status:'unsigned'};
 }
 
 export function renderReleasePage(catalog) {
