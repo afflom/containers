@@ -25,6 +25,11 @@ export function suiteApi(docs){
   checkIdentityProfile(docs['object-space-resolver'].specification,root.specification.standardImports);
   if(run.specification.api.validation?.dialect !== 'https://json-schema.org/draft/2020-12/schema')
     bindingError('Unsupported controller schema dialect');
+  const block=docs['object-space-resolver'].specification.blockSequence;
+  if (block && (block.codec!=='DAG-CBOR' || block.hash!=='blake3-256' ||
+      block.link!=='CIDv1 dag-cbor blake3-256' || block.payloadLimit!==262144 ||
+      !docs['object-space-resolver'].specification.imports.includes('ipld.dag-cbor')))
+    bindingError('Unsupported block sequence identity profile');
   const tools=Object.create(null), features=Object.create(null);
   function add(name,tool){
     if(!/^[a-z][a-z0-9_]{0,127}$/.test(name)||own(tools,name))bindingError('Duplicate or invalid tool '+name);

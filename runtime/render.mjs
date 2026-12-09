@@ -36,6 +36,10 @@ export async function markdown(doc){
     text+='\n';
   }
   if(s.opl)text+='## Object–Process Model\n\n'+s.opl.map(x=>'- '+x).join('\n')+'\n\n';
+  if(s.blockSequence){
+    const b=s.blockSequence;
+    text+='## Block sequences\n\nA '+b.codec+' block carries payload bytes and may carry its continuation as a '+b.link+' link. Its address covers both fields. The maximum payload is '+b.payloadLimit+' octets.\n\n[UML class model](models/block-sequence/classes.puml)\n\n';
+  }
   if(s.operationModel?.apply_change){
     const op=s.operationModel.apply_change;
     text+='## Changing an accepted revision\n\n';

@@ -1,3 +1,4 @@
+import {executableRoot} from './blocks.mjs';
 import {jsonAddress} from './resolver.mjs';
 import {ROOT} from './store.mjs';
 
@@ -37,6 +38,12 @@ export async function verifyRevision(store, revision) {
   }
   const bytes = executable();
   requireValue(WebAssembly.validate(bytes), 'Selected executable is invalid WebAssembly');
-  return {revision, members, executable:{component:selected.component,media_type:selected.mediaType,
+  const projected = revision===store.seed.revision && store.seed.executable_block;
+  const address=executableRoot(bytes,(label,canonical)=>{
+    if (projected && !store.blocks.get(label)?.bytes.equals(canonical))
+      throw Error('Projected executable block is missing or corrupt');
+  });
+  if (projected && projected!==address) throw Error('Incorrect projected executable κ');
+  return {revision, members, executable:{address,component:selected.component,media_type:selected.mediaType,
     sha256:manifest.members[selected.component].wasm,bytes:bytes.byteLength}, declared_imports:imports};
 }

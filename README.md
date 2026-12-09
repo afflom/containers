@@ -1,6 +1,6 @@
 # UOR Containers
 
-Draft workspace revision `919dbdde43907c068d06b8aba3e5c76d4014e96af14f10a88ba95b226a0e4798`.
+Draft workspace revision `6fd410836cd58cd9024b4ea177d8feefe8d27ef973405e8a536f955e19e3db14`.
 
 With Node.js 22 or newer on PATH, start the checked-in executable from this clone.
 
@@ -23,3 +23,5 @@ Copy the generated client directory outside the checkout, install its requiremen
 [Client Prism](prisms/client.json) · [Operation contract](client/contract.json) · [UML classes](models/apply_change/classes.puml) · [UML states](models/apply_change/states.puml) · [UML sequence](models/apply_change/sequence.puml)
 
 With the workspace running locally, use `python client/verify.py http://127.0.0.1:8765/mcp` to reproduce the API migration check. This reads the live projection and applies its test changes only to disposable local copies.
+
+The object-space resolver defines κ-addressed block sequences. Use put_block and read_block through MCP. execute_block_sequence evaluates the selected Run decision. The host may grant a peer by setting CONTAINERS_BLOCK_PEER to its MCP endpoint and CONTAINERS_BLOCK_PEER_TOKEN to its independent credential. Run python client/verify-blocks.py against the MCP URL to exercise offline and federated traversal.

@@ -99,6 +99,7 @@ Determine whether the complete suite specification is eligible for emission from
 - [bcp14.2119](https://www.rfc-editor.org/rfc/rfc2119.txt) · RFC 2119
 - [bcp14.8174](https://www.rfc-editor.org/rfc/rfc8174.txt) · RFC 8174
 - [dht.routing](https://specs.ipfs.tech/routing/kad-dht/) · IPFS Kademlia DHT, 2025-11-20
+- [ipld.dag-cbor](https://ipld.io/specs/codecs/dag-cbor/spec/) · DAG-CBOR specification
 - [json.jcs](https://www.rfc-editor.org/rfc/rfc8785.txt) · RFC 8785
 - [json.schema](https://unpkg.com/ajv@8.17.1/dist/refs/json-schema-2020-12/schema.json) · Draft 2020-12
 - [mcp.http](https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/2025-11-25/docs/specification/2025-11-25/basic/transports.mdx) · 2025-11-25
@@ -108,7 +109,6 @@ Determine whether the complete suite specification is eligible for emission from
 - [wasm.core](https://www.w3.org/TR/2019/REC-wasm-core-1-20191205/) · W3C Recommendation, 2019-12-05, baseline host-import constructs
 - [xacml.core](https://docs.oasis-open.org/xacml/3.0/xacml-3.0-core-spec-os-en.html) · OASIS Standard, 2013-01-22
 - [xacml.schema](https://docs.oasis-open.org/xacml/3.0/xacml-core-v3-schema-wd-17.xsd) · OASIS XACML 3.0 Core, normative schema
-- [ipld.dag-cbor](https://ipld.io/specs/codecs/dag-cbor/spec/) · DAG-CBOR specification
 
 # uor-containers Specification
 

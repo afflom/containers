@@ -1,6 +1,9 @@
 """Exercise the κ block-sequence contract against two API-generated disposable workspaces."""
 import asyncio
 import base64
+import json
+import httpx
+from contextlib import asynccontextmanager
 import os
 import sys
 import tempfile
@@ -18,6 +21,38 @@ async def put(api, data, next_address=None):
         args['next'] = next_address
     return (await api.call('put_block', **args))['address']
 
+@asynccontextmanager
+async def framed_peer(peer):
+    """Forward the peer's MCP messages with controllable HTTP chunk boundaries."""
+    state = {'width': 7, 'corrupt': False, 'reads': 0}
+    async with httpx.AsyncClient(trust_env=False) as upstream:
+        async def forward(reader, writer):
+            try:
+                header = (await reader.readuntil(b'\r\n\r\n')).decode('ascii')
+                headers = dict(row.lower().split(': ', 1) for row in header.split('\r\n')[1:] if row)
+                message = json.loads(await reader.readexactly(int(headers['content-length'])))
+                response = await upstream.post(peer, json=message, headers={'Authorization':'Bearer acceptance-operator'})
+                data = response.content
+                if message.get('params', {}).get('name') == 'read_block':
+                    state['reads'] += 1
+                    if state['corrupt']:
+                        reply = response.json()
+                        reply['result']['structuredContent']['bytes'] = envelope(b'wrong block')
+                        data = json.dumps(reply).encode()
+                writer.write(f'HTTP/1.1 {response.status_code} Reply\r\nContent-Type: application/json\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n'.encode())
+                width = state['width']
+                for pos in range(0,len(data),width):
+                    chunk = data[pos:pos+width]
+                    writer.write(f'{len(chunk):x}\r\n'.encode()+chunk+b'\r\n')
+                writer.write(b'0\r\n\r\n')
+                await writer.drain()
+            finally:
+                writer.close()
+                await writer.wait_closed()
+        async with await asyncio.start_server(forward,'127.0.0.1',0) as server:
+            port = server.sockets[0].getsockname()[1]
+            yield f'http://127.0.0.1:{port}/mcp', state
+
 async def main():
     async with connect(sys.argv[1], os.environ.get('CONTAINERS_API_TOKEN')) as live:
         projection = await live.call('get_projection')
@@ -26,8 +61,8 @@ async def main():
         local, peer = (Path(tmp) / name for name in ('local', 'peer'))
         for target in (local, peer):
             materialize(projection, target)
-        async with serving(peer) as endpoint, connect(endpoint, token) as remote:
-            with patch.dict(os.environ, CONTAINERS_BLOCK_PEER=endpoint, CONTAINERS_BLOCK_PEER_TOKEN=token):
+        async with serving(peer) as endpoint, connect(endpoint, token) as remote, framed_peer(endpoint) as (transport, wire):
+            with patch.dict(os.environ, CONTAINERS_BLOCK_PEER=transport, CONTAINERS_BLOCK_PEER_TOKEN=token):
                 async with serving(local) as url, connect(url, token) as api:
                     vector=await put(api,b'abc')
                     assert vector=='blake3:7185648956a1a98ca6e20bafe13ef6733880347cb22be31f107ec662ba1af553'
@@ -44,8 +79,23 @@ async def main():
                     assert a != b and a == await put(api, wasm[:16], tail)
                     await expect_error(run(a), 'Local block unavailable')
                     assert (await api.call('read_block', address=tail))['outcome'] == 'unavailable'
+                    assert wire['reads'] == 0
+                    wire['corrupt'] = True
+                    await expect_error(run(a, 'federated'), 'Block κ mismatch')
+                    assert (await api.call('read_block', address=tail))['outcome']=='unavailable'
+                    wire['corrupt'] = False
                     assert (await run(a, 'federated'))['outcome'] == 'mutate'
                     assert (await run(b))['outcome'] == 'mutate'
+                    assert wire['reads']==2
+                    # Another cold store receives the identical peer block in differently sized frames.
+                    cold=Path(tmp)/'cold'
+                    materialize(projection,cold)
+                    wire['width']=29
+                    async with serving(cold) as cold_url, connect(cold_url,token) as other:
+                        assert await put(other,wasm[:16],tail)==a
+                        assert (await other.call('execute_block_sequence',address=a,scope='federated',route='change',grant='operator'))==await run(a)
+                        assert await other.call('read_block',address=tail)==await api.call('read_block',address=tail)
+                    assert wire['reads']==3
                     assert (await run(b,grant='reader'))['outcome'] == 'refuse'
                     assert await api.call('read_block',address=tail) == await remote.call('read_block',address=tail)
                     revised_tail = await put(api, wasm[16:-1])
