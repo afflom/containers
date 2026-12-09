@@ -26,6 +26,7 @@ Submit one expected-revision mutation over HTTP MCP and read the generated speci
 - A published Manager renders the namespace proposal inventory from the object store. Reviewing proposals, inspecting artifacts and resolving channels are available on mirrors before connecting for signing.
 - The Manager presents the requester, verified signer, comparison baseline, facet changes, and declared threat controls. A mirror displays a cached preview. Release authorization belongs to the namespace API.
 - Opening the Manager instantiates the selected Run WASM and starts the API inside the browser. Local MCP requests can inspect the revision and review models. The browser can resolve and verify signed proposal packets without delegating verification to a mirror.
+- The Manager carries the immutable κ blocks for its component Prisms. Browser and agent expose the same namespace inspection operation. Opening a projected Manager requires no connection to the delivery origin.
 
 # client Specification
 

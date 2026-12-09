@@ -60,6 +60,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - The native run command starts the release image. The image execution contract belongs to the root operation model. The current Run Prism supplies the existing executable, dispatch and activation bindings.
 - Publication consumes a namespace-authorized promotion of the verified release κ. A transport or mirror receipt cannot authorize it.
 - Bind the executable selected by the release revision to the container engine and platform. Activation remains separate from channel publication.
+- The running controller checks an explicit MCP namespace target before dispatch. A namespace lookup can read a separately pinned revision without switching the active implementation.
 
 # run Specification
 

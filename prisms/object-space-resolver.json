@@ -426,6 +426,47 @@
             "type": "object"
           },
           "route": "readblock"
+        },
+        {
+          "description": "Inspect a named namespace and optional Prism at an explicit revision κ. Local scope is the default. Inspection grants no release authority.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "address": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "name": {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              "namespace": {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              "scope": {
+                "enum": [
+                  "local",
+                  "federated",
+                  "public"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "namespace",
+              "address"
+            ],
+            "type": "object"
+          },
+          "name": "resolve_namespace",
+          "outputSchema": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "route": "lifecycle"
         }
       ]
     },
@@ -527,6 +568,10 @@
               "action": "executeblocks",
               "owner": "run"
             },
+            "resolve_namespace": {
+              "action": "lifecycle",
+              "owner": "object-space-resolver"
+            },
             "verify_revision": {
               "action": "verifyrevision",
               "owner": "uor-containers"
@@ -536,7 +581,8 @@
             "evaluate_object_space_resolver",
             "discover_revision",
             "verify_revision",
-            "execute_block_sequence"
+            "execute_block_sequence",
+            "resolve_namespace"
           ],
           "requirement": "15068ae6a3c35b85e8b76e4d0c9287a821c05d5b4b655a1ba233f2390eec1196",
           "status": "partial"
@@ -676,7 +722,8 @@
       "When public resolution encounters a local miss, the resolver discovers providers of the root by CID and verifies every block from a permitted HTTPS gateway before admission. Resolution leaves the consumer revision head unchanged.",
       "Resolving computes BLAKE3 over the canonical block wire bytes. During revision verification the serving Run Executable decides whether the digest matches the requested κ.",
       "Pulling reuses verified resident blocks and resolves missing blocks only within the permitted scope. The image revision κ determines the closure.",
-      "Resolve release, proposal, policy, predecessor, signature bundles and revision closure by κ. Keep gateway origins separate from object identity."
+      "Resolve release, proposal, policy, predecessor, signature bundles and revision closure by κ. Keep gateway origins separate from object identity.",
+      "Namespace inspection verifies the requested revision κ, manifest, namespace policy and selected member. It neither installs an executable nor advances a channel."
     ],
     "scope": "Local lookup and the decision to query an authorized peer. Remote response handling is outside this decision.",
     "sourceCoverage": {

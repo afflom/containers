@@ -32,6 +32,7 @@ The accepted revision selects [urn:uor:containers:workspace-access](models/acces
 - An operator may prepare an unsigned proposal. A proposer identity confers no approval or namespace signing grant.
 - The namespace principal holds approval authority. Enrolling, linking and removing OIDC-derived credentials preserves that principal.
 - A local participant may review and sign. Each identity or release operation enforces its own policy. Provisioning, importing state and requesting deployment retries require the operator grant. Keyless evidence authorizes the identity or release transition.
+- The MCP namespace target must agree with the active namespace for ordinary operations and with the explicit lookup namespace for inspection. Reading a pinned revision grants no mutation authority.
 
 # access-control Specification
 

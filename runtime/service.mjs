@@ -152,6 +152,11 @@ async function handle(req,res){
   if(!Object.hasOwn(q,'id')){res.writeHead(202);res.end();return;}
   const send=(result,release)=>json(res,200,{jsonrpc:'2.0',id:q.id,result},'application/json',release);
   const err=(code,message,data)=>json(res,200,{jsonrpc:'2.0',id:q.id,error:{code,message,...(data?{data}:{})}});
+  const target=q.params?._meta?.['uor/namespace'];
+  if(target!==undefined){
+    const selected=q.method==='tools/call'&&q.params.name==='resolve_namespace'?q.params.arguments?.namespace:docs['release-authority'].specification.namespacePolicy.namespace;
+    if(typeof target!=='string'||target!==selected){err(-32602,'Namespace target mismatch');return;}
+  }
   let route=({'initialize':'initialize','ping':'ping','tools/list':'list'})[q.method]??(q.method==='tools/call'?suite.tools[q.params?.name]?.route:undefined);
   if(route==='workspace' && current!==running.revision)route='advanced';
   if(grant==='public' && route==='lifecycle' && operations.includes(q.params?.name))grant='participant';

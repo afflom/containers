@@ -20,7 +20,7 @@ Determine the next resolution action for an addressed representation under the h
 
 - RES-01 (bound) · `resolve_prism`. Local lookup is scoped to a revision and uses only the local store.
 - RES-02 (bound) · `resolve_prism`. Stored-object integrity and recomputation of the JSON label precede disclosure.
-- RES-03 (partial) · `evaluate_object_space_resolver`, `discover_revision`, `verify_revision`, `execute_block_sequence`. Host configuration and the current access policy gate direct and discovered peers. Revision verification and block execution support federated misses. Named Prism lookup remains local.
+- RES-03 (partial) · `evaluate_object_space_resolver`, `discover_revision`, `verify_revision`, `execute_block_sequence`, `resolve_namespace`. Host configuration and the current access policy gate direct and discovered peers. Revision verification and block execution support federated misses. Named Prism lookup remains local.
 - RES-04 (bound) · `get_prism_address`. The resolver uses the pinned UOR-ADDR implementation and checks its module identity.
 - RES-05 (bound) · `resolve_prism`. Resolution checks the selected manifest and member identity and leaves the workspace unchanged.
 - RES-06 (bound) · `put_block`, `read_block`. DAG-CBOR canonical encoding and links. Immutable insertion and verified lookup bind the complete block to κ.
@@ -32,6 +32,7 @@ Determine the next resolution action for an addressed representation under the h
 - `resolve_prism` · Resolve a local JSON member by its κ label within the selected revision and return its verified document.
 - `put_block` · Store a canonical block from base64 payload octets and an optional continuation κ.
 - `read_block` · Read verified canonical block bytes locally by κ.
+- `resolve_namespace` · Inspect a named namespace and optional Prism at an explicit revision κ. Local scope is the default. Inspection grants no release authority.
 
 ## Object–Process Model
 
@@ -48,6 +49,7 @@ Determine the next resolution action for an addressed representation under the h
 - Resolving computes BLAKE3 over the canonical block wire bytes. During revision verification the serving Run Executable decides whether the digest matches the requested κ.
 - Pulling reuses verified resident blocks and resolves missing blocks only within the permitted scope. The image revision κ determines the closure.
 - Resolve release, proposal, policy, predecessor, signature bundles and revision closure by κ. Keep gateway origins separate from object identity.
+- Namespace inspection verifies the requested revision κ, manifest, namespace policy and selected member. It neither installs an executable nor advances a channel.
 
 ## Block sequences
 

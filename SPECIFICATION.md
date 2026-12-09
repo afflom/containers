@@ -97,6 +97,7 @@ Determine whether the complete suite specification is eligible for emission from
 - The Platform starts the Containers API image through run. After startup the API consumes inputs and produces outputs with zero calls from the API to its host.
 - The Containers specification and API are released in uor/containers. The namespace publishes through independently operated public IPFS gateways. Mirrors may reproduce a signed release from its κ.
 - A Release binds a verified revision to immutable IPFS artifacts. A namespace declares its Channels. A Channel selects a Release through its accepted Promotion. Preparing or signing a Proposal preserves the current channel head.
+- The agent and Manager instantiate the revision-selected Containers API. Namespace inspection consumes an explicit namespace and revision κ. A mirror can deliver the Manager bytes. The origin of those bytes confers no namespace authority.
 
 ## Changing an accepted revision
 
@@ -414,6 +415,7 @@ The accepted revision selects [urn:uor:containers:workspace-access](models/acces
 - An operator may prepare an unsigned proposal. A proposer identity confers no approval or namespace signing grant.
 - The namespace principal holds approval authority. Enrolling, linking and removing OIDC-derived credentials preserves that principal.
 - A local participant may review and sign. Each identity or release operation enforces its own policy. Provisioning, importing state and requesting deployment retries require the operator grant. Keyless evidence authorizes the identity or release transition.
+- The MCP namespace target must agree with the active namespace for ordinary operations and with the explicit lookup namespace for inspection. Reading a pinned revision grants no mutation authority.
 
 # access-control Specification
 
@@ -589,6 +591,7 @@ Submit one expected-revision mutation over HTTP MCP and read the generated speci
 - A published Manager renders the namespace proposal inventory from the object store. Reviewing proposals, inspecting artifacts and resolving channels are available on mirrors before connecting for signing.
 - The Manager presents the requester, verified signer, comparison baseline, facet changes, and declared threat controls. A mirror displays a cached preview. Release authorization belongs to the namespace API.
 - Opening the Manager instantiates the selected Run WASM and starts the API inside the browser. Local MCP requests can inspect the revision and review models. The browser can resolve and verify signed proposal packets without delegating verification to a mirror.
+- The Manager carries the immutable κ blocks for its component Prisms. Browser and agent expose the same namespace inspection operation. Opening a projected Manager requires no connection to the delivery origin.
 
 # client Specification
 
@@ -886,6 +889,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - Public enrollment media are distributable before the first namespace release. Their CAR contains the review page and the byte-exact enrollment statement. Mirroring these public objects preserves release channel state.
 - An operator may publish the enrollment directory before any channel advances. A successful pin returns its directory CID only after the review page and statement are retrieved from two independent gateway operators.
 - Submitting distributes the proposer-signed review directory to IPFS and publishes its IPNS name. Discovering resolves the namespace name and verifies the immutable review and proposer signature. Mirroring reproduces a dated observation and grants no authority.
+- Inspection consumes local κ blocks first. On a miss, the agent may use its authorized federation or public provider routes. On explicit public lookup the browser can retrieve raw CID blocks from configured namespace gateways and verify κ before use.
 
 ## Public distribution
 
@@ -1762,7 +1766,7 @@ Determine the next resolution action for an addressed representation under the h
 
 - RES-01 (bound) · `resolve_prism`. Local lookup is scoped to a revision and uses only the local store.
 - RES-02 (bound) · `resolve_prism`. Stored-object integrity and recomputation of the JSON label precede disclosure.
-- RES-03 (partial) · `evaluate_object_space_resolver`, `discover_revision`, `verify_revision`, `execute_block_sequence`. Host configuration and the current access policy gate direct and discovered peers. Revision verification and block execution support federated misses. Named Prism lookup remains local.
+- RES-03 (partial) · `evaluate_object_space_resolver`, `discover_revision`, `verify_revision`, `execute_block_sequence`, `resolve_namespace`. Host configuration and the current access policy gate direct and discovered peers. Revision verification and block execution support federated misses. Named Prism lookup remains local.
 - RES-04 (bound) · `get_prism_address`. The resolver uses the pinned UOR-ADDR implementation and checks its module identity.
 - RES-05 (bound) · `resolve_prism`. Resolution checks the selected manifest and member identity and leaves the workspace unchanged.
 - RES-06 (bound) · `put_block`, `read_block`. DAG-CBOR canonical encoding and links. Immutable insertion and verified lookup bind the complete block to κ.
@@ -1774,6 +1778,7 @@ Determine the next resolution action for an addressed representation under the h
 - `resolve_prism` · Resolve a local JSON member by its κ label within the selected revision and return its verified document.
 - `put_block` · Store a canonical block from base64 payload octets and an optional continuation κ.
 - `read_block` · Read verified canonical block bytes locally by κ.
+- `resolve_namespace` · Inspect a named namespace and optional Prism at an explicit revision κ. Local scope is the default. Inspection grants no release authority.
 
 ## Object–Process Model
 
@@ -1790,6 +1795,7 @@ Determine the next resolution action for an addressed representation under the h
 - Resolving computes BLAKE3 over the canonical block wire bytes. During revision verification the serving Run Executable decides whether the digest matches the requested κ.
 - Pulling reuses verified resident blocks and resolves missing blocks only within the permitted scope. The image revision κ determines the closure.
 - Resolve release, proposal, policy, predecessor, signature bundles and revision closure by κ. Keep gateway origins separate from object identity.
+- Namespace inspection verifies the requested revision κ, manifest, namespace policy and selected member. It neither installs an executable nor advances a channel.
 
 ## Block sequences
 
@@ -2534,6 +2540,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - The native run command starts the release image. The image execution contract belongs to the root operation model. The current Run Prism supplies the existing executable, dispatch and activation bindings.
 - Publication consumes a namespace-authorized promotion of the verified release κ. A transport or mirror receipt cannot authorize it.
 - Bind the executable selected by the release revision to the container engine and platform. Activation remains separate from channel publication.
+- The running controller checks an explicit MCP namespace target before dispatch. A namespace lookup can read a separately pinned revision without switching the active implementation.
 
 # run Specification
 

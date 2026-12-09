@@ -34,9 +34,9 @@ async function boot(seed){
   if(!args||typeof args!=='object'||Array.isArray(args))throw Error('Expected operation arguments');
   const schema=op.inputSchema;
   if((schema.required??[]).some(k=>!Object.hasOwn(args,k)))throw Error('Required argument missing');
-  for(const [k,v] of Object.entries(args)){const rule=schema.properties[k];if(!rule||typeof v!==rule.type||(rule.pattern&&!new RegExp(rule.pattern).test(v)))throw Error('Invalid '+k);}
+  for(const [k,v] of Object.entries(args)){const rule=schema.properties[k];if(!rule||typeof v!==rule.type||(rule.enum&&!rule.enum.includes(v))||(rule.minLength&&v.length<rule.minLength)||(rule.maxLength&&v.length>rule.maxLength)||(rule.pattern&&!new RegExp(rule.pattern).test(v)))throw Error('Invalid '+k);}
   if(args.revision&&args.revision!==b.revision)throw Error('Revision unavailable in this browser');
-  if(args.namespace&&args.namespace!==seed.namespace)throw Error('Unknown namespace');
+  if(op.name!=='resolve_namespace'&&args.namespace&&args.namespace!==seed.namespace)throw Error('Unknown namespace');
  };
  const readDirectory=(await mod(b.evidence)).checkedPacket;
  async function discover(){
@@ -60,7 +60,37 @@ async function boot(seed){
    }catch{}
   }throw Error('No verified proposal index from two independent gateways');
  }
+ const resolveView=(await mod(b.namespaceView)).namespaceView;
+ const fetched=new Map();
+ async function readRaw(k,scope){
+  if(Object.hasOwn(b.blocks,k)){
+   const raw=new Blob([binary(b.blocks[k])]).stream().pipeThrough(new DecompressionStream('gzip'));
+   return new Uint8Array(await new Response(raw).arrayBuffer());
+  }
+  if(fetched.has(k))return fetched.get(k);
+  if(scope!=='public')throw Error('Block unavailable in local browser store');
+  const hash=Uint8Array.from(k.slice(7).match(/../g),v=>parseInt(v,16));
+  const cid=codec.CID.createV1(codec.code,codec.digest(0x1e,hash));
+  for(const gateway of b.policy.distribution.gateways??[]){
+   try{
+    const origin=new URL(gateway.origin);
+    if(origin.origin!==gateway.origin||origin.protocol!=='https:'||!gateway.operator)continue;
+    const reply=await fetch(origin.origin+'/ipfs/'+cid+'?format=raw',{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',headers:{accept:'application/vnd.ipld.raw'},signal:AbortSignal.timeout(10000)});
+    if(!reply.ok||reply.headers.get('content-type')?.split(';')[0]!=='application/vnd.ipld.raw')continue;
+    const reader=reply.body.getReader(),chunks=[];let size=0;
+    for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>262272){await reader.cancel();throw Error('Oversize block');}chunks.push(value);}
+    const bytes=new Uint8Array(await new Blob(chunks).arrayBuffer());
+    if('blake3:'+hex(codec.blake3(bytes))!==k)continue;
+    if(fetched.size<256)fetched.set(k,bytes);
+    return bytes;
+   }catch{}
+  }
+  throw Error('No configured gateway supplied the requested κ');
+ }
+ const inspect=args=>resolveView(codec,k=>readRaw(k,args.scope??'local'),args,d=>sha(data(sorted(d))));
+
  const api={
+  resolve_namespace:args=>{if(args.scope==='federated')throw Error('Private federation transport is unavailable in this browser');return inspect(args);},
   get_executable:()=>b.executable,
   get_specification:()=>({revision:b.revision,content:spec,media_type:'text/markdown',release:'pending'}),
   get_namespace_identity:()=>({namespace:seed.namespace,principal:seed.principal,bootstrap:seed.identity.bootstrap,bindings:[],head:null,source:'bootstrap-preview'}),
@@ -69,9 +99,7 @@ async function boot(seed){
   discover_release_proposals:discover,
   get_prism:async args=>{
    if(!Object.hasOwn(b.members,args.name))throw Error('Unknown Prism');
-   const url=new URL('prisms/'+encodeURIComponent(args.name)+'.json',seed.projectionBase);
-   const response=await fetch(url,{credentials:'omit',redirect:'error'});if(!response.ok)throw Error('Prism projection unavailable');
-   const document=await response.json();if(await sha(data(sorted(document)))!==b.members[args.name].model)throw Error('Prism differs from the selected revision');
+   const {document}=await inspect({namespace:seed.namespace,address:b.revisionKappa,name:args.name});
    return {revision:b.revision,document};
   },
   get_workspace:()=>({revision:b.revision,address:b.revisionKappa,root:'uor-containers',components:Object.keys(b.members).filter(n=>n!=='uor-containers'),members:b.members,release:'pending',releaseCatalog:seed.catalog,
@@ -81,6 +109,8 @@ async function boot(seed){
  async function rpc(q){
   const result=v=>({jsonrpc:'2.0',id:q.id,result:v}),error=(code,message)=>({jsonrpc:'2.0',id:q?.id??null,error:{code,message}});
   if(!q||q.jsonrpc!=='2.0'||typeof q.method!=='string')return error(-32600,'Invalid request');
+  const target=q.params?._meta?.['uor/namespace'];
+  if(target!==undefined&&target!==(q.method==='tools/call'&&q.params.name==='resolve_namespace'?q.params.arguments?.namespace:seed.namespace))return error(-32602,'Namespace target mismatch');
   if(q.method==='initialize'&&judge('initialize','reader')==='hello')return result({protocolVersion:'2025-11-25',serverInfo:{name:'uor/containers',version:b.revision},capabilities:{tools:{}}});
   if(q.method==='tools/list'&&judge('list','reader')==='catalog')return result({tools:[...tools.values()].map(({name,description,inputSchema})=>({name,description,inputSchema}))});
   if(q.method!=='tools/call')return error(-32601,'Unknown method');
