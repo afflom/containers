@@ -1,5 +1,5 @@
 import {participantIdentity,publicParticipant} from './participant-identity.mjs';
-import {exportSubmission,receiveSubmission} from './lifecycle.mjs';
+import {exportSubmission,receiveSubmission,exportApproval} from './lifecycle.mjs';
 import {resolveNamespace} from './namespace-native.mjs';
 import {submitProposal,discoverProposals,listProposals,publishEnrollment,publishedCatalog,buildCandidate,releaseStatus,beginSigning,finishSigning,acceptBundle,attemptDeployment} from './lifecycle.mjs';
 import {identityState,prepareIdentity,acceptIdentity,exportBindings,importBindings} from './identities.mjs';
@@ -37,6 +37,7 @@ const executable = operation('wasm',[],({store,revision})=>{
 const lifecycleOperations=new Map([
   ['resolve_namespace',resolveNamespace],
   ['get_participant_identity',participantIdentity],
+  ['export_release_approval',exportApproval],
   ['export_namespace_submission',exportSubmission],
   ['receive_namespace_submission',receiveSubmission],
   ['submit_release_proposal',submitProposal],

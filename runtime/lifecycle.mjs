@@ -1,3 +1,5 @@
+import {signingTransport} from './signing-reconcile.mjs';
+import {importBindings} from './identities.mjs';
 import {releaseTransition,verifyTransition} from './principal-evidence.mjs';
 import {readFileSync} from 'node:fs';
 import {sorted,id} from './store.mjs';
@@ -316,6 +318,35 @@ export function listProposals(req){
   const catalog=publishedCatalog(req.store,releaseCatalog(root,req.context.docs['release-authority'].specification));
   return {proposals,catalog,discoveryConfigured:!!policy.distribution.proposalName};
 }
+export function exportApproval(req){
+  const key=req.args.proposal,{store}=req,approval=record(store,'approval',key),proposer=record(store,'proposer',key);
+  if(!approval?.statement||!proposer)throw Error('No approval recorded');
+  return {identity:identityEvidence(req,approval.identity.bindingHead,read),proposal:load(store,key),proposer:load(store,proposer.bundle),approval:load(store,approval.bundle),promotion:approval.statement};
+}
+async function collectSignedTransition(req,proposal,peer){
+  const {store}=req,local=inspect(req,proposal);
+  if(!['prepared','proposed'].includes(local.state))return;
+  const {policy,policyBytes}=policyAt(store,req.current);
+  const signed=record(store,'proposer',proposal);
+  if(signed&&!store.releaseRecords.get('signer-received',[peer.origin,proposal,signed.bundle])){
+    const envelope=exportSubmission({...req,args:{namespace:policy.namespace,proposal}});
+    const receipt=await peer.call('receive_namespace_submission',envelope);
+    if(receipt.proposal===proposal)write(store,'signer-received',[peer.origin,proposal,signed.bundle],{proposal});
+  }
+  const status=await peer.call('get_release_status',{proposal,includeSigningEvidence:true});
+  if(!signed&&status.signingEvidence){
+    const packet=checkedPacket(policy,policyAt(store,req.current).root,status.signingEvidence);
+    if(packet.proposal!==proposal)throw Error('Foreign proposer evidence');
+    await acceptBundle({...req,submitting:true,args:{proposal,role:'proposer'}},status.signingEvidence.bundle);
+  }
+  if(status.state!=='approved')return;
+  const e=await peer.call('export_release_approval',{proposal});
+  const t=verifyTransition(policy,address(policyBytes),local.channel,e,{address,bytes,check:sigstore.check});
+  if(t.proposal!==proposal||t.release!==local.release||!bytes(t.expectedPredecessor).equals(bytes(local.expectedPredecessor)))throw Error('Foreign approval');
+  const history={...e.identity,principal:t.principal,head:t.bindingHead};
+  importBindings({...req,args:{evidence:history}});
+  if(!record(store,'approval',proposal))await acceptBundle({...req,args:{proposal,role:'approval'}},e.approval);
+}
 export function releaseWorker(req){
   let stopped=true,timer;
   async function advance(){
@@ -325,8 +356,13 @@ export function releaseWorker(req){
         if(!record(req.store,'submission-proof',key)||record(req.store,'proposer',key))continue;
         try{await materializeReceived(req,key,'local');}catch{}
       }
+      const manager=req.store.part(req.current,'client','model').specification.managementConsole;
+      const transport=signingTransport(manager);
       for(const proposal of req.store.releaseRecords.candidates()){
         if(stopped||req.store.head()!==req.current)break;
+        if(transport && record(req.store,'candidate',proposal)?.revision===req.current){
+          try{await collectSignedTransition(req,proposal,{origin:manager.hostedApi.endpoint,call:transport});}catch{}
+        }
         const status=inspect(req,proposal);
         const {policy}=policyAt(req.store,req.current);
         if(status.state==='prepared' && (process.env.CONTAINERS_PROPOSER_OIDC_TOKEN_FILE || process.env.CONTAINERS_PROPOSER_OIDC_TOKEN) && req.store.releaseRecords.get('submission-publication-intent',proposal)){

@@ -776,6 +776,28 @@
             "type": "object"
           },
           "route": "lifecycle"
+        },
+        {
+          "description": "Read the historical principal evidence and keyless approval for one proposal. The publisher independently verifies and admits this evidence.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "proposal": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "proposal"
+            ],
+            "type": "object"
+          },
+          "name": "export_release_approval",
+          "outputSchema": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "route": "lifecycle"
         }
       ]
     },
@@ -1120,7 +1142,8 @@
       "Replay genesis grant, predecessor links, credential changes and their purpose-specific keyless proofs through the signed binding head. Historical validity is evaluated at that head.",
       "The Console begins at the independently pinned policy checkpoint or genesis and retains its verified head during the session. A fresh session replays earlier same-policy transitions by κ. Incomplete ancestry, conflict, or unavailable evidence does not advance the checkpoint. A cross-policy checkpoint requires independently authenticated continuity.",
       "Prepared proposals under a prior policy retain their original policy κ. A v1 approval does not authorize a v2 channel transition. Historical v1 evidence is interpreted with its pinned v1 verifier.",
-      "The proposer workload attests only the immutable submission. The browser maintainer authorizes the channel transition. A public mirror opens the signing participant at its modeled HTTPS origin."
+      "The proposer workload attests only the immutable submission. The browser maintainer authorizes the channel transition. A public mirror opens the signing participant at its modeled HTTPS origin.",
+      "A publishing participant configured for the signing origin sends verified proposal envelopes and imports completed binding and approval evidence. It rechecks the signed transition locally before recording approval and running the ordinary DHT publication worker."
     ],
     "parent": "uor-containers",
     "proposerAttestationWorkflow": "name: Attest namespace release proposal\non:\n  push:\n    branches: [main]\n    paths: [distribution/signing-requests.json]\n  workflow_dispatch:\npermissions:\n  contents: read\n  id-token: write\njobs:\n  attest:\n    runs-on: ubuntu-latest\n    timeout-minutes: 6\n    steps:\n      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n        with:\n          persist-credentials: false\n      - name: Attest the immutable proposal\n        run: node runtime/attest-submission.mjs\n      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02\n        with:\n          name: verified-proposer-attestations\n          path: proposer-attestations.json\n          if-no-files-found: error\n",

@@ -29,6 +29,7 @@ Evaluate eligibility to promote a release from already verified observations in 
 - `finish_release_signing` · Finish release signing within the selected Containers workspace.
 - `submit_release_signature` · Submit release signature within the selected Containers workspace.
 - `list_release_proposals` · List submitted proposals and explicitly shared prepared candidates for review, with their actual signature and channel states.
+- `export_release_approval` · Read the historical principal evidence and keyless approval for one proposal. The publisher independently verifies and admits this evidence.
 
 ## Object–Process Model
 
@@ -48,6 +49,7 @@ Evaluate eligibility to promote a release from already verified observations in 
 - The Console begins at the independently pinned policy checkpoint or genesis and retains its verified head during the session. A fresh session replays earlier same-policy transitions by κ. Incomplete ancestry, conflict, or unavailable evidence does not advance the checkpoint. A cross-policy checkpoint requires independently authenticated continuity.
 - Prepared proposals under a prior policy retain their original policy κ. A v1 approval does not authorize a v2 channel transition. Historical v1 evidence is interpreted with its pinned v1 verifier.
 - The proposer workload attests only the immutable submission. The browser maintainer authorizes the channel transition. A public mirror opens the signing participant at its modeled HTTPS origin.
+- A publishing participant configured for the signing origin sends verified proposal envelopes and imports completed binding and approval evidence. It rechecks the signed transition locally before recording approval and running the ordinary DHT publication worker.
 
 # release-authority Specification
 

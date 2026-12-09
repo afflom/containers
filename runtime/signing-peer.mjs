@@ -11,7 +11,7 @@ const bytes=value=>Buffer.from(JSON.stringify(value));
 const address=sequenceRoot;
 const fail=message=>{throw Error(message);};
 const id=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
-const supported=['get_namespace_identity','export_identity_history','prepare_identity_change','begin_identity_signing','begin_release_signing','finish_release_signing','get_release_status','list_release_proposals','export_release_approval'];
+const supported=['get_namespace_identity','export_identity_history','prepare_identity_change','begin_identity_signing','begin_release_signing','finish_release_signing','get_release_status','list_release_proposals','export_release_approval','receive_namespace_submission'];
 const json=value=>Response.json(value,{headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 function replay(policy,history){
   const records=new Map(),blocks=new Map();
@@ -32,9 +32,19 @@ export function signingParticipant(seed,verifier){
     const run=(sql,...args)=>db.prepare(sql).bind(...args).run();
     const row=await read('SELECT evidence FROM binding WHERE principal=?',bootstrap.principal);
     const req=replay(policy,row&&JSON.parse(row.evidence)),identity=identityState(req);
-    const item=key=>seed.proposals.find(e=>e.key===key)??fail('Unknown release proposal');
+    async function item(key){
+      const row=await read('SELECT packet FROM submission WHERE proposal=?',key);
+      return row?JSON.parse(row.packet):seed.proposals.find(e=>e.key===key)??fail('Unknown release proposal');
+    }
+    if(name==='receive_namespace_submission'){
+      const e={key:a.proposal,proposal:a.envelope?.proposal,manifest:a.envelope?.manifest,review:a.envelope?.review,bundle:a.envelope?.proposerBundle};
+      const info=checkedPacket(policy,root,e,tools);
+      if(!e.bundle||!catalog.channels.some(c=>c.name===info.channel&&c.head===info.expectedPredecessor))fail('Unverified proposer or predecessor');
+      await run('INSERT OR IGNORE INTO submission(proposal,packet) VALUES(?,?)',e.key,JSON.stringify(e));
+      return {state:'proposed',proposal:e.key};
+    }
     async function status(key){
-      const e=item(key),rule=catalog.channels.find(c=>c.name===e.proposal.channel);
+      const e=await item(key),rule=catalog.channels.find(c=>c.name===e.proposal.channel);
       if(!rule||rule.head!==e.proposal.expectedPredecessor)fail('Channel predecessor has changed');
       const info=e.bundle?checkedPacket(policy,root,e,tools):checkReview(policy,root,e,tools);
       const saved=await read('SELECT evidence FROM approval WHERE proposal=?',key);
@@ -46,8 +56,12 @@ export function signingParticipant(seed,verifier){
     if(a.namespace&&a.namespace!==ns)fail('Unknown namespace');
     if(name==='get_namespace_identity')return identity;
     if(name==='export_identity_history')return exportBindings(req);
-    if(name==='list_release_proposals')return {catalog,discoveryConfigured:!!policy.distribution.proposalName,proposals:await Promise.all(seed.proposals.map(e=>status(e.key)))};
-    if(name==='get_release_status'){const info=await status(a.proposal),entry=item(a.proposal);return {...info,...(a.includeSigningEvidence&&entry.bundle?{signingEvidence:entry}:{})};}
+    if(name==='list_release_proposals'){
+      const {results}=await db.prepare('SELECT proposal FROM submission ORDER BY rowid DESC LIMIT 100').all();
+      const keys=new Set([...seed.proposals.map(e=>e.key),...results.map(r=>r.proposal)]);
+      return {catalog,discoveryConfigured:!!policy.distribution.proposalName,proposals:await Promise.all(Array.from(keys,status))};
+    }
+    if(name==='get_release_status'){const info=await status(a.proposal),entry=await item(a.proposal);return {...info,...(a.includeSigningEvidence&&entry.bundle?{signingEvidence:entry}:{})};}
     if(name==='export_release_approval'){const row=await read('SELECT evidence FROM approval WHERE proposal=?',a.proposal);if(!row)fail('No approval recorded');return JSON.parse(row.evidence);}
     function enrollment(){
       if(identity.head)fail('Namespace principal is already enrolled');
@@ -96,7 +110,7 @@ export function signingParticipant(seed,verifier){
         result=acceptIdentity(req,bootstrap.change,'possession',bundle);
         commit=db.prepare('INSERT INTO binding(principal,head,evidence) VALUES(?,?,?)').bind(identity.principal,result.head,JSON.stringify(exportBindings(req)));
       }else{
-        const e=item(task.args.proposal);
+        const e=await item(task.args.proposal);
         const proof={identity:exportBindings(req),proposal:e.proposal,proposer:e.bundle,approval:bundle,promotion:statement};
         verifyTransition(policy,pin,statement.channel,proof,tools);
         commit=db.prepare('INSERT INTO approval(proposal,channel,previous,evidence) VALUES(?,?,?,?)').bind(e.key,statement.channel,statement.expectedPredecessor??'',JSON.stringify(proof));
@@ -113,9 +127,14 @@ export function signingParticipant(seed,verifier){
       if(request.method!=='POST')return new Response(null,{status:405});
       if(!request.headers.get('content-type')?.startsWith('application/json'))return new Response(null,{status:415});
       const reader=request.body.getReader();let size=0;const chunks=[];
-      for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>16384){await reader.cancel();return new Response(null,{status:413});}chunks.push(value);}
+      for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>2*1024*1024){await reader.cancel();return new Response(null,{status:413});}chunks.push(value);}
       q=JSON.parse(Buffer.concat(chunks).toString());
-      if(q.jsonrpc!=='2.0'||q.method!=='tools/call'||!supported.includes(q.params?.name)||q.params?._meta?.['uor/namespace']&&q.params._meta['uor/namespace']!==ns)fail('Unsupported namespace operation');
+      if(q.jsonrpc!=='2.0')fail('Invalid JSON-RPC message');
+      if(q.method==='server/discover')return json({jsonrpc:'2.0',id:q.id,result:{supportedVersions:['2026-07-28'],capabilities:{tools:{}}}});
+      if(q.method==='initialize')return json({jsonrpc:'2.0',id:q.id,result:{protocolVersion:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:ns,version:'2'}}});
+      if(q.method==='notifications/initialized')return new Response(null,{status:202});
+      if(q.method==='tools/list')return json({jsonrpc:'2.0',id:q.id,result:{tools:seed.operations}});
+      if(q.method!=='tools/call'||!supported.includes(q.params?.name)||q.params?._meta?.['uor/namespace']&&q.params._meta['uor/namespace']!==ns)fail('Unsupported namespace operation');
       const value=await dispatch(db,q.params.name,q.params.arguments??{});
       return json({jsonrpc:'2.0',id:q.id,result:{content:[{type:'text',text:'Namespace operation completed.'}],structuredContent:value}});
     }catch(error){const detail=String(error.message).slice(0,240);return json({jsonrpc:'2.0',id:q?.id??null,error:{code:-32000,message:/SQL|D1|constraint|UNIQUE/i.test(detail)?'Signing state changed. Refresh the Console.':detail}});}
