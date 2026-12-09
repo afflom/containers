@@ -1,0 +1,10 @@
+@startuml
+Client -> Participant : request_pin
+Participant -> Store : record intent
+Participant -> Resolver : verify local closure
+Resolver -> Peer : fetch missing blocks if authorized
+Participant -> Store : confirm complete closure
+Client -> Participant : get_pin
+Participant -> Resolver : recheck local closure
+Participant -> Client : return current observation or incomplete status
+@enduml

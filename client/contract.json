@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "c5867961268bae0b0d4b23e06b8bfc89ada658c590c9894f625fd486281f4221",
-  "root_model": "cb6420d6d3dee28245c3fe489b86039963af72fbcfc03eaa6e02da80691628ed",
-  "client_model": "be9e8d99b9e323c9b42740c197af392ea7daa970e21978ec188f3dacbd104dfa",
+  "revision": "f01fb82dc17b29c317ca52e7807da9b9796370826e0d4bf25422490676a72d3b",
+  "root_model": "31749aae884628c3cfb5fb7be2a73a2c4fdb46639bfa5ade001b5d306639d2e8",
+  "client_model": "1a2b9d9db47646a50808862db510162a1d500cdd98fb7ad0d9506d02c5ea1c2d",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -664,7 +664,7 @@
       "implementation": {
         "DIST-01": {
           "status": "partial",
-          "detail": "Local object identity can be checked. Distribution has no admission evidence receiver for a submitted closure.",
+          "detail": "The receiving workspace verifies every block under the declared revision κ before issuing retention evidence. DHT admission evidence remains open.",
           "operations": [
             {
               "operation": "request_pin",
@@ -684,7 +684,7 @@
         },
         "DIST-02": {
           "status": "partial",
-          "detail": "Recording an offline intent leaves the suite root and guest grant unchanged. Outbound distribution has no configured participant binding.",
+          "detail": "Local retention operates offline. Federated retrieval checks current operation and destination policy before peer traffic. DHT publication authority remains open.",
           "operations": [
             {
               "operation": "request_pin",
@@ -717,7 +717,7 @@
         },
         "DIST-04": {
           "status": "partial",
-          "detail": "The durable intent binds the target and terms. Retention acknowledgement verification remains open.",
+          "detail": "The receiving workspace confirms only after verifying the entire revision locally. Observations bind the intent, scope, terms, participant, revision and block count. External participant receipt validation remains open.",
           "operations": [
             {
               "operation": "request_pin",
@@ -749,8 +749,8 @@
           ]
         },
         "DIST-06": {
-          "status": "open",
-          "detail": "There is no evidence-backed current pin claim. Expiry, repair and fresh confirmation remain open.",
+          "status": "partial",
+          "detail": "Current status rechecks local closure, including after restart. Missing blocks degrade a confirmed intent and federated maintenance can repair them. Finite expiry and corrupt-block replacement remain open.",
           "operations": [
             {
               "operation": "get_pin",
@@ -763,7 +763,7 @@
         },
         "DIST-07": {
           "status": "partial",
-          "detail": "Repeating the same local intent is idempotent across restart. Reconciliation of remote requests remains open.",
+          "detail": "The immutable intent and withdrawal marker govern retries and restart. External provider request correlation remains open.",
           "operations": [
             {
               "operation": "request_pin",
@@ -790,7 +790,7 @@
         },
         "DIST-08": {
           "status": "partial",
-          "detail": "Withdrawal affects only the named local intent. Remote confirmation of release remains open.",
+          "detail": "Local participant withdrawal terminates one intent, including in-flight repair. External provider release acknowledgement remains open.",
           "operations": [
             {
               "operation": "release_pin",
@@ -809,8 +809,8 @@
           ]
         },
         "DIST-09": {
-          "status": "partial",
-          "detail": "Intent is recorded before acknowledgement and survives disconnect. Background reconciliation remains open.",
+          "status": "bound",
+          "detail": "A durable enrolled intent survives MCP disconnect. The participant resumes eligible reconciliation at startup and checks current authority before outbound effects.",
           "operations": [
             {
               "operation": "request_pin",
@@ -1607,11 +1607,28 @@
         "network": {
           "type": "string"
         },
+        "retention": {
+          "enum": [
+            "current",
+            "released",
+            "pending",
+            "unconfirmed",
+            "degraded"
+          ]
+        },
         "root": {
           "type": "string"
         },
         "scope": {
           "type": "string"
+        },
+        "status": {
+          "enum": [
+            "queued",
+            "pinning",
+            "pinned",
+            "failed"
+          ]
         },
         "terms": {
           "type": "string"
@@ -1649,11 +1666,28 @@
         "network": {
           "type": "string"
         },
+        "retention": {
+          "enum": [
+            "current",
+            "released",
+            "pending",
+            "unconfirmed",
+            "degraded"
+          ]
+        },
         "root": {
           "type": "string"
         },
         "scope": {
           "type": "string"
+        },
+        "status": {
+          "enum": [
+            "queued",
+            "pinning",
+            "pinned",
+            "failed"
+          ]
         },
         "terms": {
           "type": "string"
@@ -1691,11 +1725,28 @@
         "network": {
           "type": "string"
         },
+        "retention": {
+          "enum": [
+            "current",
+            "released",
+            "pending",
+            "unconfirmed",
+            "degraded"
+          ]
+        },
         "root": {
           "type": "string"
         },
         "scope": {
           "type": "string"
+        },
+        "status": {
+          "enum": [
+            "queued",
+            "pinning",
+            "pinned",
+            "failed"
+          ]
         },
         "terms": {
           "type": "string"
@@ -2503,11 +2554,11 @@
   "otherwise": "stop",
   "members": {
     "access-control": "8b625fbce3430b7849170cf4f9309a1f44e77f93af5d564f09a094f4535524f9",
-    "client": "be9e8d99b9e323c9b42740c197af392ea7daa970e21978ec188f3dacbd104dfa",
-    "distribution": "30360a82ccf5d8a88355b34c8bc9c60642e63df614a8d15429fad15bf2fc754d",
+    "client": "1a2b9d9db47646a50808862db510162a1d500cdd98fb7ad0d9506d02c5ea1c2d",
+    "distribution": "ff9eb4046b234d633e14ebc7afb01ab8581ed9b4ff8d9efd04eb2935950e9347",
     "guest-network-authority": "0d242bf82da6365c6bdfa3508f560fb38f4b44611c169fe94fa81d1ddb4d32b5",
     "object-space-resolver": "d4df4c954237d689d632b4263bc8a94bd2d3317f59567fcc38cd58721113b762",
-    "run": "98be89e69abdee3c6f8cdd91ef8ddea76b72d7de65ae8f1b2ba32e0a5d8b9ca7",
-    "uor-containers": "cb6420d6d3dee28245c3fe489b86039963af72fbcfc03eaa6e02da80691628ed"
+    "run": "65b9c0ff33d482a74d9972c6c66401d456d97a2fd6cd22367dca3b8bc735f26f",
+    "uor-containers": "31749aae884628c3cfb5fb7be2a73a2c4fdb46639bfa5ade001b5d306639d2e8"
   }
 }

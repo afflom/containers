@@ -53,7 +53,7 @@ function readBudget(){
   requireValue(Number.isSafeInteger(maximum) && maximum>0,'Invalid closure verification budget');
   return maximum;
 }
-export async function verifyClosure(request){
+export async function verifyClosure(request,observeBlock){
   const {args}=request;
   let remaining=readBudget();
   async function read(entry){
@@ -64,6 +64,7 @@ export async function verifyClosure(request){
       const block=await resolveBlock(request,next,args.scope??'local');
       remaining-=block.bytes.length;
       requireValue(remaining>=0,'Closure verification budget exceeded');
+      observeBlock?.(next);
       chunks.push(block.data);
       next=block.next;
     }

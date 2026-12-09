@@ -971,7 +971,7 @@
           "route": "mirror"
         },
         {
-          "description": "Record a distribution intent.",
+          "description": "Record the intent and verify retention when it names a supported revision closure.",
           "name": "request_pin",
           "outputSchema": {
             "properties": {
@@ -990,11 +990,28 @@
               "network": {
                 "type": "string"
               },
+              "retention": {
+                "enum": [
+                  "current",
+                  "released",
+                  "pending",
+                  "unconfirmed",
+                  "degraded"
+                ]
+              },
               "root": {
                 "type": "string"
               },
               "scope": {
                 "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "queued",
+                  "pinning",
+                  "pinned",
+                  "failed"
+                ]
               },
               "terms": {
                 "type": "string"
@@ -1018,7 +1035,7 @@
           "route": "pinrequest"
         },
         {
-          "description": "Read the retained distribution intent and its local status.",
+          "description": "Read the intent and recheck the participant’s complete local closure before reporting current retention.",
           "name": "get_pin",
           "outputSchema": {
             "properties": {
@@ -1037,11 +1054,28 @@
               "network": {
                 "type": "string"
               },
+              "retention": {
+                "enum": [
+                  "current",
+                  "released",
+                  "pending",
+                  "unconfirmed",
+                  "degraded"
+                ]
+              },
               "root": {
                 "type": "string"
               },
               "scope": {
                 "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "queued",
+                  "pinning",
+                  "pinned",
+                  "failed"
+                ]
               },
               "terms": {
                 "type": "string"
@@ -1065,7 +1099,7 @@
           "route": "pinread"
         },
         {
-          "description": "Withdraw the specified distribution intent.",
+          "description": "Withdraw this intent at the retaining workspace and stop its pending maintenance.",
           "name": "release_pin",
           "outputSchema": {
             "properties": {
@@ -1084,11 +1118,28 @@
               "network": {
                 "type": "string"
               },
+              "retention": {
+                "enum": [
+                  "current",
+                  "released",
+                  "pending",
+                  "unconfirmed",
+                  "degraded"
+                ]
+              },
               "root": {
                 "type": "string"
               },
               "scope": {
                 "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "queued",
+                  "pinning",
+                  "pinned",
+                  "failed"
+                ]
               },
               "terms": {
                 "type": "string"
@@ -1127,7 +1178,7 @@
       {
         "id": "DIST-01",
         "implementation": {
-          "detail": "Local object identity can be checked. Distribution has no admission evidence receiver for a submitted closure.",
+          "detail": "The receiving workspace verifies every block under the declared revision κ before issuing retention evidence. DHT admission evidence remains open.",
           "effects": {
             "request_pin": {
               "action": "recordpin",
@@ -1154,7 +1205,7 @@
       {
         "id": "DIST-02",
         "implementation": {
-          "detail": "Recording an offline intent leaves the suite root and guest grant unchanged. Outbound distribution has no configured participant binding.",
+          "detail": "Local retention operates offline. Federated retrieval checks current operation and destination policy before peer traffic. DHT publication authority remains open.",
           "effects": {
             "evaluate_distribution": {
               "action": "evaluate",
@@ -1202,7 +1253,7 @@
       {
         "id": "DIST-04",
         "implementation": {
-          "detail": "The durable intent binds the target and terms. Retention acknowledgement verification remains open.",
+          "detail": "The receiving workspace confirms only after verifying the entire revision locally. Observations bind the intent, scope, terms, participant, revision and block count. External participant receipt validation remains open.",
           "effects": {
             "get_pin": {
               "action": "readpin",
@@ -1261,7 +1312,7 @@
       {
         "id": "DIST-06",
         "implementation": {
-          "detail": "There is no evidence-backed current pin claim. Expiry, repair and fresh confirmation remain open.",
+          "detail": "Current status rechecks local closure, including after restart. Missing blocks degrade a confirmed intent and federated maintenance can repair them. Finite expiry and corrupt-block replacement remain open.",
           "effects": {
             "get_pin": {
               "action": "readpin",
@@ -1272,7 +1323,7 @@
             "get_pin"
           ],
           "requirement": "35e1855d639e4f6897e68dabc3b898a25c9acb026a65997f1e49bc227d33edb1",
-          "status": "open"
+          "status": "partial"
         },
         "model": [
           "INV-004",
@@ -1284,7 +1335,7 @@
       {
         "id": "DIST-07",
         "implementation": {
-          "detail": "Repeating the same local intent is idempotent across restart. Reconciliation of remote requests remains open.",
+          "detail": "The immutable intent and withdrawal marker govern retries and restart. External provider request correlation remains open.",
           "effects": {
             "get_pin": {
               "action": "readpin",
@@ -1317,7 +1368,7 @@
       {
         "id": "DIST-08",
         "implementation": {
-          "detail": "Withdrawal affects only the named local intent. Remote confirmation of release remains open.",
+          "detail": "Local participant withdrawal terminates one intent, including in-flight repair. External provider release acknowledgement remains open.",
           "effects": {
             "get_pin": {
               "action": "readpin",
@@ -1345,7 +1396,7 @@
       {
         "id": "DIST-09",
         "implementation": {
-          "detail": "Intent is recorded before acknowledgement and survives disconnect. Background reconciliation remains open.",
+          "detail": "A durable enrolled intent survives MCP disconnect. The participant resumes eligible reconciliation at startup and checks current authority before outbound effects.",
           "effects": {
             "get_pin": {
               "action": "readpin",
@@ -1361,7 +1412,7 @@
             "get_pin"
           ],
           "requirement": "bd5bdcb2cd42a9928da4d474bd4759e29c2ba841cfe3f2be528723bc00205a4e",
-          "status": "partial"
+          "status": "bound"
         },
         "model": [
           "INV-009",
@@ -1521,7 +1572,11 @@
       "Retention Evidence exhibits Validity. Expiring or Losing changes Distribution Status from pinned to degraded.",
       "Repairing uses Container Graph and Retention Intent. Releasing affects Retention Intent.",
       "External Client requests Retention Intent through HTTP MCP. Recording creates durable Retention Intent.",
-      "Workspace handles Maintaining. Maintaining requires Retention Intent. Client Session can be connected or disconnected."
+      "Workspace handles Maintaining. Maintaining requires Retention Intent. Client Session can be connected or disconnected.",
+      "Requesting retention records a durable intent for the exact revision closure at the receiving workspace.",
+      "Confirming retention uses locally verified blocks and produces a time-stamped observation for the intent.",
+      "Losing a required block degrades previously confirmed retention. Repairing retrieves missing blocks from an authorized peer when the accepted scope permits it.",
+      "Withdrawing retention ends the commitment of one intent and prevents its pending work from reactivating it."
     ],
     "parent": "uor-containers",
     "renewal": {
@@ -1547,6 +1602,86 @@
         "import": "dht.routing"
       }
     },
+    "retentionProfile": {
+      "closure": "Same κ as root. The descriptor commits to the complete snapshot.",
+      "discovery": "A retention observation makes no DHT advertisement or routing claim.",
+      "participant": "The workspace receiving the authenticated HTTP MCP request.",
+      "release": "Withdrawal ends only this intent. Its tombstone also applies to older requests after restart.",
+      "root": "Revision descriptor κ",
+      "scopes": [
+        "local",
+        "federated"
+      ],
+      "terms": "until-release",
+      "uml": {
+        "associations": [
+          [
+            "PinIntent",
+            "names by κ",
+            "RevisionClosure"
+          ],
+          [
+            "Participant",
+            "verifies",
+            "RevisionClosure"
+          ],
+          [
+            "Observation",
+            "binds",
+            "PinIntent"
+          ],
+          [
+            "Withdrawal",
+            "terminates",
+            "PinIntent"
+          ]
+        ],
+        "sequence": [
+          [
+            "Client",
+            "Participant",
+            "request_pin"
+          ],
+          [
+            "Participant",
+            "Store",
+            "record intent"
+          ],
+          [
+            "Participant",
+            "Resolver",
+            "verify local closure"
+          ],
+          [
+            "Resolver",
+            "Peer",
+            "fetch missing blocks if authorized"
+          ],
+          [
+            "Participant",
+            "Store",
+            "confirm complete closure"
+          ],
+          [
+            "Client",
+            "Participant",
+            "get_pin"
+          ],
+          [
+            "Participant",
+            "Resolver",
+            "recheck local closure"
+          ],
+          [
+            "Participant",
+            "Client",
+            "return current observation or incomplete status"
+          ]
+        ],
+        "transitions": []
+      },
+      "verification": "A retained observation requires successful local verification of every reachable revision block. A federated request permits the participant to retrieve missing blocks under the current peer lookup policy."
+    },
     "scope": "The external client submits intent and reads status over HTTP MCP. The workspace records accepted intent in its object store and owns publication, retention, repair and release. Federation is optional and independent of local HTTP service.",
     "sourceCoverage": {
       "clauses": {
@@ -1561,7 +1696,7 @@
         "DIST-09": "composition requirement; complete clause-level import trace pending",
         "DIST-10": "The host operator configures the peer using CONTAINERS_BLOCK_PEER and optionally CONTAINERS_BLOCK_PEER_TOKEN. The operator-only operation requests federated scope. Shared continuations use the same verified object."
       },
-      "open": "Kappa-to-distribution binding, proof of closure retention, repair and release semantics. The IPFS schema is a candidate adapter source.",
+      "open": "Authenticated workspace participant retention is implemented for until-release terms. DHT discovery, finite leases, external-service receipts and corrupt-block repair remain open.",
       "status": "partial"
     }
   },

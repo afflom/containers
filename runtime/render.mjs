@@ -58,6 +58,10 @@ export async function markdown(doc){
     if(s.revisionClosure.uml)text+='[Revision class model](models/revision/classes.puml) · [Verification sequence](models/revision/sequence.puml)\n\n';
   }
   if(s.coverage)text+='## Specification coverage\n\n'+Object.entries(s.coverage).map(([facet,coverage])=>'- '+facet+' — '+coverage).join('\n')+'\n\n';
+  if(s.retentionProfile){
+    const profile=s.retentionProfile;
+    text+='## Revision retention\n\nSubmit the revision κ as both root and closure with terms until-release. Local scope verifies resident content. Federated scope permits authorized repair.\n\n'+profile.verification+' '+profile.release+' '+profile.discovery+'\n\n';
+  }
   if(s.renewal)text+='## Pin renewal\n\n'+s.renewal.retentionTerms+'\n\n'+s.events.republished+'\n\n';
   if(s.standardImports)text+='## Imported publications\n\n'+Object.entries(s.standardImports).map(([k,x])=>'- ['+k+']('+x.source+') · '+x.edition).join('\n')+'\n\n';
   return text+build.files['openspec/specs/'+doc.app.name+'/spec.md'];

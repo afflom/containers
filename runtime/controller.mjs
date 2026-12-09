@@ -52,9 +52,9 @@ const routes = Object.assign(Object.create(null), {
     const roles=context.suite.change.roles;
     return store.apply(args[roles.base],args[roles.changes]);
   },true),
-  pinrequest:operation('recordpin',['root','closure','scope','terms','intent'],({store,args})=>store.requestPin(args),true),
-  pinread:operation('readpin',['intent'],({store,args})=>store.pinRecord(args.intent),true),
-  pinrelease:operation('withdrawpin',['intent'],({store,args})=>store.withdrawPin(args.intent),true),
+  pinrequest:operation('recordpin',['root','closure','scope','terms','intent'],({retention,args})=>retention.request(args),true),
+  pinread:operation('readpin',['intent'],({retention,args})=>retention.get(args.intent),true),
+  pinrelease:operation('withdrawpin',['intent'],({retention,args})=>retention.release(args.intent),true),
   mirror:operation('mirror',['revision'],({store,revision})=>publishRepository(projection(store,revision)),true),
   release:operation('publish',['revision','tag'],({store,revision,args})=>
     publishRelease({tag:args.tag,revision,wasm:store.readRevision(revision).members.run.wasm}),true),

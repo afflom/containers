@@ -160,10 +160,14 @@ export function openStore(folder){
     check(stored.intent===intent,'Intent identity mismatch');
     return {...stored,withdrawn:fs.existsSync(marker('withdraw',intent)),network:'offline',evidence:[]};
   }
-  function requestPin(record){
+  function requestPin(record,retentionProfile){
     const dir=file('.uor','distribution');
-    const written=writeOnce(dir,id(['record',record.intent]),JSON.stringify(sorted(record)));
-    if(!written)check(id(readJSON(marker('record',record.intent)))===id(record),'Intent already identifies a different request');
+    const value=retentionProfile?{...record,retentionProfile}:record;
+    const written=writeOnce(dir,id(['record',record.intent]),JSON.stringify(sorted(value)));
+    if(!written){
+      const {retentionProfile:existing,...prior}=readJSON(marker('record',record.intent));
+      check(id(prior)===id(record),'Intent already identifies a different request');
+    }
     return pinRecord(record.intent);
   }
   function withdrawPin(intent){
@@ -171,6 +175,22 @@ export function openStore(folder){
     writeOnce(file('.uor','distribution'),id(['withdraw',intent]),JSON.stringify({intent}));
     return pinRecord(intent);
   }
+  function retentionIntents(){
+    const dir=file('.uor','distribution');
+    if(!fs.existsSync(dir))return [];
+    return fs.readdirSync(dir).filter(name=>/^[a-f0-9]{64}$/.test(name)).flatMap(name=>{
+      const value=readJSON(path.join(dir,name));
+      return value.retentionProfile==='revision-closure' && id(['record',value.intent])===name &&
+        !fs.existsSync(marker('withdraw',value.intent))?[value.intent]:[];
+    });
+  }
+  function confirmRetention(target,revision,blocks){
+    const key=id(['confirmed',target.intent]), dir=file('.uor','distribution');
+    const confirmation={...target,revision,blocks};
+    if(!writeOnce(dir,key,JSON.stringify(confirmation)))
+      check(id(readJSON(path.join(dir,key)))===id(confirmation),'Pin confirmation binding differs');
+  }
+  const confirmedRetention=intent=>fs.existsSync(marker('confirmed',intent));
   const blocks=blockStore(folder);
-  return {blocks,seed,head,currentAddress,matchesHead,readRevision,snapshot,part,executable,spec,apply,requestPin,pinRecord,withdrawPin};
+  return {blocks,seed,head,currentAddress,matchesHead,readRevision,snapshot,part,executable,spec,apply,requestPin,pinRecord,withdrawPin,retentionIntents,confirmRetention,confirmedRetention};
 }

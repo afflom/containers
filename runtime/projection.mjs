@@ -26,6 +26,11 @@ export function projection(store,revision){
     const diagrams=umlFiles(revisionModel);
     for(const name of ['classes.puml','sequence.puml'])add('models/revision/'+name,diagrams[name]);
   }
+  const retention=store.part(revision,'distribution','model').specification.retentionProfile;
+  if(retention?.uml){
+    const diagrams=umlFiles(retention.uml);
+    for(const name of ['classes.puml','sequence.puml'])add('models/retention/'+name,diagrams[name]);
+  }
   const op=root.specification.operationModel.apply_change;
   const suite=suiteApi(documentsAt(store,revision));
   const contract=renderClient(root,run,client,revision,suite);

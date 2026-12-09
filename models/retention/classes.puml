@@ -1,0 +1,6 @@
+@startuml
+PinIntent --> RevisionClosure : names by κ
+Participant --> RevisionClosure : verifies
+Observation --> PinIntent : binds
+Withdrawal --> PinIntent : terminates
+@enduml

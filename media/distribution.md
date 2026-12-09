@@ -24,24 +24,24 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 
 ## Controller implementation
 
-- DIST-01 (partial) · `request_pin`, `verify_revision`. Local object identity can be checked. Distribution has no admission evidence receiver for a submitted closure.
-- DIST-02 (partial) · `request_pin`, `evaluate_distribution`. Recording an offline intent leaves the suite root and guest grant unchanged. Outbound distribution has no configured participant binding.
+- DIST-01 (partial) · `request_pin`, `verify_revision`. The receiving workspace verifies every block under the declared revision κ before issuing retention evidence. DHT admission evidence remains open.
+- DIST-02 (partial) · `request_pin`, `evaluate_distribution`. Local retention operates offline. Federated retrieval checks current operation and destination policy before peer traffic. DHT publication authority remains open.
 - DIST-03 (open) · `request_pin`. Peer transfer, routing publication and correlated admission acknowledgement remain unimplemented.
-- DIST-04 (partial) · `request_pin`, `get_pin`. The durable intent binds the target and terms. Retention acknowledgement verification remains open.
+- DIST-04 (partial) · `request_pin`, `get_pin`. The receiving workspace confirms only after verifying the entire revision locally. Observations bind the intent, scope, terms, participant, revision and block count. External participant receipt validation remains open.
 - DIST-05 (open) · `get_pin`. Renewal and republication transitions are modeled. A scheduler with retention and discovery deadlines remains open.
-- DIST-06 (open) · `get_pin`. There is no evidence-backed current pin claim. Expiry, repair and fresh confirmation remain open.
-- DIST-07 (partial) · `request_pin`, `get_pin`, `release_pin`. Repeating the same local intent is idempotent across restart. Reconciliation of remote requests remains open.
-- DIST-08 (partial) · `release_pin`, `get_pin`. Withdrawal affects only the named local intent. Remote confirmation of release remains open.
-- DIST-09 (partial) · `request_pin`, `get_pin`. Intent is recorded before acknowledgement and survives disconnect. Background reconciliation remains open.
+- DIST-06 (partial) · `get_pin`. Current status rechecks local closure, including after restart. Missing blocks degrade a confirmed intent and federated maintenance can repair them. Finite expiry and corrupt-block replacement remain open.
+- DIST-07 (partial) · `request_pin`, `get_pin`, `release_pin`. The immutable intent and withdrawal marker govern retries and restart. External provider request correlation remains open.
+- DIST-08 (partial) · `release_pin`, `get_pin`. Local participant withdrawal terminates one intent, including in-flight repair. External provider release acknowledgement remains open.
+- DIST-09 (bound) · `request_pin`, `get_pin`. A durable enrolled intent survives MCP disconnect. The participant resumes eligible reconciliation at startup and checks current authority before outbound effects.
 - DIST-10 (bound) · `execute_block_sequence`. The host operator configures the peer using CONTAINERS_BLOCK_PEER and optionally CONTAINERS_BLOCK_PEER_TOKEN. The operator-only operation requests federated scope. Shared continuations use the same verified object.
 
 ## API operations
 
 - `publish_release` · Publish a revision and executable as a verified prerelease.
 - `publish_repository` · Publish a revision to the Git repository mirror.
-- `request_pin` · Record a distribution intent.
-- `get_pin` · Read the retained distribution intent and its local status.
-- `release_pin` · Withdraw the specified distribution intent.
+- `request_pin` · Record the intent and verify retention when it names a supported revision closure.
+- `get_pin` · Read the intent and recheck the participant’s complete local closure before reporting current retention.
+- `release_pin` · Withdraw this intent at the retaining workspace and stop its pending maintenance.
 
 ## Object–Process Model
 
@@ -53,6 +53,10 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - Repairing uses Container Graph and Retention Intent. Releasing affects Retention Intent.
 - External Client requests Retention Intent through HTTP MCP. Recording creates durable Retention Intent.
 - Workspace handles Maintaining. Maintaining requires Retention Intent. Client Session can be connected or disconnected.
+- Requesting retention records a durable intent for the exact revision closure at the receiving workspace.
+- Confirming retention uses locally verified blocks and produces a time-stamped observation for the intent.
+- Losing a required block degrades previously confirmed retention. Repairing retrieves missing blocks from an authorized peer when the accepted scope permits it.
+- Withdrawing retention ends the commitment of one intent and prevents its pending work from reactivating it.
 
 ## Pin renewal
 

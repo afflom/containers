@@ -1,3 +1,4 @@
+import {createRetention} from './retention.mjs';
 import {AccessRefused,compilePolicy,enforce} from './policy.mjs';
 import {executableRoot} from './blocks.mjs';
 import {compileSequence} from './block-run.mjs';
@@ -49,6 +50,7 @@ function json(res,code,body,type='application/json'){
   res.end(type==='application/json'?JSON.stringify(body):body);
 }
 let active;
+const retention=createRetention(store,()=>contractAt(store.head()));
 function contractAt(revision){
   if(active?.revision===revision)return active;
   const docs=documentsAt(store,revision), suite=suiteApi(docs);
@@ -65,7 +67,7 @@ async function handle(req,res){
   const context=contractAt(current);
   const {suite,docs,dispatch}=context;
   const run=docs.run;
-  const request={store,resolver,current,revision:current,running,context,activePolicy:()=>contractAt(store.head()).suite.policy};
+  const request={store,resolver,retention,current,revision:current,running,context,activePolicy:()=>contractAt(store.head()).suite.policy};
   if(req.method==='GET'&&['/','/SPECIFICATION.md','/server.wasm'].includes(req.url)){
     const route=req.url==='/server.wasm'?'binary':'page';
     const act=decide(route,grant,run,dispatch);
@@ -131,3 +133,4 @@ instance=await open(module,{http:{listen(){
   server.listen(port,address,()=>console.log('Serving '+boot+' at http://'+allowedHost+'/mcp'));
 }}});
 if(!server)throw Error('The rendered server did not start a listener');
+retention.resume();

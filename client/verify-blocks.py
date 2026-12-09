@@ -135,6 +135,31 @@ async def main():
                     before=wire['reads']
                     assert await api.call('verify_revision',address=root)==verified
                     assert wire['reads']==before
+                    def intent(name,scope):
+                        return dict(root=root,closure=root,terms='until-release',scope=scope,intent=name)
+                    first=intent('retained-copy','federated')
+                    second=intent('released-copy','local')
+                    held=await api.call('request_pin',**first)
+                    assert held['status']=='pinned' and held['evidence'][0]['revision']==peer_revision
+                    assert held['evidence'][0]['blocks']>len(verified['members'])
+                    assert {k:held['evidence'][0][k] for k in first}==first
+                    assert (await api.call('request_pin',**second))['retention']=='current'
+                    await expect_error(api.call('request_pin',**{**first,'terms':'2 hours'}),'Unsupported revision retention')
+                    await expect_error(api.call('request_pin',**{**first,'closure':base_kappa}),'exact revision closure')
+                    await expect_error(api.call('request_pin',**{**first,'scope':'local'}),'different request')
+                    assert (await api.call('release_pin',intent=second['intent']))['retention']=='released'
+                    assert (await api.call('request_pin',**second))['withdrawn']
+                    # Lose a peer-only block in the disposable retaining workspace.
+                    lost=local/'.uor'/'blocks'/root.split(':')[1]
+                    lost.unlink()
+                    damaged=await api.call('get_pin',intent=first['intent'])
+                    assert damaged['retention']=='degraded' and not damaged['evidence']
+                    for _ in range(100):
+                        recovered=await api.call('get_pin',intent=first['intent'])
+                        if recovered['status']=='pinned':break
+                        await asyncio.sleep(.1)
+                    assert recovered['status']=='pinned' and recovered['evidence'][0]['blocks']==held['evidence'][0]['blocks']
+                    assert (await api.call('get_workspace'))['address']==base_kappa
 
                     assert (await run(b,grant='reader'))['outcome'] == 'refuse'
                     assert await api.call('read_block',address=tail) == await remote.call('read_block',address=tail)
@@ -147,6 +172,8 @@ async def main():
                         await expect_error(put(reader, b'x'), 'refused')
                         await expect_error(reader.call('execute_block_sequence',address=a,scope='federated',route='change',grant='operator'), 'refused')
         async with serving(local) as url, connect(url,token) as api:
+            assert (await api.call('get_pin',intent='retained-copy'))['status']=='pinned'
+            assert (await api.call('get_pin',intent='released-copy'))['withdrawn']
             assert await api.call('verify_revision',address=root,scope='local')==certificate
             assert (await api.call('get_workspace'))['address']==base_kappa
             assert (await api.call('execute_block_sequence',address=b,scope='local',route='change',grant='operator'))['outcome']=='mutate'
