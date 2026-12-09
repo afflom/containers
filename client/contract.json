@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "354f60c6ddcba881429c4db5b621365f3784389ec589652f78e083a63a39afa3",
-  "root_model": "9f692f90da66e5cfe3dae6fd4b838254384ef901b076669d1a7c3cee40121989",
-  "client_model": "7151ce7f42f1b33f0da884ecc4010b44403f30fed5cedaae242a1eef122047b0",
+  "revision": "718dbb40b38ced8e291da2f78c9f569f4e7a31acc06512165ec825059bc0f11d",
+  "root_model": "3ecb078c6a3627d1c8219e059324d60bcc52f0fa1421ca3bbb2fdde75aff7769",
+  "client_model": "237232a7d5af977ba8984f3942a58785e1486d5112db8edc6a2b49d04fab03d2",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -751,7 +751,7 @@
         },
         "ACCESS-PUBLIC": {
           "status": "bound",
-          "detail": "The public read Permit carries DIST-12. Both policies must permit at release, including every returned obligation.",
+          "detail": "The selected policy and access decision model specialize the public read WASM export. The admitted and currently serving programs each govern release.",
           "operations": [
             {
               "operation": "read_block",
@@ -3928,13 +3928,13 @@
   },
   "otherwise": "stop",
   "members": {
-    "access-control": "6b01dfedaf4a34a9b2da2bc82554d5935d2c320aff01c59e310604ac10d6a09f",
-    "client": "7151ce7f42f1b33f0da884ecc4010b44403f30fed5cedaae242a1eef122047b0",
-    "distribution": "360aa879a85f4973cc6adfb9368991c7d796ce4a24897ae996593f1e3833cd88",
+    "access-control": "112bdfc9aba1fac3a15b755a8277c834e3ca9f36393797196600478802332f91",
+    "client": "237232a7d5af977ba8984f3942a58785e1486d5112db8edc6a2b49d04fab03d2",
+    "distribution": "ef7dfbfd443f1a10345289eab6c040f291ceb734ff5c80b7e7e1ca42534dcfe7",
     "guest-network-authority": "0d242bf82da6365c6bdfa3508f560fb38f4b44611c169fe94fa81d1ddb4d32b5",
     "object-space-resolver": "67f2e3dff2b03bf88855cffd69adb06ffdd83eafac90fe3111093ae791eae497",
     "otel": "843b4efb9f5c9fe1f3bf289ed245a6ed4807ff6a0f0641da4af30b7a80983747",
-    "run": "1cb9a497d5da7be21a97f62e0ab3411b768f399e3f5b97ecf506e4bb3d8e4ac4",
-    "uor-containers": "9f692f90da66e5cfe3dae6fd4b838254384ef901b076669d1a7c3cee40121989"
+    "run": "f1087abb74b377aaf21a4c668ec4f0303ae00406c5a655e405abb16f3179bd40",
+    "uor-containers": "3ecb078c6a3627d1c8219e059324d60bcc52f0fa1421ca3bbb2fdde75aff7769"
   }
 }

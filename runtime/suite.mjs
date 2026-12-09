@@ -47,6 +47,12 @@ export function suiteApi(docs){
   const distribution=docs.distribution.specification;
   const disclosure=distribution.publicDisclosure;
   if(disclosure || distribution.clauses.some(c=>c.id==='DIST-12')){
+    const profile=run.specification.wasm.publicRead?.policy,access=docs['access-control'].specification;
+    if(profile?.owner!=='access-control' || profile.reference!=='policyReference.selected' ||
+       profile.export!=='authorize_public_read' || access.publicRead?.operation!==run.specification.wasm.publicRead.operation ||
+       access.publicRead.grant!=='public' || access.publicRead.obligation!==disclosure.obligation ||
+       access.publicRead.combining!=='first-applicable' || run.specification.authorization.owner!==profile.owner)
+      bindingError('Unresolved public read policy program');
     const gate=run.specification.wasm.publicRead;
     if(disclosure?.obligation!=='https://github.com/afflom/containers#DIST-12' || gate?.obligation!==disclosure.obligation ||
        gate.operation!=='object-space-resolver/readblock' || gate.grant!=='public' || gate.export!=='permit_disclosure')

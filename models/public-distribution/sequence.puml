@@ -1,12 +1,13 @@
 @startuml
+Run -> AccessControl : resolve selected policy and ordered rules
+Run -> RunWasm : render public read decision and obligations
 Operator -> WorkspaceAPI : submit revision and deadline
 WorkspaceAPI -> ObjectStore : verify closure and record disclosure
 PublicCaller -> WorkspaceAPI : read block by κ
 WorkspaceAPI -> AccessControl : authorize admission under serving revision A
 WorkspaceAPI -> ObjectStore : resolve block by κ and prepare response
-WorkspaceAPI -> AccessControl : enforce admitted and current policy at response commit
-AccessControl -> ObjectStore : read latest covering disclosure records
-AccessControl -> RunWasm : compare covering deadline to current time
+WorkspaceAPI -> ObjectStore : read latest covering disclosure deadline
+WorkspaceAPI -> RunWasm : invoke policy program of admitted and current revisions at commit
 WorkspaceAPI -> PublicCaller : commit permitted response or withhold representation
 Operator -> WorkspaceAPI : discover revision in public scope
 WorkspaceAPI -> PublicRouter : lookup CIDv1 providers

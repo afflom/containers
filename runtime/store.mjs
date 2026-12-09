@@ -19,7 +19,7 @@ export function openStore(folder,sources){
   const file=(...s)=>path.join(folder,...s);
   const seed=readJSON(file('workspace.json'));
   const objDir=file('.uor','objects'), nextDir=file('.uor','successors');
-  const generatorFiles=['runtime/render.mjs','runtime/vendor/watr.mjs',
+  const generatorFiles=['runtime/render.mjs','runtime/vendor/watr.mjs','runtime/policy-model.mjs','runtime/vendor/policy-xml.mjs',
     ...(sources?Object.keys(sources).filter(n=>n.startsWith('runtime/prism/')).map(n=>n.slice(14)):fs.readdirSync(file('runtime','prism'),{recursive:true}))
       .filter(name=>name.endsWith('.mjs')).sort().map(name=>'runtime/prism/'+name)];
   const renderer=id(generatorFiles.map(name=>[name,sha(sources?sources[name]:fs.readFileSync(file(name)))]));
@@ -147,7 +147,7 @@ export function openStore(folder,sources){
       const md=await markdown(d);
       entries[n]={model:ids[n],markdown:id(md),inputs};
       writeOnce(objDir,ids[n],JSON.stringify(sorted(d)));writeOnce(objDir,id(md),JSON.stringify(md));built.push(n);
-      if(n==='run'){const bytes=renderServer(d);entries[n].wasm=sha(bytes);writeOnce(objDir,sha(bytes)+'.wasm',bytes);}
+      if(n==='run'){const bytes=renderServer(d,candidateApi.policy);entries[n].wasm=sha(bytes);writeOnce(objDir,sha(bytes)+'.wasm',bytes);}
     }
     if(!built.length)return {revision:base,base,base_address,address:base_address,built,members:entries,release:'pending'};
     for(const [name, entry] of Object.entries(entries)) {

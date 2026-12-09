@@ -257,10 +257,60 @@ async def main():
             no_obligation=await owner.apply_change(c['revision'],{'access-control':stripped})
             await finish(jobs,False)
             restored=await owner.apply_change(no_obligation['revision'],{'access-control':policy})
+            # Change only Access Control. Equal effective programs retain the same
+            # executable κ even when their source policies differ.
+            import re
+            decision_a=await owner.call('get_workspace')
+            permit_k=decision_a['activation']['serving']['executable']
+            selected=decision_a['members']['run']['model']
+            public_rule=re.search(r'  <Rule RuleId="object-space-resolver/public-read".*?</Rule>',xml,re.S).group()
+            denial=re.sub(r'    <ObligationExpressions>.*?</ObligationExpressions>\n','',public_rule,flags=re.S)
+            denial=denial.replace('RuleId="object-space-resolver/public-read" Effect="Permit"',
+                                  'RuleId="fixture/public-refusal" Effect="Deny"')
+            async def bind(base,source):
+                edited=copy.deepcopy(policy)
+                edited['specification']['policyDocument']=source
+                receipt=await owner.apply_change(base,{'access-control':edited})
+                state=await owner.call('get_workspace')
+                assert state['activation']['serving']['revision']==receipt['revision']
+                assert state['members']['run']['model']==selected
+                wasm=await owner.call('get_executable')
+                assert state['activation']['serving']['executable']==wasm['address']
+                return receipt,wasm['address']
+            jobs=await held(restored['revision'])
+            denied,deny_k=await bind(restored['revision'],xml.replace(public_rule,denial+'\n'+public_rule))
+            assert deny_k!=permit_k
+            await finish(jobs,False)
+            assert (await guest.call('read_block',address=shared))['outcome']=='unavailable'
+            assert (await raw.get(origin+'/ipfs/bafkqaaa?format=raw')).status_code==404
+            later,later_k=await bind(denied['revision'],xml.replace(public_rule,public_rule+'\n'+denial))
+            assert later_k==permit_k
+            assert (await raw.get(origin+'/ipfs/bafkqaaa?format=raw')).status_code==200
+            jobs=await held(later['revision'])
+            absent,absent_k=await bind(later['revision'],xml.replace(public_rule,''))
+            assert absent_k==deny_k
+            await finish(jobs,False)
+            restored,restored_k=await bind(absent['revision'],xml)
+            assert restored_k==permit_k
             jobs=await held(restored['revision'])
             await finish(jobs,False,'time='+str(deadline))
             assert (await owner.call('get_public_revision',address=initial['address']))['state']=='expired'
             assert (await owner.call('read_block',address=shared))['bytes']==expected
+            # Acceptance uses the admitted renderer. A candidate that would render
+            # a different policy program must fail activation and preserve service.
+            inconsistent=copy.deepcopy(run)
+            sources=inconsistent['specification']['hostSources']
+            marker='const accepts=rule &&'
+            assert sources['runtime/render.mjs'].count(marker)==1
+            sources['runtime/render.mjs']=sources['runtime/render.mjs'].replace(marker,'const accepts=false && rule &&')
+            bad=await owner.apply_change(restored['revision'],{'run':inconsistent})
+            failed=(await owner.call('get_workspace'))['activation']
+            assert failed['state']=='failed' and failed['accepted']==bad['revision']
+            assert failed['serving']['revision']==restored['revision']
+            assert 'differs from selected models and policy' in failed['reason']
+            repair=await owner.apply_change(bad['revision'],{'run':run})
+            assert (await owner.call('get_workspace'))['activation']['serving']['revision']==repair['revision']
+        print('PASS policy-only WASM generation, first-applicable rule order, equivalent executable identity and stale binding refusal.')
         print('PASS in-flight public MCP, raw GET and HEAD: withdrawal, shared coverage, policy turnover and exact expiry.')
 
     print('PASS public provider lookup, TLS MCP disclosure, independent retrieval, shared blocks, withdrawal, restart and expiry.')

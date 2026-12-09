@@ -86,6 +86,7 @@ Determine whether the complete suite specification is eligible for emission from
 - Revision Verifying consumes a Target Block Sequence. The Resolver supplies verified wire bytes. The admitted Run Executable decides κ equality and canonical sequence layout as each block arrives.
 - Manifest Verifying consumes the target manifest, closure descriptor and root declaration. The admitted Run Executable decides exact membership, member naming, executable binding and equality of manifest digests.
 - A public read retains its admitted implementation. Releasing bytes also requires the policy of the revision serving at response commit.
+- Changing the Access Control Prism can change the Run Executable even when the Run Prism document is unchanged.
 
 ## Changing an accepted revision
 

@@ -1,3 +1,4 @@
+import {renderServer} from './render.mjs';
 import {blockVerification} from './verification.mjs';
 import {beginTrace,observedSync} from './otel.mjs';
 import {createPublisher} from './ipni.mjs';
@@ -15,6 +16,9 @@ import {open} from './straight/open.mjs';
 import {openStore,sha} from './store.mjs';
 
 
+// This module belongs to one verified host implementation. Reuse one verified
+// model/binary binding when a new revision changes other components.
+let verifiedBinding;
 export async function prepare(store,revision,platform,live,status,running) {
   const {address,port,local,token,publicOrigin,allowedHost}=platform;
   store=openStore(platform.folder,store.part(revision,'run','model').specification.hostSources);
@@ -48,27 +52,25 @@ function json(res,code,body,type='application/json',release){
   if(binding.component!=='run'||binding.mediaType!=='application/wasm')throw Error('Unsupported executable binding');
   const bytes=store.executable(revision),entry=executableRoot(bytes,store.blocks.keep);
   if(revision===store.seed.revision && entry!==store.seed.executable_block)throw Error('Projected executable κ mismatch');
+  const members=store.readRevision(revision).members;
+  const runModel=members.run.model,accessModel=members['access-control'].model,wasm=members.run.wasm;
+  if(verifiedBinding?.runModel!==runModel || verifiedBinding.accessModel!==accessModel || verifiedBinding.wasm!==wasm){
+    if(!renderServer(docs.run,suite.policy).equals(bytes))
+      throw Error('Run executable differs from selected models and policy');
+    verifiedBinding={runModel,accessModel,wasm};
+  }
   const module=await compileSequence(entry,bytes,k=>store.blocks.get(k));
   let listens=0;
   const dispatch=await open(module,{http:{listen(){
     enforce(suite.policy,'http.listen','host');listens++;
   }}});
   if(listens!==1 || typeof dispatch.exports.dispatch!=='function')throw Error('Invalid Run ABI');
-  const permit=dispatch.exports.permit_disclosure;
-  if(typeof permit!=='function')throw Error('Missing Run public disclosure export');
+  const authorize=dispatch.exports.authorize_public_read;
+  if(typeof authorize!=='function')throw Error('Missing Run public read decision');
   function publicBlockAllowed(address){
-    try{
-      enforce(suite.policy,'object-space-resolver/readblock','public',{disclosureAllowed(){
-        // The fixed, empty identity CID probes the gateway. It has no stored representation.
-        if(address==='bafkqaaa')return true;
-        const deadline=store.coveringDeadline(address);
-        return permit(BigInt(deadline),BigInt(Date.now()))===1;
-      }});
-      return true;
-    }catch(error){
-      if(error instanceof AccessRefused)return false;
-      throw error;
-    }
+    const probe=address==='bafkqaaa';
+    const deadline=probe?0:store.coveringDeadline(address);
+    return authorize(Number(probe),BigInt(deadline),BigInt(Date.now()))===1;
   }
   const context={revision,docs,suite,dispatch,publicBlockAllowed,verification:blockVerification(dispatch),publisher,federation,executableAddress:entry,wasm_sha256:sha(bytes)};
 async function handle(req,res){
