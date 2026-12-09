@@ -1,3 +1,4 @@
+import {releaseBytes} from './release-image.mjs';
 import {id,sha} from './store.mjs';
 const repository='afflom/containers';
 async function github(endpoint,method='GET',data,options={}){
@@ -77,4 +78,48 @@ export async function publishRelease({tag,revision,wasm},request=github){
     throw Error('Published release readback differs from the requested tag and commit');
   await projectionAt(request,commit,revision,wasm);
   return {revision,wasm_sha256:wasm,commit,tag,url:release.html_url};
+}
+
+export async function publishClientRelease({tag,revision,wasm,view},request=github){
+  const intent=JSON.parse(view.files['distribution/request.json'].content);
+  if(intent.tag!==tag || !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$/.test(tag) || tag.includes('..') || tag.endsWith('.lock') || tag.endsWith('.'))throw Error('Release tag differs from modeled intent');
+  const {bytes,manifest}=releaseBytes(view.files);
+  if(manifest.revision!==revision)throw Error('Release client revision differs');
+  if(process.env.CONTAINERS_RELEASE_PROVIDER==='github-actions'){
+    const receipt=await publishRepository(view);
+    return {...receipt,tag,wasm_sha256:wasm,url:'https://github.com/'+repository+'/releases/tag/'+encodeURIComponent(tag),state:'submitted',client_sha256:manifest.sha256};
+  }
+  const prev=await taggedCommit(request,tag);
+  const commit=prev??process.env.GITHUB_SHA??(await request('/git/ref/heads/main')).object.sha;
+  if(!/^[0-9a-f]{40}$/.test(commit))throw Error('Invalid release commit');
+  await projectionAt(request,commit,revision,wasm);
+  const index=await request('/contents/distribution/client.json?ref='+commit);
+  if(index.encoding!=='base64'||Buffer.from(index.content,'base64').toString()!==view.files['distribution/client.json'].content)throw Error('Release manifest differs from mirror');
+  const lookup='/releases/tags/'+encodeURIComponent(tag);
+  let release=await request(lookup,'GET',undefined,{optional:true});
+  if(!release){
+    // GitHub lists drafts for a publisher even when the tag endpoint is not yet visible.
+    const drafts=await request('/releases?per_page=100');
+    release=drafts.find(r=>r.tag_name===tag);
+  }
+  if(!release)release=await request('/releases','POST',{tag_name:tag,target_commitish:commit,name:tag,draft:true,prerelease:true,
+    body:'Containers client for Linux x86-64.\n\nWorkspace revision: '+revision+'\n\nClient SHA-256: '+manifest.sha256+'\n\nDownload the binary, make it executable and start it with the run command.'});
+  if(release.draft && release.target_commitish!==commit)throw Error('Release draft targets another commit');
+  const existing=release.assets?.find(a=>a.name===manifest.name);
+  if(!existing){
+    if(!release.draft)throw Error('Published release lacks its modeled client');
+    const upload=await fetch('https://uploads.github.com/repos/'+repository+'/releases/'+release.id+'/assets?name='+encodeURIComponent(manifest.name),{
+      method:'POST',redirect:'error',headers:{Authorization:'Bearer '+process.env.GITHUB_TOKEN,'Content-Type':'application/octet-stream','User-Agent':'afflom-containers'},body:bytes});
+    if(!upload.ok)throw Error('Release asset upload returned '+upload.status);
+  }
+  const check=record=>{
+    const asset=record.assets.find(a=>a.name===manifest.name);
+    if(asset?.size!==bytes.length||asset.state!=='uploaded'||asset.digest!=='sha256:'+manifest.sha256)throw Error('Published client identity differs');return asset;
+  };
+  release=await request('/releases/'+release.id);check(release);
+  if(release.draft)await request('/releases/'+release.id,'PATCH',{draft:false,prerelease:true});
+  release=await request(lookup);
+  const asset=check(release);
+  if(release.draft||release.tag_name!==tag||await taggedCommit(request,tag)!==commit)throw Error('Release tag readback failed');
+  return {revision,commit,tag,wasm_sha256:wasm,url:release.html_url,state:'published',client_sha256:manifest.sha256,client_url:asset.browser_download_url};
 }

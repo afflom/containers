@@ -5,7 +5,7 @@ import {enforce} from './policy.mjs';
 import {executableRoot,fromEnvelope} from './blocks.mjs';
 import {executeSequence} from './block-run.mjs';
 import {judge} from './prism/builder/vendor/prism-code/src/journey/spec.mjs';
-import {publishRepository,publishRelease} from './github.mjs';
+import {publishRepository,publishRelease,publishClientRelease} from './github.mjs';
 import {projection} from './projection.mjs';
 import {verifyRevision} from './verify-revision.mjs';
 import {ROOT,sha} from './store.mjs';
@@ -78,8 +78,11 @@ const routes = Object.assign(Object.create(null), {
   pinread:operation('readpin',['intent'],({retention,args})=>retention.get(args.intent),true),
   pinrelease:operation('withdrawpin',['intent'],({retention,args})=>retention.release(args.intent),true),
   mirror:operation('mirror',['revision'],({store,revision})=>publishRepository(projection(store,revision)),true),
-  release:operation('publish',['revision','tag'],({store,revision,args})=>
-    publishRelease({tag:args.tag,revision,wasm:store.readRevision(revision).members.run.wasm}),true),
+  release:operation('publish',['revision','tag'],({store,revision,args})=>{
+    const input={tag:args.tag,revision,wasm:store.readRevision(revision).members.run.wasm};
+    if(!store.part(revision,'client','model').specification.binary)return publishRelease(input);
+    return publishClientRelease({...input,view:projection(store,revision)});
+  },true),
 });
 
 export function bindOperation(tool, run, change) {

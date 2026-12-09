@@ -52,7 +52,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 
 ## API operations
 
-- `publish_release` · Publish a revision and executable as a verified prerelease.
+- `publish_release` · Publish the selected release client and verify its binary digest, revision and tag. A delegated publication returns submitted until the registry confirms the asset.
 - `publish_repository` · Publish a revision to the Git repository mirror.
 - `request_pin` · Record the intent and verify retention when it names a supported revision closure.
 - `get_pin` · Read the intent and recheck the participant’s complete local closure before reporting current retention.
@@ -87,6 +87,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - Expiry and withdrawal end origin reads and require a signed removal of the advertised context. Repair uses the durable head and the current destination policy.
 - Withdrawing ends one disclosure. A Block may belong to multiple disclosed revisions. Public Releasing requires at least one current covering disclosure when the API commits its response.
 - The Registry supplies verified image closures for Pulling through the Distribution and Object-Space Resolver Prisms. A release carries the Containers API image in its client binary. The Pages projection of the main branch root distributes the binary.
+- Publishing consumes the selected release tag and object-store projection. The client digest and revision bind the Pages download and release asset. Publication is confirmed when the tag resolves to the verified commit and the uploaded asset matches the client digest.
 
 ## Public distribution
 

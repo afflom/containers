@@ -12,7 +12,7 @@ Submit one expected-revision mutation over HTTP MCP and read the generated speci
 
 - CLIENT-01 (bound) · `get_workspace`, `get_prism`. The external client checks member identities and the advertised contract before yielding a session.
 - CLIENT-02 (bound) · `apply_change`. The generated client submits the modeled expected revision and reads accepted members back.
-- CLIENT-03 (partial) · `get_projection`, `publish_release`. The client pin and offline clone projection exist. Delivery and offline execution of a downloadable release client remain open.
+- CLIENT-03 (partial) · `get_projection`, `publish_release`. The API generates a self-contained Linux x86-64 client, a digest-bound Pages download, and a release asset. The generated binary serves the embedded revision and offers an HTTP MCP stdio bridge.
 
 ## Object–Process Model
 
@@ -20,6 +20,7 @@ Submit one expected-revision mutation over HTTP MCP and read the generated speci
 - Submitting uses External Client, Expected Revision and Proposed Documents and yields Change Request.
 - Submitting requires HTTP MCP Interface.
 - A release client carries the Containers API image identified by the release revision. Its local closure supplies the input for offline startup.
+- The release image contains the generated client contract, the API seed, the platform engine closure and a native launcher. Starting the binary materializes that revision locally. Connecting uses the pinned client over HTTP MCP.
 
 # client Specification
 

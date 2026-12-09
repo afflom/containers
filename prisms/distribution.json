@@ -885,7 +885,7 @@
     "api": {
       "operations": [
         {
-          "description": "Publish a revision and executable as a verified prerelease.",
+          "description": "Publish the selected release client and verify its binary digest, revision and tag. A delegated publication returns submitted until the registry confirms the asset.",
           "inputSchema": {
             "additionalProperties": false,
             "properties": {
@@ -907,11 +907,25 @@
           "name": "publish_release",
           "outputSchema": {
             "properties": {
+              "client_sha256": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "client_url": {
+                "type": "string"
+              },
               "commit": {
                 "type": "string"
               },
               "revision": {
                 "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "state": {
+                "enum": [
+                  "submitted",
+                  "published"
+                ],
                 "type": "string"
               },
               "tag": {
@@ -2514,6 +2528,10 @@
         "statement": "The Registry MUST resolve an image closure by revision κ within the permitted scope. A complete local closure MUST be usable offline. Pulling MUST preserve retention intent."
       }
     ],
+    "clientRelease": {
+      "tag": "v0.1.0",
+      "workflow": "name: Publish requested Containers client\non:\n  push:\n    branches: [main]\n    paths: ['distribution/request.json']\npermissions:\n  contents: write\nconcurrency:\n  group: containers-client-release\njobs:\n  publish:\n    runs-on: ubuntu-24.04\n    timeout-minutes: 10\n    steps:\n      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n        with:\n          persist-credentials: false\n      - name: Verify the release image\n        shell: bash\n        run: |\n          set -euo pipefail\n          jq -er '.parts[]' distribution/client.json | while IFS= read -r part; do cat -- \"$part\"; done > \"$RUNNER_TEMP/containers-client\"\n          digest=$(jq -er '.sha256' distribution/client.json)\n          echo \"$digest  $RUNNER_TEMP/containers-client\" | sha256sum --check\n          chmod +x \"$RUNNER_TEMP/containers-client\"\n      - name: Publish through the release client's HTTP MCP API\n        shell: bash\n        env:\n          GITHUB_TOKEN: ${{ github.token }}\n        run: |\n          set -euo pipefail\n          export CONTAINERS_API_TOKEN=\"$(openssl rand -hex 32)\"\n          app=\"$RUNNER_TEMP/containers-client\"\n          \"$app\" run --port 18755 >\"$RUNNER_TEMP/server.log\" 2>&1 &\n          server=$!\n          trap 'kill \"$server\" 2>/dev/null || true' EXIT\n          for n in {1..100}; do\n            if grep -q '^Serving ' \"$RUNNER_TEMP/server.log\"; then break; fi\n            kill -0 \"$server\" || { cat \"$RUNNER_TEMP/server.log\"; exit 1; }\n            sleep 1\n          done\n          jq --arg revision \"$(jq -er '.revision' distribution/client.json)\" -c '{jsonrpc:\"2.0\",id:1,method:\"tools/call\",params:{name:\"publish_release\",arguments:{tag,revision:$revision}}}' distribution/request.json |\n            env -u GITHUB_TOKEN \"$app\" run --connect http://127.0.0.1:18755/mcp |\n            jq -e '.result | select(.isError != true) | .structuredContent | select(.state == \"published\")'\n"
+    },
     "events": {
       "admitted": "Authenticated, correlated admission acknowledgement for the requested verified closure.",
       "disconnect": "The requesting MCP session ends. The workspace retains the intent and its outstanding obligations.",
@@ -2655,7 +2673,8 @@
       "Public Advertising requires an active Disclosure and Provider Identity. It produces a signed Advertisement for every block in the verified closure. Indexer acknowledgment yields submission evidence.",
       "Expiry and withdrawal end origin reads and require a signed removal of the advertised context. Repair uses the durable head and the current destination policy.",
       "Withdrawing ends one disclosure. A Block may belong to multiple disclosed revisions. Public Releasing requires at least one current covering disclosure when the API commits its response.",
-      "The Registry supplies verified image closures for Pulling through the Distribution and Object-Space Resolver Prisms. A release carries the Containers API image in its client binary. The Pages projection of the main branch root distributes the binary."
+      "The Registry supplies verified image closures for Pulling through the Distribution and Object-Space Resolver Prisms. A release carries the Containers API image in its client binary. The Pages projection of the main branch root distributes the binary.",
+      "Publishing consumes the selected release tag and object-store projection. The client digest and revision bind the Pages download and release asset. Publication is confirmed when the tag resolves to the verified commit and the uploaded asset matches the client digest."
     ],
     "parent": "uor-containers",
     "publicDisclosure": {

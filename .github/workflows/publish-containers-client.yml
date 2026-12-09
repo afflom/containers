@@ -1,0 +1,44 @@
+name: Publish requested Containers client
+on:
+  push:
+    branches: [main]
+    paths: ['distribution/request.json']
+permissions:
+  contents: write
+concurrency:
+  group: containers-client-release
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the release image
+        shell: bash
+        run: |
+          set -euo pipefail
+          jq -er '.parts[]' distribution/client.json | while IFS= read -r part; do cat -- "$part"; done > "$RUNNER_TEMP/containers-client"
+          digest=$(jq -er '.sha256' distribution/client.json)
+          echo "$digest  $RUNNER_TEMP/containers-client" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/containers-client"
+      - name: Publish through the release client's HTTP MCP API
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export CONTAINERS_API_TOKEN="$(openssl rand -hex 32)"
+          app="$RUNNER_TEMP/containers-client"
+          "$app" run --port 18755 >"$RUNNER_TEMP/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for n in {1..100}; do
+            if grep -q '^Serving ' "$RUNNER_TEMP/server.log"; then break; fi
+            kill -0 "$server" || { cat "$RUNNER_TEMP/server.log"; exit 1; }
+            sleep 1
+          done
+          jq --arg revision "$(jq -er '.revision' distribution/client.json)" -c '{jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"publish_release",arguments:{tag,revision:$revision}}}' distribution/request.json |
+            env -u GITHUB_TOKEN "$app" run --connect http://127.0.0.1:18755/mcp |
+            jq -e '.result | select(.isError != true) | .structuredContent | select(.state == "published")'

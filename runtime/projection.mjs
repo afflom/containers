@@ -1,3 +1,4 @@
+import {addReleaseImage} from './release-image.mjs';
 import {revisionRoot} from './revision-closure.mjs';
 import {executableRoot} from './blocks.mjs';
 import {documentsAt,suiteApi} from './suite.mjs';
@@ -112,5 +113,13 @@ export function projection(store,revision){
     if(client.specification.activationVerification)add('client/verify-activation.py',client.specification.activationVerification);
   }
   add('.gitignore','.uor/\n');
+  if(client.specification.binary && root.specification.operationModel?.image){
+    addReleaseImage(files,revision,store,platform,client.specification.binary);
+    const intent=store.part(revision,'distribution','model').specification.clientRelease;
+    add('distribution/request.json',pretty({tag:intent.tag}));
+    add('.github/workflows/publish-containers-client.yml',intent.workflow);
+    add('.nojekyll','');
+    files['README.md'].content='Download the [release client](https://afflom.github.io/containers/).\n\n'+files['README.md'].content;
+  }
   return {revision,files};
 }

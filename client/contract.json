@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "ca50b7e33db89f1079649c281039416c85559bd778bad316b007b61c4e990f51",
+  "revision": "eb86a79b69a7d0d8e30068812efa220e529df7c35923a315c17f4bd531b9d863",
   "root_model": "adfdb7e3224943f24314a6b74b624ce30760f9fb3cccb9fbf4d07c6acf8e7778",
-  "client_model": "145764e1b7452cf05ea7cad406327360c4e499d87e9e3cf7089eb370e9c02e67",
+  "client_model": "6fdda9e1c465de0f820886d8941cb4800ce23d7b27b1a2a72025f3c1a9ab38b1",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -820,7 +820,7 @@
         },
         "CLIENT-03": {
           "status": "partial",
-          "detail": "The client pin and offline clone projection exist. Delivery and offline execution of a downloadable release client remain open.",
+          "detail": "The API generates a self-contained Linux x86-64 client, a digest-bound Pages download, and a release asset. The generated binary serves the embedded revision and offers an HTTP MCP stdio bridge.",
           "operations": [
             {
               "operation": "get_projection",
@@ -2225,11 +2225,25 @@
     },
     "publish_release": {
       "properties": {
+        "client_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "client_url": {
+          "type": "string"
+        },
         "commit": {
           "type": "string"
         },
         "revision": {
           "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "submitted",
+            "published"
+          ],
           "type": "string"
         },
         "tag": {
@@ -4020,12 +4034,12 @@
   "otherwise": "stop",
   "members": {
     "access-control": "c0fbc21339095ca50fbb3b3e718c7fb06a5aeb2d0b4014f9916730977663ada5",
-    "client": "145764e1b7452cf05ea7cad406327360c4e499d87e9e3cf7089eb370e9c02e67",
-    "distribution": "39ce90b52727c2335ba277c3e7a7ebccaf37b19a9147021776f08dfbd3e21b09",
+    "client": "6fdda9e1c465de0f820886d8941cb4800ce23d7b27b1a2a72025f3c1a9ab38b1",
+    "distribution": "e1e61bfb4ca616ab936b275790bd2972b8096718ca30a5a1af619e34db258280",
     "guest-network-authority": "0d242bf82da6365c6bdfa3508f560fb38f4b44611c169fe94fa81d1ddb4d32b5",
     "object-space-resolver": "b9489777a4da678bbd8ffd43134b2522d19595efc8c9e7558c06776885875cf3",
     "otel": "843b4efb9f5c9fe1f3bf289ed245a6ed4807ff6a0f0641da4af30b7a80983747",
-    "run": "f29506e8326f401218ab6eb93fbfdaec891565a163fef15f90687442baf6c799",
+    "run": "14b3e6f90a73ed7c2e2f9af6a52e53bea32a633c483df44d7ce4254974cb66e5",
     "uor-containers": "adfdb7e3224943f24314a6b74b624ce30760f9fb3cccb9fbf4d07c6acf8e7778"
   }
 }
