@@ -99,6 +99,7 @@ Determine whether the complete suite specification is eligible for emission from
 - A Release binds a verified revision to immutable IPFS artifacts. A namespace declares its Channels. A Channel selects a Release through its accepted Promotion. Preparing or signing a Proposal preserves the current channel head.
 - The agent and Manager instantiate the revision-selected Containers API. Namespace inspection consumes an explicit namespace and revision κ. A mirror can deliver the Manager bytes. The origin of those bytes confers no namespace authority.
 - The HTTP MCP controller delegates a mutation to the local Containers API. Accepting a local change binds its requester in the revision manifest. Submitting the resulting proposal records a namespace request independently of signing or publication.
+- The ordinary browser management interface consumes the namespace HTTP MCP signing service for enrollment and approval. The namespace advances a channel only after the Release Authority verifies promotion and Distribution verifies publication.
 
 ## Changing an accepted revision
 
@@ -1673,6 +1674,7 @@ Resolve a credential within the selected namespace.
 - An approval records its namespace principal and binding head. Promotion checks the active credential and carries the original binding evidence.
 - The object store renders an immutable first-enrollment request. Static mirrors and IPFS distribute its signing bytes and review page. The API admits proofs against the current binding head.
 - The authenticated operator of a Containers API installation has a persistent requester principal in each selected namespace. Its κ is computed from its public genesis. The namespace maintainer principal and its authorization are resolved independently.
+- The Containers signing provider produces a keyless possession proof during first enrollment. The credential must equal the independent genesis grant.
 
 # namespace-identity Specification
 
@@ -2132,7 +2134,7 @@ Evaluate eligibility to promote a release from already verified observations in 
 
 - `prepare_release_proposal` · Store the candidate proposal by κ and return the exact base64-encoded proposer and maintainer signing statements. Preparation advances no channel.
 - `build_release_candidate` · Build release candidate within the selected Containers workspace.
-- `get_release_status` · Get release status within the selected Containers workspace.
+- `get_release_status` · Get release status within the selected Containers workspace. Request signing evidence to verify the exact reviewed proposal and proposer bundle before approval.
 - `begin_release_signing` · Begin release signing within the selected Containers workspace.
 - `finish_release_signing` · Finish release signing within the selected Containers workspace.
 - `submit_release_signature` · Submit release signature within the selected Containers workspace.

@@ -251,7 +251,8 @@
       "prepare_identity_change",
       "begin_identity_signing",
       "begin_release_signing",
-      "finish_release_signing"
+      "finish_release_signing",
+      "list_release_proposals"
     ],
     "publicRead": {
       "combining": "first-applicable",

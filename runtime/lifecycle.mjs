@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import {sorted,id} from './store.mjs';
 import {verifyClosure} from './revision-closure.mjs';
 import {resolveBlock} from './block-run.mjs';
@@ -114,7 +115,14 @@ function inspect(req,key){
   const state=publication?.proposal===key?'published':publication?'conflict':address(policy.policyBytes)!==proposal.policy?'superseded':promotion?'signed':approval?'approved':proposer?'proposed':'prepared';
   return {...(manifest.review?{reviewKappa:manifest.review,review:JSON.parse(read(store,manifest.review,4*1024*1024))}:{}),proposal:key,namespace:proposal.namespace,channel:proposal.channel,revision:info.revision,release:proposal.release,expectedPredecessor:proposal.expectedPredecessor,policy:proposal.policy,artifacts:manifest.artifacts.map(({name,sha256,size,cid})=>({name,sha256,size,cid})),requester:manifest.requester??null,submission:store.releaseRecords.get('change-submission',key)??null,state,pendingReason:['approved','signed'].includes(state)?deploymentStatus.get(key)??null:null,publication:publication?.proposal===key?publication.channelBinding:null,proposer:proposer?.identity??null,approver:approval?.identity??null};
 }
-export function releaseStatus(req){return req.store.releaseRecords.get('candidate',req.args.proposal)?inspect(req,req.args.proposal):incoming(req.store,req.args.proposal);}
+export function releaseStatus(req){
+  const key=req.args.proposal;
+  if(!req.store.releaseRecords.get('candidate',key))return incoming(req.store,key);
+  const status=inspect(req,key);
+  if(req.args.includeSigningEvidence && status.proposer && status.reviewKappa && !['conflict','superseded'].includes(status.state))
+    return {...status,signingEvidence:packet(req,key)};
+  return status;
+}
 function current(req,key) {
   const info=inspect(req,key);
   if(['conflict','superseded'].includes(info.state))throw Error('Proposal superseded or channel predecessor changed');
@@ -148,6 +156,7 @@ async function form(endpoint,params) {
 export async function beginSigning(req) {
   const {role,change}=req.args,proposal=req.args.proposal;
   if(change)identityTask(req,change,role);
+  if(!change && role==='approval' && !identityState(req).head)throw Error('Enroll the namespace maintainer before signing');
   const info=change?null:current(req,proposal).info;
   if(info && (role==='approval' && info.state!=='proposed' || role==='proposer' && info.state!=='prepared'))throw Error('Signature unavailable in this proposal state');
   for(const [key,s] of sessions)if(s.until<=Date.now())sessions.delete(key);
@@ -186,6 +195,14 @@ export async function finishSigning(req){
     return s.result={state:'complete',result};
   }catch(e){s.failure=e.message;throw e;}finally{s.busy=false;if(s.result||s.failure){delete s.verifier;delete s.code;}}
 }
+function workloadCredential(role){
+  const name='CONTAINERS_'+role+'_OIDC_TOKEN';
+  const path=process.env[name+'_FILE'];
+  if(!path)return process.env[name];
+  const token=readFileSync(path,'utf8').trim();
+  if(!token || token.length>65536)throw Error('Workload OIDC credential file is invalid');
+  return token;
+}
 function signerFor(policy){
   const signer=policy.releaseAuthority.promotion.workloadIdentity;
   if(!signer?.subject||!signer.issuer)throw Error('Namespace signing identity is not enrolled');
@@ -204,7 +221,7 @@ async function deploy(req) {
   const value={type:'uor.release.promote.v1',namespace:info.namespace,channel:info.channel,expectedPredecessor:info.expectedPredecessor,proposal:key,release:info.release,policy:info.policy,proposer:p.bundle,approval:a.bundle,approver:a.identity.principal,bindingHead:a.identity.bindingHead};
   let sign=record(store,'promotion',key);
   if(!sign){
-    const token=process.env.CONTAINERS_NAMESPACE_OIDC_TOKEN;
+    const token=workloadCredential('NAMESPACE');
     if(!token)throw Error('Namespace workload signing capability unavailable');
     let bundle;try{bundle=await sigstore.sign(bytes(value),token);}catch{throw Error('Namespace keyless signature issuance failed');}
     sigstore.check(bundle,bytes(value),signer);
@@ -311,7 +328,7 @@ export function releaseWorker(req){
         if(stopped||req.store.head()!==req.current)break;
         const status=inspect(req,proposal);
         const {policy}=policyAt(req.store,req.current);
-        if(status.state==='prepared' && process.env.CONTAINERS_PROPOSER_OIDC_TOKEN && req.store.releaseRecords.get('submission-publication-intent',proposal)){
+        if(status.state==='prepared' && (process.env.CONTAINERS_PROPOSER_OIDC_TOKEN_FILE || process.env.CONTAINERS_PROPOSER_OIDC_TOKEN) && req.store.releaseRecords.get('submission-publication-intent',proposal)){
           try{await submitProposal({...req,args:{proposal}});}catch(e){console.error('Queued submission pending:',e.message);}
         }
         if(status.state==='proposed' && (!status.requester||req.store.releaseRecords.get('submission-publication-intent',proposal)) && status.reviewKappa && profileName(policy) && !record(req.store,'proposal-submission',[proposal,profileName(policy)])){
@@ -372,7 +389,7 @@ export async function submitProposal(req){
   if(!intake&&req.args.scope==='local')throw Error('Legacy proposal does not contain a requester principal');
   if(!info.proposer){
     if(!info.reviewKappa || info.state!=='prepared')throw Error('A current prepared proposal with a review is required');
-    const credential=process.env.CONTAINERS_PROPOSER_OIDC_TOKEN;
+    const credential=workloadCredential('PROPOSER');
     if(!credential){
       if(!intake)throw Error('Proposer workload OIDC credential unavailable');
       return {...intake,state:'received',attestation:'pending',distribution:'local',pendingReason:'Proposer workload OIDC credential unavailable'};

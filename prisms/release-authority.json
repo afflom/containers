@@ -627,10 +627,13 @@
           "route": "lifecycle"
         },
         {
-          "description": "Get release status within the selected Containers workspace.",
+          "description": "Get release status within the selected Containers workspace. Request signing evidence to verify the exact reviewed proposal and proposer bundle before approval.",
           "inputSchema": {
             "additionalProperties": false,
             "properties": {
+              "includeSigningEvidence": {
+                "type": "boolean"
+              },
               "proposal": {
                 "pattern": "^blake3:[0-9a-f]{64}$",
                 "type": "string"
@@ -903,6 +906,7 @@
       "approval": "The namespace policy grants approval to a persistent namespace principal κ. Verify the approval-purpose bundle and resolve its issuer and certificate subject through the principal’s active binding history. A channel promotion includes this history for independent verification.",
       "bootstrap": "independently authenticated binding of the namespace name to its root κ",
       "distribution": "The namespace distributes releases primarily through public IPFS gateways. Before publication, verify the same release closure through at least two independent public gateway operators and origins. Recheck after publication and report loss of redundancy. A mirror contributes no primary gateway evidence.",
+      "interactiveSigning": "The namespace API provides the keyless signature. The Console receives a user challenge and opaque session. Challenges bind an immutable purpose, proposal or change, and expiration. The API verifies current state and the active signer binding at completion.",
       "namespace": "explicit operation argument or explicitly bound session",
       "policy": "accepted policy κ under that root before the proposed transition",
       "promotion": [

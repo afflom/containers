@@ -127,7 +127,7 @@ async function handle(req,res){
     if(!local && !publicOrigin){json(res,403,'HTTPS or loopback required');return;}
     res.setHeader('referrer-policy','no-referrer');res.setHeader('x-frame-options','DENY');
     res.setHeader('x-content-type-options','nosniff');
-    json(res,200,managerDocument(docs['release-authority'].specification.namespacePolicy,manager,publishedCatalog(store,releaseCatalog(docs['uor-containers'].specification,docs['release-authority'].specification)),managerReview(store,docs['release-authority'].specification.namespacePolicy.namespace,revision)),'text/html; charset=utf-8');return;
+    json(res,200,managerDocument(docs['release-authority'].specification.namespacePolicy,manager,publishedCatalog(store,releaseCatalog(docs['uor-containers'].specification,docs['release-authority'].specification)),managerReview(store,docs['release-authority'].specification.namespacePolicy.namespace,revision),true),'text/html; charset=utf-8');return;
   }
   if(req.method==='GET'&&['/','/SPECIFICATION.md','/server.wasm'].includes(req.url)){
     const route=req.url==='/server.wasm'?'binary':'page';
@@ -161,6 +161,9 @@ async function handle(req,res){
   if(detached && (q.method!=='tools/call'||!context.docs['access-control'].specification.publicManagerOperations.includes(q.params?.name)||
      target!==docs['release-authority'].specification.namespacePolicy.namespace||
      (q.params.name==='begin_release_signing'&&q.params.arguments?.role!=='approval'))){err(-32003,'Operation unavailable on public Manager transport');return;}
+  if(grant==='public' && q.params?.name==='begin_release_signing' && q.params?.arguments?.role!=='approval'){
+    err(-32003,'Public signing sessions require maintainer approval purpose');return;
+  }
   let route=({'initialize':'initialize','ping':'ping','tools/list':'list'})[q.method]??(q.method==='tools/call'?suite.tools[q.params?.name]?.route:undefined);
   if(route==='workspace' && current!==running.revision)route='advanced';
   if(grant==='public' && route==='lifecycle' && operations.includes(q.params?.name))grant='participant';

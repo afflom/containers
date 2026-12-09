@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "8c16bddb87dc6d6e315179b27acc1f3575039089a0555b49d632975e92ad6785",
-  "root_model": "6489f2ab045f34ce959defe0f52515cbfe720b61b1612be40cd0977e2019820e",
-  "client_model": "f3752bf3083a3e22ba61c7f4f1dce7bf224eb836a5c89c7cad9d620178912fa2",
+  "revision": "95db255eb8d194b93724c918e965752ff645f53a6f929ec68c602a1cfb2dede9",
+  "root_model": "3e26984aa4d001ee0793b20ae33154f421f965a375d199565fef3554998587f2",
+  "client_model": "09288f9d9ffba58d64cda75493def2afcfc6fc452cffe6074e6a2e1d06b72d89",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -961,6 +961,9 @@
     "get_release_status": {
       "additionalProperties": false,
       "properties": {
+        "includeSigningEvidence": {
+          "type": "boolean"
+        },
         "proposal": {
           "pattern": "^blake3:[0-9a-f]{64}$",
           "type": "string"
@@ -5205,15 +5208,15 @@
   },
   "otherwise": "stop",
   "members": {
-    "access-control": "e0b52e042390d5e7899f0ee9247f6b63413e82376ac85f4bfbc8099828e1c939",
-    "client": "f3752bf3083a3e22ba61c7f4f1dce7bf224eb836a5c89c7cad9d620178912fa2",
+    "access-control": "c8e81d865614c380a45b641903453aa532db0f2d5c3f0ef51bc2a3a79f4dc621",
+    "client": "09288f9d9ffba58d64cda75493def2afcfc6fc452cffe6074e6a2e1d06b72d89",
     "distribution": "b2ec51c46dc725cf699ee58020a58eed900529152e85ee194b1c23552f7ed8ae",
     "guest-network-authority": "05a0d6e0e0e37a2a25eca744b356a847b153ee54c9e2d42fbab175cc7ffd74b5",
-    "namespace-identity": "c7ef07f87e9be7dc9c59c50fae9a7847da9aaa5fde9830cc0a5f362d652624ba",
+    "namespace-identity": "574c6bc7a82a771d435d8e3b36f46ce387b6c17dbfb4b8cff490b1f3e74756a3",
     "object-space-resolver": "a77ae8a8754edc53a26c697f46ff82068316055ec6441cbb6380de87d51b222d",
     "otel": "96dca2d68367376b7579bffe126cc499167b2a2be18ba9ff6412d2fa44da1661",
-    "release-authority": "3fbb93072e774aadfd5871bb919dbf55512bc16a932eb91174250f27705a8a0e",
-    "run": "63978abab55f04099fc60e10a7ef9aa3bd93bf9aae601db38dd10e41f7279fb5",
-    "uor-containers": "6489f2ab045f34ce959defe0f52515cbfe720b61b1612be40cd0977e2019820e"
+    "release-authority": "522a09b3bc388a14b323157c1bd11b5f2536d1f9bac6537c920e997da41c3e2f",
+    "run": "48a33e75100c82c85277ba18aa9ce597b4e3444e4089c79e8861653782eb1a93",
+    "uor-containers": "3e26984aa4d001ee0793b20ae33154f421f965a375d199565fef3554998587f2"
   }
 }

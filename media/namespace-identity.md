@@ -26,6 +26,7 @@ Resolve a credential within the selected namespace.
 - An approval records its namespace principal and binding head. Promotion checks the active credential and carries the original binding evidence.
 - The object store renders an immutable first-enrollment request. Static mirrors and IPFS distribute its signing bytes and review page. The API admits proofs against the current binding head.
 - The authenticated operator of a Containers API installation has a persistent requester principal in each selected namespace. Its κ is computed from its public genesis. The namespace maintainer principal and its authorization are resolved independently.
+- The Containers signing provider produces a keyless possession proof during first enrollment. The credential must equal the independent genesis grant.
 
 # namespace-identity Specification
 

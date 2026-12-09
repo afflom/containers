@@ -88,13 +88,16 @@ async function boot(seed){
  const clientModel=(await inspect({...pinned,name:'client'})).document;
  const authority=(await inspect({...pinned,name:'release-authority'})).document.specification.namespacePolicy;
  if(await sha(data(sorted(authority)))!==await sha(data(sorted(b.policy))))throw Error('Signing policy differs from revision');
- const peer=clientModel.specification.managementConsole.hostedApi?.endpoint??null;
- if(peer!==(seed.endpoint??null))throw Error('Signing participant differs from revision');
+ const manager=clientModel.specification.managementConsole,workflow=manager.signingWorkflow;
+ const configured=manager.hostedApi?.endpoint??null;
+ if(configured!==(seed.endpoint??null))throw Error('Signing participant differs from revision');
+ const native=seed.servedByApi===true && seed.managementOrigin===self.location.origin && seed.managementOrigin!=='null';
+ const peer=native?new URL(workflow.transport,seed.managementOrigin).href:configured;
  const verified=new Map(),sessions=new Set();
  async function participant(name,args={}){
   if(!peer)throw Error('The namespace has no public signing participant bound');
   const url=new URL(peer);
-  if(url.protocol!=='https:'||url.href!==url.origin+'/mcp')throw Error('Invalid namespace participant');
+  if((url.protocol!=='https:'&&!(native&&url.protocol==='http:'&&['127.0.0.1','localhost','[::1]'].includes(url.hostname)))||url.href!==url.origin+'/mcp')throw Error('Invalid namespace participant');
   const res=await fetch(url,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(45000),headers:{'Content-Type':'application/json','MCP-Protocol-Version':'2025-11-25'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args,_meta:{'uor/namespace':seed.namespace}}})});
   if(!res.ok)throw Error('Namespace participant returned HTTP '+res.status);
   const reply=await res.json();if(reply.error||reply.result?.isError)throw Error(reply.error?.message??reply.result?.content?.[0]?.text??'Operation refused');
@@ -108,20 +111,26 @@ async function boot(seed){
   return current;
  }
  async function liveStatus(args){
-  const packet=verified.get(args.proposal);
-  if(!peer||!packet)return packet??state.get(args.proposal)??Promise.reject(Error('Unknown proposal'));
-  const live=await participant('get_release_status',args);
+  if(!peer)return verified.get(args.proposal)??state.get(args.proposal)??Promise.reject(Error('Unknown proposal'));
+  const live=await participant(workflow.evidence,{proposal:args.proposal,includeSigningEvidence:true});
+  if(live.namespace!==seed.namespace||live.proposal!==args.proposal)throw Error('Foreign proposal');
+  if(!live.signingEvidence){verified.delete(args.proposal);return {...live,signable:false};}
+  const packet=readDirectory(authority,{releaseAuthority:{channels:seed.catalog.channels.map(c=>c.name)}},live.signingEvidence,
+    {address,bytes:data,policyAddress:address(te.encode(JSON.stringify(b.policy,null,2)+'\n')),check:(bundle,message)=>verifier.check(bundle,message,{})});
   for(const field of ['proposal','namespace','release','policy','reviewKappa','revision','channel','expectedPredecessor']){
-   if(live[field]!==packet[field])throw Error('Participant proposal differs from the verified review');
+    if(packet[field]!==live[field])throw Error('Namespace status differs from verified evidence');
   }
-  return {...packet,state:live.state,approver:live.approver,publication:live.publication,pendingReason:live.pendingReason,discovered:true};
+  verified.set(args.proposal,packet);
+  return {...packet,state:live.state,approver:live.approver,publication:live.publication,pendingReason:live.pendingReason,
+    submission:live.submission,locallyResolved:true,signable:live.state==='proposed',evidenceSource:'namespace'};
  }
  async function begin(name,args){
   const id=await identity();
   if(name==='begin_release_signing'){
    if(args.role!=='approval'||!id.head)throw Error('An enrolled maintainer identity is required');
-   if(!verified.has(args.proposal)||(await liveStatus({proposal:args.proposal})).state!=='proposed')throw Error('Verified signed proposal required');
+   if(!(await liveStatus({proposal:args.proposal})).signable)throw Error('Verified signed proposal required');
   }else if(args.change!==seed.change||args.role!=='possession'||id.head)throw Error('Invalid first enrollment');
+  if(![workflow.approval,workflow.enrollment].includes(name))throw Error('Unknown signing purpose');
   const challenge=await participant(name,args);
   const provider=new URL(challenge.verificationUri);
   if(provider.protocol!=='https:'||provider.origin!=='https://oauth2.sigstore.dev'||provider.username||provider.password||
@@ -131,7 +140,7 @@ async function boot(seed){
  }
  async function finish(args){
   if(!sessions.has(args.session))throw Error('Unknown browser signing session');
-  const result=await participant('finish_release_signing',args);
+  const result=await participant(workflow.completion,args);
   if(result.state==='complete')sessions.delete(args.session);
   return result;
  }
@@ -205,7 +214,7 @@ async function boot(seed){
    if(!entry||entry.role!=='requester'||entry.genesis?.namespace!==seed.namespace||address(data(sorted(entry.genesis)))!==entry.principal)throw Error('Unknown registered participant');
    return {...entry,namespace:seed.namespace,source:'namespace-identity'};
   },
-  list_release_proposals:async()=>({proposals:[...state.values()],catalog:await channels(),discoveryConfigured:!!b.policy.distribution.proposalName,source:'browser-preview'}),
+  list_release_proposals:async()=>peer?participant('list_release_proposals',{namespace:seed.namespace}):({proposals:[...state.values()],catalog:await channels(),discoveryConfigured:!!b.policy.distribution.proposalName,source:'browser-preview'}),
   get_release_status:liveStatus,
   discover_release_proposals:async()=>{
    verified.clear();const directory=await discover();

@@ -24,7 +24,7 @@ Evaluate eligibility to promote a release from already verified observations in 
 
 - `prepare_release_proposal` · Store the candidate proposal by κ and return the exact base64-encoded proposer and maintainer signing statements. Preparation advances no channel.
 - `build_release_candidate` · Build release candidate within the selected Containers workspace.
-- `get_release_status` · Get release status within the selected Containers workspace.
+- `get_release_status` · Get release status within the selected Containers workspace. Request signing evidence to verify the exact reviewed proposal and proposer bundle before approval.
 - `begin_release_signing` · Begin release signing within the selected Containers workspace.
 - `finish_release_signing` · Finish release signing within the selected Containers workspace.
 - `submit_release_signature` · Submit release signature within the selected Containers workspace.
