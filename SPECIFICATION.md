@@ -416,6 +416,7 @@ The accepted revision selects [urn:uor:containers:workspace-access](models/acces
 - The namespace principal holds approval authority. Enrolling, linking and removing OIDC-derived credentials preserves that principal.
 - A local participant may review and sign. Each identity or release operation enforces its own policy. Provisioning, importing state and requesting deployment retries require the operator grant. Keyless evidence authorizes the identity or release transition.
 - The MCP namespace target must agree with the active namespace for ordinary operations and with the explicit lookup namespace for inspection. Reading a pinned revision grants no mutation authority.
+- A public Manager transport may carry the enumerated participant operations from opaque and gateway origins without ambient credentials. The origin grants no identity or release permission. Requests must select the active namespace explicitly.
 
 # access-control Specification
 
@@ -592,6 +593,7 @@ Submit one expected-revision mutation over HTTP MCP and read the generated speci
 - The Manager presents the requester, verified signer, comparison baseline, facet changes, and declared threat controls. A mirror displays a cached preview. Release authorization belongs to the namespace API.
 - Opening the Manager instantiates the selected Run WASM and starts the API inside the browser. Local MCP requests can inspect the revision and review models. The browser can resolve and verify signed proposal packets without delegating verification to a mirror.
 - The Manager carries the immutable κ blocks for its component Prisms. Browser and agent expose the same namespace inspection operation. Opening a projected Manager requires no connection to the delivery origin.
+- Browser signing requests pass through the browser MCP controller. It checks the verified review against the namespace participant, starts the issuer challenge and observes the recorded identity, approval and deployment.
 
 # client Specification
 
@@ -890,6 +892,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - An operator may publish the enrollment directory before any channel advances. A successful pin returns its directory CID only after the review page and statement are retrieved from two independent gateway operators.
 - Submitting distributes the proposer-signed review directory to IPFS and publishes its IPNS name. Discovering resolves the namespace name and verifies the immutable review and proposer signature. Mirroring reproduces a dated observation and grants no authority.
 - Inspection consumes local κ blocks first. On a miss, the agent may use its authorized federation or public provider routes. On explicit public lookup the browser can retrieve raw CID blocks from configured namespace gateways and verify κ before use.
+- Deploying produces a browsable UnixFS release directory including its Manager, HTTP worker, manifest and promotion evidence. The publisher binds the channel IPNS name to the directory. Independent gateway readback precedes local channel advancement.
 
 ## Public distribution
 
@@ -2138,6 +2141,7 @@ Evaluate eligibility to promote a release from already verified observations in 
 - An operator can share a prepared candidate for public review. Sharing preserves the prepared state. Only a verified proposer-purpose signature makes a proposal eligible for maintainer approval.
 - The proposal binds its requester statement and derived model changes through its release manifest. The verified proposer identity attests to the statement. Maintainer approval targets the same proposal κ.
 - Namespace gateway bindings supply read routes. Availability of the released bytes at each route is a separate observation. A configured gateway grants no release authority.
+- An authorized submit operation attests the selected prepared proposal using the proposer workload credential. Maintainer approval targets that proposal. A separate namespace workload signs the promotion.
 
 # release-authority Specification
 

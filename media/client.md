@@ -27,6 +27,7 @@ Submit one expected-revision mutation over HTTP MCP and read the generated speci
 - The Manager presents the requester, verified signer, comparison baseline, facet changes, and declared threat controls. A mirror displays a cached preview. Release authorization belongs to the namespace API.
 - Opening the Manager instantiates the selected Run WASM and starts the API inside the browser. Local MCP requests can inspect the revision and review models. The browser can resolve and verify signed proposal packets without delegating verification to a mirror.
 - The Manager carries the immutable κ blocks for its component Prisms. Browser and agent expose the same namespace inspection operation. Opening a projected Manager requires no connection to the delivery origin.
+- Browser signing requests pass through the browser MCP controller. It checks the verified review against the namespace participant, starts the issuer challenge and observes the recorded identity, approval and deployment.
 
 # client Specification
 

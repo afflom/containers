@@ -84,14 +84,78 @@ async function boot(seed){
  }
  const inspect=args=>resolveView(codec,k=>readRaw(k,args.scope??'local'),args,d=>sha(data(sorted(d))));
 
+ const pinned={namespace:seed.namespace,address:b.revisionKappa};
+ const clientModel=(await inspect({...pinned,name:'client'})).document;
+ const authority=(await inspect({...pinned,name:'release-authority'})).document.specification.namespacePolicy;
+ if(await sha(data(sorted(authority)))!==await sha(data(sorted(b.policy))))throw Error('Signing policy differs from revision');
+ const peer=clientModel.specification.managementConsole.hostedApi?.endpoint??null;
+ if(peer!==(seed.endpoint??null))throw Error('Signing participant differs from revision');
+ const verified=new Map(),sessions=new Set();
+ async function participant(name,args={}){
+  if(!peer)throw Error('The namespace has no public signing participant bound');
+  const url=new URL(peer);
+  if(url.protocol!=='https:'||url.href!==url.origin+'/mcp')throw Error('Invalid namespace participant');
+  const res=await fetch(url,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(45000),headers:{'Content-Type':'application/json','MCP-Protocol-Version':'2025-11-25'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args,_meta:{'uor/namespace':seed.namespace}}})});
+  if(!res.ok)throw Error('Namespace participant returned HTTP '+res.status);
+  const reply=await res.json();if(reply.error||reply.result?.isError)throw Error(reply.error?.message??reply.result?.content?.[0]?.text??'Operation refused');
+  if(!reply.result?.structuredContent)throw Error('Missing namespace receipt');
+  return reply.result.structuredContent;
+ }
+ async function identity(){
+  if(!peer)return {...seed.identity,namespace:seed.namespace,source:'snapshot'};
+  const current=await participant('get_namespace_identity');
+  if(current.namespace!==seed.namespace||current.principal!==seed.principal)throw Error('Participant identity differs from the namespace');
+  return current;
+ }
+ async function liveStatus(args){
+  const packet=verified.get(args.proposal);
+  if(!peer||!packet)return packet??state.get(args.proposal)??Promise.reject(Error('Unknown proposal'));
+  const live=await participant('get_release_status',args);
+  for(const field of ['proposal','namespace','release','policy','reviewKappa','revision','channel','expectedPredecessor']){
+   if(live[field]!==packet[field])throw Error('Participant proposal differs from the verified review');
+  }
+  return {...packet,state:live.state,approver:live.approver,publication:live.publication,pendingReason:live.pendingReason,discovered:true};
+ }
+ async function begin(name,args){
+  const id=await identity();
+  if(name==='begin_release_signing'){
+   if(args.role!=='approval'||!id.head)throw Error('An enrolled maintainer identity is required');
+   if(!verified.has(args.proposal)||(await liveStatus({proposal:args.proposal})).state!=='proposed')throw Error('Verified signed proposal required');
+  }else if(args.change!==seed.change||args.role!=='possession'||id.head)throw Error('Invalid first enrollment');
+  const challenge=await participant(name,args);
+  const provider=new URL(challenge.verificationUri);
+  if(provider.protocol!=='https:'||provider.origin!=='https://oauth2.sigstore.dev'||provider.username||provider.password||
+    typeof challenge.userCode!=='string'||!challenge.userCode||typeof challenge.session!=='string'||!challenge.session||
+    !Number.isFinite(challenge.interval)||challenge.interval<1)throw Error('Invalid signing challenge');
+  sessions.add(challenge.session);return challenge;
+ }
+ async function finish(args){
+  if(!sessions.has(args.session))throw Error('Unknown browser signing session');
+  const result=await participant('finish_release_signing',args);
+  if(result.state==='complete')sessions.delete(args.session);
+  return result;
+ }
+
  const api={
+  prepare_identity_change:async args=>{
+   const id=await identity();
+   if(id.head||args.namespace!==seed.namespace||args.action!=='enroll'||args.issuer!==id.bootstrap.issuer||args.subject!==id.bootstrap.subject)throw Error('Invalid first enrollment');
+   const r=await participant('prepare_identity_change',args);if(r.change!==seed.change)throw Error('Enrollment statement differs');return r;
+  },
+  begin_identity_signing:args=>begin('begin_identity_signing',args),
+  begin_release_signing:args=>begin('begin_release_signing',args),
+  finish_release_signing:finish,
   resolve_namespace:args=>{if(args.scope==='federated')throw Error('Private federation transport is unavailable in this browser');return inspect(args);},
   get_executable:()=>b.executable,
   get_specification:()=>({revision:b.revision,content:spec,media_type:'text/markdown',release:'pending'}),
-  get_namespace_identity:()=>({namespace:seed.namespace,principal:seed.principal,bootstrap:seed.identity.bootstrap,bindings:[],head:null,source:'bootstrap-preview'}),
+  get_namespace_identity:identity,
   list_release_proposals:()=>({proposals:[...state.values()],catalog:seed.catalog,discoveryConfigured:!!b.policy.distribution.proposalName,source:'browser-preview'}),
-  get_release_status:args=>{const p=state.get(args.proposal);if(!p)throw Error('Unknown proposal');return p;},
-  discover_release_proposals:discover,
+  get_release_status:liveStatus,
+  discover_release_proposals:async()=>{
+   verified.clear();const directory=await discover();
+   for(const p of directory.proposals)verified.set(p.proposal,p);
+   return directory;
+  },
   get_prism:async args=>{
    if(!Object.hasOwn(b.members,args.name))throw Error('Unknown Prism');
    const {document}=await inspect({namespace:seed.namespace,address:b.revisionKappa,name:args.name});

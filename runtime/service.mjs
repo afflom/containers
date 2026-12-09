@@ -90,11 +90,12 @@ function json(res,code,body,type='application/json',release){
 async function handle(req,res){
   const expectedOrigin=publicOrigin??('http://'+allowedHost);
   const origin=req.headers.origin;
-  const mirror=publicOrigin && req.url==='/mcp' && origins.includes(origin);
+  const detached=!!publicOrigin && req.url==='/mcp' && !!origin && origin!==expectedOrigin && !origins.includes(origin) && !!context.docs['access-control'].specification.publicManagerOperations;
+  const mirror=publicOrigin && req.url==='/mcp' && (origins.includes(origin)||detached);
   if(req.headers.host!==new URL(expectedOrigin).host || origin && origin!==expectedOrigin && !mirror){json(res,403,'Origin refused');return;}
   if(mirror){
     res.setHeader('Vary','Origin');res.setHeader('Access-Control-Allow-Origin',origin);
-    if(req.headers.authorization){json(res,403,'Browser credentials refused');return;}
+    if(req.headers.authorization||req.headers.cookie){json(res,403,'Browser credentials refused');return;}
     if(req.method==='OPTIONS'){res.writeHead(204,{'Access-Control-Allow-Methods':'POST','Access-Control-Allow-Headers':'Content-Type, MCP-Protocol-Version'});res.end();return;}
   }
   let grant=credential(req,token)?'operator':
@@ -157,6 +158,9 @@ async function handle(req,res){
     const selected=q.method==='tools/call'&&q.params.name==='resolve_namespace'?q.params.arguments?.namespace:docs['release-authority'].specification.namespacePolicy.namespace;
     if(typeof target!=='string'||target!==selected){err(-32602,'Namespace target mismatch');return;}
   }
+  if(detached && (q.method!=='tools/call'||!context.docs['access-control'].specification.publicManagerOperations.includes(q.params?.name)||
+     target!==docs['release-authority'].specification.namespacePolicy.namespace||
+     (q.params.name==='begin_release_signing'&&q.params.arguments?.role!=='approval'))){err(-32003,'Operation unavailable on public Manager transport');return;}
   let route=({'initialize':'initialize','ping':'ping','tools/list':'list'})[q.method]??(q.method==='tools/call'?suite.tools[q.params?.name]?.route:undefined);
   if(route==='workspace' && current!==running.revision)route='advanced';
   if(grant==='public' && route==='lifecycle' && operations.includes(q.params?.name))grant='participant';

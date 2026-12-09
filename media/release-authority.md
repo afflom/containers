@@ -44,6 +44,7 @@ Evaluate eligibility to promote a release from already verified observations in 
 - An operator can share a prepared candidate for public review. Sharing preserves the prepared state. Only a verified proposer-purpose signature makes a proposal eligible for maintainer approval.
 - The proposal binds its requester statement and derived model changes through its release manifest. The verified proposer identity attests to the statement. Maintainer approval targets the same proposal κ.
 - Namespace gateway bindings supply read routes. Availability of the released bytes at each route is a separate observation. A configured gateway grants no release authority.
+- An authorized submit operation attests the selected prepared proposal using the proposer workload credential. Maintainer approval targets that proposal. A separate namespace workload signs the promotion.
 
 # release-authority Specification
 

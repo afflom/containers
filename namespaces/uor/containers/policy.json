@@ -1,5 +1,6 @@
 {
   "distribution": {
+    "channelNames": {},
     "content": "same release closure verified by κ using the declared CID representation",
     "gateways": [
       {

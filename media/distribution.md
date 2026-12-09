@@ -111,6 +111,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - An operator may publish the enrollment directory before any channel advances. A successful pin returns its directory CID only after the review page and statement are retrieved from two independent gateway operators.
 - Submitting distributes the proposer-signed review directory to IPFS and publishes its IPNS name. Discovering resolves the namespace name and verifies the immutable review and proposer signature. Mirroring reproduces a dated observation and grants no authority.
 - Inspection consumes local κ blocks first. On a miss, the agent may use its authorized federation or public provider routes. On explicit public lookup the browser can retrieve raw CID blocks from configured namespace gateways and verify κ before use.
+- Deploying produces a browsable UnixFS release directory including its Manager, HTTP worker, manifest and promotion evidence. The publisher binds the channel IPNS name to the directory. Independent gateway readback precedes local channel advancement.
 
 ## Public distribution
 

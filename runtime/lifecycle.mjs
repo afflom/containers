@@ -1,3 +1,4 @@
+import {channelTarget,publishChannel} from './release-channel.mjs';
 import {browserBinding} from './browser-binding.mjs';
 import {checkedPacket as verifyPacket} from './proposal-evidence.mjs';
 import {reviewOf} from './proposal-review.mjs';
@@ -17,7 +18,7 @@ const bytes=o=>Buffer.from(JSON.stringify(o));
 const address=b=>sequenceRoot(b);
 const asFile=f=>Buffer.from(f.content,f.encoding==='base64'?'base64':'utf8');
 const sessions=new Map();
-const locks=new Map();
+const locks=new Map(),deploymentStatus=new Map();
 const oidc='https://oauth2.sigstore.dev/auth';
 function save(store,b){return sequenceRoot(b,store.blocks.keep);}
 function read(store,k,max=96*1024*1024) {
@@ -44,7 +45,7 @@ export function publishedCatalog(store,catalog){
   const unique=new Map();
   for(const c of catalog.channels){
     const {head,publications}=chain(store,catalog.namespace,c.name);c.head=head;
-    for(const p of publications)unique.set(p.promotion,{promotion:p.promotion,release:p.release,artifacts:p.artifacts.map(({name,cid})=>({name,cid})),gateways:p.gateways});
+    for(const p of publications)unique.set(p.promotion,{promotion:p.promotion,release:p.release,channelBinding:p.channelBinding,artifacts:p.artifacts.map(({name,cid})=>({name,cid})),gateways:p.gateways});
   }
   return {...catalog,releases:[...unique.values()]};
 }
@@ -64,7 +65,7 @@ export async function buildCandidate(req){
   if(header.encoding!=='base64')throw Error('Missing verified native loader');
   const image=addReleaseImage({...files},revision,store,platform,{...client,launcher:header.content});
   const artifacts=[];
-  for(const [name,type,data] of [['SPECIFICATION.md','text/markdown',asFile(files['SPECIFICATION.md'])],['policy.json','application/json',policyBytes],['console.html','text/html',Buffer.from(releaseConsole)],[image.manifest.name,'application/octet-stream',image.binary]]){
+  for(const [name,type,data] of [['SPECIFICATION.md','text/markdown',asFile(files['SPECIFICATION.md'])],['policy.json','application/json',policyBytes],['console.html','text/html',Buffer.from(releaseConsole)],['manager-http.js','text/javascript',Buffer.from(management.browserHttp)],[image.manifest.name,'application/octet-stream',image.binary]]){
     const file=await unixfs.file(data);
     artifacts.push({name,mediaType:type,size:data.length,sha256:digest(data),cid:file.root.toString(),address:save(store,data)});
   }
@@ -93,7 +94,7 @@ function inspect(req,key){
   const publication=record(store,'successor',[proposal.namespace,proposal.channel,proposal.expectedPredecessor]);
   const policy=policyAt(store,store.head());
   const state=publication?.proposal===key?'published':publication?'conflict':address(policy.policyBytes)!==proposal.policy?'superseded':promotion?'signed':approval?'approved':proposer?'proposed':'prepared';
-  return {...(manifest.review?{reviewKappa:manifest.review,review:JSON.parse(read(store,manifest.review,4*1024*1024))}:{}),proposal:key,namespace:proposal.namespace,channel:proposal.channel,revision:info.revision,release:proposal.release,expectedPredecessor:proposal.expectedPredecessor,policy:proposal.policy,artifacts:manifest.artifacts.map(({name,sha256,size,cid})=>({name,sha256,size,cid})),state,proposer:proposer?.identity??null,approver:approval?.identity??null};
+  return {...(manifest.review?{reviewKappa:manifest.review,review:JSON.parse(read(store,manifest.review,4*1024*1024))}:{}),proposal:key,namespace:proposal.namespace,channel:proposal.channel,revision:info.revision,release:proposal.release,expectedPredecessor:proposal.expectedPredecessor,policy:proposal.policy,artifacts:manifest.artifacts.map(({name,sha256,size,cid})=>({name,sha256,size,cid})),state,pendingReason:['approved','signed'].includes(state)?deploymentStatus.get(key)??null:null,publication:publication?.proposal===key?publication.channelBinding:null,proposer:proposer?.identity??null,approver:approval?.identity??null};
 }
 export function releaseStatus(req){return inspect(req,req.args.proposal);}
 function current(req,key) {
@@ -116,7 +117,7 @@ export async function acceptBundle(req,bundle=req.args.bundle) {
   const identity=verifyRole(req,policy,proposal,role,bundle);
   const value={identity,bundle:save(store,bytes(bundle))};
   write(store,role,proposal,value);
-  if(role==='proposer' && info.reviewKappa && profileName(policy))void submitProposal({...req,args:{proposal}}).catch(()=>{});
+  if(!req.submitting && role==='proposer' && info.reviewKappa && profileName(policy))void submitProposal({...req,args:{proposal}}).catch(()=>{});
   if(role==='approval' && info.state!=='published')void attemptDeployment(req).catch(e=>console.error('Release reconciliation failed:',e.message));
   return inspect(req,proposal);
 }
@@ -180,6 +181,7 @@ async function deploy(req) {
   // An independently provisioned policy pin prevents a workspace edit from authorizing a new signer.
   if(process.env.CONTAINERS_RELEASE_POLICY!==info.policy)throw Error('Namespace policy requires an independently enrolled pin');
   for(const [role,v] of [['approval',a],['proposer',p]])verifyRole(req,policy,key,role,load(store,v.bundle));
+  const name=channelTarget(policy,info.channel);
   const signer=signerFor(policy);
   const value={type:'uor.release.promote.v1',namespace:info.namespace,channel:info.channel,expectedPredecessor:info.expectedPredecessor,proposal:key,release:info.release,policy:info.policy,proposer:p.bundle,approval:a.bundle,approver:a.identity.principal,bindingHead:a.identity.bindingHead};
   let sign=record(store,'promotion',key);
@@ -210,13 +212,23 @@ async function deploy(req) {
   current(req,key);
   verifyRole(req,policy,key,'approval',load(store,a.bundle));
   const promotion=address(bytes(evidence));save(store,bytes(evidence));
-  const publication={proposal:key,promotion,release:info.release,gateways:working,artifacts:[...info.artifacts,{name:'release.json',cid:manifestCID},{name:'promotion.json',cid:promotionCID}]};
+  const page=files.find(f=>f.name==='console.html'),worker=files.find(f=>f.name==='manager-http.js');
+  if(!page||!worker)throw Error('Release manifest lacks the Manager or HTTP worker');
+  const predecessor=[info.namespace,info.channel,info.expectedPredecessor];
+  const deployed=await publishChannel(policy,name,{'index.html':page.data,'manager-http.js':worker.data,'release.json':bytes(manifest),'promotion.json':bytes(evidence)},pinAndVerify,directory=>{
+    current(req,key);
+    const intent={proposal:key,directory};write(store,'channel-deployment',predecessor,intent);
+    const held=record(store,'channel-deployment',predecessor);
+    if(held.proposal!==key||held.directory!==directory)throw Error('A different deployment holds the channel predecessor');
+  });
+  current(req,key);
+  const publication={proposal:key,promotion,release:info.release,channelBinding:deployed,gateways:working,artifacts:[...info.artifacts,{name:'release.json',cid:manifestCID},{name:'promotion.json',cid:promotionCID}]};
   write(store,'successor',[info.namespace,info.channel,info.expectedPredecessor],publication);
   const result=inspect(req,key);if(result.state!=='published')throw Error('Channel predecessor changed');return result;
 }
 export async function attemptDeployment(req){
   const key=req.args.proposal;
-  if(!locks.has(key))locks.set(key,deploy(req).catch(error=>({...inspect(req,key),pendingReason:error.message})).finally(()=>locks.delete(key)));
+  if(!locks.has(key))locks.set(key,deploy(req).then(value=>{deploymentStatus.delete(key);return value;}).catch(error=>{const reason=error.message;deploymentStatus.set(key,/^(Namespace |No IPNS |Two independent |IPFS |Awaiting |Waiting for independent |Channel |A different deployment |Invalid or reused channel)/.test(reason)?reason:'The release worker will retry deployment');return {...inspect(req,key),pendingReason:reason};}).finally(()=>locks.delete(key)));
   return locks.get(key);
 }
 
@@ -318,10 +330,17 @@ export async function discoverProposals(req){
   return {namespace:policy.namespace,source:'ipns',name:profile.name,cid:found.cid,gateways:found.gateways,proposals};
 }
 const directoryWrites=new Map();
-export function submitProposal(req){
+export async function submitProposal(req){
   requireCurrent(req);
   const {info,policy}=current(req,req.args.proposal),{root}=policyAt(req.store,req.current);
-  if(!info.proposer)throw Error('DHT submission requires the requester’s verified proposer signature');
+  if(!info.proposer){
+    if(!info.reviewKappa || info.state!=='prepared')throw Error('A current prepared proposal with a review is required');
+    const credential=process.env.CONTAINERS_PROPOSER_OIDC_TOKEN;
+    if(!credential)throw Error('Proposer workload OIDC credential unavailable');
+    const bundle=await sigstore.sign(roleStatement(info.proposal,'proposer'),credential);
+    current(req,info.proposal);
+    await acceptBundle({...req,args:{proposal:info.proposal,role:'proposer'},submitting:true},bundle);
+  }
   if(directoryWrites.has(policy.namespace))return directoryWrites.get(policy.namespace).then(()=>submitProposal(req));
   const job=(async()=>{
     const list=reviewQueue(req.store,policy.namespace).filter(p=>p.proposer&&p.reviewKappa&&!['conflict','superseded'].includes(p.state));
