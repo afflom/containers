@@ -41,7 +41,7 @@ Determine whether the complete suite specification is eligible for emission from
 - UOR-05 (bound) · `request_pin`, `get_pin`. The workspace owns accepted intent independently of the client session.
 - UOR-06 (bound) · `apply_change`, `get_projection`, `verify_revision`. A candidate includes every member at one revision with checked import references and generated representations.
 - UOR-07 (bound) · `apply_change`. Commit checks the base revision, bindings and component invariants. Cached renders bind the model, its imported sources, declared component dependencies and the running renderer and builder.
-- UOR-08 (bound) · `apply_change`, `execute_block_sequence`, `publish_release`. Current policy ID and version resolve locally. The deny-biased enforcement point checks the applicable decision and fulfills required obligations before invoking the protected effect.
+- UOR-08 (bound) · `apply_change`, `execute_block_sequence`, `publish_release`, `read_block`. Selected policy decisions and obligations bind protected effects. Public block reads enforce the admitted and current policies at response commit.
 - UOR-09 (bound) · `get_projection`, `get_executable`. Offline startup uses the launcher, host inputs and exact executable in the repository projection.
 - UOR-10 (bound) · `get_workspace`, `get_prism`. The controller composes the tool catalog and per-requirement bindings from the complete suite.
 - UOR-11 (bound) · `verify_revision`. The local verification operation checks exact membership and each declared stored representation.
@@ -85,6 +85,7 @@ Determine whether the complete suite specification is eligible for emission from
 - Acceptance creates the revision. Run activation determines which accepted revision serves requests.
 - Revision Verifying consumes a Target Block Sequence. The Resolver supplies verified wire bytes. The admitted Run Executable decides κ equality and canonical sequence layout as each block arrives.
 - Manifest Verifying consumes the target manifest, closure descriptor and root declaration. The admitted Run Executable decides exact membership, member naming, executable binding and equality of manifest digests.
+- A public read retains its admitted implementation. Releasing bytes also requires the policy of the revision serving at response commit.
 
 ## Changing an accepted revision
 

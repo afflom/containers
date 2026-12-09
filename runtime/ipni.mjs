@@ -140,17 +140,18 @@ export function createPublisher(store,current){
     if(!indexer || !['GET','HEAD'].includes(req.method))return finish(404);
     const key=url.pathname.split('/').at(-1);
     if(raw){
-      enforce(current().suite.policy,'object-space-resolver/readblock','public',request);
       if(url.pathname!=='/ipfs/'+key)return finish(404);
       const format=url.searchParams.get('format');
       if(format ? format!=='raw' : !(req.headers.accept??'').split(',').some(v=>v.trim().split(';')[0]===rawType))
         return finish(406);
-      if(key==='bafkqaaa')return finish(200,Buffer.alloc(0),rawType,key);
+      if(key==='bafkqaaa')return request.mayRelease(key)?finish(200,Buffer.alloc(0),rawType,key):finish(404);
       let cid;try{cid=CID.parse(key);}catch{return finish(400);}
       if(cid.version!==1 || cid.code!==0x71 || cid.multihash.code!==0x1e || cid.multihash.size!==32)return finish(404);
       const address='blake3:'+Buffer.from(cid.multihash.digest).toString('hex');
       const block=await request.readPublicBlock(address);
-      return block.outcome==='use'?finish(200,Buffer.from(block.bytes,'base64'),rawType,key):finish(404);
+      if(block.outcome!=='use')return finish(404);
+      const bytes=Buffer.from(block.bytes,'base64');
+      return request.mayRelease(address)?finish(200,bytes,rawType,key):finish(404);
     }
     enforce(current().suite.policy,'distribution/ipni-read','public',request);
     if(url.pathname!=='/ipni/v1/ad/'+key)return finish(404);

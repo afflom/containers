@@ -2,7 +2,12 @@
 Operator -> WorkspaceAPI : submit revision and deadline
 WorkspaceAPI -> ObjectStore : verify closure and record disclosure
 PublicCaller -> WorkspaceAPI : read block by κ
-WorkspaceAPI -> ObjectStore : check current membership and verify bytes
+WorkspaceAPI -> AccessControl : authorize admission under serving revision A
+WorkspaceAPI -> ObjectStore : resolve block by κ and prepare response
+WorkspaceAPI -> AccessControl : enforce admitted and current policy at response commit
+AccessControl -> ObjectStore : read latest covering disclosure records
+AccessControl -> RunWasm : compare covering deadline to current time
+WorkspaceAPI -> PublicCaller : commit permitted response or withhold representation
 Operator -> WorkspaceAPI : discover revision in public scope
 WorkspaceAPI -> PublicRouter : lookup CIDv1 providers
 PublicRouter -> WorkspaceAPI : return provider observations

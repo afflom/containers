@@ -2,4 +2,6 @@
 Disclosure --> RevisionClosure : authorizes
 RevisionClosure --> Block : contains
 PublicCaller --> WorkspaceAPI : uses
+Permit --> DisclosureObligation : requires
+DisclosureObligation --> PublicBlockRead : applies to
 @enduml

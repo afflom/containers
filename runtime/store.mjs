@@ -284,7 +284,7 @@ export function openStore(folder,sources){
     try{return fs.readdirSync(dir);}
     catch(error){if(error.code==='ENOENT')return [];throw error;}
   }
-  function publicState(address){
+  function latestDisclosure(address){
     const dir=path.join(disclosure,'roots',keyOf(address));
     const exists=version=>fs.existsSync(path.join(dir,String(version).padStart(12,'0')));
     let version=0, upper=1;
@@ -294,7 +294,10 @@ export function openStore(folder,sources){
       if(exists(mid))version=mid;else upper=mid;
     }
     if(!version)return {address,version,state:'private',expires:0,blocks:0};
-    const record=readJSON(path.join(dir,String(version).padStart(12,'0')));
+    return readJSON(path.join(dir,String(version).padStart(12,'0')));
+  }
+  function publicState(address){
+    const record=latestDisclosure(address);
     if(record.state==='public' && record.expires<=Date.now())return {...record,state:'expired'};
     return record;
   }
@@ -311,11 +314,14 @@ export function openStore(folder,sources){
       throw Error('Stale disclosure version');
     return record;
   }
-  function publiclyReadable(address){
+  function coveringDeadline(address){
+    let deadline=0;
     for(const root of names(path.join(disclosure,'members',keyOf(address)))){
-      if(/^[0-9a-f]{64}$/.test(root) && publicState('blake3:'+root).state==='public')return true;
+      if(!/^[0-9a-f]{64}$/.test(root))continue;
+      const record=latestDisclosure('blake3:'+root);
+      if(record.state==='public')deadline=Math.max(deadline,record.expires);
     }
-    return false;
+    return deadline;
   }
   // Only blocks referenced by a committed chain entry are public IPNI representations.
   const adDir=file('.uor','distribution','ipni');
@@ -351,5 +357,5 @@ export function openStore(folder,sources){
     acknowledge(cid,indexer){replaceRecord(path.join(adDir,'delivery'),id([cid,indexer]),{at:Date.now()});}
   };
   const blocks=blockStore(folder);
-  return {advertisements,blocks,seed,head,publicState,setPublicState,publiclyReadable,providerRecords,keepProvider,stageAdvertisement,confirmedAdvertisement,canConfirm,recordAdvertisement,canServe,currentAddress,matchesHead,readRevision,snapshot,part,executable,spec,apply,requestPin,pinRecord,withdrawPin,retentionIntents,confirmRetention,confirmedRetention};
+  return {advertisements,blocks,seed,head,publicState,setPublicState,coveringDeadline,providerRecords,keepProvider,stageAdvertisement,confirmedAdvertisement,canConfirm,recordAdvertisement,canServe,currentAddress,matchesHead,readRevision,snapshot,part,executable,spec,apply,requestPin,pinRecord,withdrawPin,retentionIntents,confirmRetention,confirmedRetention};
 }

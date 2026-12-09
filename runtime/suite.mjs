@@ -47,6 +47,10 @@ export function suiteApi(docs){
   const distribution=docs.distribution.specification;
   const disclosure=distribution.publicDisclosure;
   if(disclosure || distribution.clauses.some(c=>c.id==='DIST-12')){
+    const gate=run.specification.wasm.publicRead;
+    if(disclosure?.obligation!=='https://github.com/afflom/containers#DIST-12' || gate?.obligation!==disclosure.obligation ||
+       gate.operation!=='object-space-resolver/readblock' || gate.grant!=='public' || gate.export!=='permit_disclosure')
+      bindingError('Unbound public read obligation');
     if(disclosure?.grant!=='public' || !run.app.fields.find(f=>f.name==='grant')?.values.includes('public'))
       bindingError('Missing public grant');
     const required={initialize:'hello',list:'catalog',ping:'pong',readblock:'readblock'};

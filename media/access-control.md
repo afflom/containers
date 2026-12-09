@@ -4,16 +4,16 @@ Expose the decision returned by the imported policy contract to the consuming Pr
 
 **AC-01** A consumer MUST bind the applicable imported policy or policy set and enforce its decision and obligations according to the selected enforcement profile.
 
-**ACCESS-PUBLIC** The public grant MUST permit only MCP initialization, ping, public tool discovery and reads of disclosed blocks. It MUST NOT grant workspace or routing administration.
+**ACCESS-PUBLIC** The public grant MUST permit only MCP initialization, ping, public tool discovery and reads of disclosed blocks. It MUST NOT grant workspace or routing administration. At public block response commit the API MUST enforce the read decision and obligations of the admitted revision and the currently serving revision. A public Permit MUST include the DIST-12 obligation.
 
 ## Controller implementation
 
 - AC-01 (bound) · `apply_change`, `execute_block_sequence`, `publish_release`. Current policy ID and version resolve locally. The deny-biased enforcement point checks the applicable decision and fulfills required obligations before invoking the protected effect.
-- ACCESS-PUBLIC (bound) · `read_block`. The generated Run dispatch restricts public operations. The selected access policy and object store govern block disclosure.
+- ACCESS-PUBLIC (bound) · `read_block`. The public read Permit carries DIST-12. Both policies must permit at release, including every returned obligation.
 
 ## Applicable policy
 
-The accepted revision selects [https://github.com/afflom/containers#workspace-access](models/access-control/policy.xml), version 1.0, with deny-biased enforcement.
+The accepted revision selects [https://github.com/afflom/containers#workspace-access](models/access-control/policy.xml), version 1.1, with deny-biased enforcement.
 
 ## Object–Process Model
 
@@ -24,6 +24,7 @@ The accepted revision selects [https://github.com/afflom/containers#workspace-ac
 - A distinct federation credential permits the routing exchange and reading published blocks. Each outbound call enforces the current destination policy.
 - A public caller has a distinct grant. The grant permits protocol initialization, ping, discovery of public tools, and reading a block covered by an active public disclosure. Other operations require their existing grants.
 - Recording a trace requires the operator grant and the current otel/record decision. Receiving a traceparent leaves all grants unchanged.
+- Public Block Releasing requires a permitted read and fulfillment of the DIST-12 disclosure obligation. The admitted policy and the currently serving policy govern release.
 
 # access-control Specification
 

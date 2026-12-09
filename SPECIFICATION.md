@@ -41,7 +41,7 @@ Determine whether the complete suite specification is eligible for emission from
 - UOR-05 (bound) · `request_pin`, `get_pin`. The workspace owns accepted intent independently of the client session.
 - UOR-06 (bound) · `apply_change`, `get_projection`, `verify_revision`. A candidate includes every member at one revision with checked import references and generated representations.
 - UOR-07 (bound) · `apply_change`. Commit checks the base revision, bindings and component invariants. Cached renders bind the model, its imported sources, declared component dependencies and the running renderer and builder.
-- UOR-08 (bound) · `apply_change`, `execute_block_sequence`, `publish_release`. Current policy ID and version resolve locally. The deny-biased enforcement point checks the applicable decision and fulfills required obligations before invoking the protected effect.
+- UOR-08 (bound) · `apply_change`, `execute_block_sequence`, `publish_release`, `read_block`. Selected policy decisions and obligations bind protected effects. Public block reads enforce the admitted and current policies at response commit.
 - UOR-09 (bound) · `get_projection`, `get_executable`. Offline startup uses the launcher, host inputs and exact executable in the repository projection.
 - UOR-10 (bound) · `get_workspace`, `get_prism`. The controller composes the tool catalog and per-requirement bindings from the complete suite.
 - UOR-11 (bound) · `verify_revision`. The local verification operation checks exact membership and each declared stored representation.
@@ -85,6 +85,7 @@ Determine whether the complete suite specification is eligible for emission from
 - Acceptance creates the revision. Run activation determines which accepted revision serves requests.
 - Revision Verifying consumes a Target Block Sequence. The Resolver supplies verified wire bytes. The admitted Run Executable decides κ equality and canonical sequence layout as each block arrives.
 - Manifest Verifying consumes the target manifest, closure descriptor and root declaration. The admitted Run Executable decides exact membership, member naming, executable binding and equality of manifest digests.
+- A public read retains its admitted implementation. Releasing bytes also requires the policy of the revision serving at response commit.
 
 ## Changing an accepted revision
 
@@ -370,16 +371,16 @@ Expose the decision returned by the imported policy contract to the consuming Pr
 
 **AC-01** A consumer MUST bind the applicable imported policy or policy set and enforce its decision and obligations according to the selected enforcement profile.
 
-**ACCESS-PUBLIC** The public grant MUST permit only MCP initialization, ping, public tool discovery and reads of disclosed blocks. It MUST NOT grant workspace or routing administration.
+**ACCESS-PUBLIC** The public grant MUST permit only MCP initialization, ping, public tool discovery and reads of disclosed blocks. It MUST NOT grant workspace or routing administration. At public block response commit the API MUST enforce the read decision and obligations of the admitted revision and the currently serving revision. A public Permit MUST include the DIST-12 obligation.
 
 ## Controller implementation
 
 - AC-01 (bound) · `apply_change`, `execute_block_sequence`, `publish_release`. Current policy ID and version resolve locally. The deny-biased enforcement point checks the applicable decision and fulfills required obligations before invoking the protected effect.
-- ACCESS-PUBLIC (bound) · `read_block`. The generated Run dispatch restricts public operations. The selected access policy and object store govern block disclosure.
+- ACCESS-PUBLIC (bound) · `read_block`. The public read Permit carries DIST-12. Both policies must permit at release, including every returned obligation.
 
 ## Applicable policy
 
-The accepted revision selects [https://github.com/afflom/containers#workspace-access](models/access-control/policy.xml), version 1.0, with deny-biased enforcement.
+The accepted revision selects [https://github.com/afflom/containers#workspace-access](models/access-control/policy.xml), version 1.1, with deny-biased enforcement.
 
 ## Object–Process Model
 
@@ -390,6 +391,7 @@ The accepted revision selects [https://github.com/afflom/containers#workspace-ac
 - A distinct federation credential permits the routing exchange and reading published blocks. Each outbound call enforces the current destination policy.
 - A public caller has a distinct grant. The grant permits protocol initialization, ping, discovery of public tools, and reading a block covered by an active public disclosure. Other operations require their existing grants.
 - Recording a trace requires the operator grant and the current otel/record decision. Receiving a traceparent leaves all grants unchanged.
+- Public Block Releasing requires a permitted read and fulfillment of the DIST-12 disclosure obligation. The admitted policy and the currently serving policy govern release.
 
 # access-control Specification
 
@@ -766,7 +768,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 
 **DIST-11** When federation is enabled, run MUST implement advertisement, provider lookup and routing exchange inside the workspace API. Workspace mutations MUST use its modeled controller. Public transfer and index synchronization MAY render read-only media on the same HTTPS listener. Base execution MUST work offline without an external DHT client or daemon.
 
-**DIST-12** The API MUST verify local closure before public disclosure. Unauthenticated reads MUST require current coverage by a disclosed revision. Withdrawal and expiry MUST stop subsequent reads covered solely by that disclosure. Publication MUST preserve the workspace head, pin evidence and routing state.
+**DIST-12** The API MUST verify local closure before public disclosure. Unauthenticated reads MUST require current coverage by a disclosed revision. Withdrawal and expiry MUST stop subsequent reads covered solely by that disclosure. Publication MUST preserve the workspace head, pin evidence and routing state. Immediately before committing a public MCP block response or raw GET or HEAD response, the API MUST re-evaluate coverage using current disclosure records and the current time. When no covering disclosure remains, it MUST withhold the representation and its success metadata.
 
 **DIST-13** Public provider lookup MUST require an explicit public scope and current authority for the configured HTTPS router. The API MUST preserve the revision block identity in the CID query, omit workspace credentials, and keep returned observations separate from disclosure and retention evidence.
 
@@ -785,7 +787,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - DIST-09 (bound) · `request_pin`, `get_pin`. A durable enrolled intent survives MCP disconnect. The participant resumes eligible reconciliation at startup and checks current authority before outbound effects.
 - DIST-10 (bound) · `execute_block_sequence`, `discover_revision`, `verify_revision`. A configured content peer takes precedence. Otherwise the enabled private federation supplies candidate providers over /mcp. Closure traversal verifies each received block and can reuse the verified local copy offline.
 - DIST-11 (bound) · `advertise_revision`, `discover_revision`, `dht_exchange`. The generated controller handles all three operations in process through /mcp. Every outgoing request uses the current federation policy.
-- DIST-12 (bound) · `set_public_revision`, `get_public_revision`, `read_block`. Versioned disclosure records and immutable closure membership govern each public read across restarts.
+- DIST-12 (bound) · `set_public_revision`, `get_public_revision`, `read_block`. Public MCP, raw GET and HEAD recheck latest committed disclosure membership and deadline before handing the response to HTTP.
 - DIST-13 (bound) · `discover_revision`. The generated discover_revision operation queries the configured router over HTTPS, recognizes JSON peer records, and never follows provider-supplied addresses.
 - DIST-14 (bound) · `advertise_revision`, `get_public_revision`, `read_block`. The API signs an IPNI chain, submits its head, and serves raw DAG-CBOR blocks from the same disclosure checked by read_block.
 
@@ -824,12 +826,13 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - Public discovery derives the CID from the revision κ, uses an authorized HTTPS router, and yields provider observations. Observations grant neither pin evidence nor permission to contact a returned address.
 - Public Advertising requires an active Disclosure and Provider Identity. It produces a signed Advertisement for every block in the verified closure. Indexer acknowledgment yields submission evidence.
 - Expiry and withdrawal end origin reads and require a signed removal of the advertised context. Repair uses the durable head and the current destination policy.
+- Withdrawing ends one disclosure. A Block may belong to multiple disclosed revisions. Public Releasing requires at least one current covering disclosure when the API commits its response.
 
 ## Public distribution
 
 Set CONTAINERS_PUBLIC_ORIGIN to the canonical HTTPS origin and provide CONTAINERS_TLS_CERT, CONTAINERS_TLS_KEY and CONTAINERS_API_TOKEN to run. The same listener serves HTTP MCP over TLS. Public callers can initialize, ping, list the public catalog and read a block by κ. To look up public IPFS providers, set CONTAINERS_PUBLIC_ROUTER to an HTTPS origin and call discover_revision with scope public. The workspace sends the CIDv1 representation of the requested κ to that origin. Responses are routing observations, independent of disclosure and retention. The adapter implements the JSON peer-record profile. For public advertisement configure CONTAINERS_IPNI_INDEXER as an HTTPS ingest origin and CONTAINERS_IPNI_KEY as the path to a stable Ed25519 PEM private key. On the same HTTPS listener, GET /ipni/v1/ad/head and /ipni/v1/ad/{cid} render signed chain metadata. GET or HEAD /ipfs/{cid}?format=raw serves disclosed block bytes. All mutations use HTTP MCP. On a consumer, set CONTAINERS_PUBLIC_ROUTER and CONTAINERS_PUBLIC_RETRIEVAL=internet, then call verify_revision with the revision κ and public scope. No content-peer URL is required. The loopback setting restricts verification to local test participants.
 
-An operator reads the version with get_public_revision and submits set_public_revision with that version. Publication requires the complete local revision and a future expires value in Unix milliseconds. Withdrawal or expiry ends future reads from this origin. Copies already received can still be verified offline. advertise_revision with public scope enrolls the active disclosure version. The API persists a signed advertisement before attempting PUT /announce. Submitted means the ingest server returned HTTP 200 or 204. Index visibility and retention are separate observations. The workspace retries pending heads and reannounces after 22 hours. Withdrawal, expiry or disclosure replacement schedules a signed context removal. Previously public metadata may persist at indexers. get_public_revision reports the enrolled version and the most recent submission time for the current head at the configured indexer. An origin withdrawal affects future reads immediately. Indexer updates follow its next successful synchronization.
+An operator reads the version with get_public_revision and submits set_public_revision with that version. Publication requires the complete local revision and a future expires value in Unix milliseconds. Withdrawal or expiry ends future reads from this origin. Copies already received can still be verified offline. advertise_revision with public scope enrolls the active disclosure version. The API persists a signed advertisement before attempting PUT /announce. Submitted means the ingest server returned HTTP 200 or 204. Index visibility and retention are separate observations. The workspace retries pending heads and reannounces after 22 hours. Withdrawal, expiry or disclosure replacement schedules a signed context removal. Previously public metadata may persist at indexers. get_public_revision reports the enrolled version and the most recent submission time for the current head at the configured indexer. An origin withdrawal affects future reads immediately. Indexer updates follow its next successful synchronization. For a public block read, the API checks the admitted policy before resolution. After preparing the response it enforces both the admitted and currently serving policies against current disclosure evidence before committing headers or bytes. Any current covering revision is sufficient. Expiry at the deadline denies the read. This boundary applies to MCP and raw GET and HEAD. The fixed empty identity CID used by the raw gateway probe has no stored content. It remains subject to the public read policy.
 
 ## Routing federation
 
@@ -1963,6 +1966,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - Admitting binds a request to one serving implementation. Failure preserves the previous serving implementation.
 - Block Verifying consumes the requested κ, the BLAKE3 digest of the wire bytes, the payload length, its position and continuation presence. The serving Run Executable yields acceptance or refusal.
 - Membership Verifying uses ordered κ values of existing DAG-CBOR member names. Comparing detects missing, unexpected or duplicate names and requires the root and Run component. The verifier carries its state within one call to verify_revision.
+- Disclosure Checking uses the current time and the latest deadline among covering disclosures. The selected Run Executable permits release while any covering deadline is in the future.
 
 # run Specification
 

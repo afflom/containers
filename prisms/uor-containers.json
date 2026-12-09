@@ -1410,7 +1410,7 @@
       {
         "id": "UOR-08",
         "implementation": {
-          "detail": "Current policy ID and version resolve locally. The deny-biased enforcement point checks the applicable decision and fulfills required obligations before invoking the protected effect.",
+          "detail": "Selected policy decisions and obligations bind protected effects. Public block reads enforce the admitted and current policies at response commit.",
           "effects": {
             "apply_change": {
               "action": "mutate",
@@ -1423,12 +1423,17 @@
             "publish_release": {
               "action": "publish",
               "owner": "distribution"
+            },
+            "read_block": {
+              "action": "readblock",
+              "owner": "object-space-resolver"
             }
           },
           "operations": [
             "apply_change",
             "execute_block_sequence",
-            "publish_release"
+            "publish_release",
+            "read_block"
           ],
           "requirement": "b3504c10c35832d0b7a5b5a8753adb018cb09a49a4f9a9de076009ce759f6849",
           "status": "bound"
@@ -1941,7 +1946,8 @@
       "The root contains the OpenTelemetry Prism. Recording observes an operation under its applicable access decision and yields a trace block without advancing the root revision.",
       "Acceptance creates the revision. Run activation determines which accepted revision serves requests.",
       "Revision Verifying consumes a Target Block Sequence. The Resolver supplies verified wire bytes. The admitted Run Executable decides κ equality and canonical sequence layout as each block arrives.",
-      "Manifest Verifying consumes the target manifest, closure descriptor and root declaration. The admitted Run Executable decides exact membership, member naming, executable binding and equality of manifest digests."
+      "Manifest Verifying consumes the target manifest, closure descriptor and root declaration. The admitted Run Executable decides exact membership, member naming, executable binding and equality of manifest digests.",
+      "A public read retains its admitted implementation. Releasing bytes also requires the policy of the revision serving at response commit."
     ],
     "revisionClosure": {
       "externalReferences": "The manifest records provenance. Ancestry, standards documents, DHT discovery and retention evidence are outside the verified revision snapshot.",

@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "0ab5628c7520cf7d8b05e505e892c792338ad4ab0fab87f51d59caa743cab1e9",
-  "root_model": "a5c13fc311188bcf19c021a3fa9373ac1428b1e642877c87d7cbf29da3fbca2a",
-  "client_model": "9f1aa81623a04d7285d46d4caced9b12228ee22f84efb4a7a05e0b5ea5ea7176",
+  "revision": "354f60c6ddcba881429c4db5b621365f3784389ec589652f78e083a63a39afa3",
+  "root_model": "9f692f90da66e5cfe3dae6fd4b838254384ef901b076669d1a7c3cee40121989",
+  "client_model": "7151ce7f42f1b33f0da884ecc4010b44403f30fed5cedaae242a1eef122047b0",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -751,7 +751,7 @@
         },
         "ACCESS-PUBLIC": {
           "status": "bound",
-          "detail": "The generated Run dispatch restricts public operations. The selected access policy and object store govern block disclosure.",
+          "detail": "The public read Permit carries DIST-12. Both policies must permit at release, including every returned obligation.",
           "operations": [
             {
               "operation": "read_block",
@@ -1136,7 +1136,7 @@
         },
         "DIST-12": {
           "status": "bound",
-          "detail": "Versioned disclosure records and immutable closure membership govern each public read across restarts.",
+          "detail": "Public MCP, raw GET and HEAD recheck latest committed disclosure membership and deadline before handing the response to HTTP.",
           "operations": [
             {
               "operation": "set_public_revision",
@@ -1844,7 +1844,7 @@
         },
         "UOR-08": {
           "status": "bound",
-          "detail": "Current policy ID and version resolve locally. The deny-biased enforcement point checks the applicable decision and fulfills required obligations before invoking the protected effect.",
+          "detail": "Selected policy decisions and obligations bind protected effects. Public block reads enforce the admitted and current policies at response commit.",
           "operations": [
             {
               "operation": "apply_change",
@@ -1866,6 +1866,13 @@
               "route": "release",
               "action": "publish",
               "operator": true
+            },
+            {
+              "operation": "read_block",
+              "owner": "object-space-resolver",
+              "route": "readblock",
+              "action": "readblock",
+              "operator": false
             }
           ]
         },
@@ -3921,13 +3928,13 @@
   },
   "otherwise": "stop",
   "members": {
-    "access-control": "17ac19935c60da4b9fb88177400786a4f7f924580f85da873486e14c80689a16",
-    "client": "9f1aa81623a04d7285d46d4caced9b12228ee22f84efb4a7a05e0b5ea5ea7176",
-    "distribution": "22bafa0bcb2be9fef204f51d05e4345437311bce9700f89028bb756782492562",
+    "access-control": "6b01dfedaf4a34a9b2da2bc82554d5935d2c320aff01c59e310604ac10d6a09f",
+    "client": "7151ce7f42f1b33f0da884ecc4010b44403f30fed5cedaae242a1eef122047b0",
+    "distribution": "360aa879a85f4973cc6adfb9368991c7d796ce4a24897ae996593f1e3833cd88",
     "guest-network-authority": "0d242bf82da6365c6bdfa3508f560fb38f4b44611c169fe94fa81d1ddb4d32b5",
     "object-space-resolver": "67f2e3dff2b03bf88855cffd69adb06ffdd83eafac90fe3111093ae791eae497",
     "otel": "843b4efb9f5c9fe1f3bf289ed245a6ed4807ff6a0f0641da4af30b7a80983747",
-    "run": "ba8e20110e930d68bf37e2923b3d59a3b220288e55f0b9d9cde6140429f84512",
-    "uor-containers": "a5c13fc311188bcf19c021a3fa9373ac1428b1e642877c87d7cbf29da3fbca2a"
+    "run": "1cb9a497d5da7be21a97f62e0ab3411b768f399e3f5b97ecf506e4bb3d8e4ac4",
+    "uor-containers": "9f692f90da66e5cfe3dae6fd4b838254384ef901b076669d1a7c3cee40121989"
   }
 }

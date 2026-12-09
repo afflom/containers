@@ -69,13 +69,20 @@ export function compilePolicy(spec,model){
   return {rules,model};
 }
 export class AccessRefused extends Error {}
+const disclosureObligation='https://github.com/afflom/containers#DIST-12';
 export function enforce(policy,operation,grant,request={}){
   const input={operation,grant};
   const rule=policy.rules.find(r=>r.target.every(any=>any.some(all=>all.every(m=>input[m.field]===m.value))));
   const decision=rule?.effect ?? 'NotApplicable';
   const modeled=judge(policy.model,{decision:'xacml-'+decision.toLowerCase()}).outcome;
   if(decision!=='Permit' || modeled!=='permit')throw new AccessRefused('Operation refused by selected policy');
+  const publicRead=operation==='object-space-resolver/readblock' && grant==='public';
+  if(publicRead && !rule.ids.includes(disclosureObligation))throw new AccessRefused('Missing public disclosure obligation');
   for(const id of rule.ids){
+    if(id===disclosureObligation && publicRead){
+      if(!request.disclosureAllowed?.())throw new AccessRefused('Block unavailable');
+      continue;
+    }
     if(id===baseObligation && operation==='uor-containers/change'){
       const base=request.context.suite.change.roles.base;
       if(!request.store.matchesHead(request.args[base]))throw new AccessRefused('Stale base revision');

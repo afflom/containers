@@ -52,6 +52,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - Admitting binds a request to one serving implementation. Failure preserves the previous serving implementation.
 - Block Verifying consumes the requested κ, the BLAKE3 digest of the wire bytes, the payload length, its position and continuation presence. The serving Run Executable yields acceptance or refusal.
 - Membership Verifying uses ordered κ values of existing DAG-CBOR member names. Comparing detects missing, unexpected or duplicate names and requires the root and Run component. The verifier carries its state within one call to verify_revision.
+- Disclosure Checking uses the current time and the latest deadline among covering disclosures. The selected Run Executable permits release while any covering deadline is in the future.
 
 # run Specification
 

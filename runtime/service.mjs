@@ -32,9 +32,12 @@ function decide(route,grant,run,instance){
   const args=run.app.fields.map(f=>f.values.indexOf(values[f.name]));
   return run.app.outcomes[instance.exports.dispatch(...args)];
 }
-function json(res,code,body,type='application/json'){
+function json(res,code,body,type='application/json',release){
+  const bytes=type==='application/json'?JSON.stringify(body):body;
+  if(release && !release())return false;
   res.writeHead(code,{'content-type':type,'cache-control':'no-store'});
-  res.end(type==='application/json'?JSON.stringify(body):body);
+  res.end(bytes);
+  return true;
 }
 
   const publisher=createPublisher(store,live);
@@ -51,7 +54,23 @@ function json(res,code,body,type='application/json'){
     enforce(suite.policy,'http.listen','host');listens++;
   }}});
   if(listens!==1 || typeof dispatch.exports.dispatch!=='function')throw Error('Invalid Run ABI');
-  const context={revision,docs,suite,dispatch,verification:blockVerification(dispatch),publisher,federation,executableAddress:entry,wasm_sha256:sha(bytes)};
+  const permit=dispatch.exports.permit_disclosure;
+  if(typeof permit!=='function')throw Error('Missing Run public disclosure export');
+  function publicBlockAllowed(address){
+    try{
+      enforce(suite.policy,'object-space-resolver/readblock','public',{disclosureAllowed(){
+        // The fixed, empty identity CID probes the gateway. It has no stored representation.
+        if(address==='bafkqaaa')return true;
+        const deadline=store.coveringDeadline(address);
+        return permit(BigInt(deadline),BigInt(Date.now()))===1;
+      }});
+      return true;
+    }catch(error){
+      if(error instanceof AccessRefused)return false;
+      throw error;
+    }
+  }
+  const context={revision,docs,suite,dispatch,publicBlockAllowed,verification:blockVerification(dispatch),publisher,federation,executableAddress:entry,wasm_sha256:sha(bytes)};
 async function handle(req,res){
   const expectedOrigin=publicOrigin??('http://'+allowedHost);
   if(req.headers.host!==new URL(expectedOrigin).host || req.headers.origin && req.headers.origin!==expectedOrigin){json(res,403,'Origin refused');return;}
@@ -62,7 +81,11 @@ async function handle(req,res){
   const current=revision;
   const {suite,docs,dispatch}=context;
   const run=docs.run;
-  const request={store,resolver,retention,current,revision:current,running,status,context,activePolicy:()=>live().suite.policy};
+  function mayRelease(address){
+    const active=live();
+    return context.publicBlockAllowed(address) && (active===context || active.publicBlockAllowed(address));
+  }
+  const request={store,resolver,retention,mayRelease,current,revision:current,running,status,context,activePolicy:()=>live().suite.policy};
   if(publicOrigin && (req.url.startsWith('/ipfs/') || req.url.startsWith('/ipni/v1/ad/'))){
     const readPublicBlock=address=>{
       const act=decide('readblock','public',run,dispatch);
@@ -92,7 +115,7 @@ async function handle(req,res){
   let q;try{q=JSON.parse(Buffer.concat(chunks));}catch{json(res,400,{jsonrpc:'2.0',id:null,error:{code:-32700,message:'Parse error'}});return;}
   if(q?.jsonrpc!=='2.0'||typeof q.method!=='string'){json(res,400,{jsonrpc:'2.0',id:null,error:{code:-32600,message:'Invalid request'}});return;}
   if(!Object.hasOwn(q,'id')){res.writeHead(202);res.end();return;}
-  const send=result=>json(res,200,{jsonrpc:'2.0',id:q.id,result});
+  const send=(result,release)=>json(res,200,{jsonrpc:'2.0',id:q.id,result},'application/json',release);
   const err=(code,message,data)=>json(res,200,{jsonrpc:'2.0',id:q.id,error:{code,message,...(data?{data}:{})}});
   let route=({'initialize':'initialize','ping':'ping','tools/list':'list'})[q.method]??(q.method==='tools/call'?suite.tools[q.params?.name]?.route:undefined);
   if(route==='workspace' && current!==running.revision)route='advanced';
@@ -119,7 +142,10 @@ async function handle(req,res){
     const revision=a.revision??(inspect?store.head():current);
     const value=await invoke(route,act,grant,{...request,observation,revision,args:a,owner:tool.owner});
     if(tool.checkOutput) requireValid(tool.checkOutput,value);
-    send({...observation?.finish(true,value),structuredContent:value,content:[{type:'text',text:JSON.stringify(value)}]});
+    const result=data=>({structuredContent:data,content:[{type:'text',text:JSON.stringify(data)}]});
+    const release=grant==='public' && route==='readblock' && value.outcome==='use' ? ()=>mayRelease(a.address) : undefined;
+    if(!send({...observation?.finish(true,value),...result(value)},release))
+      send(result({address:a.address,outcome:'unavailable'}));
   }catch(e){send({...observation?.finish(false),isError:true,content:[{type:'text',text:e.message}]});}
 }
 

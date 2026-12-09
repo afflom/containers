@@ -50,7 +50,6 @@ const routes = Object.assign(Object.create(null), {
   exchange:operation('exchange',['address','method'],request=>request.context.federation.exchange(request)),
   putblock:operation('putblock',['data'],({store,args})=>({address:store.blocks.put(fromEnvelope(args.data),args.next)}),true),
   readblock:operation('readblock',['address'],({store,args,context,authenticatedGrant})=>{
-    if(authenticatedGrant==='public' && !store.publiclyReadable(args.address))return {address:args.address,outcome:'unavailable'};
     if(authenticatedGrant==='federation' && !store.canServe(args.address,context.federation.self))
       return {address:args.address,outcome:'unavailable'};
     const block=store.blocks.get(args.address);
@@ -105,7 +104,9 @@ export function invoke(route, action, grant, request) {
   if(!handler || action!==handler.action || grant==='none' || (handler.operator && grant!=='operator'))
     throw Error('Run refused controller binding for '+route);
   const operation=request.owner+'/'+(route==='advanced'?'workspace':route);
-  observedSync(request.observation,'access-control.enforce',()=>enforce(request.context.suite.policy,operation,grant,request));
+  if(route==='readblock' && grant==='public'){
+    if(!request.context.publicBlockAllowed(request.args.address))return {address:request.args.address,outcome:'unavailable'};
+  }else observedSync(request.observation,'access-control.enforce',()=>enforce(request.context.suite.policy,operation,grant,request));
   const execute=()=>handler.execute({...request,authenticatedGrant:grant});
   return request.observation?observedAsync(request.observation,'revision.verify',execute):execute();
 }

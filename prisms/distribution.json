@@ -2399,7 +2399,7 @@
       {
         "id": "DIST-12",
         "implementation": {
-          "detail": "Versioned disclosure records and immutable closure membership govern each public read across restarts.",
+          "detail": "Public MCP, raw GET and HEAD recheck latest committed disclosure membership and deadline before handing the response to HTTP.",
           "effects": {
             "get_public_revision": {
               "action": "publicstate",
@@ -2419,7 +2419,7 @@
             "get_public_revision",
             "read_block"
           ],
-          "requirement": "0bb827431247fb2bfc719997b55599ee80de9bc024fb562223e6b199ec89ea18",
+          "requirement": "fc4946de9f8e04042494ee7bdc602a2c2c2e6aac65967ca448a5732bf6ee7c42",
           "status": "bound"
         },
         "model": [
@@ -2427,7 +2427,7 @@
           "access-control",
           "object-space-resolver"
         ],
-        "statement": "The API MUST verify local closure before public disclosure. Unauthenticated reads MUST require current coverage by a disclosed revision. Withdrawal and expiry MUST stop subsequent reads covered solely by that disclosure. Publication MUST preserve the workspace head, pin evidence and routing state."
+        "statement": "The API MUST verify local closure before public disclosure. Unauthenticated reads MUST require current coverage by a disclosed revision. Withdrawal and expiry MUST stop subsequent reads covered solely by that disclosure. Publication MUST preserve the workspace head, pin evidence and routing state. Immediately before committing a public MCP block response or raw GET or HEAD response, the API MUST re-evaluate coverage using current disclosure records and the current time. When no covering disclosure remains, it MUST withhold the representation and its success metadata."
       },
       {
         "id": "DIST-13",
@@ -2627,12 +2627,14 @@
       "Verifying a local Revision Closure precedes public disclosure. Serving uses the current Disclosure, Clock and requested Block. A block shared by closures remains readable while any applicable Disclosure is active.",
       "Public discovery derives the CID from the revision κ, uses an authorized HTTPS router, and yields provider observations. Observations grant neither pin evidence nor permission to contact a returned address.",
       "Public Advertising requires an active Disclosure and Provider Identity. It produces a signed Advertisement for every block in the verified closure. Indexer acknowledgment yields submission evidence.",
-      "Expiry and withdrawal end origin reads and require a signed removal of the advertised context. Repair uses the durable head and the current destination policy."
+      "Expiry and withdrawal end origin reads and require a signed removal of the advertised context. Repair uses the durable head and the current destination policy.",
+      "Withdrawing ends one disclosure. A Block may belong to multiple disclosed revisions. Public Releasing requires at least one current covering disclosure when the API commits its response."
     ],
     "parent": "uor-containers",
     "publicDisclosure": {
       "binding": "Set CONTAINERS_PUBLIC_ORIGIN to the canonical HTTPS origin and provide CONTAINERS_TLS_CERT, CONTAINERS_TLS_KEY and CONTAINERS_API_TOKEN to run. The same listener serves HTTP MCP over TLS. Public callers can initialize, ping, list the public catalog and read a block by κ. To look up public IPFS providers, set CONTAINERS_PUBLIC_ROUTER to an HTTPS origin and call discover_revision with scope public. The workspace sends the CIDv1 representation of the requested κ to that origin. Responses are routing observations, independent of disclosure and retention. The adapter implements the JSON peer-record profile. For public advertisement configure CONTAINERS_IPNI_INDEXER as an HTTPS ingest origin and CONTAINERS_IPNI_KEY as the path to a stable Ed25519 PEM private key. On the same HTTPS listener, GET /ipni/v1/ad/head and /ipni/v1/ad/{cid} render signed chain metadata. GET or HEAD /ipfs/{cid}?format=raw serves disclosed block bytes. All mutations use HTTP MCP. On a consumer, set CONTAINERS_PUBLIC_ROUTER and CONTAINERS_PUBLIC_RETRIEVAL=internet, then call verify_revision with the revision κ and public scope. No content-peer URL is required. The loopback setting restricts verification to local test participants.",
       "grant": "public",
+      "obligation": "https://github.com/afflom/containers#DIST-12",
       "publisher": {
         "metadata": "transport-ipfs-gateway-http",
         "reannounceIntervalMs": 79200000,
@@ -2649,7 +2651,7 @@
         "ping": "pong",
         "readblock": "readblock"
       },
-      "terms": "An operator reads the version with get_public_revision and submits set_public_revision with that version. Publication requires the complete local revision and a future expires value in Unix milliseconds. Withdrawal or expiry ends future reads from this origin. Copies already received can still be verified offline. advertise_revision with public scope enrolls the active disclosure version. The API persists a signed advertisement before attempting PUT /announce. Submitted means the ingest server returned HTTP 200 or 204. Index visibility and retention are separate observations. The workspace retries pending heads and reannounces after 22 hours. Withdrawal, expiry or disclosure replacement schedules a signed context removal. Previously public metadata may persist at indexers. get_public_revision reports the enrolled version and the most recent submission time for the current head at the configured indexer. An origin withdrawal affects future reads immediately. Indexer updates follow its next successful synchronization.",
+      "terms": "An operator reads the version with get_public_revision and submits set_public_revision with that version. Publication requires the complete local revision and a future expires value in Unix milliseconds. Withdrawal or expiry ends future reads from this origin. Copies already received can still be verified offline. advertise_revision with public scope enrolls the active disclosure version. The API persists a signed advertisement before attempting PUT /announce. Submitted means the ingest server returned HTTP 200 or 204. Index visibility and retention are separate observations. The workspace retries pending heads and reannounces after 22 hours. Withdrawal, expiry or disclosure replacement schedules a signed context removal. Previously public metadata may persist at indexers. get_public_revision reports the enrolled version and the most recent submission time for the current head at the configured indexer. An origin withdrawal affects future reads immediately. Indexer updates follow its next successful synchronization. For a public block read, the API checks the admitted policy before resolution. After preparing the response it enforces both the admitted and currently serving policies against current disclosure evidence before committing headers or bytes. Any current covering revision is sufficient. Expiry at the deadline denies the read. This boundary applies to MCP and raw GET and HEAD. The fixed empty identity CID used by the raw gateway probe has no stored content. It remains subject to the public read policy.",
       "uml": {
         "associations": [
           [
@@ -2666,6 +2668,16 @@
             "PublicCaller",
             "uses",
             "WorkspaceAPI"
+          ],
+          [
+            "Permit",
+            "requires",
+            "DisclosureObligation"
+          ],
+          [
+            "DisclosureObligation",
+            "applies to",
+            "PublicBlockRead"
           ]
         ],
         "initial": "Private",
@@ -2687,8 +2699,33 @@
           ],
           [
             "WorkspaceAPI",
+            "AccessControl",
+            "authorize admission under serving revision A"
+          ],
+          [
+            "WorkspaceAPI",
             "ObjectStore",
-            "check current membership and verify bytes"
+            "resolve block by κ and prepare response"
+          ],
+          [
+            "WorkspaceAPI",
+            "AccessControl",
+            "enforce admitted and current policy at response commit"
+          ],
+          [
+            "AccessControl",
+            "ObjectStore",
+            "read latest covering disclosure records"
+          ],
+          [
+            "AccessControl",
+            "RunWasm",
+            "compare covering deadline to current time"
+          ],
+          [
+            "WorkspaceAPI",
+            "PublicCaller",
+            "commit permitted response or withhold representation"
           ],
           [
             "Operator",

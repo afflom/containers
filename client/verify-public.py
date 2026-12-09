@@ -1,6 +1,7 @@
 """Verify public closure disclosure through two generated workspaces with independent credentials."""
 import asyncio
 import base64
+import json
 from contextlib import asynccontextmanager
 import os
 from pathlib import Path
@@ -28,10 +29,10 @@ async def serving(folder, port, settings):
     env = {k: v for k, v in os.environ.items() if not k.startswith('CONTAINERS_')
            and k not in ('GITHUB_TOKEN', 'NODE_OPTIONS')}
     process = subprocess.Popen([folder / 'run', '--port', str(port)], env={**env, **settings},
-                               stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                               stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     try:
         await wait_serving(process)
-        yield
+        yield process
     finally:
         process.terminate()
         process.wait(10)
@@ -174,6 +175,94 @@ async def main():
             assert (await read(guest,base))['outcome']=='unavailable'
             assert (await read(guest,shared))['outcome']=='unavailable'
         await verify_public_router(consumer,cp,cert,key)
+        # Pause only a disposable Run implementation, after the block has been
+        # resolved and before either transport commits its response.
+        race=tmp/'in-flight';materialize(projection,race)
+        signing=tmp/'provider.pem'
+        subprocess.run(['openssl','genpkey','-algorithm','Ed25519','-out',signing],check=True)
+        config={**settings,'CONTAINERS_IPNI_KEY':str(signing),'CONTAINERS_IPNI_INDEXER':'https://127.0.0.1:1'}
+        async with serving(race,sp,config) as process, session(endpoint,trust,'publisher') as (_,owner), session(endpoint,trust) as (guest_session,guest), httpx.AsyncClient(verify=trust,trust_env=False,timeout=60) as raw:
+            initial=await owner.call('get_workspace')
+            run=(await owner.call('get_prism',name='run'))['document']
+            sources=run['specification']['hostSources']
+            marker="  return request.observation?observedAsync(request.observation,'revision.verify',execute):execute();"
+            assert sources['runtime/controller.mjs'].count(marker)==1
+            hold="""
+  if(route==='readblock' && grant==='public'){
+    const block=execute();
+    if(block.outcome!=='use')return block;
+    return new Promise(resolve=>{
+      process.stdin.once('data',data=>{
+        const command=data.toString().trim();
+        if(command.startsWith('time=')){const now=Number(command.slice(5));Date.now=()=>now;}
+        resolve(block);
+      });
+      console.log('held '+request.current);
+    });
+  }
+"""
+            sources['runtime/controller.mjs']=sources['runtime/controller.mjs'].replace(marker,hold+marker)
+            a=await owner.apply_change(initial['revision'],{'run':run})
+            shared=(await owner.call('get_executable'))['address']
+            expected=(await owner.call('read_block',address=shared))['bytes']
+            raw_cid='b'+base64.b32encode(b'\x01\x71\x1e\x20'+bytes.fromhex(shared[7:])).decode().lower().rstrip('=')
+            url=origin+'/ipfs/'+raw_cid+'?format=raw'
+            deadline=int(time.time()*1000)+3600000
+            async def disclose(address,mode):
+                version=(await owner.call('get_public_revision',address=address))['version']
+                return await owner.call('set_public_revision',address=address,version=version,mode=mode,
+                                        **({'expires':deadline} if mode=='publish' else {}))
+            async def held(revision):
+                jobs=[asyncio.create_task(raw.get(url)),asyncio.create_task(raw.head(url)),
+                      asyncio.create_task(guest_session.call_tool('read_block',{'address':shared}))]
+                for _ in jobs:
+                    line=await asyncio.wait_for(asyncio.to_thread(process.stdout.readline),30)
+                    assert line.decode().strip()=='held '+revision,line
+                return jobs
+            async def finish(jobs,permit,command='continue'):
+                process.stdin.write((command+'\n').encode());process.stdin.flush()
+                get,head,mcp=await asyncio.gather(*jobs)
+                assert not mcp.isError
+                content=mcp.structuredContent
+                assert json.loads(mcp.content[0].text)==content
+                if permit:
+                    assert get.content==base64.b64decode(expected) and content['bytes']==expected
+                    assert head.status_code==get.status_code==200 and head.content==b''
+                    assert head.headers['etag']==get.headers['etag']
+                else:
+                    assert content=={'address':shared,'outcome':'unavailable'}
+                    for response in (get,head):
+                        assert response.status_code==404 and response.content==b''
+                        assert 'etag' not in response.headers and response.headers['content-length']=='0'
+            await disclose(a['address'],'publish')
+            jobs=await held(a['revision']);await disclose(a['address'],'withdraw');await finish(jobs,False)
+            await disclose(initial['address'],'publish');await disclose(a['address'],'publish')
+            jobs=await held(a['revision']);await disclose(a['address'],'withdraw');await finish(jobs,True)
+            jobs=await held(a['revision'])
+            policy=(await owner.call('get_prism',name='access-control'))['document']
+            import copy
+            changed=copy.deepcopy(policy)
+            xml=changed['specification']['policyDocument']
+            rule='<ObligationExpression ObligationId="https://github.com/afflom/containers#DIST-12" FulfillOn="Permit" />'
+            assert xml.count(rule)==1
+            changed['specification']['policyDocument']=xml.replace(rule,rule+'\n      <ObligationExpression ObligationId="urn:test:unfulfilled" FulfillOn="Permit" />')
+            b=await owner.apply_change(a['revision'],{'access-control':changed})
+            assert (await owner.call('get_workspace'))['activation']['serving']['revision']==b['revision']
+            await finish(jobs,False)
+            c=await owner.apply_change(b['revision'],{'access-control':policy})
+            jobs=await held(c['revision'])
+            stripped=copy.deepcopy(policy)
+            stripped['specification']['policyDocument']=xml.replace('    <ObligationExpressions>\n      '+rule+'\n    </ObligationExpressions>','')
+            assert rule not in stripped['specification']['policyDocument']
+            no_obligation=await owner.apply_change(c['revision'],{'access-control':stripped})
+            await finish(jobs,False)
+            restored=await owner.apply_change(no_obligation['revision'],{'access-control':policy})
+            jobs=await held(restored['revision'])
+            await finish(jobs,False,'time='+str(deadline))
+            assert (await owner.call('get_public_revision',address=initial['address']))['state']=='expired'
+            assert (await owner.call('read_block',address=shared))['bytes']==expected
+        print('PASS in-flight public MCP, raw GET and HEAD: withdrawal, shared coverage, policy turnover and exact expiry.')
+
     print('PASS public provider lookup, TLS MCP disclosure, independent retrieval, shared blocks, withdrawal, restart and expiry.')
 
 

@@ -55,6 +55,14 @@ function verificationExports(profile) {
       (else (i32.eq (local.get $length) (i32.const ${limit})))))`;
 }
 
+function disclosureExport(profile){
+  if(!profile)return '';
+  if(profile.operation!=='object-space-resolver/readblock' || profile.grant!=='public' ||
+     profile.obligation!=='https://github.com/afflom/containers#DIST-12')throw Error('Invalid disclosure binding');
+  return '(func (export "permit_disclosure") (param $expires i64) (param $now i64) (result i32) '+
+    '(i32.and (i64.gt_s (local.get $expires) (i64.const 0)) (i64.gt_s (local.get $expires) (local.get $now))))';
+}
+
 export function renderServer(doc) {
   const {app, specification: {wasm}}=doc;
   const index=(field,value)=>app.fields.find(f=>f.name===field).values.indexOf(value);
@@ -67,7 +75,7 @@ export function renderServer(doc) {
     return '(if '+match+' (then (return (i32.const '+app.outcomes.indexOf(rule.then)+'))))';
   });
   const fields=app.fields.map(f=>'(param $'+f.name+' i32)').join(' ');
-  const source='(module (import "http" "listen" (func $listen)) (start $listen) (func (export "dispatch") '+fields+' (result i32) '+rules.join(' ')+' (i32.const '+app.outcomes.indexOf(app.otherwise)+'))'+verificationExports(wasm.verification)+membershipExports(wasm.manifestVerification)+')'; 
+  const source='(module (import "http" "listen" (func $listen)) (start $listen) (func (export "dispatch") '+fields+' (result i32) '+rules.join(' ')+' (i32.const '+app.outcomes.indexOf(app.otherwise)+'))'+verificationExports(wasm.verification)+membershipExports(wasm.manifestVerification)+disclosureExport(wasm.publicRead)+')'; 
   if(wasm.mediaType!=='application/wasm')throw Error('Invalid executable representation');
   return Buffer.from(compile(source));
 }
