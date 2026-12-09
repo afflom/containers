@@ -148,7 +148,7 @@ export function projection(store,revision){
     const landing=publishedCatalog(store,releaseCatalog(root.specification,authority));
     let landingPage=renderReleasePage(landing);
     if(authority.namespacePolicy.identities && client.specification.managementConsole?.publicEnrollment) {
-      const review=managerReview(store,landing.namespace);
+      const review=managerReview(store,landing.namespace,revision);
       add('distribution/proposals.json',pretty({namespace:landing.namespace,revision,proposals:review.proposals}));
       const enrollment=enrollmentProjection(authority.namespacePolicy,client.specification.managementConsole,landing,review);
       for(const [name,body] of Object.entries(enrollment.documents)){
@@ -159,6 +159,8 @@ export function projection(store,revision){
       files['enrollment/request.car']={mode:'100644',encoding:'base64',content:enrollment.car.toString('base64')};
       landingPage=enrollment.documents['index.html'];
       add('platform/console.html',landingPage);
+      add('manager-http.js',client.specification.managementConsole.browserHttp);
+      add('platform/manager-http.js',client.specification.managementConsole.browserHttp);
     }
     add('index.html',landingPage);
     add('.nojekyll','');

@@ -42,6 +42,7 @@ Evaluate eligibility to promote a release from already verified observations in 
 - A human approval resolves to a persistent namespace principal. The namespace promotion signature is verified against a separately enrolled workload authority.
 - Persisting a verified maintainer approval authorizes automatic release processing. The API resumes approved or namespace-signed proposals from its store after restart. Channel advancement requires independent gateway retrieval.
 - An operator can share a prepared candidate for public review. Sharing preserves the prepared state. Only a verified proposer-purpose signature makes a proposal eligible for maintainer approval.
+- The proposal binds its requester statement and derived model changes through its release manifest. The verified proposer identity attests to the statement. Maintainer approval targets the same proposal κ.
 
 # release-authority Specification
 

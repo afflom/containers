@@ -572,10 +572,41 @@
                 "minLength": 1,
                 "type": "string"
               },
+              "comparisonBase": {
+                "description": "Ancestor revision for first-release review. A promoted predecessor takes precedence.",
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
               "namespace": {
                 "maxLength": 1024,
                 "minLength": 1,
                 "type": "string"
+              },
+              "request": {
+                "additionalProperties": false,
+                "properties": {
+                  "rationale": {
+                    "maxLength": 1800,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "requester": {
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "title": {
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "requester",
+                  "title",
+                  "rationale"
+                ],
+                "type": "object"
               },
               "sharePrepared": {
                 "description": "Publish this prepared proposal in the namespace review queue before receiving its proposer attestation.",
@@ -910,7 +941,8 @@
         "independence": "distinct operators and origins",
         "minimumIndependentGateways": 2,
         "monitoring": "Recheck availability. Below two verified independent gateways, report degraded distribution and repair before reporting healthy.",
-        "primary": "public IPFS gateways"
+        "primary": "public IPFS gateways",
+        "proposalName": null
       },
       "format": "namespace-release-policy/1",
       "identities": {
@@ -959,7 +991,8 @@
       "Verify a role-bound proposer signature, a separate maintainer approval and the namespace promotion under the governing policy.",
       "A human approval resolves to a persistent namespace principal. The namespace promotion signature is verified against a separately enrolled workload authority.",
       "Persisting a verified maintainer approval authorizes automatic release processing. The API resumes approved or namespace-signed proposals from its store after restart. Channel advancement requires independent gateway retrieval.",
-      "An operator can share a prepared candidate for public review. Sharing preserves the prepared state. Only a verified proposer-purpose signature makes a proposal eligible for maintainer approval."
+      "An operator can share a prepared candidate for public review. Sharing preserves the prepared state. Only a verified proposer-purpose signature makes a proposal eligible for maintainer approval.",
+      "The proposal binds its requester statement and derived model changes through its release manifest. The verified proposer identity attests to the statement. Maintainer approval targets the same proposal κ."
     ],
     "parent": "uor-containers",
     "scope": "Namespace release governance for the Containers specification and API and for any other explicitly bound registry namespace.",
@@ -1053,6 +1086,26 @@
           "Proposer",
           "ReleaseAuthority",
           "submit keyless proposer attestation"
+        ],
+        [
+          "Requester",
+          "Distribution",
+          "submit signed proposal and bound model review"
+        ],
+        [
+          "Distribution",
+          "PublicGateway",
+          "verify named proposal directory at independent origins"
+        ],
+        [
+          "BrowserAPI",
+          "Distribution",
+          "resolve namespace IPNS and verify proposal evidence"
+        ],
+        [
+          "Manager",
+          "Maintainer",
+          "present changes and modeled controls"
         ],
         [
           "Maintainer",
@@ -1193,6 +1246,22 @@
       "name": "Conflicting successors",
       "stride": "tampering",
       "text": "A resolver serves competing signed successors."
+    },
+    {
+      "asset": "answer",
+      "control": {
+        "evidence": [
+          {
+            "kind": "gate",
+            "reference": "AUTH-05"
+          }
+        ],
+        "name": "Check the signed review closure",
+        "text": "Verify the proposer-purpose signature, manifest κ, review κ, namespace and policy before using discovered data."
+      },
+      "name": "Substituted proposal review",
+      "stride": "tampering",
+      "text": "A mirror or gateway substitutes requester details or model implications for the signed proposal."
     }
   ]
 }

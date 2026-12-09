@@ -1,6 +1,10 @@
 @startuml
 Proposer -> ObjectStore : prepare unsigned proposal by kappa
 Proposer -> ReleaseAuthority : submit keyless proposer attestation
+Requester -> Distribution : submit signed proposal and bound model review
+Distribution -> PublicGateway : verify named proposal directory at independent origins
+BrowserAPI -> Distribution : resolve namespace IPNS and verify proposal evidence
+Manager -> Maintainer : present changes and modeled controls
 Maintainer -> ReleaseAuthority : approve the same proposal in the approval role
 Maintainer -> ObjectStore : submit keyless approval of proposal kappa
 NamespaceSigner -> AccessControl : verify namespace policy and distinct approvals

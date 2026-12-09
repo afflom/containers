@@ -2088,6 +2088,50 @@
             "type": "object"
           },
           "route": "lifecycle"
+        },
+        {
+          "description": "Submit a signed proposal review directory to the namespace IPNS publication and verify independent gateway readback.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "proposal": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "proposal"
+            ],
+            "type": "object"
+          },
+          "name": "submit_release_proposal",
+          "outputSchema": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "route": "lifecycle"
+        },
+        {
+          "description": "Discover and verify signed proposal reviews from the configured namespace IPNS record.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "namespace": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "namespace"
+            ],
+            "type": "object"
+          },
+          "name": "discover_release_proposals",
+          "outputSchema": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "route": "lifecycle"
         }
       ]
     },
@@ -2645,6 +2689,10 @@
         "implementation": {
           "detail": "The projection emits the signing statement, portable review page and UnixFS directory CAR. The local API checks the change κ before interactive signing.",
           "effects": {
+            "discover_release_proposals": {
+              "action": "lifecycle",
+              "owner": "distribution"
+            },
             "get_projection": {
               "action": "projection",
               "owner": "uor-containers"
@@ -2652,11 +2700,17 @@
             "publish_enrollment_request": {
               "action": "lifecycle",
               "owner": "distribution"
+            },
+            "submit_release_proposal": {
+              "action": "lifecycle",
+              "owner": "distribution"
             }
           },
           "operations": [
             "get_projection",
-            "publish_enrollment_request"
+            "publish_enrollment_request",
+            "submit_release_proposal",
+            "discover_release_proposals"
           ],
           "requirement": "200401f15915a57eff6ab53ccfed4ad3dbc18d1ad653d78dd8ec82baff167a26",
           "status": "bound"
@@ -2827,9 +2881,16 @@
       "Publish the signed release closure on IPFS. Advance the selected channel from its expected predecessor after verifying independent gateway retrieval. Resolve mirror targets from that publication.",
       "Publishing pins the management console and release artifacts, signed promotion and binding evidence, then verifies their contents through independent public gateways before recording a channel successor.",
       "Public enrollment media are distributable before the first namespace release. Their CAR contains the review page and the byte-exact enrollment statement. Mirroring these public objects preserves release channel state.",
-      "An operator may publish the enrollment directory before any channel advances. A successful pin returns its directory CID only after the review page and statement are retrieved from two independent gateway operators."
+      "An operator may publish the enrollment directory before any channel advances. A successful pin returns its directory CID only after the review page and statement are retrieved from two independent gateway operators.",
+      "Submitting distributes the proposer-signed review directory to IPFS and publishes its IPNS name. Discovering resolves the namespace name and verifies the immutable review and proposer signature. Mirroring reproduces a dated observation and grants no authority."
     ],
     "parent": "uor-containers",
+    "proposalDiscovery": {
+      "discovery": "Resolve the configured IPNS name, compare independent public gateway views, then check every proposal, manifest, review and proposer attestation under the active namespace policy.",
+      "namespaceName": "release-authority.namespacePolicy.distribution.proposalName",
+      "publication": "One namespace publisher pins the signed review inventory, announces its IPNS record online, and checks independent gateways. The name locates candidate data. It grants no release authority.",
+      "standard": "https://specs.ipfs.tech/ipns/ipns-record/"
+    },
     "publicDisclosure": {
       "binding": "Set CONTAINERS_PUBLIC_ORIGIN to the canonical HTTPS origin and provide CONTAINERS_TLS_CERT, CONTAINERS_TLS_KEY and CONTAINERS_API_TOKEN to run. The same listener serves HTTP MCP over TLS. Public callers can initialize, ping, list the public catalog and read a block by κ. To look up public IPFS providers, set CONTAINERS_PUBLIC_ROUTER to an HTTPS origin and call discover_revision with scope public. The workspace sends the CIDv1 representation of the requested κ to that origin. Responses are routing observations, independent of disclosure and retention. The adapter implements the JSON peer-record profile. For public advertisement configure CONTAINERS_IPNI_INDEXER as an HTTPS ingest origin and CONTAINERS_IPNI_KEY as the path to a stable Ed25519 PEM private key. On the same HTTPS listener, GET /ipni/v1/ad/head and /ipni/v1/ad/{cid} render signed chain metadata. GET or HEAD /ipfs/{cid}?format=raw serves disclosed block bytes. All mutations use HTTP MCP. On a consumer, set CONTAINERS_PUBLIC_ROUTER and CONTAINERS_PUBLIC_RETRIEVAL=internet, then call verify_revision with the revision κ and public scope. No content-peer URL is required. The loopback setting restricts verification to local test participants.",
       "grant": "public",

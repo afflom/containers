@@ -1,6 +1,6 @@
 {
   "namespace": "uor/containers",
-  "revision": "453408193461f0c9a8d6efa8439e2905980a4df59626961a625f9069c3453e74",
+  "revision": "906b152b830a11fedc575fee94ae50fc7f66985e175db40225abe891c65293bd",
   "proposals": [
     {
       "proposal": "blake3:1d3de0fdde385ff8a26b4c897d550c18066a4b04f1b8138a89be7daebb40614d",
@@ -34,6 +34,1047 @@
           "sha256": "6578cdb16560a821b0f76a2046a4c35b5653ba03ed8ceb44d876b87597ab21d0",
           "size": 43003060,
           "cid": "bafybeigxqai3ecknmoeys274qsxxlj2gevgihdszmput6jykkeiakr32jq"
+        }
+      ],
+      "state": "superseded",
+      "proposer": null,
+      "approver": null
+    },
+    {
+      "reviewKappa": "blake3:430b32d5994a3c0fdf4f5c9aff716b2fd4626de10f811e96f7a0322555d205f7",
+      "review": {
+        "type": "uor.proposal.review.v1",
+        "request": {
+          "requester": "Codex",
+          "title": "Run the Containers API in the Manager and distribute signed proposal reviews",
+          "rationale": "Opening the Manager starts the revision-selected Run WASM in the browser. Approvers can inspect the proposed change across all Prisms. Distribution binds the requester statement and model comparison to the signed proposal and checks the namespace IPNS inventory through independent gateways. The mirror supplies a preview and has no release authority."
+        },
+        "revision": "fc180a1213d22c8f00f44c64d41770d7bcf3289fdecf7c39df1f75a86a67b231",
+        "revisionKappa": "blake3:c55120eae773bdc6afbc8de60fdc8b56c6e9ff8ac3e0d234ab923b6ae136dcdf",
+        "baseline": "453408193461f0c9a8d6efa8439e2905980a4df59626961a625f9069c3453e74",
+        "comparison": "Workspace parent; first channel release",
+        "groups": [
+          "Object process model",
+          "System and interfaces",
+          "Security and access",
+          "Threats and controls",
+          "Other facet changes"
+        ],
+        "facets": [
+          {
+            "name": "access-control",
+            "state": "Modified",
+            "before": "3dc152da953d3cb4bbcbd32c15fd2c57da90093acd78313ac60464e34c184c40",
+            "after": "85cc492c63448f9e60547369af2e932edcb785556a4debfdb7e75f4a0588507c",
+            "scope": "Enforce the selected revision-local XACML 3.0 policy. Its initial grants come from the modeled Run dispatch. The supported profile uses a PolicyIdReference, first-applicable rules, string-equality action and authenticated role targets, and zero-argument obligation expressions.",
+            "changes": [
+              {
+                "group": "Security and access",
+                "path": "specification.managerOperations",
+                "kind": "Added",
+                "before": null,
+                "after": "discover_release_proposals"
+              },
+              {
+                "group": "Security and access",
+                "path": "specification.policyDocument",
+                "kind": "Modified",
+                "before": "<Policy xmlns=\"urn:oasis:names:tc:xacml:3.0:core:schema:wd-17\" PolicyId=\"urn:uor:containers:workspace-access\" Version=\"1.1\" RuleCombiningAlgId=\"urn:oasis:names:tc:xacml:1.0:rule-combining-algorithm:first-applicable\">\n  <Target />\n  <Rule RuleId=\"http.listen\" Effect=\"Permit\">\n    <Target>\n      <AnyOf>\n        <AllOf>\n          <Match MatchId=\"urn:oasis:names… [blake3:bfc3a53a8fddc35df277ef53f429518c8e7215ec82cb8d999c0a7d6e93139326]",
+                "after": "<Policy xmlns=\"urn:oasis:names:tc:xacml:3.0:core:schema:wd-17\" PolicyId=\"urn:uor:containers:workspace-access\" Version=\"1.1\" RuleCombiningAlgId=\"urn:oasis:names:tc:xacml:1.0:rule-combining-algorithm:first-applicable\">\n  <Target />\n  <Rule RuleId=\"http.listen\" Effect=\"Permit\">\n    <Target>\n      <AnyOf>\n        <AllOf>\n          <Match MatchId=\"urn:oasis:names… [blake3:d7bb1c06e2cd34110cb80e7112d95b83f62ec2422769943ea1da43634e872b0f]"
+              }
+            ],
+            "threats": []
+          },
+          {
+            "name": "client",
+            "state": "Modified",
+            "before": "ec005c5584b41611475f4a31d3477d4a1d04da0c1e28e98e01efb70cfff05077",
+            "after": "e753a4d2fa1814531e7600adc5df3b394018753bdd092c1ef457db01cda48739",
+            "scope": "The external client communicates with one workspace using Streamable HTTP MCP. It pins the root contract and discovers the operations the running server exposes.",
+            "changes": [
+              {
+                "group": "System and interfaces",
+                "path": "specification.browserPlatform",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"access\":\"Inspection uses the selected model and its public or reader decisions. A mirror preview cannot enroll principals, advance channels, or authorize deployments.\",\"entry\":\"Run WASM → http.listen → browser HTTP MCP controller\",\"operations\":[{\"action\":\"workspace\",\"grant\":\"reader\",\"name\":\"get_workspace\"},{\"action\":\"spec\",\"grant\":\"reader\",\"name\":\"get_spec… [blake3:cd90df60e8eb78be1ae22c8dba9a6a86832f346b22e315fa3d23372d00ed8449]"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.managementConsole.browserHttp",
+                "kind": "Added",
+                "before": null,
+                "after": "self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));\nself.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));\nself.addEventListener('fetch',event=>{\n const url=new URL(event.request.url);\n if(url.href!==new URL('.uor-browser/mcp',self.registration.scope).href)return;\n event.respondWith((async()=>{\n  if(event.req… [blake3:702405bfa8d10c67c62a05fe452f8f11b68f0bca5283ab45d10ea67254637582]"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.managementConsole.document",
+                "kind": "Modified",
+                "before": "blake3:d8fcc979da103e027b0b788e78cf100ed37a682c75d7b72652495150d3ae892d",
+                "after": "blake3:3fbc830f4c38be5e679923ca4dd456192038e97d51424d81996b2dff67ca344e"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.managementConsole.proposalReview.impact",
+                "kind": "Added",
+                "before": null,
+                "after": "Compare every component model with the previous channel release, or with the immediate workspace parent when reviewing the first release."
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.managementConsole.proposalReview.mirror",
+                "kind": "Added",
+                "before": null,
+                "after": "Read-only projection. Holds no proposal, identity, or channel authority."
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.managementConsole.proposalReview.requester",
+                "kind": "Added",
+                "before": null,
+                "after": "Bound requester declaration and independently verified Sigstore issuer and subject"
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "The Manager presents the requester, verified signer, comparison baseline, facet changes, and declared threat controls. A mirror displays a cached preview. Release authorization belongs to the namespace API."
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "Opening the Manager instantiates the selected Run WASM and starts the API inside the browser. Local MCP requests can inspect the revision and review models. The browser can resolve and verify signed proposal packets without delegating verification to a mirror."
+              }
+            ],
+            "threats": []
+          },
+          {
+            "name": "distribution",
+            "state": "Modified",
+            "before": "8c183d799b8c5a69589a74bdf645521ef80b07459d0bfb3bafec569089a1f93c",
+            "after": "78534c239eaf1ad44e02d9fb1c8af6059bff797e4f811b137ee16ff536181a1b",
+            "scope": "The external client submits intent and reads status over HTTP MCP. The workspace records accepted intent in its object store and owns publication, retention, repair and release. Federation is optional and independent of local HTTP service.",
+            "changes": [
+              {
+                "group": "System and interfaces",
+                "path": "specification.api.operations.discover_release_proposals",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"description\":\"Discover and verify signed proposal reviews from the configured namespace IPNS record.\",\"inputSchema\":{\"additionalProperties\":false,\"properties\":{\"namespace\":{\"minLength\":1,\"type\":\"string\"}},\"required\":[\"namespace\"],\"type\":\"object\"},\"name\":\"discover_release_proposals\",\"outputSchema\":{\"additionalProperties\":true,\"type\":\"object\"},\"route\":\"lifecycle\"}"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.api.operations.submit_release_proposal",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"description\":\"Submit a signed proposal review directory to the namespace IPNS publication and verify independent gateway readback.\",\"inputSchema\":{\"additionalProperties\":false,\"properties\":{\"proposal\":{\"pattern\":\"^blake3:[0-9a-f]{64}$\",\"type\":\"string\"}},\"required\":[\"proposal\"],\"type\":\"object\"},\"name\":\"submit_release_proposal\",\"outputSchema\":{\"additionalProperties\":true,\"type\":\"object\"},\"route\":\"lifecycle\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.DIST-19.implementation.effects.discover_release_proposals",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"distribution\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.DIST-19.implementation.effects.submit_release_proposal",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"distribution\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.DIST-19.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "submit_release_proposal"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.DIST-19.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "discover_release_proposals"
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "Submitting distributes the proposer-signed review directory to IPFS and publishes its IPNS name. Discovering resolves the namespace name and verifies the immutable review and proposer signature. Mirroring reproduces a dated observation and grants no authority."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.proposalDiscovery",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"discovery\":\"Resolve the configured IPNS name, compare independent public gateway views, then check every proposal, manifest, review and proposer attestation under the active namespace policy.\",\"namespaceName\":\"release-authority.namespacePolicy.distribution.proposalName\",\"publication\":\"One namespace publisher pins the signed review inventory, announces its … [blake3:e251285799c7708b0a53c5fc10c4b22825371e126e5edc67b0275017c5ca9f66]"
+              }
+            ],
+            "threats": [
+              {
+                "name": "Unbound confirmation",
+                "scenario": "A receipt from another intent or a discovery result is accepted as retention.",
+                "control": "Classify unrelated evidence as observed.",
+                "evidence": [
+                  {
+                    "kind": "proof",
+                    "reference": "INV-003"
+                  }
+                ]
+              },
+              {
+                "name": "Expired retention",
+                "scenario": "The workspace serves a pin status based on expired evidence.",
+                "control": "Process expiry as loss even when offline.",
+                "evidence": [
+                  {
+                    "kind": "proof",
+                    "reference": "INV-005"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "guest-network-authority",
+            "state": "Unchanged",
+            "before": "05a0d6e0e0e37a2a25eca744b356a847b153ee54c9e2d42fbab175cc7ffd74b5",
+            "after": "05a0d6e0e0e37a2a25eca744b356a847b153ee54c9e2d42fbab175cc7ffd74b5",
+            "scope": null,
+            "changes": [],
+            "threats": [
+              {
+                "name": "Resolver authority inherited",
+                "scenario": "A guest request outside its grant acquires the host resolver's authority.",
+                "control": "Deny guest requests outside their effective grant.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "guest-network-authority / excludes"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "namespace-identity",
+            "state": "Unchanged",
+            "before": "9cd5c66136d1919fa1ce2eb59e146b0ec3099905f24264bcfe1264dc988e38f3",
+            "after": "9cd5c66136d1919fa1ce2eb59e146b0ec3099905f24264bcfe1264dc988e38f3",
+            "scope": "Namespace-scoped identity, issuer bindings and continuity.",
+            "changes": [],
+            "threats": []
+          },
+          {
+            "name": "object-space-resolver",
+            "state": "Unchanged",
+            "before": "1d13c601931c15fe156f0484dee5e6fba82044090f6848e59c7d4452faf92a57",
+            "after": "1d13c601931c15fe156f0484dee5e6fba82044090f6848e59c7d4452faf92a57",
+            "scope": "Local lookup and the decision to query an authorized peer. Remote response handling is outside this decision.",
+            "changes": [],
+            "threats": [
+              {
+                "name": "Object substitution",
+                "scenario": "A representation with a mismatched identity reaches the consumer.",
+                "control": "Refuse a mismatched local representation.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "object-space-resolver / mismatch local and mismatch federated"
+                  }
+                ]
+              },
+              {
+                "name": "Query disclosure",
+                "scenario": "An isolated lookup sends its object address to a peer.",
+                "control": "Exclude peer lookup in local scope.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "object-space-resolver / absent local"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "otel",
+            "state": "Unchanged",
+            "before": "96dca2d68367376b7579bffe126cc499167b2a2be18ba9ff6412d2fa44da1661",
+            "after": "96dca2d68367376b7579bffe126cc499167b2a2be18ba9ff6412d2fa44da1661",
+            "scope": "The OpenTelemetry Prism records authorized verify_revision traces locally and returns the trace ID, server span ID and block κ through HTTP MCP.",
+            "changes": [],
+            "threats": [
+              {
+                "name": "Trace data disclosure",
+                "scenario": "Caller-supplied metadata or credentials could enter telemetry.",
+                "control": "Authorize the recording operation and record only modeled attributes.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "OTEL-03"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "release-authority",
+            "state": "Modified",
+            "before": "0efb0d938724bfcbec34223f4abda54a69f51887e212bae1746e26154e1afa70",
+            "after": "12db71345491358d4da177f588fe6bdb3b4e28b236c35e4aa72a461933fbd700",
+            "scope": "Namespace release governance for the Containers specification and API and for any other explicitly bound registry namespace.",
+            "changes": [
+              {
+                "group": "System and interfaces",
+                "path": "specification.api.operations.build_release_candidate.inputSchema.properties.request",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"additionalProperties\":false,\"properties\":{\"rationale\":{\"maxLength\":1800,\"minLength\":1,\"type\":\"string\"},\"requester\":{\"maxLength\":200,\"minLength\":1,\"type\":\"string\"},\"title\":{\"maxLength\":200,\"minLength\":1,\"type\":\"string\"}},\"required\":[\"requester\",\"title\",\"rationale\"],\"type\":\"object\"}"
+              },
+              {
+                "group": "Security and access",
+                "path": "specification.namespacePolicy.distribution.proposalName",
+                "kind": "Added",
+                "before": null,
+                "after": "null"
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "The proposal binds its requester statement and derived model changes through its release manifest. The verified proposer identity attests to the statement. Maintainer approval targets the same proposal κ."
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.uml.sequence",
+                "kind": "Modified",
+                "before": "[[\"Proposer\",\"ObjectStore\",\"prepare unsigned proposal by kappa\"],[\"Proposer\",\"ReleaseAuthority\",\"submit keyless proposer attestation\"],[\"Maintainer\",\"ReleaseAuthority\",\"approve the same proposal in the approval role\"],[\"Maintainer\",\"ObjectStore\",\"submit keyless approval of proposal kappa\"],[\"NamespaceSigner\",\"AccessControl\",\"verify namespace policy and disti… [blake3:c67dd8fcdbc75d47f6e5a27f9907836cfe934334742cdb29cd07f81815cbf073]",
+                "after": "[[\"Proposer\",\"ObjectStore\",\"prepare unsigned proposal by kappa\"],[\"Proposer\",\"ReleaseAuthority\",\"submit keyless proposer attestation\"],[\"Requester\",\"Distribution\",\"submit signed proposal and bound model review\"],[\"Distribution\",\"PublicGateway\",\"verify named proposal directory at independent origins\"],[\"BrowserAPI\",\"Distribution\",\"resolve namespace IPNS and v… [blake3:6087cccf40013e742758fcab2b5d326ef72bc2d0aa57ed914e1d82709982ead4]"
+              },
+              {
+                "group": "Threats and controls",
+                "path": "threats.Substituted proposal review",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"asset\":\"answer\",\"control\":{\"evidence\":[{\"kind\":\"gate\",\"reference\":\"AUTH-05\"}],\"name\":\"Check the signed review closure\",\"text\":\"Verify the proposer-purpose signature, manifest κ, review κ, namespace and policy before using discovered data.\"},\"name\":\"Substituted proposal review\",\"stride\":\"tampering\",\"text\":\"A mirror or gateway substitutes requester details or model implications for the signed proposal.\"}"
+              }
+            ],
+            "threats": [
+              {
+                "name": "Cross-namespace replay",
+                "scenario": "A valid signature is replayed against another channel or namespace.",
+                "control": "Bind approvals and promotion to one proposal.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "AUTH-02"
+                  }
+                ]
+              },
+              {
+                "name": "Conflicting successors",
+                "scenario": "A resolver serves competing signed successors.",
+                "control": "Preserve the trusted head on conflicting evidence.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "AUTH-03"
+                  }
+                ]
+              },
+              {
+                "name": "Substituted proposal review",
+                "scenario": "A mirror or gateway substitutes requester details or model implications for the signed proposal.",
+                "control": "Verify the proposer-purpose signature, manifest κ, review κ, namespace and policy before using discovered data.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "AUTH-05"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "run",
+            "state": "Modified",
+            "before": "fea19e1a82a7796e4a074161a9ffe427dc3dac5e5a72c4de1ebc9d815596747c",
+            "after": "33e5beda5cfcf5b51906617defc28a4bb85a3e6000414bbb3a6304b9edb60280",
+            "scope": "Core WASM selects the operation and starts HTTP. The host supplies sockets, JSON framing, object I/O and authorized publication. The source tree supplies the local host capability implementation.",
+            "changes": [
+              {
+                "group": "Security and access",
+                "path": "specification.hostSources.runtime/browser-binding.mjs",
+                "kind": "Added",
+                "before": null,
+                "after": "blake3:049da5c990b92594e19b64bc73538aa122044ab640398b052ef0bb92d894f822"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/browser-runtime.mjs",
+                "kind": "Added",
+                "before": null,
+                "after": "blake3:d7dcf08193461fc9f4d3361fe103d639e3f3d40aa14a44ace650cb220e01b86a"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/controller.mjs",
+                "kind": "Modified",
+                "before": "blake3:999fc6a90ca4c1b5def3a5da6091b625efbde6b1a2c47dd86fbb01c81393e2e1",
+                "after": "blake3:4d20fa7a8318d17e6c7231e326db7cac583173f4c840be0771bed5af947869d0"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/enrollment.mjs",
+                "kind": "Modified",
+                "before": "blake3:8122ffb9beb1e19e65f4cbc1fac9c282477d6ecb1a47dc52c7b3d134a94a6dd8",
+                "after": "blake3:2273dcd042290a4d7b1f0465b9800167eac51791b5e01ef1e5b05820f60ccebd"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/lifecycle.mjs",
+                "kind": "Modified",
+                "before": "blake3:270cffcbd0a82b049feb4be28345b8b0e8c978b8c0749edd49a279fdcdf18106",
+                "after": "blake3:9ef980d0d14dfdedb29ce36db0851fdcac72438e2fd0402c394d82c33bd92a7a"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/projection.mjs",
+                "kind": "Modified",
+                "before": "blake3:40f7583e6ff7796b96d135e028ae66e23702423807efe5590f7e9238833f86f3",
+                "after": "blake3:307ada3a0f37d31fb4136b26a02698ff5f9c1ab02845d5af2d457f85127344b9"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/proposal-directory.mjs",
+                "kind": "Added",
+                "before": null,
+                "after": "blake3:4187b34e2c385dd6e4d180a95f2232a46effc3317c8094488ec5d2e2927dd3b6"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/proposal-evidence.mjs",
+                "kind": "Added",
+                "before": null,
+                "after": "blake3:6afda841d8255de9f32769c51d1ed0cc109c2caf271ca07685917c89ef144336"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/proposal-review.mjs",
+                "kind": "Added",
+                "before": null,
+                "after": "blake3:fb5afe358979d09f8be4c70868c5f0c8540e23468a11f2dc9dd895fb66f0731a"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/service.mjs",
+                "kind": "Modified",
+                "before": "blake3:a2436c7a7c547018da00ae5765a2ed3e2adfb235e646d10d5ff84def2a9eea55",
+                "after": "blake3:1856af583ed1454a9f39d64185645d13d90303cc22162b31af6893e77c4852da"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/vendor/browser-sigstore.mjs",
+                "kind": "Added",
+                "before": null,
+                "after": "blake3:64763d600a2dce6e5945bed8169d1fffcd1dfcbc32f9b5371de9ab1b58dc8928"
+              }
+            ],
+            "threats": []
+          },
+          {
+            "name": "uor-containers",
+            "state": "Unchanged",
+            "before": "e526446abbafc13e02c6c07c6142fbec99f881ac4118d2851bf6ceebb1552ac4",
+            "after": "e526446abbafc13e02c6c07c6142fbec99f881ac4118d2851bf6ceebb1552ac4",
+            "scope": "Composition and revision of the UOR Containers Prism and its member Prisms, including their shared HTTP and Access Control contracts.",
+            "changes": [],
+            "threats": []
+          }
+        ]
+      },
+      "proposal": "blake3:2d7df3a492bcf60b1973ca59784f747356c379ca7dab99553ed453882634879d",
+      "namespace": "uor/containers",
+      "channel": "stable",
+      "revision": "fc180a1213d22c8f00f44c64d41770d7bcf3289fdecf7c39df1f75a86a67b231",
+      "release": "blake3:0ba715bfed00b881d3eb47fdda78397feb055dcfde53dd5bcaea7509967bef56",
+      "expectedPredecessor": null,
+      "policy": "blake3:f90890178be0888d39ef6ab200999e1a4b20da1f95db612cea10bfbc79b96d8f",
+      "artifacts": [
+        {
+          "name": "SPECIFICATION.md",
+          "sha256": "859b3d8d95dc8a6ffb8ffc332b74a49430a044402aabb0d9b60b8da5d640cb7f",
+          "size": 163610,
+          "cid": "bafkreieftm6y3fo4rjx7xd74gmvxjjeugcqeiqbkvoyntnqlrws5mqglp4"
+        },
+        {
+          "name": "policy.json",
+          "sha256": "173d0f6f2020017481c22d1e5b7679eab53e2783c59714d874ccc9110be9c30e",
+          "size": 1467,
+          "cid": "bafkreiaxhuhw6ibaaf2idqrndznxm6pkwu7cpa6fs4knq5gmzeiqx2odby"
+        },
+        {
+          "name": "console.html",
+          "sha256": "9b22926d5a7f83d163dd4eb948d9c2f4416b8b2d97a25cd7b89291119687cb6c",
+          "size": 184990,
+          "cid": "bafkreie3ekjg2wt7qpiwhxkoxfentqxuifvywlmxujonpoesseiznb6lnq"
+        },
+        {
+          "name": "containers-client-linux-x86_64",
+          "sha256": "4484a1af2ca7d0f444d97323bd6c1036bb0133418499429c0d198d61233f2a23",
+          "size": 43152907,
+          "cid": "bafybeiepzrvmcsdjbcqjcigvuzwxs6fbk37p4v2zylhbst3teh2efa6zyq"
+        },
+        {
+          "name": "review.json",
+          "sha256": "5acb15c62dd1f16a67dab9af92d78bc8eef9fcf7876f8cafa3a6498ebcb1d252",
+          "size": 18855,
+          "cid": "bafkreic2zmk4mlor6fvgpwvzv6jnpc6i5347z54hn6gk7i5gjghlzmoski"
+        }
+      ],
+      "state": "prepared",
+      "proposer": null,
+      "approver": null
+    },
+    {
+      "reviewKappa": "blake3:4ea610df27d02d6faad871ae1cff3571b62f1117d04fca308100f622d0dbdb42",
+      "review": {
+        "type": "uor.proposal.review.v1",
+        "request": {
+          "requester": "Codex",
+          "title": "Run the Containers API in the Manager and distribute signed proposal reviews",
+          "rationale": "Opening the Manager starts the revision-selected Run WASM in the browser. Approvers can inspect the proposed change across all Prisms. Distribution binds the requester statement and model comparison to the signed proposal and checks the namespace IPNS inventory through independent gateways. The mirror supplies a preview and has no release authority."
+        },
+        "revision": "906b152b830a11fedc575fee94ae50fc7f66985e175db40225abe891c65293bd",
+        "revisionKappa": "blake3:fc9d372fdbc80b22f0ca9fd52ad939d0e3a2982f532e269d3845a682ca778fce",
+        "baseline": "453408193461f0c9a8d6efa8439e2905980a4df59626961a625f9069c3453e74",
+        "comparison": "Prior workspace revision; first channel release",
+        "groups": [
+          "Object process model",
+          "System and interfaces",
+          "Security and access",
+          "Threats and controls",
+          "Other facet changes"
+        ],
+        "facets": [
+          {
+            "name": "access-control",
+            "state": "Modified",
+            "before": "3dc152da953d3cb4bbcbd32c15fd2c57da90093acd78313ac60464e34c184c40",
+            "after": "85cc492c63448f9e60547369af2e932edcb785556a4debfdb7e75f4a0588507c",
+            "scope": "Enforce the selected revision-local XACML 3.0 policy. Its initial grants come from the modeled Run dispatch. The supported profile uses a PolicyIdReference, first-applicable rules, string-equality action and authenticated role targets, and zero-argument obligation expressions.",
+            "changes": [
+              {
+                "group": "Security and access",
+                "path": "specification.managerOperations",
+                "kind": "Added",
+                "before": null,
+                "after": "discover_release_proposals"
+              },
+              {
+                "group": "Security and access",
+                "path": "specification.policyDocument",
+                "kind": "Modified",
+                "before": "<Policy xmlns=\"urn:oasis:names:tc:xacml:3.0:core:schema:wd-17\" PolicyId=\"urn:uor:containers:workspace-access\" Version=\"1.1\" RuleCombiningAlgId=\"urn:oasis:names:tc:xacml:1.0:rule-combining-algorithm:first-applicable\">\n  <Target />\n  <Rule RuleId=\"http.listen\" Effect=\"Permit\">\n    <Target>\n      <AnyOf>\n        <AllOf>\n          <Match MatchId=\"urn:oasis:names… [blake3:bfc3a53a8fddc35df277ef53f429518c8e7215ec82cb8d999c0a7d6e93139326]",
+                "after": "<Policy xmlns=\"urn:oasis:names:tc:xacml:3.0:core:schema:wd-17\" PolicyId=\"urn:uor:containers:workspace-access\" Version=\"1.1\" RuleCombiningAlgId=\"urn:oasis:names:tc:xacml:1.0:rule-combining-algorithm:first-applicable\">\n  <Target />\n  <Rule RuleId=\"http.listen\" Effect=\"Permit\">\n    <Target>\n      <AnyOf>\n        <AllOf>\n          <Match MatchId=\"urn:oasis:names… [blake3:d7bb1c06e2cd34110cb80e7112d95b83f62ec2422769943ea1da43634e872b0f]"
+              },
+              {
+                "group": "Security and access",
+                "path": "distribution/submit_release_proposal · operator",
+                "kind": "Modified",
+                "before": "Deny",
+                "after": "Permit"
+              },
+              {
+                "group": "Security and access",
+                "path": "distribution/discover_release_proposals · operator",
+                "kind": "Modified",
+                "before": "Deny",
+                "after": "Permit"
+              },
+              {
+                "group": "Security and access",
+                "path": "distribution/discover_release_proposals · reader",
+                "kind": "Modified",
+                "before": "Deny",
+                "after": "Permit"
+              },
+              {
+                "group": "Security and access",
+                "path": "distribution/discover_release_proposals · participant",
+                "kind": "Modified",
+                "before": "Deny",
+                "after": "Permit"
+              }
+            ],
+            "threats": []
+          },
+          {
+            "name": "client",
+            "state": "Modified",
+            "before": "ec005c5584b41611475f4a31d3477d4a1d04da0c1e28e98e01efb70cfff05077",
+            "after": "c3a282e8e34c5d70db465cc34339a366b0f189e79a9938e26484a91e784af80d",
+            "scope": "The external client communicates with one workspace using Streamable HTTP MCP. It pins the root contract and discovers the operations the running server exposes.",
+            "changes": [
+              {
+                "group": "System and interfaces",
+                "path": "specification.browserPlatform",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"access\":\"Inspection uses the selected model and its public or reader decisions. A mirror preview cannot enroll principals, advance channels, or authorize deployments.\",\"entry\":\"Run WASM → http.listen → browser HTTP MCP controller\",\"operations\":[{\"action\":\"workspace\",\"grant\":\"reader\",\"name\":\"get_workspace\"},{\"action\":\"spec\",\"grant\":\"reader\",\"name\":\"get_spec… [blake3:cd90df60e8eb78be1ae22c8dba9a6a86832f346b22e315fa3d23372d00ed8449]"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.managementConsole.browserHttp",
+                "kind": "Added",
+                "before": null,
+                "after": "self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));\nself.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));\nself.addEventListener('fetch',event=>{\n const url=new URL(event.request.url);\n if(url.href!==new URL('.uor-browser/mcp',self.registration.scope).href)return;\n event.respondWith((async()=>{\n  if(event.req… [blake3:702405bfa8d10c67c62a05fe452f8f11b68f0bca5283ab45d10ea67254637582]"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.managementConsole.document",
+                "kind": "Modified",
+                "before": "blake3:d8fcc979da103e027b0b788e78cf100ed37a682c75d7b72652495150d3ae892d",
+                "after": "blake3:23d570b4322d68fb482be0caaced2e99f1d98e81f6d10140561503bae5c1461a"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.managementConsole.proposalReview.impact",
+                "kind": "Added",
+                "before": null,
+                "after": "Compare every component model with the previous channel release, or with the immediate workspace parent when reviewing the first release."
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.managementConsole.proposalReview.mirror",
+                "kind": "Added",
+                "before": null,
+                "after": "Read-only projection. Holds no proposal, identity, or channel authority."
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.managementConsole.proposalReview.requester",
+                "kind": "Added",
+                "before": null,
+                "after": "Bound requester declaration and independently verified Sigstore issuer and subject"
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "The Manager presents the requester, verified signer, comparison baseline, facet changes, and declared threat controls. A mirror displays a cached preview. Release authorization belongs to the namespace API."
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "Opening the Manager instantiates the selected Run WASM and starts the API inside the browser. Local MCP requests can inspect the revision and review models. The browser can resolve and verify signed proposal packets without delegating verification to a mirror."
+              }
+            ],
+            "threats": []
+          },
+          {
+            "name": "distribution",
+            "state": "Modified",
+            "before": "8c183d799b8c5a69589a74bdf645521ef80b07459d0bfb3bafec569089a1f93c",
+            "after": "78534c239eaf1ad44e02d9fb1c8af6059bff797e4f811b137ee16ff536181a1b",
+            "scope": "The external client submits intent and reads status over HTTP MCP. The workspace records accepted intent in its object store and owns publication, retention, repair and release. Federation is optional and independent of local HTTP service.",
+            "changes": [
+              {
+                "group": "System and interfaces",
+                "path": "specification.api.operations.discover_release_proposals",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"description\":\"Discover and verify signed proposal reviews from the configured namespace IPNS record.\",\"inputSchema\":{\"additionalProperties\":false,\"properties\":{\"namespace\":{\"minLength\":1,\"type\":\"string\"}},\"required\":[\"namespace\"],\"type\":\"object\"},\"name\":\"discover_release_proposals\",\"outputSchema\":{\"additionalProperties\":true,\"type\":\"object\"},\"route\":\"lifecycle\"}"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.api.operations.submit_release_proposal",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"description\":\"Submit a signed proposal review directory to the namespace IPNS publication and verify independent gateway readback.\",\"inputSchema\":{\"additionalProperties\":false,\"properties\":{\"proposal\":{\"pattern\":\"^blake3:[0-9a-f]{64}$\",\"type\":\"string\"}},\"required\":[\"proposal\"],\"type\":\"object\"},\"name\":\"submit_release_proposal\",\"outputSchema\":{\"additionalProperties\":true,\"type\":\"object\"},\"route\":\"lifecycle\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.DIST-19.implementation.effects.discover_release_proposals",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"distribution\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.DIST-19.implementation.effects.submit_release_proposal",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"action\":\"lifecycle\",\"owner\":\"distribution\"}"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.DIST-19.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "submit_release_proposal"
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.clauses.DIST-19.implementation.operations",
+                "kind": "Added",
+                "before": null,
+                "after": "discover_release_proposals"
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "Submitting distributes the proposer-signed review directory to IPFS and publishes its IPNS name. Discovering resolves the namespace name and verifies the immutable review and proposer signature. Mirroring reproduces a dated observation and grants no authority."
+              },
+              {
+                "group": "Other facet changes",
+                "path": "specification.proposalDiscovery",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"discovery\":\"Resolve the configured IPNS name, compare independent public gateway views, then check every proposal, manifest, review and proposer attestation under the active namespace policy.\",\"namespaceName\":\"release-authority.namespacePolicy.distribution.proposalName\",\"publication\":\"One namespace publisher pins the signed review inventory, announces its … [blake3:e251285799c7708b0a53c5fc10c4b22825371e126e5edc67b0275017c5ca9f66]"
+              }
+            ],
+            "threats": [
+              {
+                "name": "Unbound confirmation",
+                "scenario": "A receipt from another intent or a discovery result is accepted as retention.",
+                "control": "Classify unrelated evidence as observed.",
+                "evidence": [
+                  {
+                    "kind": "proof",
+                    "reference": "INV-003"
+                  }
+                ]
+              },
+              {
+                "name": "Expired retention",
+                "scenario": "The workspace serves a pin status based on expired evidence.",
+                "control": "Process expiry as loss even when offline.",
+                "evidence": [
+                  {
+                    "kind": "proof",
+                    "reference": "INV-005"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "guest-network-authority",
+            "state": "Unchanged",
+            "before": "05a0d6e0e0e37a2a25eca744b356a847b153ee54c9e2d42fbab175cc7ffd74b5",
+            "after": "05a0d6e0e0e37a2a25eca744b356a847b153ee54c9e2d42fbab175cc7ffd74b5",
+            "scope": null,
+            "changes": [],
+            "threats": [
+              {
+                "name": "Resolver authority inherited",
+                "scenario": "A guest request outside its grant acquires the host resolver's authority.",
+                "control": "Deny guest requests outside their effective grant.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "guest-network-authority / excludes"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "namespace-identity",
+            "state": "Unchanged",
+            "before": "9cd5c66136d1919fa1ce2eb59e146b0ec3099905f24264bcfe1264dc988e38f3",
+            "after": "9cd5c66136d1919fa1ce2eb59e146b0ec3099905f24264bcfe1264dc988e38f3",
+            "scope": "Namespace-scoped identity, issuer bindings and continuity.",
+            "changes": [],
+            "threats": []
+          },
+          {
+            "name": "object-space-resolver",
+            "state": "Unchanged",
+            "before": "1d13c601931c15fe156f0484dee5e6fba82044090f6848e59c7d4452faf92a57",
+            "after": "1d13c601931c15fe156f0484dee5e6fba82044090f6848e59c7d4452faf92a57",
+            "scope": "Local lookup and the decision to query an authorized peer. Remote response handling is outside this decision.",
+            "changes": [],
+            "threats": [
+              {
+                "name": "Object substitution",
+                "scenario": "A representation with a mismatched identity reaches the consumer.",
+                "control": "Refuse a mismatched local representation.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "object-space-resolver / mismatch local and mismatch federated"
+                  }
+                ]
+              },
+              {
+                "name": "Query disclosure",
+                "scenario": "An isolated lookup sends its object address to a peer.",
+                "control": "Exclude peer lookup in local scope.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "object-space-resolver / absent local"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "otel",
+            "state": "Unchanged",
+            "before": "96dca2d68367376b7579bffe126cc499167b2a2be18ba9ff6412d2fa44da1661",
+            "after": "96dca2d68367376b7579bffe126cc499167b2a2be18ba9ff6412d2fa44da1661",
+            "scope": "The OpenTelemetry Prism records authorized verify_revision traces locally and returns the trace ID, server span ID and block κ through HTTP MCP.",
+            "changes": [],
+            "threats": [
+              {
+                "name": "Trace data disclosure",
+                "scenario": "Caller-supplied metadata or credentials could enter telemetry.",
+                "control": "Authorize the recording operation and record only modeled attributes.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "OTEL-03"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "release-authority",
+            "state": "Modified",
+            "before": "0efb0d938724bfcbec34223f4abda54a69f51887e212bae1746e26154e1afa70",
+            "after": "c27a1d2420c790d379c7753d2306d04c865ea0728ef302a98d3729d420852b24",
+            "scope": "Namespace release governance for the Containers specification and API and for any other explicitly bound registry namespace.",
+            "changes": [
+              {
+                "group": "System and interfaces",
+                "path": "specification.api.operations.build_release_candidate.inputSchema.properties.comparisonBase",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"description\":\"Ancestor revision for first-release review. A promoted predecessor takes precedence.\",\"pattern\":\"^[a-f0-9]{64}$\",\"type\":\"string\"}"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.api.operations.build_release_candidate.inputSchema.properties.request",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"additionalProperties\":false,\"properties\":{\"rationale\":{\"maxLength\":1800,\"minLength\":1,\"type\":\"string\"},\"requester\":{\"maxLength\":200,\"minLength\":1,\"type\":\"string\"},\"title\":{\"maxLength\":200,\"minLength\":1,\"type\":\"string\"}},\"required\":[\"requester\",\"title\",\"rationale\"],\"type\":\"object\"}"
+              },
+              {
+                "group": "Security and access",
+                "path": "specification.namespacePolicy.distribution.proposalName",
+                "kind": "Added",
+                "before": null,
+                "after": "null"
+              },
+              {
+                "group": "Object process model",
+                "path": "specification.opl",
+                "kind": "Added",
+                "before": null,
+                "after": "The proposal binds its requester statement and derived model changes through its release manifest. The verified proposer identity attests to the statement. Maintainer approval targets the same proposal κ."
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.uml.sequence",
+                "kind": "Modified",
+                "before": "[[\"Proposer\",\"ObjectStore\",\"prepare unsigned proposal by kappa\"],[\"Proposer\",\"ReleaseAuthority\",\"submit keyless proposer attestation\"],[\"Maintainer\",\"ReleaseAuthority\",\"approve the same proposal in the approval role\"],[\"Maintainer\",\"ObjectStore\",\"submit keyless approval of proposal kappa\"],[\"NamespaceSigner\",\"AccessControl\",\"verify namespace policy and disti… [blake3:c67dd8fcdbc75d47f6e5a27f9907836cfe934334742cdb29cd07f81815cbf073]",
+                "after": "[[\"Proposer\",\"ObjectStore\",\"prepare unsigned proposal by kappa\"],[\"Proposer\",\"ReleaseAuthority\",\"submit keyless proposer attestation\"],[\"Requester\",\"Distribution\",\"submit signed proposal and bound model review\"],[\"Distribution\",\"PublicGateway\",\"verify named proposal directory at independent origins\"],[\"BrowserAPI\",\"Distribution\",\"resolve namespace IPNS and v… [blake3:6087cccf40013e742758fcab2b5d326ef72bc2d0aa57ed914e1d82709982ead4]"
+              },
+              {
+                "group": "Threats and controls",
+                "path": "threats.Substituted proposal review",
+                "kind": "Added",
+                "before": null,
+                "after": "{\"asset\":\"answer\",\"control\":{\"evidence\":[{\"kind\":\"gate\",\"reference\":\"AUTH-05\"}],\"name\":\"Check the signed review closure\",\"text\":\"Verify the proposer-purpose signature, manifest κ, review κ, namespace and policy before using discovered data.\"},\"name\":\"Substituted proposal review\",\"stride\":\"tampering\",\"text\":\"A mirror or gateway substitutes requester details or model implications for the signed proposal.\"}"
+              }
+            ],
+            "threats": [
+              {
+                "name": "Cross-namespace replay",
+                "scenario": "A valid signature is replayed against another channel or namespace.",
+                "control": "Bind approvals and promotion to one proposal.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "AUTH-02"
+                  }
+                ]
+              },
+              {
+                "name": "Conflicting successors",
+                "scenario": "A resolver serves competing signed successors.",
+                "control": "Preserve the trusted head on conflicting evidence.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "AUTH-03"
+                  }
+                ]
+              },
+              {
+                "name": "Substituted proposal review",
+                "scenario": "A mirror or gateway substitutes requester details or model implications for the signed proposal.",
+                "control": "Verify the proposer-purpose signature, manifest κ, review κ, namespace and policy before using discovered data.",
+                "evidence": [
+                  {
+                    "kind": "gate",
+                    "reference": "AUTH-05"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "run",
+            "state": "Modified",
+            "before": "fea19e1a82a7796e4a074161a9ffe427dc3dac5e5a72c4de1ebc9d815596747c",
+            "after": "96c7a108a71d271cd841f00c486b9d54fd2926c278fdac56081c94050500c92c",
+            "scope": "Core WASM selects the operation and starts HTTP. The host supplies sockets, JSON framing, object I/O and authorized publication. The source tree supplies the local host capability implementation.",
+            "changes": [
+              {
+                "group": "Security and access",
+                "path": "specification.hostSources.runtime/browser-binding.mjs",
+                "kind": "Added",
+                "before": null,
+                "after": "blake3:049da5c990b92594e19b64bc73538aa122044ab640398b052ef0bb92d894f822"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/browser-runtime.mjs",
+                "kind": "Added",
+                "before": null,
+                "after": "blake3:d7dcf08193461fc9f4d3361fe103d639e3f3d40aa14a44ace650cb220e01b86a"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/controller.mjs",
+                "kind": "Modified",
+                "before": "blake3:999fc6a90ca4c1b5def3a5da6091b625efbde6b1a2c47dd86fbb01c81393e2e1",
+                "after": "blake3:4d20fa7a8318d17e6c7231e326db7cac583173f4c840be0771bed5af947869d0"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/enrollment.mjs",
+                "kind": "Modified",
+                "before": "blake3:8122ffb9beb1e19e65f4cbc1fac9c282477d6ecb1a47dc52c7b3d134a94a6dd8",
+                "after": "blake3:2273dcd042290a4d7b1f0465b9800167eac51791b5e01ef1e5b05820f60ccebd"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/lifecycle.mjs",
+                "kind": "Modified",
+                "before": "blake3:270cffcbd0a82b049feb4be28345b8b0e8c978b8c0749edd49a279fdcdf18106",
+                "after": "blake3:430c6392ab0f0d20578e4f60045a0d56eccf33bb8e24a64a407841504fc50107"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/projection.mjs",
+                "kind": "Modified",
+                "before": "blake3:40f7583e6ff7796b96d135e028ae66e23702423807efe5590f7e9238833f86f3",
+                "after": "blake3:307ada3a0f37d31fb4136b26a02698ff5f9c1ab02845d5af2d457f85127344b9"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/proposal-directory.mjs",
+                "kind": "Added",
+                "before": null,
+                "after": "blake3:4187b34e2c385dd6e4d180a95f2232a46effc3317c8094488ec5d2e2927dd3b6"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/proposal-evidence.mjs",
+                "kind": "Added",
+                "before": null,
+                "after": "blake3:6afda841d8255de9f32769c51d1ed0cc109c2caf271ca07685917c89ef144336"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/proposal-review.mjs",
+                "kind": "Added",
+                "before": null,
+                "after": "blake3:536529b401d6668ff478299a813817444005678a04060042982b36d4e634797f"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/service.mjs",
+                "kind": "Modified",
+                "before": "blake3:a2436c7a7c547018da00ae5765a2ed3e2adfb235e646d10d5ff84def2a9eea55",
+                "after": "blake3:1856af583ed1454a9f39d64185645d13d90303cc22162b31af6893e77c4852da"
+              },
+              {
+                "group": "System and interfaces",
+                "path": "specification.hostSources.runtime/vendor/browser-sigstore.mjs",
+                "kind": "Added",
+                "before": null,
+                "after": "blake3:e61cc46db554ae79abf5168b54b65839395fb7b58df98e8e98278d7d7a4460b3"
+              }
+            ],
+            "threats": []
+          },
+          {
+            "name": "uor-containers",
+            "state": "Unchanged",
+            "before": "e526446abbafc13e02c6c07c6142fbec99f881ac4118d2851bf6ceebb1552ac4",
+            "after": "e526446abbafc13e02c6c07c6142fbec99f881ac4118d2851bf6ceebb1552ac4",
+            "scope": "Composition and revision of the UOR Containers Prism and its member Prisms, including their shared HTTP and Access Control contracts.",
+            "changes": [],
+            "threats": []
+          }
+        ]
+      },
+      "proposal": "blake3:848b14c41f7df6d94faf2c0fd39f5ac8f467fea5339cfc506408c0db7bfb6de1",
+      "namespace": "uor/containers",
+      "channel": "stable",
+      "revision": "906b152b830a11fedc575fee94ae50fc7f66985e175db40225abe891c65293bd",
+      "release": "blake3:7524726490dfef5428e77310fb862bcceaca3c013c93230342096661fa34ad04",
+      "expectedPredecessor": null,
+      "policy": "blake3:f90890178be0888d39ef6ab200999e1a4b20da1f95db612cea10bfbc79b96d8f",
+      "artifacts": [
+        {
+          "name": "SPECIFICATION.md",
+          "sha256": "859b3d8d95dc8a6ffb8ffc332b74a49430a044402aabb0d9b60b8da5d640cb7f",
+          "size": 163610,
+          "cid": "bafkreieftm6y3fo4rjx7xd74gmvxjjeugcqeiqbkvoyntnqlrws5mqglp4"
+        },
+        {
+          "name": "policy.json",
+          "sha256": "173d0f6f2020017481c22d1e5b7679eab53e2783c59714d874ccc9110be9c30e",
+          "size": 1467,
+          "cid": "bafkreiaxhuhw6ibaaf2idqrndznxm6pkwu7cpa6fs4knq5gmzeiqx2odby"
+        },
+        {
+          "name": "console.html",
+          "sha256": "7f576ac5a48d06918fd29b57e2dd202028820fdce6579b9ccd418fa73e1f4378",
+          "size": 186326,
+          "cid": "bafkreid7k5vmljena2iy7uu3k7rn2ibafcba7xhgk6nzztkbr6tt4h2dpa"
+        },
+        {
+          "name": "containers-client-linux-x86_64",
+          "sha256": "738abdfd1976ca83c3be78d8efb91ce7fe595f937ecaf52a5c03fc0f3701d694",
+          "size": 43154045,
+          "cid": "bafybeif4romeuxhcmjt634zcz2iliyfg7hw34xqhrzddj3np7n23kewnma"
+        },
+        {
+          "name": "review.json",
+          "sha256": "a9d2950dc0dfe81965f5d169f306997bbd041f29c1d929c65a86334930f99406",
+          "size": 19768,
+          "cid": "bafkreifj2kkq3qg75amwl5ornhzqngl3xucb6kob3eu4mwuggnetb6muay"
         }
       ],
       "state": "prepared",

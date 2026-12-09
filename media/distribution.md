@@ -60,7 +60,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - DIST-16 (partial) · `evaluate_release_authority`. The promotion model refuses single, unverified and same-operator coverage. Live checks, rechecks and repair remain open.
 - DIST-17 (partial) · `get_projection`. The generated landing page omits links and download controls while the API has no verified publication. Rendering the artifacts of a promoted release requires the namespace publication verifier.
 - DIST-18 (partial) · `build_release_candidate`, `deploy_approved_release`. Candidate construction and verified IPFS pin import and gateway readback are bound. Live publication requires provisioned namespace authority.
-- DIST-19 (bound) · `get_projection`, `publish_enrollment_request`. The projection emits the signing statement, portable review page and UnixFS directory CAR. The local API checks the change κ before interactive signing.
+- DIST-19 (bound) · `get_projection`, `publish_enrollment_request`, `submit_release_proposal`, `discover_release_proposals`. The projection emits the signing statement, portable review page and UnixFS directory CAR. The local API checks the change κ before interactive signing.
 
 ## API operations
 
@@ -76,6 +76,8 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - `get_public_revision` · Inspect the effective disclosure and its version for a revision κ.
 - `deploy_approved_release` · Deploy approved release within the selected Containers workspace.
 - `publish_enrollment_request` · Pin the public enrollment directory and verify its documents through two independently operated public gateways.
+- `submit_release_proposal` · Submit a signed proposal review directory to the namespace IPNS publication and verify independent gateway readback.
+- `discover_release_proposals` · Discover and verify signed proposal reviews from the configured namespace IPNS record.
 
 ## Object–Process Model
 
@@ -107,6 +109,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - Publishing pins the management console and release artifacts, signed promotion and binding evidence, then verifies their contents through independent public gateways before recording a channel successor.
 - Public enrollment media are distributable before the first namespace release. Their CAR contains the review page and the byte-exact enrollment statement. Mirroring these public objects preserves release channel state.
 - An operator may publish the enrollment directory before any channel advances. A successful pin returns its directory CID only after the review page and statement are retrieved from two independent gateway operators.
+- Submitting distributes the proposer-signed review directory to IPFS and publishes its IPNS name. Discovering resolves the namespace name and verifies the immutable review and proposer signature. Mirroring reproduces a dated observation and grants no authority.
 
 ## Public distribution
 

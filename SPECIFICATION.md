@@ -587,6 +587,8 @@ Submit one expected-revision mutation over HTTP MCP and read the generated speci
 - Resolve a named channel within the explicit namespace and verify its promotion before following the artifact CIDs. A pinned release can be checked offline.
 - The Prism Container Platform Manager is generated for the release, public IPFS gateways and mirrors. It resolves the modeled HTTPS API and reviews the submitted proposals of its namespace. Signing a proposal authorizes the API to advance its release lifecycle.
 - A published Manager renders the namespace proposal inventory from the object store. Reviewing proposals, inspecting artifacts and resolving channels are available on mirrors before connecting for signing.
+- The Manager presents the requester, verified signer, comparison baseline, facet changes, and declared threat controls. A mirror displays a cached preview. Release authorization belongs to the namespace API.
+- Opening the Manager instantiates the selected Run WASM and starts the API inside the browser. Local MCP requests can inspect the revision and review models. The browser can resolve and verify signed proposal packets without delegating verification to a mirror.
 
 # client Specification
 
@@ -834,7 +836,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - DIST-16 (partial) · `evaluate_release_authority`. The promotion model refuses single, unverified and same-operator coverage. Live checks, rechecks and repair remain open.
 - DIST-17 (partial) · `get_projection`. The generated landing page omits links and download controls while the API has no verified publication. Rendering the artifacts of a promoted release requires the namespace publication verifier.
 - DIST-18 (partial) · `build_release_candidate`, `deploy_approved_release`. Candidate construction and verified IPFS pin import and gateway readback are bound. Live publication requires provisioned namespace authority.
-- DIST-19 (bound) · `get_projection`, `publish_enrollment_request`. The projection emits the signing statement, portable review page and UnixFS directory CAR. The local API checks the change κ before interactive signing.
+- DIST-19 (bound) · `get_projection`, `publish_enrollment_request`, `submit_release_proposal`, `discover_release_proposals`. The projection emits the signing statement, portable review page and UnixFS directory CAR. The local API checks the change κ before interactive signing.
 
 ## API operations
 
@@ -850,6 +852,8 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - `get_public_revision` · Inspect the effective disclosure and its version for a revision κ.
 - `deploy_approved_release` · Deploy approved release within the selected Containers workspace.
 - `publish_enrollment_request` · Pin the public enrollment directory and verify its documents through two independently operated public gateways.
+- `submit_release_proposal` · Submit a signed proposal review directory to the namespace IPNS publication and verify independent gateway readback.
+- `discover_release_proposals` · Discover and verify signed proposal reviews from the configured namespace IPNS record.
 
 ## Object–Process Model
 
@@ -881,6 +885,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - Publishing pins the management console and release artifacts, signed promotion and binding evidence, then verifies their contents through independent public gateways before recording a channel successor.
 - Public enrollment media are distributable before the first namespace release. Their CAR contains the review page and the byte-exact enrollment statement. Mirroring these public objects preserves release channel state.
 - An operator may publish the enrollment directory before any channel advances. A successful pin returns its directory CID only after the review page and statement are retrieved from two independent gateway operators.
+- Submitting distributes the proposer-signed review directory to IPFS and publishes its IPNS name. Discovering resolves the namespace name and verifies the immutable review and proposer signature. Mirroring reproduces a dated observation and grants no authority.
 
 ## Public distribution
 
@@ -2125,6 +2130,7 @@ Evaluate eligibility to promote a release from already verified observations in 
 - A human approval resolves to a persistent namespace principal. The namespace promotion signature is verified against a separately enrolled workload authority.
 - Persisting a verified maintainer approval authorizes automatic release processing. The API resumes approved or namespace-signed proposals from its store after restart. Channel advancement requires independent gateway retrieval.
 - An operator can share a prepared candidate for public review. Sharing preserves the prepared state. Only a verified proposer-purpose signature makes a proposal eligible for maintainer approval.
+- The proposal binds its requester statement and derived model changes through its release manifest. The verified proposer identity attests to the statement. Maintainer approval targets the same proposal κ.
 
 # release-authority Specification
 

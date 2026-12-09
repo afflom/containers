@@ -1,4 +1,4 @@
-import {listProposals,publishEnrollment,publishedCatalog,buildCandidate,releaseStatus,beginSigning,finishSigning,acceptBundle,attemptDeployment} from './lifecycle.mjs';
+import {submitProposal,discoverProposals,listProposals,publishEnrollment,publishedCatalog,buildCandidate,releaseStatus,beginSigning,finishSigning,acceptBundle,attemptDeployment} from './lifecycle.mjs';
 import {identityState,prepareIdentity,acceptIdentity,exportBindings,importBindings} from './identities.mjs';
 import {prepareProposal,releaseCatalog} from './releases.mjs';
 import {observedSync,observedAsync} from './otel.mjs';
@@ -32,6 +32,8 @@ const executable = operation('wasm',[],({store,revision})=>{
   return {revision,address:executableRoot(bytes,store.blocks.keep),media_type:'application/wasm',sha256:sha(bytes),base64:bytes.toString('base64')};
 });
 const lifecycleOperations=new Map([
+  ['submit_release_proposal',submitProposal],
+  ['discover_release_proposals',discoverProposals],
   ['list_release_proposals',listProposals],
   ['publish_enrollment_request',publishEnrollment],
   ['export_identity_history',exportBindings],

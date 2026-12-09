@@ -1,3 +1,7 @@
+import {browserBinding} from './browser-binding.mjs';
+import {checkedPacket as verifyPacket} from './proposal-evidence.mjs';
+import {reviewOf} from './proposal-review.mjs';
+import {publishDirectory,resolveDirectory,routingProfile} from './proposal-directory.mjs';
 import {enrollmentProjection,managerDocument} from './enrollment.mjs';
 import {identityState,identityTask,acceptIdentity,resolveApprover,identityEvidence} from './identities.mjs';
 import {randomBytes,createHash} from 'node:crypto';
@@ -52,7 +56,7 @@ export async function buildCandidate(req){
   // A release cannot contain its own future proposal. Render its immutable console from revision inputs.
   const management=store.part(revision,'client','model').specification.managementConsole;
   const authority=store.part(revision,root.releaseAuthority.component,'model').specification;
-  const releaseConsole=managerDocument(policy,management,releaseCatalog(root,authority));
+  const releaseConsole=managerDocument(policy,management,releaseCatalog(root,authority),{browser:browserBinding(store,revision)});
   const platform=store.part(revision,'run','model').specification.platform;
   const client=store.part(revision,'client','model').specification.binary;
   const boot=JSON.parse(files['distribution/client.json'].content);
@@ -65,6 +69,17 @@ export async function buildCandidate(req){
     artifacts.push({name,mediaType:type,size:data.length,sha256:digest(data),cid:file.root.toString(),address:save(store,data)});
   }
   const manifest={type:'uor.release.manifest.v1',namespace:policy.namespace,revision:store.currentAddress(revision),artifacts};
+  if(args.request){
+    const history=chain(store,policy.namespace,args.channel);
+    const previous=history.publications.at(-1);
+    const baseline=previous?record(store,'candidate',previous.proposal)?.revision:null;
+    if(previous&&!baseline)throw Error('Published predecessor revision unavailable for review');
+    const review=reviewOf(store,revision,baseline,args.request,args.comparisonBase);
+    const reviewBytes=bytes(review);if(reviewBytes.length>4*1024*1024)throw Error('Review exceeds publication bound');
+    manifest.review=save(store,reviewBytes);
+    const file=await unixfs.file(reviewBytes);
+    artifacts.push({name:'review.json',mediaType:'application/json',size:reviewBytes.length,sha256:digest(reviewBytes),cid:file.root.toString(),address:manifest.review});
+  }
   const release=save(store,bytes(manifest)),policyRoot=address(policyBytes);
   const prepared=prepareProposal({...req,args:{...args,namespaceRoot:policyRoot,release,expectedPredecessor:chain(store,policy.namespace,args.channel).head}});
   write(store,'candidate',prepared.proposal,{proposal:prepared.proposal,revision,release,namespace:policy.namespace,channel:args.channel});
@@ -78,7 +93,7 @@ function inspect(req,key){
   const publication=record(store,'successor',[proposal.namespace,proposal.channel,proposal.expectedPredecessor]);
   const policy=policyAt(store,store.head());
   const state=publication?.proposal===key?'published':publication?'conflict':address(policy.policyBytes)!==proposal.policy?'superseded':promotion?'signed':approval?'approved':proposer?'proposed':'prepared';
-  return {proposal:key,namespace:proposal.namespace,channel:proposal.channel,revision:info.revision,release:proposal.release,expectedPredecessor:proposal.expectedPredecessor,policy:proposal.policy,artifacts:manifest.artifacts.map(({name,sha256,size,cid})=>({name,sha256,size,cid})),state,proposer:proposer?.identity??null,approver:approval?.identity??null};
+  return {...(manifest.review?{reviewKappa:manifest.review,review:JSON.parse(read(store,manifest.review,4*1024*1024))}:{}),proposal:key,namespace:proposal.namespace,channel:proposal.channel,revision:info.revision,release:proposal.release,expectedPredecessor:proposal.expectedPredecessor,policy:proposal.policy,artifacts:manifest.artifacts.map(({name,sha256,size,cid})=>({name,sha256,size,cid})),state,proposer:proposer?.identity??null,approver:approval?.identity??null};
 }
 export function releaseStatus(req){return inspect(req,req.args.proposal);}
 function current(req,key) {
@@ -101,6 +116,7 @@ export async function acceptBundle(req,bundle=req.args.bundle) {
   const identity=verifyRole(req,policy,proposal,role,bundle);
   const value={identity,bundle:save(store,bytes(bundle))};
   write(store,role,proposal,value);
+  if(role==='proposer' && info.reviewKappa && profileName(policy))void submitProposal({...req,args:{proposal}}).catch(()=>{});
   if(role==='approval' && info.state!=='published')void attemptDeployment(req).catch(e=>console.error('Release reconciliation failed:',e.message));
   return inspect(req,proposal);
 }
@@ -238,7 +254,7 @@ export async function publishEnrollment(req){
   if(req.args.namespace!==policy.namespace)throw Error('Unknown enrollment namespace');
   const docs=req.context.docs;
   const catalog=publishedCatalog(req.store,releaseCatalog(docs['uor-containers'].specification,docs['release-authority'].specification));
-  const pkg=enrollmentProjection(policy,docs.client.specification.managementConsole,catalog,managerReview(req.store,policy.namespace));
+  const pkg=enrollmentProjection(policy,docs.client.specification.managementConsole,catalog,managerReview(req.store,policy.namespace,req.current));
   const files=Object.entries(pkg.documents).map(([name,text])=>({path:pkg.cid+'/'+name,data:Buffer.from(text)}));
   const gateways=await pinAndVerify(policy,async()=>pkg.car,[pkg.cid],files);
   const result={namespace:policy.namespace,directory:pkg.cid,gateways};
@@ -250,7 +266,7 @@ export function listProposals(req){
   if(req.args.namespace!==policy.namespace)throw Error('Unknown namespace');
   const proposals=reviewQueue(req.store,policy.namespace);
   const catalog=publishedCatalog(req.store,releaseCatalog(root,req.context.docs['release-authority'].specification));
-  return {proposals,catalog};
+  return {proposals,catalog,discoveryConfigured:!!policy.distribution.proposalName};
 }
 export function releaseWorker(req){
   let stopped=true,timer;
@@ -259,6 +275,10 @@ export function releaseWorker(req){
       for(const proposal of req.store.releaseRecords.candidates()){
         if(stopped||req.store.head()!==req.current)break;
         const status=inspect(req,proposal);
+        const {policy}=policyAt(req.store,req.current);
+        if(status.state==='proposed' && status.reviewKappa && profileName(policy) && !record(req.store,'proposal-submission',[proposal,profileName(policy)])){
+          try{await submitProposal({...req,args:{proposal}});}catch(e){console.error('Proposal publication pending:',e.message);}
+        }
         if(['approved','signed'].includes(status.state))await attemptDeployment({...req,args:{proposal}});
       }
     }catch(e){console.error('Release reconciliation failed:',e.message);}
@@ -272,7 +292,47 @@ export function reviewQueue(store,namespace){
     .filter(key=>store.releaseRecords.get('proposer',key)||store.releaseRecords.get('shared-candidate',key))
     .map(key=>inspect({store},key)).filter(p=>p.namespace===namespace);
 }
-export function managerReview(store,namespace){
+export function managerReview(store,namespace,revision){
   const {principal,head,bootstrap,bindings}=identityState({store});
-  return {proposals:reviewQueue(store,namespace),identity:{principal,head,bootstrap,bindings}};
+  return {browser:browserBinding(store,revision),proposals:reviewQueue(store,namespace),identity:{principal,head,bootstrap,bindings}};
 }
+function packet(req,key){
+  const {store}=req,status=inspect(req,key);
+  const attestation=record(store,'proposer',key);
+  if(!attestation)throw Error('DHT submission requires the requester’s verified proposer signature');
+  const proposal=load(store,key),manifest=load(store,proposal.release);
+  if(!manifest.review)throw Error('This proposal does not bind a requester and model review');
+  return {key,proposal,manifest,review:JSON.parse(read(store,manifest.review,4*1024*1024)),bundle:load(store,attestation.bundle)};
+}
+function checkedPacket(policy,root,entry){
+  return verifyPacket(policy,root,entry,{address,bytes,policyAddress:address(Buffer.from(JSON.stringify(policy,null,2)+'\n')),check:sigstore.check});
+}
+export async function discoverProposals(req){
+  const {policy,root}=policyAt(req.store,req.current);
+  if(req.args.namespace!==policy.namespace)throw Error('Unknown proposal namespace');
+  const profile=routingProfile(policy),found=await resolveDirectory(profile);
+  const directory=JSON.parse(found.text);
+  if(directory.type!=='uor.proposal.directory.v1'||directory.namespace!==policy.namespace||!Array.isArray(directory.entries))throw Error('Foreign proposal directory');
+  const proposals=directory.entries.map(e=>checkedPacket(policy,root,e));
+  if(new Set(proposals.map(p=>p.proposal)).size!==proposals.length)throw Error('Duplicate proposal in directory');
+  return {namespace:policy.namespace,source:'ipns',name:profile.name,cid:found.cid,gateways:found.gateways,proposals};
+}
+const directoryWrites=new Map();
+export function submitProposal(req){
+  requireCurrent(req);
+  const {info,policy}=current(req,req.args.proposal),{root}=policyAt(req.store,req.current);
+  if(!info.proposer)throw Error('DHT submission requires the requester’s verified proposer signature');
+  if(directoryWrites.has(policy.namespace))return directoryWrites.get(policy.namespace).then(()=>submitProposal(req));
+  const job=(async()=>{
+    const list=reviewQueue(req.store,policy.namespace).filter(p=>p.proposer&&p.reviewKappa&&!['conflict','superseded'].includes(p.state));
+    const entries=list.map(p=>packet(req,p.proposal));
+    if(!entries.some(e=>e.key===info.proposal))throw Error('Proposal is ineligible for distribution');
+    for(const e of entries)checkedPacket(policy,root,e);
+    routingProfile(policy);
+    const receipt=await publishDirectory(policy,entries,pinAndVerify);
+    for(const e of entries)write(req.store,'proposal-submission',[e.key,profileName(policy)],receipt);
+    return {proposal:info.proposal,...receipt};
+  })().finally(()=>directoryWrites.delete(policy.namespace));
+  directoryWrites.set(policy.namespace,job);return job;
+}
+function profileName(policy){return policy.distribution.proposalName??null;}
