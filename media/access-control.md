@@ -4,9 +4,12 @@ Expose the decision returned by the imported policy contract to the consuming Pr
 
 **AC-01** A consumer MUST bind the applicable imported policy or policy set and enforce its decision and obligations according to the selected enforcement profile.
 
+**ACCESS-PUBLIC** The public grant MUST permit only MCP initialization, ping, public tool discovery and reads of disclosed blocks. It MUST NOT grant workspace or routing administration.
+
 ## Controller implementation
 
 - AC-01 (bound) · `apply_change`, `execute_block_sequence`, `publish_release`. Current policy ID and version resolve locally. The deny-biased enforcement point checks the applicable decision and fulfills required obligations before invoking the protected effect.
+- ACCESS-PUBLIC (bound) · `read_block`. The generated Run dispatch restricts public operations. The selected access policy and object store govern block disclosure.
 
 ## Applicable policy
 
@@ -19,6 +22,7 @@ The accepted revision selects [https://github.com/afflom/containers#workspace-ac
 - Policy selection resolves the exact policy ID and version within the accepted Access Control Prism.
 - The enforcement point evaluates the current policy using the component action and the authenticated grant. A Permit releases the effect only after all its obligations succeed.
 - A distinct federation credential permits the routing exchange and reading published blocks. Each outbound call enforces the current destination policy.
+- A public caller has a distinct grant. The grant permits protocol initialization, ping, discovery of public tools, and reading a block covered by an active public disclosure. Other operations require their existing grants.
 
 # access-control Specification
 

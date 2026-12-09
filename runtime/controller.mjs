@@ -1,3 +1,4 @@
+import {discoverPublic} from './public-routing.mjs';
 import {verifyClosure} from './revision-closure.mjs';
 import {enforce} from './policy.mjs';
 import {executableRoot,fromEnvelope} from './blocks.mjs';
@@ -29,11 +30,26 @@ const routes = Object.assign(Object.create(null), {
   advanced:operation('advanced',[],workspace),
   prism:operation('model',['name'],({store,revision,args})=>({revision,document:store.part(revision,args.name,'model')})),
   specification, executable,
+  publicstate:operation('publicstate',['address'],({store,args})=>store.publicState(args.address),true),
+  disclosure:operation('disclosure',['address','mode'],async request=>{
+    const {store,args,activePolicy,authenticatedGrant}=request;
+    const {address,version}=args;
+    if(store.publicState(address).version!==version)throw Error('Stale disclosure version');
+    const members=new Set();
+    if(args.mode==='publish'){
+      if(args.expires<=Date.now())throw Error('Disclosure deadline has elapsed');
+      await verifyClosure({...request,args:{address,scope:'local'}},block=>members.add(block));
+    }
+    enforce(activePolicy(),'distribution/disclosure',authenticatedGrant,request);
+    return store.setPublicState(address,version,args.expires??0,members);
+  },true),
+
   advertise:operation('advertise',['address'],request=>request.context.federation.publish(request),true),
-  discover:operation('discover',['address'],request=>request.context.federation.discover(request),true),
+  discover:operation('discover',['address'],request=>request.args.scope==='public'?discoverPublic(request):request.context.federation.discover(request),true),
   exchange:operation('exchange',['address','method'],request=>request.context.federation.exchange(request)),
   putblock:operation('putblock',['data'],({store,args})=>({address:store.blocks.put(fromEnvelope(args.data),args.next)}),true),
   readblock:operation('readblock',['address'],({store,args,context,authenticatedGrant})=>{
+    if(authenticatedGrant==='public' && !store.publiclyReadable(args.address))return {address:args.address,outcome:'unavailable'};
     if(authenticatedGrant==='federation' && !store.canServe(args.address,context.federation.self))
       return {address:args.address,outcome:'unavailable'};
     const block=store.blocks.get(args.address);

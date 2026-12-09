@@ -38,6 +38,12 @@ export function projection(store,revision){
   add('client/contract.json',pretty(contract));
   add('client/client.py',client.specification.adapter);
   add('client/verify.py',client.specification.verificationAdapter);
+  const disclosure=store.part(revision,'distribution','model').specification.publicDisclosure;
+  if(disclosure){
+    add('client/verify-public.py',client.specification.publicVerification);
+    const diagrams=umlFiles(disclosure.uml);
+    for(const name of ['classes.puml','sequence.puml','states.puml'])add('models/public-distribution/'+name,diagrams[name]);
+  }
   const routing=store.part(revision,'distribution','model').specification.routingProfile;
   if(routing){
     add('client/verify-routing.py',client.specification.routingVerification);
@@ -63,6 +69,7 @@ export function projection(store,revision){
   files['README.md'].content += '\n## External client and revision model\n\nCopy the generated client directory outside the checkout, install its requirements, and import connect from client.py. Use async with connect(endpoint, token) and await client.apply_change(expected_revision, documents). contract.json identifies the generating revision and pins the root and client models.\n\n[Client Prism](prisms/client.json) · [Operation contract](client/contract.json) · [UML classes](models/apply_change/classes.puml) · [UML states](models/apply_change/states.puml) · [UML sequence](models/apply_change/sequence.puml)\n';
   files['README.md'].content += '\nWith the workspace running locally, use `python client/verify.py http://127.0.0.1:8765/mcp` to reproduce the API migration check. This reads the live projection and applies its test changes only to disposable local copies.\n';
   if(profile) files['README.md'].content+='\nThe object-space resolver defines κ-addressed block sequences. Use put_block and read_block through MCP. execute_block_sequence evaluates the selected Run decision. The host may grant a peer by setting CONTAINERS_BLOCK_PEER to its MCP endpoint and CONTAINERS_BLOCK_PEER_TOKEN to its independent credential. Run python client/verify-blocks.py against the MCP URL to exercise offline and federated traversal.\n';
+  if(disclosure)files['README.md'].content+='\n## Public distribution\n\n'+disclosure.binding+'\n\n'+disclosure.terms+'\n';
   add('.gitignore','.uor/\n');
   return {revision,files};
 }

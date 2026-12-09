@@ -1536,12 +1536,19 @@
           "route": "advertise"
         },
         {
-          "description": "Find the provider MCP endpoints for a revision κ in the configured federation.",
+          "description": "Discover providers of a revision κ through the configured private federation (default) or public HTTPS routing service.",
           "inputSchema": {
             "additionalProperties": false,
             "properties": {
               "address": {
                 "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "scope": {
+                "enum": [
+                  "federation",
+                  "public"
+                ],
                 "type": "string"
               }
             },
@@ -1552,76 +1559,139 @@
           },
           "name": "discover_revision",
           "outputSchema": {
-            "additionalProperties": false,
-            "properties": {
-              "address": {
-                "pattern": "^blake3:[0-9a-f]{64}$",
-                "type": "string"
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "address": {
+                    "pattern": "^blake3:[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "local_advertisement": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "acknowledged": {
+                            "items": {
+                              "maxLength": 2048,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "minItems": 1,
+                            "type": "array",
+                            "uniqueItems": true
+                          },
+                          "address": {
+                            "pattern": "^blake3:[0-9a-f]{64}$",
+                            "type": "string"
+                          },
+                          "blocks": {
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "expires": {
+                            "type": "integer"
+                          },
+                          "provider": {
+                            "maxLength": 2048,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "revision": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "address",
+                          "provider",
+                          "revision",
+                          "blocks",
+                          "acknowledged",
+                          "expires"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "providers": {
+                    "items": {
+                      "maxLength": 2048,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "type": "array",
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "address",
+                  "providers",
+                  "local_advertisement"
+                ],
+                "type": "object"
               },
-              "local_advertisement": {
-                "anyOf": [
-                  {
-                    "additionalProperties": false,
-                    "properties": {
-                      "acknowledged": {
-                        "items": {
-                          "maxLength": 2048,
-                          "minLength": 1,
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "address": {
+                    "pattern": "^blake3:[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "cid": {
+                    "type": "string"
+                  },
+                  "providers": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "Addrs": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "ID": {
                           "type": "string"
                         },
-                        "minItems": 1,
-                        "type": "array",
-                        "uniqueItems": true
+                        "Protocols": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "Schema": {
+                          "const": "peer"
+                        }
                       },
-                      "address": {
-                        "pattern": "^blake3:[0-9a-f]{64}$",
-                        "type": "string"
-                      },
-                      "blocks": {
-                        "minimum": 1,
-                        "type": "integer"
-                      },
-                      "expires": {
-                        "type": "integer"
-                      },
-                      "provider": {
-                        "maxLength": 2048,
-                        "minLength": 1,
-                        "type": "string"
-                      },
-                      "revision": {
-                        "type": "string"
-                      }
+                      "required": [
+                        "Schema",
+                        "ID"
+                      ],
+                      "type": "object"
                     },
-                    "required": [
-                      "address",
-                      "provider",
-                      "revision",
-                      "blocks",
-                      "acknowledged",
-                      "expires"
-                    ],
-                    "type": "object"
+                    "maxItems": 100,
+                    "type": "array"
                   },
-                  {
-                    "type": "null"
+                  "router": {
+                    "type": "string"
+                  },
+                  "scope": {
+                    "const": "public"
                   }
-                ]
-              },
-              "providers": {
-                "items": {
-                  "maxLength": 2048,
-                  "minLength": 1,
-                  "type": "string"
                 },
-                "type": "array",
-                "uniqueItems": true
+                "required": [
+                  "address",
+                  "scope",
+                  "router",
+                  "cid",
+                  "providers"
+                ],
+                "type": "object"
               }
-            },
-            "required": [
-              "address",
-              "providers",
-              "local_advertisement"
             ],
             "type": "object"
           },
@@ -1718,6 +1788,154 @@
             "type": "object"
           },
           "route": "exchange"
+        },
+        {
+          "description": "Authorize public reads of the verified local closure until a Unix millisecond deadline, or withdraw the disclosure at its observed version.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "else": {
+              "not": {
+                "required": [
+                  "expires"
+                ]
+              }
+            },
+            "if": {
+              "properties": {
+                "mode": {
+                  "const": "publish"
+                }
+              }
+            },
+            "properties": {
+              "address": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "expires": {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "mode": {
+                "enum": [
+                  "publish",
+                  "withdraw"
+                ],
+                "type": "string"
+              },
+              "version": {
+                "maximum": 999999999998,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "address",
+              "mode",
+              "version"
+            ],
+            "then": {
+              "required": [
+                "expires"
+              ]
+            },
+            "type": "object"
+          },
+          "name": "set_public_revision",
+          "outputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "address": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "blocks": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "expires": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "state": {
+                "enum": [
+                  "private",
+                  "public",
+                  "expired"
+                ],
+                "type": "string"
+              },
+              "version": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "address",
+              "version",
+              "state",
+              "expires",
+              "blocks"
+            ],
+            "type": "object"
+          },
+          "route": "disclosure"
+        },
+        {
+          "description": "Inspect the effective disclosure and its version for a revision κ.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "address": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "address"
+            ],
+            "type": "object"
+          },
+          "name": "get_public_revision",
+          "outputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "address": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "blocks": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "expires": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "state": {
+                "enum": [
+                  "private",
+                  "public",
+                  "expired"
+                ],
+                "type": "string"
+              },
+              "version": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "address",
+              "version",
+              "state",
+              "expires",
+              "blocks"
+            ],
+            "type": "object"
+          },
+          "route": "publicstate"
         }
       ]
     },
@@ -2077,6 +2295,62 @@
           "DIST-03"
         ],
         "statement": "When federation is enabled, run MUST implement advertisement, provider lookup and routing exchange within the workspace API. All workspace and peer operations MUST use its single HTTP MCP interface or the browser interface to that same API. Base execution MUST require neither a network connection nor an external DHT client or daemon."
+      },
+      {
+        "id": "DIST-12",
+        "implementation": {
+          "detail": "Versioned disclosure records and immutable closure membership govern each public read across restarts.",
+          "effects": {
+            "get_public_revision": {
+              "action": "publicstate",
+              "owner": "distribution"
+            },
+            "read_block": {
+              "action": "readblock",
+              "owner": "object-space-resolver"
+            },
+            "set_public_revision": {
+              "action": "disclosure",
+              "owner": "distribution"
+            }
+          },
+          "operations": [
+            "set_public_revision",
+            "get_public_revision",
+            "read_block"
+          ],
+          "requirement": "0bb827431247fb2bfc719997b55599ee80de9bc024fb562223e6b199ec89ea18",
+          "status": "bound"
+        },
+        "model": [
+          "publicDisclosure",
+          "access-control",
+          "object-space-resolver"
+        ],
+        "statement": "The API MUST verify local closure before public disclosure. Unauthenticated reads MUST require current coverage by a disclosed revision. Withdrawal and expiry MUST stop subsequent reads covered solely by that disclosure. Publication MUST preserve the workspace head, pin evidence and routing state."
+      },
+      {
+        "id": "DIST-13",
+        "implementation": {
+          "detail": "The generated discover_revision operation queries the configured router over HTTPS, recognizes JSON peer records, and never follows provider-supplied addresses.",
+          "effects": {
+            "discover_revision": {
+              "action": "discover",
+              "owner": "distribution"
+            }
+          },
+          "operations": [
+            "discover_revision"
+          ],
+          "requirement": "4272eaa7de72c8381568b2dedce20c4ccc5ce2af6fd31a1f6c5796ae7501e63f",
+          "status": "bound"
+        },
+        "model": [
+          "publicDisclosure",
+          "ipfs.http-routing",
+          "access-control"
+        ],
+        "statement": "Public provider lookup MUST require an explicit public scope and current authority for the configured HTTPS router. The API MUST preserve the revision block identity in the CID query, omit workspace credentials, and keep returned observations separate from disclosure and retention evidence."
       }
     ],
     "events": {
@@ -2192,7 +2466,8 @@
     ],
     "imports": [
       "pinning",
-      "dht.routing"
+      "dht.routing",
+      "ipfs.http-routing"
     ],
     "opl": [
       "Container Graph consists of a root object and the dependency closure selected for distribution.",
@@ -2210,9 +2485,118 @@
       "The workspace API owns its routing table and provider records. Publication verifies the local closure and sends its κ to reachable routing participants.",
       "Receiving a provider record checks the claimed provider at its authorized MCP origin. An acknowledgement binds the accepting participant, provider and revision κ.",
       "Resolving a federated miss may discover a provider via the same HTTP MCP API. Supplied bytes must verify before use.",
-      "A pending advertisement answers the provider challenge only during publication. At least one matching acknowledgement commits the local advertisement and enables federation reads of its verified closure. Discovery returns the unexpired local receipt when present. Expired and interrupted attempts do not grant access. An unreachable routing table and an answered lookup with no providers are distinct outcomes."
+      "A pending advertisement answers the provider challenge only during publication. At least one matching acknowledgement commits the local advertisement and enables federation reads of its verified closure. Discovery returns the unexpired local receipt when present. Expired and interrupted attempts do not grant access. An unreachable routing table and an answered lookup with no providers are distinct outcomes.",
+      "Verifying a local Revision Closure precedes public disclosure. Serving uses the current Disclosure, Clock and requested Block. A block shared by closures remains readable while any applicable Disclosure is active.",
+      "Public discovery derives the CID from the revision κ, uses an authorized HTTPS router, and yields provider observations. Observations grant neither pin evidence nor permission to contact a returned address."
     ],
     "parent": "uor-containers",
+    "publicDisclosure": {
+      "binding": "Set CONTAINERS_PUBLIC_ORIGIN to the canonical HTTPS origin and provide CONTAINERS_TLS_CERT, CONTAINERS_TLS_KEY and CONTAINERS_API_TOKEN to run. The same listener serves HTTP MCP over TLS. Public callers can initialize, ping, list the public catalog and read a block by κ. To look up public IPFS providers, set CONTAINERS_PUBLIC_ROUTER to an HTTPS origin and call discover_revision with scope public. The workspace sends the CIDv1 representation of the requested κ to that origin. Responses are routing observations, independent of disclosure and retention. The adapter implements the JSON peer-record profile.",
+      "grant": "public",
+      "routes": {
+        "initialize": "hello",
+        "list": "catalog",
+        "ping": "pong",
+        "readblock": "readblock"
+      },
+      "terms": "An operator reads the version with get_public_revision and submits set_public_revision with that version. Publication requires the complete local revision and a future expires value in Unix milliseconds. Withdrawal or expiry ends future reads from this origin. Copies already received can still be verified offline.",
+      "uml": {
+        "associations": [
+          [
+            "Disclosure",
+            "authorizes",
+            "RevisionClosure"
+          ],
+          [
+            "RevisionClosure",
+            "contains",
+            "Block"
+          ],
+          [
+            "PublicCaller",
+            "uses",
+            "WorkspaceAPI"
+          ]
+        ],
+        "initial": "Private",
+        "sequence": [
+          [
+            "Operator",
+            "WorkspaceAPI",
+            "submit revision and deadline"
+          ],
+          [
+            "WorkspaceAPI",
+            "ObjectStore",
+            "verify closure and record disclosure"
+          ],
+          [
+            "PublicCaller",
+            "WorkspaceAPI",
+            "read block by κ"
+          ],
+          [
+            "WorkspaceAPI",
+            "ObjectStore",
+            "check current membership and verify bytes"
+          ],
+          [
+            "Operator",
+            "WorkspaceAPI",
+            "discover revision in public scope"
+          ],
+          [
+            "WorkspaceAPI",
+            "PublicRouter",
+            "lookup CIDv1 providers"
+          ],
+          [
+            "PublicRouter",
+            "WorkspaceAPI",
+            "return provider observations"
+          ]
+        ],
+        "terminal": [],
+        "transitions": [
+          {
+            "effect": "verify closure and commit deadline",
+            "event": "publish",
+            "from": "Private",
+            "to": "Public"
+          },
+          {
+            "effect": "end future origin reads",
+            "event": "withdraw",
+            "from": "Public",
+            "to": "Private"
+          },
+          {
+            "effect": "end future origin reads",
+            "event": "expire",
+            "from": "Public",
+            "to": "Expired"
+          },
+          {
+            "effect": "verify closure and commit new deadline",
+            "event": "publish",
+            "from": "Expired",
+            "to": "Public"
+          },
+          {
+            "effect": "record withdrawal",
+            "event": "withdraw",
+            "from": "Expired",
+            "to": "Private"
+          },
+          {
+            "effect": "verify closure and replace deadline",
+            "event": "publish",
+            "from": "Public",
+            "to": "Public"
+          }
+        ]
+      }
+    },
     "renewal": {
       "effects": {
         "republished": [
@@ -2415,7 +2799,9 @@
         "DIST-08": "composition requirement; complete clause-level import trace pending",
         "DIST-09": "composition requirement; complete clause-level import trace pending",
         "DIST-10": "MCP HTTP carries the block response. The resolver verifies the imported block identity and enforces the destination policy for the selected lookup mode.",
-        "DIST-11": "Workspace API boundary and imported IPFS Kademlia provider-record semantics, profiled for MCP."
+        "DIST-11": "Workspace API boundary and imported IPFS Kademlia provider-record semantics, profiled for MCP.",
+        "DIST-12": "Composition of the workspace revision closure, MCP HTTP transport and the selected XACML policy.",
+        "DIST-13": "IPFS Delegated Routing V1 §§2, 4.1 and 12.1; GET provider observations in the JSON peer-record profile."
       },
       "open": "Automatic provider republication, finite retention leases and external-service evidence remain open.",
       "status": "partial"

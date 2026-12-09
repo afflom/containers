@@ -108,7 +108,7 @@ The manifest records provenance. Ancestry, standards documents, DHT discovery an
 
 - client and API — Every member contributes its decision model, operation bindings and traceable requirements to the API. apply_change is typed by its operation model. Cross-standard conformance evidence is partial.
 - computation and platforms — Partial: Run binds core WASM. Complete host ABI and platform conformance.
-- distribution, transport and federation — The API owns a private Kademlia provider-record federation over HTTP MCP. Local operation remains offline. Until-release retention, authorized peer repair, advertisement and lookup are implemented. Automatic republication and finite leases remain open.
+- distribution, transport and federation — The API owns a private Kademlia provider-record federation over HTTP MCP. Local operation remains offline. Until-release retention, authorized peer repair, advertisement and lookup are implemented. Automatic republication and finite leases remain open. The public HTTPS MCP binding serves explicitly disclosed closures without shared credentials. Public provider lookup implements IPFS Delegated Routing V1 over HTTPS. Native Amino routing, public provider advertisement and independent retention evidence remain open.
 - identity and object storage — Revision and executable identities are κ roots. The API verifies the snapshot closure and records provider acknowledgements in its private federation. Ancestry closure and independently verifiable third-party retention evidence remain open.
 - identity, policy and access control — The selected local XACML policy governs modeled host operations. The enforcement point checks the authenticated grant, applicable decision and mandatory obligations before the effect. General XACML engine conformance is outside the implemented profile.
 - logging and monitoring — Open: bind observable events, evidence and their imported information models.
@@ -120,6 +120,7 @@ The manifest records provenance. Ancestry, standards documents, DHT discovery an
 - [bcp14.2119](https://www.rfc-editor.org/rfc/rfc2119.txt) · RFC 2119
 - [bcp14.8174](https://www.rfc-editor.org/rfc/rfc8174.txt) · RFC 8174
 - [dht.routing](https://specs.ipfs.tech/routing/kad-dht/) · IPFS Kademlia DHT, 2025-11-20
+- [ipfs.http-routing](https://specs.ipfs.tech/routing/http-routing-v1/) · Delegated Routing V1 HTTP API, 2026-07-29
 - [ipld.dag-cbor](https://ipld.io/specs/codecs/dag-cbor/spec/) · DAG-CBOR specification
 - [json.jcs](https://www.rfc-editor.org/rfc/rfc8785.txt) · RFC 8785
 - [json.schema](https://unpkg.com/ajv@8.17.1/dist/refs/json-schema-2020-12/schema.json) · Draft 2020-12

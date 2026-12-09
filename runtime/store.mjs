@@ -278,6 +278,44 @@ export function openStore(folder){
          manifest.blocks.length===entry.blocks)rememberBlocks(entry,manifest.blocks);
     }
   }
+  const disclosure=file('.uor','distribution','public');
+  function names(dir){
+    try{return fs.readdirSync(dir);}
+    catch(error){if(error.code==='ENOENT')return [];throw error;}
+  }
+  function publicState(address){
+    const dir=path.join(disclosure,'roots',keyOf(address));
+    const exists=version=>fs.existsSync(path.join(dir,String(version).padStart(12,'0')));
+    let version=0, upper=1;
+    while(exists(upper)){version=upper;upper*=2;}
+    while(upper-version>1){
+      const mid=Math.floor((upper+version)/2);
+      if(exists(mid))version=mid;else upper=mid;
+    }
+    if(!version)return {address,version,state:'private',expires:0,blocks:0};
+    const record=readJSON(path.join(dir,String(version).padStart(12,'0')));
+    if(record.state==='public' && record.expires<=Date.now())return {...record,state:'expired'};
+    return record;
+  }
+  function setPublicState(address,expected,expires,members){
+    const version=expected+1;
+    if(publicState(address).version!==expected)throw Error('Stale disclosure version');
+    if(expires && expires<=Date.now())throw Error('Disclosure deadline has elapsed');
+    // Index immutable membership first. Incomplete changes can never authorize a read.
+    for(const member of members){
+      writeOnce(path.join(disclosure,'members',keyOf(member)),keyOf(address),'',true);
+    }
+    const record={address,version,state:expires?'public':'private',expires,blocks:members.size};
+    if(!writeOnce(path.join(disclosure,'roots',keyOf(address)),String(version).padStart(12,'0'),JSON.stringify(record),true))
+      throw Error('Stale disclosure version');
+    return record;
+  }
+  function publiclyReadable(address){
+    for(const root of names(path.join(disclosure,'members',keyOf(address)))){
+      if(/^[0-9a-f]{64}$/.test(root) && publicState('blake3:'+root).state==='public')return true;
+    }
+    return false;
+  }
   const blocks=blockStore(folder);
-  return {blocks,seed,head,providerRecords,keepProvider,stageAdvertisement,confirmedAdvertisement,canConfirm,recordAdvertisement,canServe,currentAddress,matchesHead,readRevision,snapshot,part,executable,spec,apply,requestPin,pinRecord,withdrawPin,retentionIntents,confirmRetention,confirmedRetention};
+  return {blocks,seed,head,publicState,setPublicState,publiclyReadable,providerRecords,keepProvider,stageAdvertisement,confirmedAdvertisement,canConfirm,recordAdvertisement,canServe,currentAddress,matchesHead,readRevision,snapshot,part,executable,spec,apply,requestPin,pinRecord,withdrawPin,retentionIntents,confirmRetention,confirmedRetention};
 }

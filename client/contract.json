@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "937420a01523a4fe468b21ff3e69ca5ee701083b1000980efb93b6e29ab5f8b2",
-  "root_model": "f4edcc6e39ee795e28c899efff2e277ef79514984005950b429c0f86c75cb35b",
-  "client_model": "6af20f77cad3630a11e5d1dc37df49fd3ba82363dadfdefa9c0f3b73fb15121e",
+  "revision": "7068783a788c632226acdaf9e9329e34c21d949d5897962183fa1d0788279517",
+  "root_model": "fe7f68bab7b74def13b3521645848f72fb55cdf6c2cc9d35862a991bb7fc7a28",
+  "client_model": "6946f7704a559e070c6e6a67db4451b58ebd962dcd2997bd59cd6416f0e4fd19",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -198,6 +198,13 @@
         "address": {
           "pattern": "^blake3:[0-9a-f]{64}$",
           "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "federation",
+            "public"
+          ],
+          "type": "string"
         }
       },
       "required": [
@@ -250,6 +257,70 @@
           "source"
         ]
       },
+      "type": "object"
+    },
+    "set_public_revision": {
+      "additionalProperties": false,
+      "else": {
+        "not": {
+          "required": [
+            "expires"
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "publish"
+          }
+        }
+      },
+      "properties": {
+        "address": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "expires": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "mode": {
+          "enum": [
+            "publish",
+            "withdraw"
+          ],
+          "type": "string"
+        },
+        "version": {
+          "maximum": 999999999998,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "address",
+        "mode",
+        "version"
+      ],
+      "then": {
+        "required": [
+          "expires"
+        ]
+      },
+      "type": "object"
+    },
+    "get_public_revision": {
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "address"
+      ],
       "type": "object"
     },
     "evaluate_guest_network_authority": {
@@ -390,7 +461,9 @@
             "executeblocks",
             "advertise",
             "discover",
-            "exchange"
+            "exchange",
+            "disclosure",
+            "publicstate"
           ]
         },
         "grant": {
@@ -399,7 +472,8 @@
             "operator",
             "reader",
             "none",
-            "federation"
+            "federation",
+            "public"
           ]
         }
       },
@@ -608,7 +682,8 @@
         "evaluate_access_control"
       ],
       "requirements": [
-        "AC-01"
+        "AC-01",
+        "ACCESS-PUBLIC"
       ],
       "imports": [
         "xacml.schema",
@@ -646,6 +721,19 @@
               "route": "release",
               "action": "publish",
               "operator": true
+            }
+          ]
+        },
+        "ACCESS-PUBLIC": {
+          "status": "bound",
+          "detail": "The generated Run dispatch restricts public operations. The selected access policy and object store govern block disclosure.",
+          "operations": [
+            {
+              "operation": "read_block",
+              "owner": "object-space-resolver",
+              "route": "readblock",
+              "action": "readblock",
+              "operator": false
             }
           ]
         }
@@ -716,7 +804,9 @@
         "release_pin",
         "advertise_revision",
         "discover_revision",
-        "dht_exchange"
+        "dht_exchange",
+        "set_public_revision",
+        "get_public_revision"
       ],
       "requirements": [
         "DIST-01",
@@ -729,11 +819,14 @@
         "DIST-08",
         "DIST-09",
         "DIST-10",
-        "DIST-11"
+        "DIST-11",
+        "DIST-12",
+        "DIST-13"
       ],
       "imports": [
         "pinning",
-        "dht.routing"
+        "dht.routing",
+        "ipfs.http-routing"
       ],
       "definition": {
         "operation": "get_prism",
@@ -1002,6 +1095,46 @@
               "route": "exchange",
               "action": "exchange",
               "operator": false
+            }
+          ]
+        },
+        "DIST-12": {
+          "status": "bound",
+          "detail": "Versioned disclosure records and immutable closure membership govern each public read across restarts.",
+          "operations": [
+            {
+              "operation": "set_public_revision",
+              "owner": "distribution",
+              "route": "disclosure",
+              "action": "disclosure",
+              "operator": true
+            },
+            {
+              "operation": "get_public_revision",
+              "owner": "distribution",
+              "route": "publicstate",
+              "action": "publicstate",
+              "operator": true
+            },
+            {
+              "operation": "read_block",
+              "owner": "object-space-resolver",
+              "route": "readblock",
+              "action": "readblock",
+              "operator": false
+            }
+          ]
+        },
+        "DIST-13": {
+          "status": "bound",
+          "detail": "The generated discover_revision operation queries the configured router over HTTPS, recognizes JSON peer records, and never follows provider-supplied addresses.",
+          "operations": [
+            {
+              "operation": "discover_revision",
+              "owner": "distribution",
+              "route": "discover",
+              "action": "discover",
+              "operator": true
             }
           ]
         }
@@ -2308,76 +2441,139 @@
       "type": "object"
     },
     "discover_revision": {
-      "additionalProperties": false,
-      "properties": {
-        "address": {
-          "pattern": "^blake3:[0-9a-f]{64}$",
-          "type": "string"
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "pattern": "^blake3:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "local_advertisement": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "acknowledged": {
+                      "items": {
+                        "maxLength": 2048,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "minItems": 1,
+                      "type": "array",
+                      "uniqueItems": true
+                    },
+                    "address": {
+                      "pattern": "^blake3:[0-9a-f]{64}$",
+                      "type": "string"
+                    },
+                    "blocks": {
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "expires": {
+                      "type": "integer"
+                    },
+                    "provider": {
+                      "maxLength": 2048,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "address",
+                    "provider",
+                    "revision",
+                    "blocks",
+                    "acknowledged",
+                    "expires"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "providers": {
+              "items": {
+                "maxLength": 2048,
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "address",
+            "providers",
+            "local_advertisement"
+          ],
+          "type": "object"
         },
-        "local_advertisement": {
-          "anyOf": [
-            {
-              "additionalProperties": false,
-              "properties": {
-                "acknowledged": {
-                  "items": {
-                    "maxLength": 2048,
-                    "minLength": 1,
+        {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "pattern": "^blake3:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "cid": {
+              "type": "string"
+            },
+            "providers": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "Addrs": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "ID": {
                     "type": "string"
                   },
-                  "minItems": 1,
-                  "type": "array",
-                  "uniqueItems": true
+                  "Protocols": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "Schema": {
+                    "const": "peer"
+                  }
                 },
-                "address": {
-                  "pattern": "^blake3:[0-9a-f]{64}$",
-                  "type": "string"
-                },
-                "blocks": {
-                  "minimum": 1,
-                  "type": "integer"
-                },
-                "expires": {
-                  "type": "integer"
-                },
-                "provider": {
-                  "maxLength": 2048,
-                  "minLength": 1,
-                  "type": "string"
-                },
-                "revision": {
-                  "type": "string"
-                }
+                "required": [
+                  "Schema",
+                  "ID"
+                ],
+                "type": "object"
               },
-              "required": [
-                "address",
-                "provider",
-                "revision",
-                "blocks",
-                "acknowledged",
-                "expires"
-              ],
-              "type": "object"
+              "maxItems": 100,
+              "type": "array"
             },
-            {
-              "type": "null"
+            "router": {
+              "type": "string"
+            },
+            "scope": {
+              "const": "public"
             }
-          ]
-        },
-        "providers": {
-          "items": {
-            "maxLength": 2048,
-            "minLength": 1,
-            "type": "string"
           },
-          "type": "array",
-          "uniqueItems": true
+          "required": [
+            "address",
+            "scope",
+            "router",
+            "cid",
+            "providers"
+          ],
+          "type": "object"
         }
-      },
-      "required": [
-        "address",
-        "providers",
-        "local_advertisement"
       ],
       "type": "object"
     },
@@ -2418,6 +2614,80 @@
         "source",
         "closer",
         "providers"
+      ],
+      "type": "object"
+    },
+    "set_public_revision": {
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "blocks": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "expires": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "state": {
+          "enum": [
+            "private",
+            "public",
+            "expired"
+          ],
+          "type": "string"
+        },
+        "version": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "address",
+        "version",
+        "state",
+        "expires",
+        "blocks"
+      ],
+      "type": "object"
+    },
+    "get_public_revision": {
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "blocks": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "expires": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "state": {
+          "enum": [
+            "private",
+            "public",
+            "expired"
+          ],
+          "type": "string"
+        },
+        "version": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "address",
+        "version",
+        "state",
+        "expires",
+        "blocks"
       ],
       "type": "object"
     },
@@ -2660,7 +2930,9 @@
             "executeblocks",
             "advertise",
             "discover",
-            "exchange"
+            "exchange",
+            "disclosure",
+            "publicstate"
           ]
         },
         "rule": {
@@ -3210,12 +3482,12 @@
   },
   "otherwise": "stop",
   "members": {
-    "access-control": "7f75cdeed7588ce70bb6aca401619dab0e98e37d6eb796aea54fc1e25dc37951",
-    "client": "6af20f77cad3630a11e5d1dc37df49fd3ba82363dadfdefa9c0f3b73fb15121e",
-    "distribution": "0054358d8362449cc5bea39169cddf4faf7124011c2c12a5f63b30c212a0a282",
+    "access-control": "c329484a10746f62229c6e4ed0c2be3c5f698056e1c422c3b38bb50bf613e4da",
+    "client": "6946f7704a559e070c6e6a67db4451b58ebd962dcd2997bd59cd6416f0e4fd19",
+    "distribution": "7bb5865cde1d4730c5ac2cba14b4dc4bf11c6d885908973a6b1582ad092d4159",
     "guest-network-authority": "0d242bf82da6365c6bdfa3508f560fb38f4b44611c169fe94fa81d1ddb4d32b5",
-    "object-space-resolver": "65fe4af3e3f6554ba41535abc89160bb60c3bfbd84c71f907a6c6333a07f0298",
-    "run": "e82177fffff9149347e974f9256aab6f494bebb6098fbe1b591dfb2c5bf1b193",
-    "uor-containers": "f4edcc6e39ee795e28c899efff2e277ef79514984005950b429c0f86c75cb35b"
+    "object-space-resolver": "a6cd5a5b76a0ecd46948485217f251cac8121bd4219a8c27f1c0c8ef9894e1c6",
+    "run": "92c6645fcb5db2121b196f6d3c7701b47bc49e5ac4e88fe8953c3a8d9e88230b",
+    "uor-containers": "fe7f68bab7b74def13b3521645848f72fb55cdf6c2cc9d35862a991bb7fc7a28"
   }
 }

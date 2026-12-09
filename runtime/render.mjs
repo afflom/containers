@@ -58,6 +58,9 @@ export async function markdown(doc){
     if(s.revisionClosure.uml)text+='[Revision class model](models/revision/classes.puml) · [Verification sequence](models/revision/sequence.puml)\n\n';
   }
   if(s.coverage)text+='## Specification coverage\n\n'+Object.entries(s.coverage).map(([facet,coverage])=>'- '+facet+' — '+coverage).join('\n')+'\n\n';
+  if(s.publicDisclosure){
+    text+='## Public distribution\n\n'+s.publicDisclosure.binding+'\n\n'+s.publicDisclosure.terms+'\n\n';
+  }
   if(s.routingProfile){
     const p=s.routingProfile;
     text+='## Routing federation\n\n'+p.protocol+'\n\n'+p.identity+'\n\n'+p.scope+'\n\n';

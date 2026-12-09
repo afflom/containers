@@ -1,0 +1,5 @@
+@startuml
+Disclosure --> RevisionClosure : authorizes
+RevisionClosure --> Block : contains
+PublicCaller --> WorkspaceAPI : uses
+@enduml

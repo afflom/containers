@@ -1,0 +1,9 @@
+@startuml
+[*] --> Private
+Private --> Public : publish / verify closure and commit deadline
+Public --> Private : withdraw / end future origin reads
+Public --> Expired : expire / end future origin reads
+Expired --> Public : publish / verify closure and commit new deadline
+Expired --> Private : withdraw / record withdrawal
+Public --> Public : publish / verify closure and replace deadline
+@enduml

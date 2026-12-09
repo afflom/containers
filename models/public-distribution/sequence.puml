@@ -1,0 +1,9 @@
+@startuml
+Operator -> WorkspaceAPI : submit revision and deadline
+WorkspaceAPI -> ObjectStore : verify closure and record disclosure
+PublicCaller -> WorkspaceAPI : read block by κ
+WorkspaceAPI -> ObjectStore : check current membership and verify bytes
+Operator -> WorkspaceAPI : discover revision in public scope
+WorkspaceAPI -> PublicRouter : lookup CIDv1 providers
+PublicRouter -> WorkspaceAPI : return provider observations
+@enduml

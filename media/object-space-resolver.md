@@ -40,6 +40,7 @@ Determine the next resolution action for an addressed representation under the h
 - Resolving uses the requested κ Label and a member of that revision. Verifying checks the stored member and recomputes its JSON κ Label. Only a match yields the document.
 - A block holds payload octets and optionally the κ of its continuation. More than one block can continue at the same block.
 - Resolving verifies the canonical block bytes against the requested κ. Executing consumes verified payloads in sequence.
+- Public block lookup uses local closure membership and effective disclosure. Unavailable and undisclosed blocks yield the same response.
 
 ## Block sequences
 

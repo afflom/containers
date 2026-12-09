@@ -628,7 +628,8 @@
       "Addressing uses a Member Prism of a selected Root Revision and yields its JSON κ Label.",
       "Resolving uses the requested κ Label and a member of that revision. Verifying checks the stored member and recomputes its JSON κ Label. Only a match yields the document.",
       "A block holds payload octets and optionally the κ of its continuation. More than one block can continue at the same block.",
-      "Resolving verifies the canonical block bytes against the requested κ. Executing consumes verified payloads in sequence."
+      "Resolving verifies the canonical block bytes against the requested κ. Executing consumes verified payloads in sequence.",
+      "Public block lookup uses local closure membership and effective disclosure. Unavailable and undisclosed blocks yield the same response."
     ],
     "scope": "Local lookup and the decision to query an authorized peer. Remote response handling is outside this decision.",
     "sourceCoverage": {

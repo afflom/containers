@@ -51,8 +51,8 @@ export function umlFiles(op) {
   const diagram = lines => ['@startuml',...lines,'@enduml',''].join('\n');
   return {
     'classes.puml': diagram(op.associations.map(([a,label,b]) => a+' --> '+b+' : '+label)),
-    'states.puml': diagram(['[*] --> proposed',...op.transitions.map(t =>
-      t.from+' --> '+t.to+' : '+t.event+' / '+t.effect),'accepted --> [*]','refused --> [*]']),
+    'states.puml': diagram(['[*] --> '+(op.initial??'proposed'),...op.transitions.map(t =>
+      t.from+' --> '+t.to+' : '+t.event+' / '+t.effect),...(op.terminal??['accepted','refused']).map(state=>state+' --> [*]')]),
     'sequence.puml': diagram(op.sequence.map(([a,b,event]) => a+' -> '+b+' : '+event)),
   };
 }

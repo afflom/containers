@@ -1,3 +1,4 @@
+import {judge} from './prism/builder/vendor/prism-code/src/journey/spec.mjs';
 import {compilePolicy} from './policy.mjs';
 import {compileSchema} from './schema.mjs';
 import {id} from './store.mjs';
@@ -32,6 +33,21 @@ export function suiteApi(docs){
       !docs['object-space-resolver'].specification.imports.includes('ipld.dag-cbor')))
     bindingError('Unsupported block sequence identity profile');
   const distribution=docs.distribution.specification;
+  const disclosure=distribution.publicDisclosure;
+  if(disclosure || distribution.clauses.some(c=>c.id==='DIST-12')){
+    if(disclosure?.grant!=='public' || !run.app.fields.find(f=>f.name==='grant')?.values.includes('public'))
+      bindingError('Missing public grant');
+    const required={initialize:'hello',list:'catalog',ping:'pong',readblock:'readblock'};
+    if(id(disclosure.routes)!==id(required))bindingError('Unsupported public operation set');
+    for(const route of run.app.fields.find(f=>f.name==='route').values){
+      if(judge(run.app,{route,grant:'public'}).outcome!==(required[route]??'refuse'))
+        bindingError('Public Run decision differs for '+route);
+    }
+  }
+  if(distribution.clauses.some(c=>c.id==='DIST-13') &&
+     (!distribution.imports.includes('ipfs.http-routing') ||
+      root.specification.standardImports['ipfs.http-routing']?.source!=='https://specs.ipfs.tech/routing/http-routing-v1/'))
+    bindingError('Missing public provider lookup standard');
   const routing=distribution.routingProfile;
   const declaresRouting=distribution.clauses.some(c=>c.id==='DIST-11') ||
     distribution.api.operations.some(op=>op.route==='exchange');
