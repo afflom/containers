@@ -12,6 +12,14 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 
 **RUN-05** Release publication MUST verify the selected workspace revision and rendered executable against the target Git commit. A missing tag MUST be created at that commit. Publication MUST preserve existing tags and confirm the published release and its tag target.
 
+## Controller implementation
+
+- RUN-01 (bound) · `get_executable`, `get_projection`. The projection includes the executable bytes rendered from the stored Run model.
+- RUN-02 (bound) · `get_workspace`, `get_executable`. Native run verifies the selected bytes and instantiates the module with the listener capability.
+- RUN-03 (bound) · `publish_release`, `get_workspace`. The controller checks the rendered Run decision and the publisher binds the selected revision to the tag target.
+- RUN-04 (bound) · `get_workspace`, `apply_change`. The controller distinguishes startup and accepted revisions after a change.
+- RUN-05 (bound) · `publish_release`. The publisher checks the manifest and executable at the selected commit, reconciles the release and verifies the tag target.
+
 ## Object–Process Model
 
 - Rendering requires the stored Run Prism and yields Executable WASM.

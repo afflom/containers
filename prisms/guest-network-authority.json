@@ -85,6 +85,12 @@
         "id": "NET-01",
         "implementation": {
           "detail": "The guest decision model refuses uncovered requests. A networked guest host enforcing this decision for actual destinations remains open.",
+          "effects": {
+            "evaluate_guest_network_authority": {
+              "action": "evaluate",
+              "owner": "guest-network-authority"
+            }
+          },
           "operations": [
             "evaluate_guest_network_authority"
           ],

@@ -957,6 +957,16 @@
         "id": "DIST-01",
         "implementation": {
           "detail": "Local object identity can be checked. Distribution has no admission evidence receiver for a submitted closure.",
+          "effects": {
+            "request_pin": {
+              "action": "recordpin",
+              "owner": "distribution"
+            },
+            "verify_revision": {
+              "action": "verifyrevision",
+              "owner": "uor-containers"
+            }
+          },
           "operations": [
             "request_pin",
             "verify_revision"
@@ -974,6 +984,16 @@
         "id": "DIST-02",
         "implementation": {
           "detail": "Recording an offline intent leaves the suite root and guest grant unchanged. Outbound distribution has no configured participant binding.",
+          "effects": {
+            "evaluate_distribution": {
+              "action": "evaluate",
+              "owner": "distribution"
+            },
+            "request_pin": {
+              "action": "recordpin",
+              "owner": "distribution"
+            }
+          },
           "operations": [
             "request_pin",
             "evaluate_distribution"
@@ -990,6 +1010,12 @@
         "id": "DIST-03",
         "implementation": {
           "detail": "Peer transfer, routing publication and correlated admission acknowledgement remain unimplemented.",
+          "effects": {
+            "request_pin": {
+              "action": "recordpin",
+              "owner": "distribution"
+            }
+          },
           "operations": [
             "request_pin"
           ],
@@ -1006,6 +1032,16 @@
         "id": "DIST-04",
         "implementation": {
           "detail": "The durable intent binds the target and terms. Retention acknowledgement verification remains open.",
+          "effects": {
+            "get_pin": {
+              "action": "readpin",
+              "owner": "distribution"
+            },
+            "request_pin": {
+              "action": "recordpin",
+              "owner": "distribution"
+            }
+          },
           "operations": [
             "request_pin",
             "get_pin"
@@ -1024,6 +1060,12 @@
         "id": "DIST-05",
         "implementation": {
           "detail": "Renewal and republication transitions are modeled. A scheduler with retention and discovery deadlines remains open.",
+          "effects": {
+            "get_pin": {
+              "action": "readpin",
+              "owner": "distribution"
+            }
+          },
           "operations": [
             "get_pin"
           ],
@@ -1049,6 +1091,12 @@
         "id": "DIST-06",
         "implementation": {
           "detail": "There is no evidence-backed current pin claim. Expiry, repair and fresh confirmation remain open.",
+          "effects": {
+            "get_pin": {
+              "action": "readpin",
+              "owner": "distribution"
+            }
+          },
           "operations": [
             "get_pin"
           ],
@@ -1066,6 +1114,20 @@
         "id": "DIST-07",
         "implementation": {
           "detail": "Repeating the same local intent is idempotent across restart. Reconciliation of remote requests remains open.",
+          "effects": {
+            "get_pin": {
+              "action": "readpin",
+              "owner": "distribution"
+            },
+            "release_pin": {
+              "action": "withdrawpin",
+              "owner": "distribution"
+            },
+            "request_pin": {
+              "action": "recordpin",
+              "owner": "distribution"
+            }
+          },
           "operations": [
             "request_pin",
             "get_pin",
@@ -1085,6 +1147,16 @@
         "id": "DIST-08",
         "implementation": {
           "detail": "Withdrawal affects only the named local intent. Remote confirmation of release remains open.",
+          "effects": {
+            "get_pin": {
+              "action": "readpin",
+              "owner": "distribution"
+            },
+            "release_pin": {
+              "action": "withdrawpin",
+              "owner": "distribution"
+            }
+          },
           "operations": [
             "release_pin",
             "get_pin"
@@ -1103,6 +1175,16 @@
         "id": "DIST-09",
         "implementation": {
           "detail": "Intent is recorded before acknowledgement and survives disconnect. Background reconciliation remains open.",
+          "effects": {
+            "get_pin": {
+              "action": "readpin",
+              "owner": "distribution"
+            },
+            "request_pin": {
+              "action": "recordpin",
+              "owner": "distribution"
+            }
+          },
           "operations": [
             "request_pin",
             "get_pin"

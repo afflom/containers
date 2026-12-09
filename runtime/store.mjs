@@ -17,6 +17,10 @@ export function openStore(folder){
   const file=(...s)=>path.join(folder,...s);
   const seed=readJSON(file('workspace.json'));
   const objDir=file('.uor','objects'), nextDir=file('.uor','successors');
+  const generatorFiles=['runtime/render.mjs','runtime/vendor/watr.mjs',
+    ...fs.readdirSync(file('runtime','prism'),{recursive:true})
+      .filter(name=>name.endsWith('.mjs')).sort().map(name=>'runtime/prism/'+name)];
+  const renderer=id(generatorFiles.map(name=>[name,sha(fs.readFileSync(file(name)))]));
   const validName=n=>/^[a-z][a-z0-9-]*$/.test(n);
   function readRevision(rev){
     safeHash(rev);
@@ -83,10 +87,11 @@ export function openStore(folder){
       if(n!=='access-control')check(s.authorization?.owner==='access-control'&&s.authorization.binding==='policyReference'&&Object.hasOwn(docs['access-control'].specification,'policyReference'),'Unresolved authorization');
       if(s.renewal)check(s.renewal.permission==='access-control.policyReference'&&id(s.renewal.effects.republished)===id(['discovery'])&&['routingSource','pinningSource'].every(k=>s.imports.includes(s.renewal[k].import)),'Invalid renewal binding');
       const prev=before.members[n];
-      const importsChanged=s.imports.some(k=>id(root.standardImports[k])!==id(part(base,ROOT,'model').specification.standardImports[k]??null));
-      if(prev?.model===ids[n]&&!importsChanged&&(!s.authorization||before.members['access-control'].model===ids['access-control'])&&(n!==ROOT||Object.keys(docs).every(k=>before.members[k]?.model===ids[k]))){entries[n]=prev;continue;}
+      const inputs=id([ids[n],s.imports.map(key=>id(root.standardImports[key])),
+        s.authorization?ids['access-control']:null,n===ROOT?ids:null,renderer]);
+      if(prev?.inputs===inputs){entries[n]=prev;continue;}
       const md=await markdown(d);
-      entries[n]={model:ids[n],markdown:id(md),inputs:id([ids[n],s.imports.map(k=>id(root.standardImports[k])),s.authorization?ids['access-control']:null,n===ROOT?ids:null,seed.renderer])};
+      entries[n]={model:ids[n],markdown:id(md),inputs};
       writeOnce(objDir,ids[n],JSON.stringify(sorted(d)));writeOnce(objDir,id(md),JSON.stringify(md));built.push(n);
       if(n==='run'){const bytes=renderServer(d);entries[n].wasm=sha(bytes);writeOnce(objDir,sha(bytes)+'.wasm',bytes);}
     }

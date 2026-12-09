@@ -24,6 +24,20 @@ Determine whether the complete suite specification is eligible for emission from
 
 **UOR-11** Verification of a local revision MUST check the manifest identity, exact suite membership, each stored model and rendered Markdown object, and the selected executable. It MUST recompute each JSON member address and compare every recorded identity before returning a successful result.
 
+## Controller implementation
+
+- UOR-01 (bound) · `evaluate_guest_network_authority`, `evaluate_object_space_resolver`. Guest and resolver decisions consume independent model inputs.
+- UOR-02 (bound) · `get_workspace`. The native run launcher supplies address and port to the server started by WASM.
+- UOR-03 (bound) · `get_specification`, `get_executable`. Browser reads and MCP calls use the shared controller under the effective grant.
+- UOR-04 (bound) · `apply_change`. The external client submits changes through HTTP MCP. The workspace store commits the accepted revision.
+- UOR-05 (bound) · `request_pin`, `get_pin`. The workspace owns accepted intent independently of the client session.
+- UOR-06 (bound) · `apply_change`, `get_projection`, `verify_revision`. A candidate includes every member at one revision with checked import references and generated representations.
+- UOR-07 (partial) · `apply_change`. The store checks base revision, bindings and model invariants. Transitive renderer and verifier identity coverage for evidence reuse remains incomplete.
+- UOR-08 (partial) · `apply_change`, `publish_release`, `evaluate_access_control`. Controller dispatch enforces host grants. The imported policy selection and obligation enforcement remain unresolved.
+- UOR-09 (bound) · `get_projection`, `get_executable`. Offline startup uses the launcher, host inputs and exact executable in the repository projection.
+- UOR-10 (bound) · `get_workspace`, `get_prism`. The controller composes the tool catalog and per-requirement bindings from the complete suite.
+- UOR-11 (bound) · `verify_revision`. The local verification operation checks exact membership and each declared stored representation.
+
 ## Object–Process Model
 
 - Resolver Policy and Effective Guest Grant are distinct objects.

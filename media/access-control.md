@@ -4,6 +4,10 @@ Expose the decision returned by the imported policy contract to the consuming Pr
 
 **AC-01** A consumer MUST bind the applicable imported policy or policy set and enforce its decision and obligations according to the selected enforcement profile.
 
+## Controller implementation
+
+- AC-01 (partial) · `evaluate_access_control`. Imported decisions can be evaluated. The applicable policy reference and its obligations are unresolved.
+
 ## Object–Process Model
 
 - Deciding uses the applicable Policy or Policy Set and yields Policy Decision.

@@ -6,6 +6,11 @@ Submit one expected-revision mutation over HTTP MCP and read the generated speci
 
 **CLIENT-02** The external client MUST submit a change through the HTTP MCP interface and identify the expected workspace revision.
 
+## Controller implementation
+
+- CLIENT-01 (bound) · `get_workspace`, `get_prism`. The external client checks member identities and the advertised contract before yielding a session.
+- CLIENT-02 (bound) · `apply_change`. The generated client submits the modeled expected revision and reads accepted members back.
+
 ## Object–Process Model
 
 - Generating uses Client Prism and Root Specification and yields External Client.

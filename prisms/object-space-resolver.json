@@ -232,6 +232,12 @@
         "id": "RES-01",
         "implementation": {
           "detail": "Local lookup is scoped to a revision and uses only the local store.",
+          "effects": {
+            "resolve_prism": {
+              "action": "resolveprism",
+              "owner": "object-space-resolver"
+            }
+          },
           "operations": [
             "resolve_prism"
           ],
@@ -248,6 +254,12 @@
         "id": "RES-02",
         "implementation": {
           "detail": "Stored-object integrity and recomputation of the JSON label precede disclosure.",
+          "effects": {
+            "resolve_prism": {
+              "action": "resolveprism",
+              "owner": "object-space-resolver"
+            }
+          },
           "operations": [
             "resolve_prism"
           ],
@@ -263,6 +275,12 @@
         "id": "RES-03",
         "implementation": {
           "detail": "The decision models peer eligibility. Federated queries and peer authorization enforcement remain open.",
+          "effects": {
+            "evaluate_object_space_resolver": {
+              "action": "evaluate",
+              "owner": "object-space-resolver"
+            }
+          },
           "operations": [
             "evaluate_object_space_resolver"
           ],
@@ -278,6 +296,12 @@
         "id": "RES-04",
         "implementation": {
           "detail": "The resolver uses the pinned UOR-ADDR implementation and checks its module identity.",
+          "effects": {
+            "get_prism_address": {
+              "action": "prismaddress",
+              "owner": "object-space-resolver"
+            }
+          },
           "operations": [
             "get_prism_address"
           ],
@@ -294,6 +318,12 @@
         "id": "RES-05",
         "implementation": {
           "detail": "Resolution checks the selected manifest and member identity and leaves the workspace unchanged.",
+          "effects": {
+            "resolve_prism": {
+              "action": "resolveprism",
+              "owner": "object-space-resolver"
+            }
+          },
           "operations": [
             "resolve_prism"
           ],

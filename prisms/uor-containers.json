@@ -729,6 +729,16 @@
         "id": "UOR-01",
         "implementation": {
           "detail": "Guest and resolver decisions consume independent model inputs.",
+          "effects": {
+            "evaluate_guest_network_authority": {
+              "action": "evaluate",
+              "owner": "guest-network-authority"
+            },
+            "evaluate_object_space_resolver": {
+              "action": "evaluate",
+              "owner": "object-space-resolver"
+            }
+          },
           "operations": [
             "evaluate_guest_network_authority",
             "evaluate_object_space_resolver"
@@ -746,6 +756,12 @@
         "id": "UOR-02",
         "implementation": {
           "detail": "The native run launcher supplies address and port to the server started by WASM.",
+          "effects": {
+            "get_workspace": {
+              "action": "workspace",
+              "owner": "uor-containers"
+            }
+          },
           "operations": [
             "get_workspace"
           ],
@@ -762,6 +778,16 @@
         "id": "UOR-03",
         "implementation": {
           "detail": "Browser reads and MCP calls use the shared controller under the effective grant.",
+          "effects": {
+            "get_executable": {
+              "action": "wasm",
+              "owner": "run"
+            },
+            "get_specification": {
+              "action": "spec",
+              "owner": "uor-containers"
+            }
+          },
           "operations": [
             "get_specification",
             "get_executable"
@@ -779,6 +805,12 @@
         "id": "UOR-04",
         "implementation": {
           "detail": "The external client submits changes through HTTP MCP. The workspace store commits the accepted revision.",
+          "effects": {
+            "apply_change": {
+              "action": "mutate",
+              "owner": "uor-containers"
+            }
+          },
           "operations": [
             "apply_change"
           ],
@@ -795,6 +827,16 @@
         "id": "UOR-05",
         "implementation": {
           "detail": "The workspace owns accepted intent independently of the client session.",
+          "effects": {
+            "get_pin": {
+              "action": "readpin",
+              "owner": "distribution"
+            },
+            "request_pin": {
+              "action": "recordpin",
+              "owner": "distribution"
+            }
+          },
           "operations": [
             "request_pin",
             "get_pin"
@@ -811,6 +853,20 @@
         "id": "UOR-06",
         "implementation": {
           "detail": "A candidate includes every member at one revision with checked import references and generated representations.",
+          "effects": {
+            "apply_change": {
+              "action": "mutate",
+              "owner": "uor-containers"
+            },
+            "get_projection": {
+              "action": "projection",
+              "owner": "uor-containers"
+            },
+            "verify_revision": {
+              "action": "verifyrevision",
+              "owner": "uor-containers"
+            }
+          },
           "operations": [
             "apply_change",
             "get_projection",
@@ -829,6 +885,12 @@
         "id": "UOR-07",
         "implementation": {
           "detail": "The store checks base revision, bindings and model invariants. Transitive renderer and verifier identity coverage for evidence reuse remains incomplete.",
+          "effects": {
+            "apply_change": {
+              "action": "mutate",
+              "owner": "uor-containers"
+            }
+          },
           "operations": [
             "apply_change"
           ],
@@ -844,6 +906,20 @@
         "id": "UOR-08",
         "implementation": {
           "detail": "Controller dispatch enforces host grants. The imported policy selection and obligation enforcement remain unresolved.",
+          "effects": {
+            "apply_change": {
+              "action": "mutate",
+              "owner": "uor-containers"
+            },
+            "evaluate_access_control": {
+              "action": "evaluate",
+              "owner": "access-control"
+            },
+            "publish_release": {
+              "action": "publish",
+              "owner": "distribution"
+            }
+          },
           "operations": [
             "apply_change",
             "publish_release",
@@ -864,6 +940,16 @@
         "id": "UOR-09",
         "implementation": {
           "detail": "Offline startup uses the launcher, host inputs and exact executable in the repository projection.",
+          "effects": {
+            "get_executable": {
+              "action": "wasm",
+              "owner": "run"
+            },
+            "get_projection": {
+              "action": "projection",
+              "owner": "uor-containers"
+            }
+          },
           "operations": [
             "get_projection",
             "get_executable"
@@ -880,6 +966,16 @@
         "id": "UOR-10",
         "implementation": {
           "detail": "The controller composes the tool catalog and per-requirement bindings from the complete suite.",
+          "effects": {
+            "get_prism": {
+              "action": "model",
+              "owner": "uor-containers"
+            },
+            "get_workspace": {
+              "action": "workspace",
+              "owner": "uor-containers"
+            }
+          },
           "operations": [
             "get_workspace",
             "get_prism"
@@ -899,6 +995,12 @@
         "id": "UOR-11",
         "implementation": {
           "detail": "The local verification operation checks exact membership and each declared stored representation.",
+          "effects": {
+            "verify_revision": {
+              "action": "verifyrevision",
+              "owner": "uor-containers"
+            }
+          },
           "operations": [
             "verify_revision"
           ],

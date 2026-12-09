@@ -12,6 +12,14 @@ Determine the next resolution action for an addressed representation under the h
 
 **RES-05** Local resolution MUST select a member of the requested revision and verify its stored representation and κ label before returning its document. A local miss MUST leave the workspace and its network authority unchanged.
 
+## Controller implementation
+
+- RES-01 (bound) · `resolve_prism`. Local lookup is scoped to a revision and uses only the local store.
+- RES-02 (bound) · `resolve_prism`. Stored-object integrity and recomputation of the JSON label precede disclosure.
+- RES-03 (partial) · `evaluate_object_space_resolver`. The decision models peer eligibility. Federated queries and peer authorization enforcement remain open.
+- RES-04 (bound) · `get_prism_address`. The resolver uses the pinned UOR-ADDR implementation and checks its module identity.
+- RES-05 (bound) · `resolve_prism`. Resolution checks the selected manifest and member identity and leaves the workspace unchanged.
+
 ## Object–Process Model
 
 - Resolving requires Object Address and Resolver Policy.

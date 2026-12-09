@@ -20,6 +20,18 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 
 **DIST-09** The workspace MUST durably record intent before acknowledging acceptance. Client disconnect MUST preserve the recorded intent and distribution state. The workspace MUST continue reconciling that intent subject to current authority and reachability.
 
+## Controller implementation
+
+- DIST-01 (partial) · `request_pin`, `verify_revision`. Local object identity can be checked. Distribution has no admission evidence receiver for a submitted closure.
+- DIST-02 (partial) · `request_pin`, `evaluate_distribution`. Recording an offline intent leaves the suite root and guest grant unchanged. Outbound distribution has no configured participant binding.
+- DIST-03 (open) · `request_pin`. Peer transfer, routing publication and correlated admission acknowledgement remain unimplemented.
+- DIST-04 (partial) · `request_pin`, `get_pin`. The durable intent binds the target and terms. Retention acknowledgement verification remains open.
+- DIST-05 (open) · `get_pin`. Renewal and republication transitions are modeled. A scheduler with retention and discovery deadlines remains open.
+- DIST-06 (open) · `get_pin`. There is no evidence-backed current pin claim. Expiry, repair and fresh confirmation remain open.
+- DIST-07 (partial) · `request_pin`, `get_pin`, `release_pin`. Repeating the same local intent is idempotent across restart. Reconciliation of remote requests remains open.
+- DIST-08 (partial) · `release_pin`, `get_pin`. Withdrawal affects only the named local intent. Remote confirmation of release remains open.
+- DIST-09 (partial) · `request_pin`, `get_pin`. Intent is recorded before acknowledgement and survives disconnect. Background reconciliation remains open.
+
 ## Object–Process Model
 
 - Container Graph consists of a root object and the dependency closure selected for distribution.

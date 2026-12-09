@@ -24,6 +24,20 @@ Determine whether the complete suite specification is eligible for emission from
 
 **UOR-11** Verification of a local revision MUST check the manifest identity, exact suite membership, each stored model and rendered Markdown object, and the selected executable. It MUST recompute each JSON member address and compare every recorded identity before returning a successful result.
 
+## Controller implementation
+
+- UOR-01 (bound) · `evaluate_guest_network_authority`, `evaluate_object_space_resolver`. Guest and resolver decisions consume independent model inputs.
+- UOR-02 (bound) · `get_workspace`. The native run launcher supplies address and port to the server started by WASM.
+- UOR-03 (bound) · `get_specification`, `get_executable`. Browser reads and MCP calls use the shared controller under the effective grant.
+- UOR-04 (bound) · `apply_change`. The external client submits changes through HTTP MCP. The workspace store commits the accepted revision.
+- UOR-05 (bound) · `request_pin`, `get_pin`. The workspace owns accepted intent independently of the client session.
+- UOR-06 (bound) · `apply_change`, `get_projection`, `verify_revision`. A candidate includes every member at one revision with checked import references and generated representations.
+- UOR-07 (partial) · `apply_change`. The store checks base revision, bindings and model invariants. Transitive renderer and verifier identity coverage for evidence reuse remains incomplete.
+- UOR-08 (partial) · `apply_change`, `publish_release`, `evaluate_access_control`. Controller dispatch enforces host grants. The imported policy selection and obligation enforcement remain unresolved.
+- UOR-09 (bound) · `get_projection`, `get_executable`. Offline startup uses the launcher, host inputs and exact executable in the repository projection.
+- UOR-10 (bound) · `get_workspace`, `get_prism`. The controller composes the tool catalog and per-requirement bindings from the complete suite.
+- UOR-11 (bound) · `verify_revision`. The local verification operation checks exact membership and each declared stored representation.
+
 ## Object–Process Model
 
 - Resolver Policy and Effective Guest Grant are distinct objects.
@@ -303,6 +317,10 @@ Expose the decision returned by the imported policy contract to the consuming Pr
 
 **AC-01** A consumer MUST bind the applicable imported policy or policy set and enforce its decision and obligations according to the selected enforcement profile.
 
+## Controller implementation
+
+- AC-01 (partial) · `evaluate_access_control`. Imported decisions can be evaluated. The applicable policy reference and its obligations are unresolved.
+
 ## Object–Process Model
 
 - Deciding uses the applicable Policy or Policy Set and yields Policy Decision.
@@ -461,6 +479,11 @@ Submit one expected-revision mutation over HTTP MCP and read the generated speci
 **CLIENT-01** The generated client MUST bind its operations to the root specification used to generate it.
 
 **CLIENT-02** The external client MUST submit a change through the HTTP MCP interface and identify the expected workspace revision.
+
+## Controller implementation
+
+- CLIENT-01 (bound) · `get_workspace`, `get_prism`. The external client checks member identities and the advertised contract before yielding a session.
+- CLIENT-02 (bound) · `apply_change`. The generated client submits the modeled expected revision and reads accepted members back.
 
 ## Object–Process Model
 
@@ -673,6 +696,18 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 **DIST-08** Withdrawal MUST stop the current pin claim immediately. The workspace MUST reconcile release when authorized and reachable, and MUST report completion only on matching confirmation. Release MUST affect only this intent, preserving independent pins on shared objects.
 
 **DIST-09** The workspace MUST durably record intent before acknowledging acceptance. Client disconnect MUST preserve the recorded intent and distribution state. The workspace MUST continue reconciling that intent subject to current authority and reachability.
+
+## Controller implementation
+
+- DIST-01 (partial) · `request_pin`, `verify_revision`. Local object identity can be checked. Distribution has no admission evidence receiver for a submitted closure.
+- DIST-02 (partial) · `request_pin`, `evaluate_distribution`. Recording an offline intent leaves the suite root and guest grant unchanged. Outbound distribution has no configured participant binding.
+- DIST-03 (open) · `request_pin`. Peer transfer, routing publication and correlated admission acknowledgement remain unimplemented.
+- DIST-04 (partial) · `request_pin`, `get_pin`. The durable intent binds the target and terms. Retention acknowledgement verification remains open.
+- DIST-05 (open) · `get_pin`. Renewal and republication transitions are modeled. A scheduler with retention and discovery deadlines remains open.
+- DIST-06 (open) · `get_pin`. There is no evidence-backed current pin claim. Expiry, repair and fresh confirmation remain open.
+- DIST-07 (partial) · `request_pin`, `get_pin`, `release_pin`. Repeating the same local intent is idempotent across restart. Reconciliation of remote requests remains open.
+- DIST-08 (partial) · `release_pin`, `get_pin`. Withdrawal affects only the named local intent. Remote confirmation of release remains open.
+- DIST-09 (partial) · `request_pin`, `get_pin`. Intent is recorded before acknowledgement and survives disconnect. Background reconciliation remains open.
 
 ## Object–Process Model
 
@@ -1308,6 +1343,10 @@ Apply the effective grant to a particular guest, operation and destination.
 
 **NET-01** The runtime MUST deny a guest network request outside the guest’s effective grant for the operation and destination.
 
+## Controller implementation
+
+- NET-01 (partial) · `evaluate_guest_network_authority`. The guest decision model refuses uncovered requests. A networked guest host enforcing this decision for actual destinations remains open.
+
 ## Object–Process Model
 
 - Guest Network Request and Effective Guest Grant are instruments of Authorizing.
@@ -1415,6 +1454,14 @@ Determine the next resolution action for an addressed representation under the h
 **RES-04** For an application/json member Prism, the resolver MUST derive its κ label using the pinned UOR-ADDR JSON realization and its BLAKE3 axis.
 
 **RES-05** Local resolution MUST select a member of the requested revision and verify its stored representation and κ label before returning its document. A local miss MUST leave the workspace and its network authority unchanged.
+
+## Controller implementation
+
+- RES-01 (bound) · `resolve_prism`. Local lookup is scoped to a revision and uses only the local store.
+- RES-02 (bound) · `resolve_prism`. Stored-object integrity and recomputation of the JSON label precede disclosure.
+- RES-03 (partial) · `evaluate_object_space_resolver`. The decision models peer eligibility. Federated queries and peer authorization enforcement remain open.
+- RES-04 (bound) · `get_prism_address`. The resolver uses the pinned UOR-ADDR implementation and checks its module identity.
+- RES-05 (bound) · `resolve_prism`. Resolution checks the selected manifest and member identity and leaves the workspace unchanged.
 
 ## Object–Process Model
 
@@ -1593,6 +1640,14 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 **RUN-04** The workspace status MUST report the revision and SHA-256 of the WASM instantiated by this process, alongside the currently accepted revision. Accepting a change MUST preserve those running values until the process starts again.
 
 **RUN-05** Release publication MUST verify the selected workspace revision and rendered executable against the target Git commit. A missing tag MUST be created at that commit. Publication MUST preserve existing tags and confirm the published release and its tag target.
+
+## Controller implementation
+
+- RUN-01 (bound) · `get_executable`, `get_projection`. The projection includes the executable bytes rendered from the stored Run model.
+- RUN-02 (bound) · `get_workspace`, `get_executable`. Native run verifies the selected bytes and instantiates the module with the listener capability.
+- RUN-03 (bound) · `publish_release`, `get_workspace`. The controller checks the rendered Run decision and the publisher binds the selected revision to the tag target.
+- RUN-04 (bound) · `get_workspace`, `apply_change`. The controller distinguishes startup and accepted revisions after a change.
+- RUN-05 (bound) · `publish_release`. The publisher checks the manifest and executable at the selected commit, reconciles the release and verifies the tag target.
 
 ## Object–Process Model
 

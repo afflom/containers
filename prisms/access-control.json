@@ -132,6 +132,12 @@
         "id": "AC-01",
         "implementation": {
           "detail": "Imported decisions can be evaluated. The applicable policy reference and its obligations are unresolved.",
+          "effects": {
+            "evaluate_access_control": {
+              "action": "evaluate",
+              "owner": "access-control"
+            }
+          },
           "operations": [
             "evaluate_access_control"
           ],

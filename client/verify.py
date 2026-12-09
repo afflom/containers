@@ -124,6 +124,26 @@ async def main(tmp):
             miss = await c.call('resolve_prism', address='blake3:'+'0'*64, revision=base)
             assert miss['outcome'] == 'unavailable' and 'document' not in miss
             await expect_error(c.call('resolve_prism', address='invalid'), 'Invalid UOR-ADDR')
+            features = state['api']['features']
+            for owner, feature in features.items():
+                assert set(feature['implementation']) == set(feature['requirements'])
+                for requirement in feature['implementation'].values():
+                    assert requirement['status'] in ('bound','partial','open')
+                    for effect in requirement['operations']:
+                        assert effect['operation'] in features[effect['owner']]['operations']
+            rewritten=copy.deepcopy(root)
+            rewritten['specification']['clauses'][0]['statement']+=' Changed condition.'
+            await expect_error(c.apply_change(base,{'uor-containers':rewritten}), 'stale implementation binding')
+            moved=copy.deepcopy(root)
+            next(item for item in moved['specification']['api']['operations'] if item['name']=='get_prism')['route']='specification'
+            await expect_error(c.apply_change(base,{'uor-containers':moved}), 'Controller effect differs')
+            run_doc=(await c.call('get_prism',name='run'))['document']
+            misbound=copy.deepcopy(run_doc)
+            next(rule for rule in misbound['app']['rules'] if rule['then']=='projection')['then']='spec'
+            await expect_error(c.apply_change(base,{'run':misbound}), 'Run decision disagrees with controller')
+            rendered=(await c.call('get_specification'))['content']
+            assert rendered.count('## Controller implementation') == len(features)
+            assert (await c.call('get_workspace'))['revision']==base
             duplicate = copy.deepcopy(root)
             duplicate['specification']['clauses'].append(duplicate['specification']['clauses'][0].copy())
             await expect_error(c.apply_change(base, {'uor-containers':duplicate}), 'duplicate requirement identifier')

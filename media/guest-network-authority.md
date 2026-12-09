@@ -4,6 +4,10 @@ Apply the effective grant to a particular guest, operation and destination.
 
 **NET-01** The runtime MUST deny a guest network request outside the guest’s effective grant for the operation and destination.
 
+## Controller implementation
+
+- NET-01 (partial) · `evaluate_guest_network_authority`. The guest decision model refuses uncovered requests. A networked guest host enforcing this decision for actual destinations remains open.
+
 ## Object–Process Model
 
 - Guest Network Request and Effective Guest Grant are instruments of Authorizing.

@@ -66,6 +66,9 @@ export function suiteApi(docs){
       const operations=implementation.operations.map(operation=>{
         if(!own(tools,operation))bindingError('Unresolved operation '+operation+' for '+clause.id);
         const {owner,route,controller}=tools[operation];
+        const expected=implementation.effects?.[operation];
+        if(expected?.owner!==owner || expected?.action!==controller.action)
+          bindingError('Controller effect differs for '+name+'.'+clause.id+' at '+operation);
         return {operation,owner,route,action:controller.action,operator:controller.operator};
       });
       bindings[clause.id]={status:implementation.status,detail:implementation.detail,operations};
