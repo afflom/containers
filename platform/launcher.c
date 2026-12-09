@@ -72,5 +72,6 @@ int main(int argc,char **argv) {
     char **args=calloc(argc+4,sizeof(char*)); if(!args)fail("allocation failed");
     args[0]="bun"; args[1]="-e"; args[2]=BOOT_ENTRY; args[3]="--";
     for(int i=1;i<argc;i++)args[i+3]=argv[i];
+    if(setenv("CONTAINERS_LOADED_ENGINE","blake3:" ENGINE_ENTRY,1))fail("cannot bind engine identity");
     fexecve(fd,args,environ); fail(strerror(errno));
 }

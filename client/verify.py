@@ -30,18 +30,12 @@ async def serving(repo):
         port = sock.getsockname()[1]
     env = {k: v for k, v in os.environ.items() if k not in ('GITHUB_TOKEN', 'GH_TOKEN', 'NODE_OPTIONS')}
     env.update(CONTAINERS_API_TOKEN='acceptance-operator', HTTP_PROXY='http://127.0.0.1:1', HTTPS_PROXY='http://127.0.0.1:1')
-    p = subprocess.Popen([str(repo / 'run'), '--port', str(port)], cwd='/', env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    p = subprocess.Popen([str(repo / 'run'), '--port', str(port)], cwd='/', env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     url = f'http://127.0.0.1:{port}'
     try:
-        async with httpx.AsyncClient(trust_env=False) as h:
-            for _ in range(80):
-                if p.poll() is not None:
-                    raise RuntimeError(p.stderr.read().decode())
-                try:
-                    (await h.get(url + '/')).raise_for_status()
-                    break
-                except httpx.ConnectError:
-                    await asyncio.sleep(0.05)
+        ready=await asyncio.wait_for(asyncio.to_thread(p.stdout.readline),60)
+        if not ready.startswith(b'Serving '):
+            raise RuntimeError(p.stderr.read().decode() or 'Run exited before serving')
         yield (url + '/mcp')
     finally:
         p.terminate()

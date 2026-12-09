@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "d65acddd756b4384f6fbdf7aef79c144dae1d77977d0bc891310774774ff90fb",
-  "root_model": "5f3f1ac81dd7623f2e01effc6be485dace42d07f4c6c423dac29e050537267f9",
-  "client_model": "a49a0f4bc6409fb978c26e50ca219143f27218466a63cb97740ecefddd049fb8",
+  "revision": "b6d53e587b08aa417caa4c2a574d76cf806d1f3ce86f1c58bdf9a80a3029f856",
+  "root_model": "0f74c0b1635e157341ca2fa42cf654cf381be84ec2d19f5c8efebc4a41ef060c",
+  "client_model": "45a82cfc029ceff63c19208b05e0f934d9a4399056c6dff4542dc2e78b7c3d75",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -3489,6 +3489,14 @@
             },
             "serving": {
               "properties": {
+                "bootstrap": {
+                  "pattern": "^blake3:[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "engine": {
+                  "pattern": "^blake3:[0-9a-f]{64}$",
+                  "type": "string"
+                },
                 "executable": {
                   "pattern": "^blake3:[0-9a-f]{64}$",
                   "type": "string"
@@ -3510,7 +3518,9 @@
                 "revision",
                 "executable",
                 "implementation",
-                "host"
+                "host",
+                "bootstrap",
+                "engine"
               ],
               "type": "object"
             },
@@ -3870,12 +3880,12 @@
   "otherwise": "stop",
   "members": {
     "access-control": "17ac19935c60da4b9fb88177400786a4f7f924580f85da873486e14c80689a16",
-    "client": "a49a0f4bc6409fb978c26e50ca219143f27218466a63cb97740ecefddd049fb8",
+    "client": "45a82cfc029ceff63c19208b05e0f934d9a4399056c6dff4542dc2e78b7c3d75",
     "distribution": "22bafa0bcb2be9fef204f51d05e4345437311bce9700f89028bb756782492562",
     "guest-network-authority": "0d242bf82da6365c6bdfa3508f560fb38f4b44611c169fe94fa81d1ddb4d32b5",
     "object-space-resolver": "04ae90e287ce22e7d84e6efaa7c53fa6d17642089d4af88a650589eb98fd0044",
     "otel": "843b4efb9f5c9fe1f3bf289ed245a6ed4807ff6a0f0641da4af30b7a80983747",
-    "run": "fc62934d48bc5cd1e7e553131c183ff455eb85cecf76c5d4f861f5be7c5ed3fe",
-    "uor-containers": "5f3f1ac81dd7623f2e01effc6be485dace42d07f4c6c423dac29e050537267f9"
+    "run": "5fbded6a25e56a4411ec22da47227f0ca7fd2bbc6d491e69e15bb02feb0af8d0",
+    "uor-containers": "0f74c0b1635e157341ca2fa42cf654cf381be84ec2d19f5c8efebc4a41ef060c"
   }
 }

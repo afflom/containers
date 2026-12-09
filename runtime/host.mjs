@@ -50,3 +50,5 @@ async function handle(req,res){
 }
 const server=tls?https.createServer(tls,handle):http.createServer(handle);
 server.listen(port,address,()=>console.log('Serving '+initial.context.revision+' at '+(publicOrigin??('http://'+allowedHost))+'/mcp'));
+
+for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>process.exit(0));

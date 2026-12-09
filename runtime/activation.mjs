@@ -10,15 +10,17 @@ export function generations(store,folder,platform,bootRunning) {
   const native=fs.readFileSync(path.join(folder,'run'));
   if(!native.equals(Buffer.from(seed.platform.bootstrap,'base64')))throw Error('Projected bootstrap differs from Run');
   const engine=process.versions.bun;
-  if(engine!==seed.platform.version)throw Error('Loaded platform differs from Run');
+  if(process.env.CONTAINERS_LOADED_ENGINE!==seed.platform.engine.entry || engine!==seed.platform.version)throw Error('Loaded platform differs from Run');
+  const bootstrap=sequenceRoot(native,store.blocks.keep);
   const stable=['runtime/host.mjs','runtime/activation.mjs'];
   for(const name of stable)if(fs.readFileSync(path.join(folder,name),'utf8')!==seed.hostSources[name])throw Error('Projected host differs: '+name);
   const cache=new Map();
+  process.once('exit',()=>{for(const service of cache.values())fs.rmSync(service.dir,{recursive:true,force:true});});
   let serving,attempt,pending;
   const live=()=>serving.context;
   async function load(revision) {
     const run=store.part(revision,'run','model').specification;
-    if(run.platform.bootstrap!==seed.platform.bootstrap || run.platform.engine.entry!==seed.platform.engine.entry ||
+    if(run.platform.bootstrap!==seed.platform.bootstrap || JSON.stringify(run.platform.engine)!==JSON.stringify(seed.platform.engine) ||
        run.platform.version!==engine || stable.some(n=>run.hostSources[n]!==seed.hostSources[n]))
       throw Error('Revision requires its projected native bootstrap');
     const files=Object.entries(run.hostSources).filter(([name])=>name!=='run').sort(([a],[b])=>a<b?-1:1);
@@ -27,7 +29,7 @@ export function generations(store,folder,platform,bootRunning) {
       if(!/^runtime\/(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*$/.test(name))throw Error('Invalid implementation path');
       components.push([name,sequenceRoot(Buffer.from(text),store.blocks.keep)]);
     }
-    const host=sequenceRoot(encode({modules:components,bootstrap:sequenceRoot(native,store.blocks.keep),engine:run.platform.engine.entry}),store.blocks.keep);
+    const host=sequenceRoot(encode({modules:components,bootstrap,engine:run.platform.engine.entry}),store.blocks.keep);
     let service=cache.get(host);
     if(!service){
       const dir=fs.mkdtempSync(path.join(os.tmpdir(),'containers-'));
@@ -55,7 +57,7 @@ export function generations(store,folder,platform,bootRunning) {
   }
   function identity(gen){
     const c=gen.context;
-    return {revision:c.revision,executable:c.executableAddress,implementation:c.implementationAddress,host:c.hostAddress};
+    return {revision:c.revision,executable:c.executableAddress,implementation:c.implementationAddress,host:c.hostAddress,bootstrap,engine:seed.platform.engine.entry};
   }
   function status(){
     return {accepted:store.head(),serving:identity(serving),state:attempt?.error?'failed':pending?'activating':'active',

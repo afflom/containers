@@ -1,22 +1,17 @@
 import {beginTrace,observedSync} from './otel.mjs';
 import {createPublisher} from './ipni.mjs';
-import https from 'node:https';
-import {readFileSync} from 'node:fs';
 import {createFederation} from './federation.mjs';
 import {createRetention} from './retention.mjs';
-import {AccessRefused,compilePolicy,enforce} from './policy.mjs';
+import {AccessRefused,enforce} from './policy.mjs';
 import {executableRoot} from './blocks.mjs';
 import {compileSequence} from './block-run.mjs';
 import {requireValid} from './schema.mjs';
 import {invoke} from './controller.mjs';
 import {localResolver} from './resolver.mjs';
 import {documentsAt,suiteApi} from './suite.mjs';
-import http from 'node:http';
-import {fileURLToPath} from 'node:url';
-import path from 'node:path';
 import {timingSafeEqual} from 'node:crypto';
 import {open} from './straight/open.mjs';
-import {openStore,ROOT,sha} from './store.mjs';
+import {openStore,sha} from './store.mjs';
 
 
 export async function prepare(store,revision,platform,live,status,running) {
@@ -127,5 +122,8 @@ async function handle(req,res){
   }catch(e){send({...observation?.finish(false),isError:true,content:[{type:'text',text:e.message}]});}
 }
 
-  return {context,handle,resume(){retention.resume();publisher.resume();},stop(){retention.stop();publisher.stop();}};
+  return {context,async handle(req,res){
+    try{await handle(req,res);}
+    catch(error){if(!(error instanceof AccessRefused))throw error;json(res,403,'Operation refused');}
+  },resume(){retention.resume();publisher.resume();},stop(){retention.stop();publisher.stop();}};
 }

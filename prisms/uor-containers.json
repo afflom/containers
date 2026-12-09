@@ -797,6 +797,14 @@
                   },
                   "serving": {
                     "properties": {
+                      "bootstrap": {
+                        "pattern": "^blake3:[0-9a-f]{64}$",
+                        "type": "string"
+                      },
+                      "engine": {
+                        "pattern": "^blake3:[0-9a-f]{64}$",
+                        "type": "string"
+                      },
                       "executable": {
                         "pattern": "^blake3:[0-9a-f]{64}$",
                         "type": "string"
@@ -818,7 +826,9 @@
                       "revision",
                       "executable",
                       "implementation",
-                      "host"
+                      "host",
+                      "bootstrap",
+                      "engine"
                     ],
                     "type": "object"
                   },
