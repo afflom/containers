@@ -938,6 +938,16 @@
     "namespacePolicy": {
       "distribution": {
         "content": "same release closure verified by κ using the declared CID representation",
+        "gateways": [
+          {
+            "operator": "IPFS Foundation",
+            "origin": "https://ipfs.io"
+          },
+          {
+            "operator": "Filebase",
+            "origin": "https://ipfs.filebase.io"
+          }
+        ],
         "independence": "distinct operators and origins",
         "minimumIndependentGateways": 2,
         "monitoring": "Recheck availability. Below two verified independent gateways, report degraded distribution and repair before reporting healthy.",
@@ -992,7 +1002,8 @@
       "A human approval resolves to a persistent namespace principal. The namespace promotion signature is verified against a separately enrolled workload authority.",
       "Persisting a verified maintainer approval authorizes automatic release processing. The API resumes approved or namespace-signed proposals from its store after restart. Channel advancement requires independent gateway retrieval.",
       "An operator can share a prepared candidate for public review. Sharing preserves the prepared state. Only a verified proposer-purpose signature makes a proposal eligible for maintainer approval.",
-      "The proposal binds its requester statement and derived model changes through its release manifest. The verified proposer identity attests to the statement. Maintainer approval targets the same proposal κ."
+      "The proposal binds its requester statement and derived model changes through its release manifest. The verified proposer identity attests to the statement. Maintainer approval targets the same proposal κ.",
+      "Namespace gateway bindings supply read routes. Availability of the released bytes at each route is a separate observation. A configured gateway grants no release authority."
     ],
     "parent": "uor-containers",
     "scope": "Namespace release governance for the Containers specification and API and for any other explicitly bound registry namespace.",

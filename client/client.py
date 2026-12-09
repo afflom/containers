@@ -20,12 +20,15 @@ def decision(event):
 
 
 class Client:
-    def __init__(self, session):
+    def __init__(self, session, namespace=None):
         self.session = session
+        self.namespace = namespace
 
     async def call(self, operation, **arguments):
         validate(arguments, CONTRACT["operations"][operation])
-        result = await self.session.call_tool(operation, arguments)
+        target = arguments.get("namespace") if operation == "resolve_namespace" else self.namespace
+        meta = {"uor/namespace": target} if target is not None else None
+        result = await self.session.call_tool(operation, arguments, meta=meta)
         if result.isError:
             raise ValueError(result.content[0].text)
         if operation in CONTRACT.get("results", {}):
@@ -36,6 +39,8 @@ class Client:
         """Return the verification result and its optional OpenTelemetry receipt."""
         validate(arguments, CONTRACT["operations"]["verify_revision"])
         meta = {"traceparent": traceparent} if traceparent is not None else None
+        if self.namespace is not None:
+            meta = {**(meta or {}), "uor/namespace": self.namespace}
         response = await self.session.call_tool("verify_revision", arguments, meta=meta)
         receipt = (response.meta or {}).get("uor/containers/otel")
         if response.isError:
@@ -86,14 +91,14 @@ class Client:
 
 
 @asynccontextmanager
-async def connect(endpoint, token=None, *, timeout=httpx.Timeout(5.0, read=None)):
+async def connect(endpoint, token=None, *, namespace=None, timeout=httpx.Timeout(5.0, read=None)):
     """Connect with an optional HTTPX timeout for workspace operations."""
     headers = {"Authorization": "Bearer " + token} if token else {}
     async with httpx.AsyncClient(headers=headers, trust_env=False, timeout=timeout) as http:
         async with streamable_http_client(endpoint, http_client=http) as (reader, writer, _):
             async with ClientSession(reader, writer) as session:
                 await session.initialize()
-                client = Client(session)
+                client = Client(session, namespace)
                 state = await client.call("get_workspace")
                 running = state["api"]["revision"]
                 members = {name: part["model"] for name, part in state["members"].items()}
