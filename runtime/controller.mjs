@@ -1,3 +1,4 @@
+import {verifyClosure} from './revision-closure.mjs';
 import {enforce} from './policy.mjs';
 import {executableRoot,fromEnvelope} from './blocks.mjs';
 import {executeSequence} from './block-run.mjs';
@@ -36,7 +37,7 @@ const routes = Object.assign(Object.create(null), {
   }),
   executeblocks:operation('executeblocks',['address','scope','route','grant'],executeSequence,true),
   export:operation('projection',[],({store,revision})=>projection(store,revision)),
-  verifyrevision:operation('verifyrevision',[],({store,revision})=>verifyRevision(store,revision)),
+  verifyrevision:operation('verifyrevision',[],request=>request.args.address ? verifyClosure(request) : verifyRevision(request.store,request.revision)),
   prismaddress:operation('prismaddress',['name'],async({resolver,revision,args})=>{
     const {name,address,media_type}=await resolver.verify(revision,args.name);
     return {revision,name,address,media_type};

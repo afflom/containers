@@ -8,6 +8,10 @@ Expose the decision returned by the imported policy contract to the consuming Pr
 
 - AC-01 (bound) · `apply_change`, `execute_block_sequence`, `publish_release`. Current policy ID and version resolve locally. The deny-biased enforcement point checks the applicable decision and fulfills required obligations before invoking the protected effect.
 
+## Applicable policy
+
+The accepted revision selects [https://github.com/afflom/containers#workspace-access](models/access-control/policy.xml), version 1.0, with deny-biased enforcement.
+
 ## Object–Process Model
 
 - Deciding uses the applicable Policy or Policy Set and yields Policy Decision.

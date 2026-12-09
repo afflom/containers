@@ -1,3 +1,4 @@
+import {revisionRoot} from './revision-closure.mjs';
 import {blockStore} from './blocks.mjs';
 import {jsonAddress} from './resolver.mjs';
 import {suiteApi} from './suite.mjs';
@@ -133,6 +134,7 @@ export function openStore(folder){
     }
     const manifest={base,members:entries};const revision=id(manifest);
     writeOnce(objDir,revision,JSON.stringify(sorted(manifest)));
+    revisionRoot(snapshot(revision),blocks.keep);
     check(writeOnce(nextDir,base,revision),'Stale base revision');
     return {revision,base,members:entries,built,release:'pending'};
   }
@@ -154,5 +156,6 @@ export function openStore(folder){
     writeOnce(file('.uor','distribution'),id(['withdraw',intent]),JSON.stringify({intent}));
     return pinRecord(intent);
   }
-  return {blocks:blockStore(folder),seed,head,readRevision,snapshot,part,executable,spec,apply,requestPin,pinRecord,withdrawPin};
+  const blocks=blockStore(folder);
+  return {blocks,seed,head,readRevision,snapshot,part,executable,spec,apply,requestPin,pinRecord,withdrawPin};
 }

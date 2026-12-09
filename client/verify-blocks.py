@@ -96,6 +96,28 @@ async def main():
                         assert (await other.call('execute_block_sequence',address=a,scope='federated',route='change',grant='operator'))==await run(a)
                         assert await other.call('read_block',address=tail)==await api.call('read_block',address=tail)
                     assert wire['reads']==3
+                    local_head=(await api.call('get_workspace'))['revision']
+                    # Advance only the peer. Local verification cannot rely on its own revision files.
+                    remote_model=(await remote.call('get_prism',name='distribution'))['document']
+                    remote_model['specification']['scope']+=' Peer-only closure fixture.'
+                    peer_revision=(await remote.apply_change(local_head,{'distribution':remote_model}))['revision']
+                    certificate=await remote.call('verify_revision',revision=peer_revision)
+                    root=certificate['address']
+                    assert root!=(await api.call('verify_revision'))['address']
+                    before=wire['reads']
+                    await expect_error(api.call('verify_revision',address=root),'Local block unavailable')
+                    assert wire['reads']==before
+                    wire['corrupt']=True
+                    await expect_error(api.call('verify_revision',address=root,scope='federated'),'Block κ mismatch')
+                    wire['corrupt']=False
+                    verified=await api.call('verify_revision',address=root,scope='federated',revision=peer_revision)
+                    assert verified==certificate
+                    await expect_error(api.call('verify_revision',address=root,revision=local_head),'Expected revision differs')
+                    assert (await api.call('get_workspace'))['revision']==local_head
+                    before=wire['reads']
+                    assert await api.call('verify_revision',address=root)==verified
+                    assert wire['reads']==before
+
                     assert (await run(b,grant='reader'))['outcome'] == 'refuse'
                     assert await api.call('read_block',address=tail) == await remote.call('read_block',address=tail)
                     revised_tail = await put(api, wasm[16:-1])

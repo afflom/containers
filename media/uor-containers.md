@@ -26,6 +26,8 @@ Determine whether the complete suite specification is eligible for emission from
 
 **UOR-12** Storage, distribution and execution of a block sequence MUST identify every continuation solely by its κ. Replacing a continuation MUST give the changed entry a new κ and MUST preserve entries and tails already stored.
 
+**UOR-13** A workspace MUST derive the revision κ from the canonical descriptor of the accepted snapshot. Given that κ it MUST verify the declared manifest, exact member set, all model and rendered objects, and the selected executable before reporting success. A verifier MUST preserve its accepted head and MUST apply the current peer policy to every remote lookup.
+
 ## Controller implementation
 
 - UOR-01 (bound) · `evaluate_guest_network_authority`, `evaluate_object_space_resolver`. Guest and resolver decisions consume independent model inputs.
@@ -40,6 +42,7 @@ Determine whether the complete suite specification is eligible for emission from
 - UOR-10 (bound) · `get_workspace`, `get_prism`. The controller composes the tool catalog and per-requirement bindings from the complete suite.
 - UOR-11 (bound) · `verify_revision`. The local verification operation checks exact membership and each declared stored representation.
 - UOR-12 (bound) · `put_block`, `read_block`, `execute_block_sequence`. The resolver and Run bindings share one immutable block store and one block decoder.
+- UOR-13 (bound) · `verify_revision`. Local and peer verification compare all snapshot objects against the same manifest and resolve each sequence by κ.
 
 ## API operations
 
@@ -48,7 +51,7 @@ Determine whether the complete suite specification is eligible for emission from
 - `get_projection` · Render the workspace media from a revision.
 - `get_specification` · Read the specification rendered from the root and its components.
 - `get_workspace` · Read the accepted revision, running executable, and complete API feature index.
-- `verify_revision` · Verify locally stored objects reachable from one suite manifest and report their checked identities and declared external imports.
+- `verify_revision` · Verify a local revision and report its κ, or traverse a supplied revision κ locally or through an authorized peer. An optional revision asserts the expected manifest identity.
 
 ## Object–Process Model
 
@@ -70,6 +73,7 @@ Determine whether the complete suite specification is eligible for emission from
 - Composing requires the accepted Root Prism and every member Prism and yields the Workspace API.
 - Accepting a suite revision changes the Active API. Starting determines the Startup Revision of the listening process.
 - Verifying a Local Revision uses its Manifest, Member Models, Specification Media and Selected Executable. Verifying yields the identities of the checked objects.
+- Revision verification starts at the revision κ and consumes the manifest, each declared model and rendering, and the selected executable. Verification leaves the accepted revision unchanged.
 
 ## Changing an accepted revision
 
@@ -88,7 +92,7 @@ Determine whether the complete suite specification is eligible for emission from
 - client and API — Every member contributes its decision model, operation bindings and traceable requirements to the API. apply_change is typed by its operation model. Cross-standard conformance evidence is partial.
 - computation and platforms — Partial: Run binds core WASM. Complete host ABI and platform conformance.
 - distribution, transport and federation — Partial: bind remote response verification, retention evidence and optional peer transport.
-- identity and object storage — Run and revision verification expose the selected executable block κ. Local verification covers member JSON κ, model and Markdown integrity, and WASM bytes. Workspace revision κ and distributed closure verification remain open.
+- identity and object storage — The accepted revision and selected executable have κ roots. verify_revision validates their snapshot closure locally or through an authorized peer and checks the compatibility manifest identity. Ancestry closure and authenticated discovery or retention evidence remain open.
 - identity, policy and access control — The selected local XACML policy governs modeled host operations. The enforcement point checks the authenticated grant, applicable decision and mandatory obligations before the effect. General XACML engine conformance is outside the implemented profile.
 - logging and monitoring — Open: bind observable events, evidence and their imported information models.
 - orchestration and lifecycle — Open: bind orchestration and lifecycle obligations to existing standards and owning Prisms.

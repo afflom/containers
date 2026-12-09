@@ -1020,12 +1020,28 @@
           "route": "workspace"
         },
         {
-          "description": "Verify locally stored objects reachable from one suite manifest and report their checked identities and declared external imports.",
+          "description": "Verify a local revision and report its κ, or traverse a supplied revision κ locally or through an authorized peer. An optional revision asserts the expected manifest identity.",
           "inputSchema": {
             "additionalProperties": false,
+            "dependentRequired": {
+              "scope": [
+                "address"
+              ]
+            },
             "properties": {
+              "address": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
               "revision": {
                 "minLength": 1,
+                "type": "string"
+              },
+              "scope": {
+                "enum": [
+                  "local",
+                  "federated"
+                ],
                 "type": "string"
               }
             },
@@ -1035,6 +1051,10 @@
           "name": "verify_revision",
           "outputSchema": {
             "properties": {
+              "address": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
               "declared_imports": {
                 "additionalProperties": {
                   "properties": {
@@ -1056,6 +1076,10 @@
               },
               "executable": {
                 "properties": {
+                  "address": {
+                    "pattern": "^blake3:[0-9a-f]{64}$",
+                    "type": "string"
+                  },
                   "bytes": {
                     "minimum": 0,
                     "type": "integer"
@@ -1077,7 +1101,8 @@
                   "component",
                   "media_type",
                   "sha256",
-                  "bytes"
+                  "bytes",
+                  "address"
                 ],
                 "type": "object"
               },
@@ -1115,7 +1140,8 @@
               "revision",
               "members",
               "executable",
-              "declared_imports"
+              "declared_imports",
+              "address"
             ],
             "type": "object"
           },
@@ -1452,6 +1478,30 @@
           "object-space-resolver"
         ],
         "statement": "Storage, distribution and execution of a block sequence MUST identify every continuation solely by its κ. Replacing a continuation MUST give the changed entry a new κ and MUST preserve entries and tails already stored."
+      },
+      {
+        "id": "UOR-13",
+        "implementation": {
+          "detail": "Local and peer verification compare all snapshot objects against the same manifest and resolve each sequence by κ.",
+          "effects": {
+            "verify_revision": {
+              "action": "verifyrevision",
+              "owner": "uor-containers"
+            }
+          },
+          "operations": [
+            "verify_revision"
+          ],
+          "requirement": "62ff9cc44178f34435cb1270bd956ed9a004eed00c9f4c0c694b86a9f4e3423f",
+          "status": "bound"
+        },
+        "model": [
+          "revisionClosure",
+          "UOR-08",
+          "UOR-11",
+          "UOR-12"
+        ],
+        "statement": "A workspace MUST derive the revision κ from the canonical descriptor of the accepted snapshot. Given that κ it MUST verify the declared manifest, exact member set, all model and rendered objects, and the selected executable before reporting success. A verifier MUST preserve its accepted head and MUST apply the current peer policy to every remote lookup."
       }
     ],
     "composition": {
@@ -1467,7 +1517,7 @@
       "client and API": "Every member contributes its decision model, operation bindings and traceable requirements to the API. apply_change is typed by its operation model. Cross-standard conformance evidence is partial.",
       "computation and platforms": "Partial: Run binds core WASM. Complete host ABI and platform conformance.",
       "distribution, transport and federation": "Partial: bind remote response verification, retention evidence and optional peer transport.",
-      "identity and object storage": "Run and revision verification expose the selected executable block κ. Local verification covers member JSON κ, model and Markdown integrity, and WASM bytes. Workspace revision κ and distributed closure verification remain open.",
+      "identity and object storage": "The accepted revision and selected executable have κ roots. verify_revision validates their snapshot closure locally or through an authorized peer and checks the compatibility manifest identity. Ancestry closure and authenticated discovery or retention evidence remain open.",
       "identity, policy and access control": "The selected local XACML policy governs modeled host operations. The enforcement point checks the authenticated grant, applicable decision and mandatory obligations before the effect. General XACML engine conformance is outside the implemented profile.",
       "logging and monitoring": "Open: bind observable events, evidence and their imported information models.",
       "orchestration and lifecycle": "Open: bind orchestration and lifecycle obligations to existing standards and owning Prisms.",
@@ -1750,22 +1800,33 @@
       "Verifying uses isolated projections of the accepted revision and compares the generated contract, running operation, client pin, and change receipt.",
       "Composing requires the accepted Root Prism and every member Prism and yields the Workspace API.",
       "Accepting a suite revision changes the Active API. Starting determines the Startup Revision of the listening process.",
-      "Verifying a Local Revision uses its Manifest, Member Models, Specification Media and Selected Executable. Verifying yields the identities of the checked objects."
+      "Verifying a Local Revision uses its Manifest, Member Models, Specification Media and Selected Executable. Verifying yields the identities of the checked objects.",
+      "Revision verification starts at the revision κ and consumes the manifest, each declared model and rendering, and the selected executable. Verification leaves the accepted revision unchanged."
     ],
     "revisionClosure": {
-      "externalReferences": "Imported standards are reported by declared URL and digest. Revision ancestry and remotely retained objects are outside this local snapshot.",
+      "externalReferences": "The manifest records provenance. Ancestry, standards documents, DHT discovery and retention evidence are outside the verified revision snapshot.",
       "identities": [
-        "manifest and member object identities",
-        "JSON κ for each member",
-        "SHA-256 of executable bytes"
+        "revision block κ",
+        "compatibility manifest identity",
+        "member JSON κ",
+        "selected executable block κ"
       ],
+      "layout": {
+        "executable": "CID of the selected WASM byte sequence",
+        "kind": "afflom/containers/revision/1",
+        "manifest": "CID of canonical DAG-CBOR accepted manifest",
+        "markdown": "UTF-8",
+        "members": "exact map by name to model and markdown CIDs",
+        "model": "DAG-CBOR Prism document",
+        "sequence": "Use 262144-octet payloads counted from the end, with a possibly shorter first payload. The empty stream is a single terminal block."
+      },
       "localObjects": [
         "member model",
         "rendered Markdown",
         "root-selected executable WASM"
       ],
       "members": "exact root membership",
-      "root": "selected revision manifest"
+      "root": "The κ of the canonical afflom/containers/revision/1 DAG-CBOR descriptor, wrapped in the resolver’s deterministic block sequence."
     },
     "scope": "Composition and revision of the UOR Containers Prism and its member Prisms, including their shared HTTP and Access Control contracts.",
     "sourceCoverage": {
@@ -1781,7 +1842,8 @@
         "UOR-09": "UOR composition of the Run Prism, root executable selection and offline repository projection.",
         "UOR-10": "UOR composition requirement. HTTP MCP tool discovery and invocation are bound to mcp.tools and mcp.http.",
         "UOR-11": "UOR composition of local revision membership, the UOR-ADDR JSON binding, the object store integrity checks and the Run executable binding.",
-        "UOR-12": "The resolver and Run bindings share one immutable block store and one block decoder."
+        "UOR-12": "The resolver and Run bindings share one immutable block store and one block decoder.",
+        "UOR-13": "DAG-CBOR canonical encoding and CID links, composed with the RES-06 sequence and UOR-11 snapshot."
       },
       "open": "Bindings for whole-Prism revision, kappa identity, object storage, OPM/UML and remaining suite facets. Run now binds the executable projection to a core WASM representation. Its host ABI is draft.",
       "status": "partial"

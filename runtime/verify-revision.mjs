@@ -1,3 +1,4 @@
+import {revisionRoot} from './revision-closure.mjs';
 import {executableRoot} from './blocks.mjs';
 import {jsonAddress} from './resolver.mjs';
 import {ROOT} from './store.mjs';
@@ -7,7 +8,22 @@ function requireValue(condition, message) {
 }
 
 export async function verifyRevision(store, revision) {
-  const {manifest, part, executable} = store.snapshot(revision);
+  const snapshot=store.snapshot(revision);
+  const report=await inspectSnapshot(snapshot,revision);
+  const bytes=snapshot.executable();
+  const projected = revision===store.seed.revision && store.seed.executable_block;
+  const address=executableRoot(bytes,(label,canonical)=>{
+    if (projected && !store.blocks.get(label)?.bytes.equals(canonical))
+      throw Error('Projected executable block is missing or corrupt');
+  });
+  if (projected && projected!==address) throw Error('Incorrect projected executable κ');
+  const root=revisionRoot(snapshot,store.blocks.keep);
+  if(revision===store.seed.revision && store.seed.revision_block && root!==store.seed.revision_block)
+    throw Error('Incorrect projected revision κ');
+  return {...report,address:root};
+}
+
+export async function inspectSnapshot({manifest,part,executable},revision) {
   const root = part(ROOT, 'model');
   const spec = root.specification;
   const names = Object.keys(manifest.members).sort();
@@ -38,12 +54,7 @@ export async function verifyRevision(store, revision) {
   }
   const bytes = executable();
   requireValue(WebAssembly.validate(bytes), 'Selected executable is invalid WebAssembly');
-  const projected = revision===store.seed.revision && store.seed.executable_block;
-  const address=executableRoot(bytes,(label,canonical)=>{
-    if (projected && !store.blocks.get(label)?.bytes.equals(canonical))
-      throw Error('Projected executable block is missing or corrupt');
-  });
-  if (projected && projected!==address) throw Error('Incorrect projected executable κ');
+  const address=executableRoot(bytes);
   return {revision, members, executable:{address,component:selected.component,media_type:selected.mediaType,
     sha256:manifest.members[selected.component].wasm,bytes:bytes.byteLength}, declared_imports:imports};
 }

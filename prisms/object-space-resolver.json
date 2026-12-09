@@ -625,7 +625,7 @@
         "RES-05": "UOR composition of revision membership, store integrity and UOR-ADDR verification.",
         "RES-06": "DAG-CBOR canonical encoding and links. Immutable insertion and verified lookup bind the complete block to κ."
       },
-      "open": "Workspace revision κ, distributed closure verification and authenticated discovery evidence remain open. Run verifies the selected executable block κ.",
+      "open": "Authorized peer traversal verifies the named revision snapshot. DHT discovery, remote retention evidence and ancestry closure remain open.",
       "status": "partial"
     }
   },

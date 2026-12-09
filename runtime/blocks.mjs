@@ -15,7 +15,7 @@ function hexOf(address) {
   if (!match) throw Error('Invalid block κ');
   return match[1];
 }
-function link(address) {
+export function blockLink(address) {
   return CID.createV1(code,digest(hashCode,Buffer.from(hexOf(address),'hex')));
 }
 export function fromEnvelope(value, limit = maxWire) {
@@ -26,7 +26,7 @@ export function fromEnvelope(value, limit = maxWire) {
 }
 export function blockBytes(data, next) {
   if (data.length > maxPayload || (next && !data.length)) throw Error('Invalid block payload length');
-  return Buffer.from(encode(next ? {data,next:link(next)} : {data}));
+  return Buffer.from(encode(next ? {data,next:blockLink(next)} : {data}));
 }
 function verified(address, bytes) {
   if (bytes.length > maxWire || addressOf(bytes) !== address) throw Error('Block κ mismatch');
@@ -80,7 +80,7 @@ export function blockStore(folder) {
 }
 
 // Deterministic projection of a root-selected WASM executable into logical blocks.
-export function executableRoot(bytes, emit) {
+export function sequenceRoot(bytes, emit) {
   let end = bytes.length, next;
   do {
     const start = Math.max(0,end-maxPayload);
@@ -91,3 +91,5 @@ export function executableRoot(bytes, emit) {
   } while (end);
   return next;
 }
+
+export {sequenceRoot as executableRoot};

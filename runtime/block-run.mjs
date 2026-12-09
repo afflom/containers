@@ -53,15 +53,8 @@ export async function executeSequence({store,revision,args,context,activePolicy,
   const request={route:args.route,grant:args.grant};
   const inputs=run.app.fields.map(field=>field.values.indexOf(request[field.name]));
   if (inputs.includes(-1)) throw Error('Unknown Run dispatch input');
-  const resolver=context.docs['object-space-resolver'].app;
   const module=await compileSequence(args.address,expected,async address=>{
-    let block=store.blocks.get(address);
-    if (!block) {
-      if (judge(resolver,{local:'absent',scope:args.scope}).outcome!=='querypeer') throw Error('Local block unavailable');
-      store.blocks.keep(address,await peerBlock(address,activePolicy,authenticatedGrant));
-      block=store.blocks.get(address);
-    }
-    return block;
+    return resolveBlock({store,context,activePolicy,authenticatedGrant},address,args.scope);
   });
   // Evaluate the modeled decision without granting the guest a listener or dispatching the selected effect.
   const guest=new WebAssembly.Instance(module,{http:{listen(){}}});
@@ -88,4 +81,15 @@ export async function compileSequence(entry, expected, resolve) {
     address=block.next;
   }});
   return WebAssembly.compileStreaming(new Response(stream,{headers:{'Content-Type':'application/wasm'}}));
+}
+
+export async function resolveBlock({store,context,activePolicy,authenticatedGrant},address,scope){
+  const resolver=context.docs['object-space-resolver'].app;
+    let block=store.blocks.get(address);
+    if (!block) {
+      if (judge(resolver,{local:'absent',scope}).outcome!=='querypeer') throw Error('Local block unavailable');
+      store.blocks.keep(address,await peerBlock(address,activePolicy,authenticatedGrant));
+      block=store.blocks.get(address);
+    }
+    return block;
 }
