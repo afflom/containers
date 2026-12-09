@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "f01fb82dc17b29c317ca52e7807da9b9796370826e0d4bf25422490676a72d3b",
+  "revision": "5baeebf2cff0b96e931e492f082b8f6d655483a2fae581fb5bd9d03443c09edd",
   "root_model": "31749aae884628c3cfb5fb7be2a73a2c4fdb46639bfa5ade001b5d306639d2e8",
-  "client_model": "1a2b9d9db47646a50808862db510162a1d500cdd98fb7ad0d9506d02c5ea1c2d",
+  "client_model": "00f1fd13756c7a7c061407e71529aeb729d59724cda3e067cec9a4a80c89c98e",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -1591,6 +1591,110 @@
       "type": "object"
     },
     "request_pin": {
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "retentionProfile": {
+                "const": "revision-closure"
+              }
+            },
+            "required": [
+              "retentionProfile"
+            ]
+          },
+          "then": {
+            "else": {
+              "properties": {
+                "evidence": {
+                  "maxItems": 0,
+                  "type": "array"
+                }
+              }
+            },
+            "if": {
+              "properties": {
+                "retention": {
+                  "const": "current"
+                }
+              }
+            },
+            "required": [
+              "retention"
+            ],
+            "then": {
+              "properties": {
+                "evidence": {
+                  "items": {
+                    "properties": {
+                      "blocks": {
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "closure": {
+                        "pattern": "^blake3:[0-9a-f]{64}$",
+                        "type": "string"
+                      },
+                      "intent": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "observed_at": {
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "participant": {
+                        "const": "this-workspace"
+                      },
+                      "revision": {
+                        "pattern": "^[0-9a-f]{64}$",
+                        "type": "string"
+                      },
+                      "root": {
+                        "pattern": "^blake3:[0-9a-f]{64}$",
+                        "type": "string"
+                      },
+                      "scope": {
+                        "enum": [
+                          "local",
+                          "federated"
+                        ]
+                      },
+                      "terms": {
+                        "const": "until-release"
+                      }
+                    },
+                    "required": [
+                      "root",
+                      "closure",
+                      "scope",
+                      "terms",
+                      "intent",
+                      "participant",
+                      "revision",
+                      "blocks",
+                      "observed_at"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 1,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "status": {
+                  "const": "pinned"
+                },
+                "withdrawn": {
+                  "const": false
+                }
+              },
+              "required": [
+                "status"
+              ]
+            }
+          }
+        }
+      ],
       "properties": {
         "closure": {
           "type": "string"
@@ -1650,6 +1754,110 @@
       "type": "object"
     },
     "get_pin": {
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "retentionProfile": {
+                "const": "revision-closure"
+              }
+            },
+            "required": [
+              "retentionProfile"
+            ]
+          },
+          "then": {
+            "else": {
+              "properties": {
+                "evidence": {
+                  "maxItems": 0,
+                  "type": "array"
+                }
+              }
+            },
+            "if": {
+              "properties": {
+                "retention": {
+                  "const": "current"
+                }
+              }
+            },
+            "required": [
+              "retention"
+            ],
+            "then": {
+              "properties": {
+                "evidence": {
+                  "items": {
+                    "properties": {
+                      "blocks": {
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "closure": {
+                        "pattern": "^blake3:[0-9a-f]{64}$",
+                        "type": "string"
+                      },
+                      "intent": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "observed_at": {
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "participant": {
+                        "const": "this-workspace"
+                      },
+                      "revision": {
+                        "pattern": "^[0-9a-f]{64}$",
+                        "type": "string"
+                      },
+                      "root": {
+                        "pattern": "^blake3:[0-9a-f]{64}$",
+                        "type": "string"
+                      },
+                      "scope": {
+                        "enum": [
+                          "local",
+                          "federated"
+                        ]
+                      },
+                      "terms": {
+                        "const": "until-release"
+                      }
+                    },
+                    "required": [
+                      "root",
+                      "closure",
+                      "scope",
+                      "terms",
+                      "intent",
+                      "participant",
+                      "revision",
+                      "blocks",
+                      "observed_at"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 1,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "status": {
+                  "const": "pinned"
+                },
+                "withdrawn": {
+                  "const": false
+                }
+              },
+              "required": [
+                "status"
+              ]
+            }
+          }
+        }
+      ],
       "properties": {
         "closure": {
           "type": "string"
@@ -1709,6 +1917,110 @@
       "type": "object"
     },
     "release_pin": {
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "retentionProfile": {
+                "const": "revision-closure"
+              }
+            },
+            "required": [
+              "retentionProfile"
+            ]
+          },
+          "then": {
+            "else": {
+              "properties": {
+                "evidence": {
+                  "maxItems": 0,
+                  "type": "array"
+                }
+              }
+            },
+            "if": {
+              "properties": {
+                "retention": {
+                  "const": "current"
+                }
+              }
+            },
+            "required": [
+              "retention"
+            ],
+            "then": {
+              "properties": {
+                "evidence": {
+                  "items": {
+                    "properties": {
+                      "blocks": {
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "closure": {
+                        "pattern": "^blake3:[0-9a-f]{64}$",
+                        "type": "string"
+                      },
+                      "intent": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "observed_at": {
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "participant": {
+                        "const": "this-workspace"
+                      },
+                      "revision": {
+                        "pattern": "^[0-9a-f]{64}$",
+                        "type": "string"
+                      },
+                      "root": {
+                        "pattern": "^blake3:[0-9a-f]{64}$",
+                        "type": "string"
+                      },
+                      "scope": {
+                        "enum": [
+                          "local",
+                          "federated"
+                        ]
+                      },
+                      "terms": {
+                        "const": "until-release"
+                      }
+                    },
+                    "required": [
+                      "root",
+                      "closure",
+                      "scope",
+                      "terms",
+                      "intent",
+                      "participant",
+                      "revision",
+                      "blocks",
+                      "observed_at"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 1,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "status": {
+                  "const": "pinned"
+                },
+                "withdrawn": {
+                  "const": false
+                }
+              },
+              "required": [
+                "status"
+              ]
+            }
+          }
+        }
+      ],
       "properties": {
         "closure": {
           "type": "string"
@@ -2554,11 +2866,11 @@
   "otherwise": "stop",
   "members": {
     "access-control": "8b625fbce3430b7849170cf4f9309a1f44e77f93af5d564f09a094f4535524f9",
-    "client": "1a2b9d9db47646a50808862db510162a1d500cdd98fb7ad0d9506d02c5ea1c2d",
-    "distribution": "ff9eb4046b234d633e14ebc7afb01ab8581ed9b4ff8d9efd04eb2935950e9347",
+    "client": "00f1fd13756c7a7c061407e71529aeb729d59724cda3e067cec9a4a80c89c98e",
+    "distribution": "b21138729ab311fc54641233cfd686a04ad2f302f1803c164e7c12714addb784",
     "guest-network-authority": "0d242bf82da6365c6bdfa3508f560fb38f4b44611c169fe94fa81d1ddb4d32b5",
     "object-space-resolver": "d4df4c954237d689d632b4263bc8a94bd2d3317f59567fcc38cd58721113b762",
-    "run": "65b9c0ff33d482a74d9972c6c66401d456d97a2fd6cd22367dca3b8bc735f26f",
+    "run": "f2d9887439b1785df7d68a57531f5e2587111c6fc897a15d29f4b0e19dbd731a",
     "uor-containers": "31749aae884628c3cfb5fb7be2a73a2c4fdb46639bfa5ade001b5d306639d2e8"
   }
 }

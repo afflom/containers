@@ -41,6 +41,9 @@ async def framed_peer(peer):
                 if message.get('params', {}).get('name') == 'read_block':
                     state['reads'] += 1
                     selected=message['params']['arguments']['address']
+                    if selected==state.get('hold'):
+                        state['arrived'].set()
+                        await asyncio.wait_for(state['resume'].wait(),10)
                     if state['corrupt'] or (state.get('except_root') and selected!=state['except_root']):
                         reply = response.json()
                         reply['result']['structuredContent']['bytes'] = envelope(b'wrong block')
@@ -171,13 +174,40 @@ async def main():
                     async with connect(url) as reader:
                         await expect_error(put(reader, b'x'), 'refused')
                         await expect_error(reader.call('execute_block_sequence',address=a,scope='federated',route='change',grant='operator'), 'refused')
+                # Startup restores the lost block before any pin/status request is made.
+                lost.unlink()
+                before=wire['reads']
+                async with serving(local) as restarted:
+                    for _ in range(200):
+                        if lost.exists():break
+                        await asyncio.sleep(.05)
+                    assert lost.exists() and wire['reads']>before
+                # A withdrawal arriving while a provider read is pending is terminal for that intent.
+                fresh=Path(tmp)/'pending-withdraw'
+                materialize(projection,fresh)
+                async with serving(fresh) as another, connect(another,token) as operator:
+                    job=intent('withdraw-in-flight','federated')
+                    wire.update(hold=root,arrived=asyncio.Event(),resume=asyncio.Event())
+                    accepted=await operator.call('request_pin',**job)
+                    assert accepted['status']=='queued' and not accepted['evidence']
+                    try:
+                        await asyncio.wait_for(wire['arrived'].wait(),10)
+                        terminal=await operator.call('release_pin',intent=job['intent'])
+                        assert terminal['retention']=='released' and not terminal['evidence']
+                    finally:
+                        wire['resume'].set()
+                        wire.pop('hold',None)
+                    assert (await operator.call('request_pin',**job))['withdrawn']
+                async with serving(fresh) as another, connect(another,token) as operator:
+                    terminal=await operator.call('get_pin',intent=job['intent'])
+                    assert terminal['withdrawn'] and not terminal['evidence']
         async with serving(local) as url, connect(url,token) as api:
             assert (await api.call('get_pin',intent='retained-copy'))['status']=='pinned'
             assert (await api.call('get_pin',intent='released-copy'))['withdrawn']
             assert await api.call('verify_revision',address=root,scope='local')==certificate
             assert (await api.call('get_workspace'))['address']==base_kappa
             assert (await api.call('execute_block_sequence',address=b,scope='local',route='change',grant='operator'))['outcome']=='mutate'
-    print('Verified shared tails, revision κ mutation, corrupt descendants, peer-only closure, offline restart and grants.')
+    print('Verified revision closure, participant pin evidence, autonomous restart repair, concurrent withdrawal and grants.')
 
 if __name__ == '__main__':
     asyncio.run(main())

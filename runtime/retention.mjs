@@ -13,6 +13,22 @@ export function retentionProfile(args){
 
 export function createRetention(store,currentContext){
   const jobs=new Map();
+  const localChecks=new Map();
+  // Only simultaneous observations share work. Each later status read verifies again.
+  async function checkClosure(record,scope){
+    if(scope==='local' && localChecks.has(record.root))return localChecks.get(record.root);
+    async function check(){
+      const blocks=new Set();
+      const request={store,context:currentContext(),authenticatedGrant:'operator',activePolicy:()=>active(record),
+        args:{address:record.root,scope}};
+      const report=await verifyClosure(request,address=>blocks.add(address));
+      return {revision:report.revision,blocks:blocks.size};
+    }
+    const pending=check();
+    if(scope!=='local')return pending;
+    localChecks.set(record.root,pending);
+    try{return await pending;}finally{localChecks.delete(record.root);}
+  }
   function active(record){
     if(store.pinRecord(record.intent).withdrawn)throw Error('Pin was withdrawn');
     const policy=currentContext().suite.policy;
@@ -24,19 +40,15 @@ export function createRetention(store,currentContext){
   }
   async function observe(record,scope,maintaining=false){
     if(record.withdrawn)return released(record);
-    const distinct=new Set();
-    const context=currentContext();
-    const request={store,context,authenticatedGrant:'operator',activePolicy:()=>active(record),
-      args:{address:record.root,scope}};
     try{
       if(maintaining)active(record);
-      const verified=await verifyClosure(request,address=>distinct.add(address));
+      const verified=await checkClosure(record,scope);
       if(store.pinRecord(record.intent).withdrawn)return released(record);
       if(maintaining)active(record);
       const target={intent:record.intent,root:record.root,closure:record.closure,scope:record.scope,terms:record.terms};
-      store.confirmRetention(target,verified.revision,distinct.size);
+      store.confirmRetention(target,verified.revision,verified.blocks);
       return {...record,retention:'current',status:'pinned',evidence:[{...target,participant:'this-workspace',
-        revision:verified.revision,blocks:distinct.size,observed_at:new Date().toISOString()}]};
+        revision:verified.revision,blocks:verified.blocks,observed_at:new Date().toISOString()}]};
     }catch(error){
       if(store.pinRecord(record.intent).withdrawn)return released(record);
       const previouslyHeld=store.confirmedRetention(record.intent);
@@ -78,6 +90,10 @@ export function createRetention(store,currentContext){
   }
   return {
     async request(args){
+      // An exact replay of a pre-profile record keeps the contract that accepted it.
+      let prior;
+      try{prior=store.pinRecord(args.intent);}catch(error){if(error.code!=='ENOENT')throw error;}
+      if(prior && !prior.retentionProfile && Object.keys(args).every(key=>prior[key]===args[key]))return prior;
       const selected=retentionProfile(args);
       return inspect(store.requestPin(args,selected));
     },

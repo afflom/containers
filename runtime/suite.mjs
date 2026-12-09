@@ -31,6 +31,13 @@ export function suiteApi(docs){
       block.link!=='CIDv1 dag-cbor blake3-256' || block.payloadLimit!==262144 ||
       !docs['object-space-resolver'].specification.imports.includes('ipld.dag-cbor')))
     bindingError('Unsupported block sequence identity profile');
+  const distribution=docs.distribution.specification;
+  if(distribution.retentionProfile && (
+     distribution.retentionProfile.terms!=='until-release' ||
+     JSON.stringify(distribution.retentionProfile.scopes)!==JSON.stringify(['local','federated']) ||
+     !distribution.imports.includes('pinning') ||
+     !['queued','pinning','pinned','failed'].every(status=>distribution.importedPinStates.includes(status))))
+    bindingError('Unsupported revision retention profile');
   const tools=Object.create(null), features=Object.create(null);
   function add(name,tool){
     if(!/^[a-z][a-z0-9_]{0,127}$/.test(name)||own(tools,name))bindingError('Duplicate or invalid tool '+name);

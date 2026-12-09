@@ -58,6 +58,12 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - Losing a required block degrades previously confirmed retention. Repairing retrieves missing blocks from an authorized peer when the accepted scope permits it.
 - Withdrawing retention ends the commitment of one intent and prevents its pending work from reactivating it.
 
+## Revision retention
+
+Submit the revision κ as both root and closure with terms until-release. Local scope verifies resident content. Federated scope permits authorized repair.
+
+A retained observation requires successful local verification of every reachable revision block. A federated request permits the participant to retrieve missing blocks under the current peer lookup policy. Withdrawal ends only this intent. Its tombstone also applies to older requests after restart. A retention observation makes no DHT advertisement or routing claim.
+
 ## Pin renewal
 
 The existing accepted intent supplies the terms. A current authorized confirmation covering its complete closure can update retention evidence.

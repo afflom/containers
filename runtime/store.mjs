@@ -62,13 +62,23 @@ export function openStore(folder){
     const m=readRevision(rev);
     return [ROOT,...Object.keys(m.members).filter(n=>n!==ROOT).sort()].map(n=>part(rev,n,'markdown')).join('\n\n');
   }
-  function writeOnce(dir,key,bytes){
-    fs.mkdirSync(dir,{recursive:true});
+  function syncDirectory(dir){
+    const fd=fs.openSync(dir,'r');
+    try{fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
+  }
+  function writeOnce(dir,key,bytes,durable=false){
+    const created=fs.mkdirSync(dir,{recursive:true});
+    if(created && durable){
+      for(let child=dir;;child=path.dirname(child)){
+        syncDirectory(path.dirname(child));
+        if(child===created)break;
+      }
+    }
     const tmp=path.join(dir,'.'+randomUUID());
-    fs.writeFileSync(tmp,bytes,{flag:'wx'});
+    fs.writeFileSync(tmp,bytes,{flag:'wx',flush:durable});
     try{fs.linkSync(tmp,path.join(dir,key));return true;}
     catch(e){if(e.code==='EEXIST')return false;throw e;}
-    finally{fs.unlinkSync(tmp);}
+    finally{fs.unlinkSync(tmp);if(durable)syncDirectory(dir);}
   }
   let accepted;
   function currentAddress(revision=head()){
@@ -163,7 +173,7 @@ export function openStore(folder){
   function requestPin(record,retentionProfile){
     const dir=file('.uor','distribution');
     const value=retentionProfile?{...record,retentionProfile}:record;
-    const written=writeOnce(dir,id(['record',record.intent]),JSON.stringify(sorted(value)));
+    const written=writeOnce(dir,id(['record',record.intent]),JSON.stringify(sorted(value)),true);
     if(!written){
       const {retentionProfile:existing,...prior}=readJSON(marker('record',record.intent));
       check(id(prior)===id(record),'Intent already identifies a different request');
@@ -172,14 +182,16 @@ export function openStore(folder){
   }
   function withdrawPin(intent){
     pinRecord(intent);
-    writeOnce(file('.uor','distribution'),id(['withdraw',intent]),JSON.stringify({intent}));
+    writeOnce(file('.uor','distribution'),id(['withdraw',intent]),JSON.stringify({intent}),true);
     return pinRecord(intent);
   }
   function retentionIntents(){
     const dir=file('.uor','distribution');
     if(!fs.existsSync(dir))return [];
     return fs.readdirSync(dir).filter(name=>/^[a-f0-9]{64}$/.test(name)).flatMap(name=>{
-      const value=readJSON(path.join(dir,name));
+      let value;
+      try{value=readJSON(path.join(dir,name));}
+      catch(error){if(error instanceof SyntaxError || error.code==='ENOENT')return [];throw error;}
       return value.retentionProfile==='revision-closure' && id(['record',value.intent])===name &&
         !fs.existsSync(marker('withdraw',value.intent))?[value.intent]:[];
     });
@@ -187,7 +199,7 @@ export function openStore(folder){
   function confirmRetention(target,revision,blocks){
     const key=id(['confirmed',target.intent]), dir=file('.uor','distribution');
     const confirmation={...target,revision,blocks};
-    if(!writeOnce(dir,key,JSON.stringify(confirmation)))
+    if(fs.existsSync(path.join(dir,key)) || !writeOnce(dir,key,JSON.stringify(confirmation),true))
       check(id(readJSON(path.join(dir,key)))===id(confirmation),'Pin confirmation binding differs');
   }
   const confirmedRetention=intent=>fs.existsSync(marker('confirmed',intent));

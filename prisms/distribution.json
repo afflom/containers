@@ -974,6 +974,110 @@
           "description": "Record the intent and verify retention when it names a supported revision closure.",
           "name": "request_pin",
           "outputSchema": {
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "retentionProfile": {
+                      "const": "revision-closure"
+                    }
+                  },
+                  "required": [
+                    "retentionProfile"
+                  ]
+                },
+                "then": {
+                  "else": {
+                    "properties": {
+                      "evidence": {
+                        "maxItems": 0,
+                        "type": "array"
+                      }
+                    }
+                  },
+                  "if": {
+                    "properties": {
+                      "retention": {
+                        "const": "current"
+                      }
+                    }
+                  },
+                  "required": [
+                    "retention"
+                  ],
+                  "then": {
+                    "properties": {
+                      "evidence": {
+                        "items": {
+                          "properties": {
+                            "blocks": {
+                              "minimum": 1,
+                              "type": "integer"
+                            },
+                            "closure": {
+                              "pattern": "^blake3:[0-9a-f]{64}$",
+                              "type": "string"
+                            },
+                            "intent": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "observed_at": {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            "participant": {
+                              "const": "this-workspace"
+                            },
+                            "revision": {
+                              "pattern": "^[0-9a-f]{64}$",
+                              "type": "string"
+                            },
+                            "root": {
+                              "pattern": "^blake3:[0-9a-f]{64}$",
+                              "type": "string"
+                            },
+                            "scope": {
+                              "enum": [
+                                "local",
+                                "federated"
+                              ]
+                            },
+                            "terms": {
+                              "const": "until-release"
+                            }
+                          },
+                          "required": [
+                            "root",
+                            "closure",
+                            "scope",
+                            "terms",
+                            "intent",
+                            "participant",
+                            "revision",
+                            "blocks",
+                            "observed_at"
+                          ],
+                          "type": "object"
+                        },
+                        "maxItems": 1,
+                        "minItems": 1,
+                        "type": "array"
+                      },
+                      "status": {
+                        "const": "pinned"
+                      },
+                      "withdrawn": {
+                        "const": false
+                      }
+                    },
+                    "required": [
+                      "status"
+                    ]
+                  }
+                }
+              }
+            ],
             "properties": {
               "closure": {
                 "type": "string"
@@ -1038,6 +1142,110 @@
           "description": "Read the intent and recheck the participant’s complete local closure before reporting current retention.",
           "name": "get_pin",
           "outputSchema": {
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "retentionProfile": {
+                      "const": "revision-closure"
+                    }
+                  },
+                  "required": [
+                    "retentionProfile"
+                  ]
+                },
+                "then": {
+                  "else": {
+                    "properties": {
+                      "evidence": {
+                        "maxItems": 0,
+                        "type": "array"
+                      }
+                    }
+                  },
+                  "if": {
+                    "properties": {
+                      "retention": {
+                        "const": "current"
+                      }
+                    }
+                  },
+                  "required": [
+                    "retention"
+                  ],
+                  "then": {
+                    "properties": {
+                      "evidence": {
+                        "items": {
+                          "properties": {
+                            "blocks": {
+                              "minimum": 1,
+                              "type": "integer"
+                            },
+                            "closure": {
+                              "pattern": "^blake3:[0-9a-f]{64}$",
+                              "type": "string"
+                            },
+                            "intent": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "observed_at": {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            "participant": {
+                              "const": "this-workspace"
+                            },
+                            "revision": {
+                              "pattern": "^[0-9a-f]{64}$",
+                              "type": "string"
+                            },
+                            "root": {
+                              "pattern": "^blake3:[0-9a-f]{64}$",
+                              "type": "string"
+                            },
+                            "scope": {
+                              "enum": [
+                                "local",
+                                "federated"
+                              ]
+                            },
+                            "terms": {
+                              "const": "until-release"
+                            }
+                          },
+                          "required": [
+                            "root",
+                            "closure",
+                            "scope",
+                            "terms",
+                            "intent",
+                            "participant",
+                            "revision",
+                            "blocks",
+                            "observed_at"
+                          ],
+                          "type": "object"
+                        },
+                        "maxItems": 1,
+                        "minItems": 1,
+                        "type": "array"
+                      },
+                      "status": {
+                        "const": "pinned"
+                      },
+                      "withdrawn": {
+                        "const": false
+                      }
+                    },
+                    "required": [
+                      "status"
+                    ]
+                  }
+                }
+              }
+            ],
             "properties": {
               "closure": {
                 "type": "string"
@@ -1102,6 +1310,110 @@
           "description": "Withdraw this intent at the retaining workspace and stop its pending maintenance.",
           "name": "release_pin",
           "outputSchema": {
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "retentionProfile": {
+                      "const": "revision-closure"
+                    }
+                  },
+                  "required": [
+                    "retentionProfile"
+                  ]
+                },
+                "then": {
+                  "else": {
+                    "properties": {
+                      "evidence": {
+                        "maxItems": 0,
+                        "type": "array"
+                      }
+                    }
+                  },
+                  "if": {
+                    "properties": {
+                      "retention": {
+                        "const": "current"
+                      }
+                    }
+                  },
+                  "required": [
+                    "retention"
+                  ],
+                  "then": {
+                    "properties": {
+                      "evidence": {
+                        "items": {
+                          "properties": {
+                            "blocks": {
+                              "minimum": 1,
+                              "type": "integer"
+                            },
+                            "closure": {
+                              "pattern": "^blake3:[0-9a-f]{64}$",
+                              "type": "string"
+                            },
+                            "intent": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "observed_at": {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            "participant": {
+                              "const": "this-workspace"
+                            },
+                            "revision": {
+                              "pattern": "^[0-9a-f]{64}$",
+                              "type": "string"
+                            },
+                            "root": {
+                              "pattern": "^blake3:[0-9a-f]{64}$",
+                              "type": "string"
+                            },
+                            "scope": {
+                              "enum": [
+                                "local",
+                                "federated"
+                              ]
+                            },
+                            "terms": {
+                              "const": "until-release"
+                            }
+                          },
+                          "required": [
+                            "root",
+                            "closure",
+                            "scope",
+                            "terms",
+                            "intent",
+                            "participant",
+                            "revision",
+                            "blocks",
+                            "observed_at"
+                          ],
+                          "type": "object"
+                        },
+                        "maxItems": 1,
+                        "minItems": 1,
+                        "type": "array"
+                      },
+                      "status": {
+                        "const": "pinned"
+                      },
+                      "withdrawn": {
+                        "const": false
+                      }
+                    },
+                    "required": [
+                      "status"
+                    ]
+                  }
+                }
+              }
+            ],
             "properties": {
               "closure": {
                 "type": "string"
@@ -1604,7 +1916,9 @@
     },
     "retentionProfile": {
       "closure": "Same κ as root. The descriptor commits to the complete snapshot.",
+      "compatibility": "Previously recorded intents with opaque targets retain their offline behavior. Pin withdrawal ends this participant’s commitment. Shared blocks may remain available.",
       "discovery": "A retention observation makes no DHT advertisement or routing claim.",
+      "evidence": "A current observation identifies this authenticated API participant and the original intent, the verified revision, the number of distinct blocks, and the observation time. It is not a portable third-party attestation.",
       "participant": "The workspace receiving the authenticated HTTP MCP request.",
       "release": "Withdrawal ends only this intent. Its tombstone also applies to older requests after restart.",
       "root": "Revision descriptor κ",
