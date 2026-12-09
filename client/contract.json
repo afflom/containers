@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "6b7d3f3dbaa9f7a7191ff6ed74328f821be3b79eb7308531cd510ba3694aa74c",
+  "revision": "f1c13dc42c38f02b0827897e01bc7af9c8e545d7969a73eceb2f80a72f853db4",
   "root_model": "3ebf0804e013f9d697f04102fc321d5e2cfe7eed0138e35077694e3be31aac3e",
-  "client_model": "0f2cf5d7ee274b1be3ebb998e45820965c17ce5353c297846d5ab69fa8b80b16",
+  "client_model": "31b5bb052a9ff6d71c0ca21744fe9e976f495b58fbc09e28efef4df4df33ff41",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -5077,14 +5077,14 @@
   "otherwise": "stop",
   "members": {
     "access-control": "1db1702fc11bd5ef7640b037b897963241b5477ba975e84c11baf1dbf532c473",
-    "client": "0f2cf5d7ee274b1be3ebb998e45820965c17ce5353c297846d5ab69fa8b80b16",
-    "distribution": "9e5b7359371355b415905504006b4b0f8e52893bd02a81d8588f0ae920b11f84",
+    "client": "31b5bb052a9ff6d71c0ca21744fe9e976f495b58fbc09e28efef4df4df33ff41",
+    "distribution": "df0023f7c21dc6a403631e5436acec83d20465b343bd065e051fba70c9a1556a",
     "guest-network-authority": "05a0d6e0e0e37a2a25eca744b356a847b153ee54c9e2d42fbab175cc7ffd74b5",
     "namespace-identity": "9cd5c66136d1919fa1ce2eb59e146b0ec3099905f24264bcfe1264dc988e38f3",
     "object-space-resolver": "a77ae8a8754edc53a26c697f46ff82068316055ec6441cbb6380de87d51b222d",
     "otel": "96dca2d68367376b7579bffe126cc499167b2a2be18ba9ff6412d2fa44da1661",
     "release-authority": "abdc43fc6ff57df739135a77a4b1086f102fb7db278cc7d14f6863261774d9d7",
-    "run": "f3d16704e2bfc8e47bea31a7a8a76a788f9e9f95102a5af49b5654277438c6cf",
+    "run": "89500b3e65f5beeb85c9189a29078bfdad7bd0977f5a0713f7258175d91cc8df",
     "uor-containers": "3ebf0804e013f9d697f04102fc321d5e2cfe7eed0138e35077694e3be31aac3e"
   }
 }

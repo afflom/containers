@@ -136,6 +136,56 @@ async function boot(seed){
   return result;
  }
 
+ const channelObservations=new Map();
+ async function jsonFile(url,max){
+  const res=await fetch(url,{credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)});
+  if(!res.ok){await res.body?.cancel();throw Error('Unavailable release document');}
+  const r=res.body.getReader(),parts=[];let size=0;
+  for(;;){const {done,value}=await r.read();if(done)break;size+=value.length;if(size>max){await r.cancel();throw Error('Oversize release document');}parts.push(value);}
+  const raw=new Uint8Array(await new Blob(parts).arrayBuffer());
+  return {raw,value:JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw))};
+ }
+ async function readChannel(channel,name){
+  const key=codec.CID.parse(name);
+  if(key.version!==1||key.code!==0x72||key.toString()!==name)throw Error('Invalid release channel name');
+  const signer=authority.releaseAuthority.promotion.workloadIdentity;
+  if(!signer?.subject||!signer.issuer)return;
+  const sources=authority.distribution.gateways??[],observations=await Promise.allSettled(sources.map(async g=>{
+   const origin=new URL(g.origin);if(origin.protocol!=='https:'||origin.origin!==g.origin||!g.operator)throw Error('Invalid release gateway');
+   const base=origin.origin+'/ipns/'+name+'/';
+   const evidence=await jsonFile(base+'promotion.json',2*1024*1024),e=evidence.value,v=e.promotion;
+   if(v?.type!=='uor.release.promote.v1'||v.namespace!==seed.namespace||v.channel!==channel||
+     v.policy!==address(te.encode(JSON.stringify(authority,null,2)+'\n'))||address(data(e.proposal))!==v.proposal||e.proposal.release!==v.release||
+     e.proposal.expectedPredecessor!==v.expectedPredecessor||address(data(e.proposer))!==v.proposer||address(data(e.approval))!==v.approval)throw Error('Foreign promotion');
+   const proof=verifier.check(e.signature,data(v),{subjectAlternativeName:signer.subject,extensions:{issuer:signer.issuer}});
+   if(proof.subject!==signer.subject||proof.issuer!==signer.issuer)throw Error('Foreign namespace signer');
+   const manifest=await jsonFile(base+'release.json',1024*1024);
+   if(address(manifest.raw)!==v.release||manifest.value.namespace!==seed.namespace||manifest.value.revision!==e.proposal.revision||manifest.value.type!=='uor.release.manifest.v1')throw Error('Invalid release manifest');
+   const artifacts=manifest.value.artifacts.map(a=>{if(typeof a.name!=='string'||codec.CID.parse(a.cid).toString()!==a.cid)throw Error('Invalid release artifact');return {name:a.name,cid:a.cid};});
+   return {promotion:address(evidence.raw),release:v.release,artifacts,g};
+  }));
+  const groups=new Map();
+  for(const obs of observations){
+   if(obs.status!=='fulfilled')continue;
+   const {promotion,release,artifacts,g}=obs.value;const witnessed=groups.get(promotion)??[];
+   if(!witnessed.some(o=>o.operator===g.operator||o.origin===g.origin))witnessed.push(g);
+   groups.set(promotion,witnessed);
+   if(witnessed.length>=2){channelObservations.set(channel,{promotion,release,artifacts,gateways:witnessed,channelName:name});return;}
+  }
+ }
+ async function channels(){
+  const catalog=structuredClone(seed.catalog);
+  await Promise.all(catalog.channels.map(async c=>{
+   const name=authority.distribution.channelNames?.[c.name];if(!name)return;
+   try{await readChannel(c.name,name);}catch{}
+   const record=channelObservations.get(c.name);
+   if(!record){c.observation='Awaiting verified IPNS promotion';return;}
+   c.head=record.promotion;c.observation='Verified namespace promotion';
+   if(!catalog.releases.some(r=>r.promotion===record.promotion))catalog.releases.push(record);
+  }));
+  return catalog;
+ }
+
  const api={
   prepare_identity_change:async args=>{
    const id=await identity();
@@ -149,7 +199,7 @@ async function boot(seed){
   get_executable:()=>b.executable,
   get_specification:()=>({revision:b.revision,content:spec,media_type:'text/markdown',release:'pending'}),
   get_namespace_identity:identity,
-  list_release_proposals:()=>({proposals:[...state.values()],catalog:seed.catalog,discoveryConfigured:!!b.policy.distribution.proposalName,source:'browser-preview'}),
+  list_release_proposals:async()=>({proposals:[...state.values()],catalog:await channels(),discoveryConfigured:!!b.policy.distribution.proposalName,source:'browser-preview'}),
   get_release_status:liveStatus,
   discover_release_proposals:async()=>{
    verified.clear();const directory=await discover();
