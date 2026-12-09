@@ -2,23 +2,23 @@
   "app": {
     "examples": [
       {
-        "request": "bound trusted bound sufficient authorized current unique matched independent",
+        "request": "bound trusted bound sufficient authorized current unique matched independent verified",
         "response": "eligible"
       },
       {
-        "request": "bound trusted bound sufficient authorized current competing matched independent",
+        "request": "bound trusted bound sufficient authorized current competing matched independent verified",
         "response": "conflict"
       },
       {
-        "request": "other trusted bound sufficient authorized current unique matched independent",
+        "request": "other trusted bound sufficient authorized current unique matched independent verified",
         "response": "refuse"
       },
       {
-        "request": "bound trusted bound duplicate authorized current unique matched independent",
+        "request": "bound trusted bound duplicate authorized current unique matched independent verified",
         "response": "refuse"
       },
       {
-        "request": "bound candidate bound sufficient authorized current unique matched independent",
+        "request": "bound candidate bound sufficient authorized current unique matched independent verified",
         "response": "refuse"
       }
     ],
@@ -103,6 +103,16 @@
           "single",
           "sameoperator",
           "unverified"
+        ]
+      },
+      {
+        "kind": "choice",
+        "name": "proposer",
+        "values": [
+          "verified",
+          "missing",
+          "invalid",
+          "wrongpurpose"
         ]
       }
     ],
@@ -304,6 +314,39 @@
             "value": "unverified"
           }
         ]
+      },
+      {
+        "kind": "always",
+        "then": "refuse",
+        "when": [
+          {
+            "field": "proposer",
+            "op": "is",
+            "value": "missing"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "refuse",
+        "when": [
+          {
+            "field": "proposer",
+            "op": "is",
+            "value": "invalid"
+          }
+        ]
+      },
+      {
+        "kind": "always",
+        "then": "refuse",
+        "when": [
+          {
+            "field": "proposer",
+            "op": "is",
+            "value": "wrongpurpose"
+          }
+        ]
       }
     ],
     "purpose": "Evaluate eligibility to promote a release from already verified observations in the explicitly bound namespace.",
@@ -355,6 +398,11 @@
             "field": "gateways",
             "op": "is",
             "value": "independent"
+          },
+          {
+            "field": "proposer",
+            "op": "is",
+            "value": "verified"
           }
         ],
         "why": "Two independently eligible successors of the same predecessor require resolution under the namespace policy."
@@ -406,6 +454,11 @@
             "field": "gateways",
             "op": "is",
             "value": "independent"
+          },
+          {
+            "field": "proposer",
+            "op": "is",
+            "value": "verified"
           }
         ],
         "why": "A single successor satisfies every namespace-bound promotion condition."
@@ -426,7 +479,90 @@
   "schema": "prism/prompt/1",
   "specification": {
     "api": {
-      "operations": []
+      "operations": [
+        {
+          "description": "Store the candidate proposal by κ and return the exact base64-encoded proposer and maintainer signing statements. Preparation advances no channel.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "channel": {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              "expectedPredecessor": {
+                "anyOf": [
+                  {
+                    "pattern": "^blake3:[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "namespace": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "namespaceRoot": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "release": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "revision": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "namespace",
+              "channel",
+              "release",
+              "namespaceRoot",
+              "expectedPredecessor"
+            ],
+            "type": "object"
+          },
+          "name": "prepare_release_proposal",
+          "outputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "approvalStatement": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "content": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "proposal": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "proposerStatement": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "status": {
+                "const": "unsigned"
+              }
+            },
+            "required": [
+              "proposal",
+              "content",
+              "proposerStatement",
+              "approvalStatement",
+              "status"
+            ],
+            "type": "object"
+          },
+          "route": "prepareproposal"
+        }
+      ]
     },
     "authorization": {
       "binding": "policyReference",
@@ -524,6 +660,33 @@
           "release-authority.namespacePolicy"
         ],
         "statement": "Only eligible maintainers in the current policy MAY approve a proposal. The namespace signer MUST verify the approval before signing the promotion."
+      },
+      {
+        "id": "AUTH-05",
+        "implementation": {
+          "detail": "Preparation stores the immutable proposal with separate signing inputs. Verification of real signature bundles, namespace signing and IPFS publication are pending.",
+          "effects": {
+            "evaluate_release_authority": {
+              "action": "evaluate",
+              "owner": "release-authority"
+            },
+            "prepare_release_proposal": {
+              "action": "prepareproposal",
+              "owner": "release-authority"
+            }
+          },
+          "operations": [
+            "prepare_release_proposal",
+            "evaluate_release_authority"
+          ],
+          "requirement": "8314b290679b7250ec97318f0857cb1c50c21ba397883eefdc887012966c4f0f",
+          "status": "partial"
+        },
+        "model": [
+          "uor-containers.operationModel.release",
+          "release-authority.governance"
+        ],
+        "statement": "A proposer MUST keylessly attest to the proposal. The maintainer MUST approve the same proposal under a distinct signing purpose. The namespace MUST verify both before signing a promotion."
       }
     ],
     "governance": {
@@ -538,7 +701,8 @@
         "release κ",
         "governing policy κ",
         "expected predecessor κ",
-        "maintainer approval bundle κ values"
+        "maintainer approval bundle κ values",
+        "proposer attestation bundle κ"
       ],
       "proposal": [
         "domain and schema version",
@@ -548,6 +712,7 @@
         "expected predecessor κ or policy-authorized genesis",
         "governing policy κ"
       ],
+      "proposer": "An identified proposer, including an automated workload, keylessly signs the proposal-purpose statement. Check issuer, subject and signed bytes when admitting the proposal. Approval separately requires the listed maintainer and an approval-purpose statement over the same proposal κ.",
       "resolution": "Forked eligible successors remain unresolved until the namespace publication protocol establishes the authorized successor. Rollback is refused. Offline verification establishes validity relative to a pinned root and checkpoint. The current global head may be unknown.",
       "rootRotation": "Verify namespace-root succession under the previously trusted root and the incoming root according to the selected rotation profile before accepting the new policy.",
       "signer": "A keyless namespace workload authorized by the current policy signs the promotion. A mirror identity supplies no authority by itself."
@@ -597,7 +762,8 @@
       "Promoting consumes the approved Proposal, its evidence and the authorized Namespace Signature. Its effect is advancing the named Channel from the expected predecessor.",
       "Distributing makes these objects retrievable. Verifying replays the decision from the trusted root and retained evidence.",
       "An eligible Maintainer signs the exact Proposal. Its verified approval permits the Namespace Signer to sign the Promotion.",
-      "Publishing consumes the verified Promotion and independent public Gateway observations. Losing redundancy changes Distribution Status to degraded and initiates repair."
+      "Publishing consumes the verified Promotion and independent public Gateway observations. Losing redundancy changes Distribution Status to degraded and initiates repair.",
+      "Verify a role-bound proposer signature, a separate maintainer approval and the namespace promotion under the governing policy."
     ],
     "parent": "uor-containers",
     "scope": "Namespace release governance for the Containers specification and API and for any other explicitly bound registry namespace.",
@@ -606,7 +772,8 @@
         "AUTH-01": "Workspace namespace boundary and TUF trusted-root bootstrap.",
         "AUTH-02": "TUF thresholds and rotation combined with Sigstore identity and verification material. The combined approval profile is a workspace requirement.",
         "AUTH-03": "Workspace channel transition with predecessor and fork handling. IPFS trustless gateway retrieval binds distribution to content.",
-        "AUTH-04": "Namespace policy composition using release approval and verified gateway retrieval."
+        "AUTH-04": "Namespace policy composition using release approval and verified gateway retrieval.",
+        "AUTH-05": "Sigstore bundle and namespace promotion."
       },
       "open": "Evidence format binding, issuer and time verification, conflict finality and deployment of a jointly governed initial root.",
       "status": "partial"
@@ -652,14 +819,49 @@
           "NamespaceRelease",
           "available through two or more independent operators",
           "PublicGateway"
+        ],
+        [
+          "Release",
+          "binds",
+          "RevisionClosure"
+        ],
+        [
+          "Release",
+          "contains",
+          "Artifact"
+        ],
+        [
+          "Channel",
+          "selects zero or one",
+          "Promotion"
+        ],
+        [
+          "ProposerAttestation",
+          "signs proposal role",
+          "Proposal"
+        ],
+        [
+          "MaintainerApproval",
+          "signs approval role",
+          "Proposal"
         ]
       ],
-      "initial": "proposed",
+      "initial": "prepared",
       "sequence": [
         [
           "Proposer",
           "ObjectStore",
-          "submit proposal by kappa"
+          "prepare unsigned proposal by kappa"
+        ],
+        [
+          "Proposer",
+          "ReleaseAuthority",
+          "submit keyless proposer attestation"
+        ],
+        [
+          "Maintainer",
+          "ReleaseAuthority",
+          "approve the same proposal in the approval role"
         ],
         [
           "Maintainer",
@@ -703,6 +905,12 @@
         "conflict"
       ],
       "transitions": [
+        {
+          "effect": "make proposal available for maintainer approval",
+          "event": "verify proposer signature over exact proposal κ",
+          "from": "prepared",
+          "to": "proposed"
+        },
         {
           "effect": "bind approvals to proposal",
           "event": "current policy threshold satisfied",

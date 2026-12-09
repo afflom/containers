@@ -1,5 +1,6 @@
 @startuml
-[*] --> proposed
+[*] --> prepared
+prepared --> proposed : verify proposer signature over exact proposal κ / make proposal available for maintainer approval
 proposed --> approved : current policy threshold satisfied / bind approvals to proposal
 proposed --> refused : invalid approval or scope / preserve channel
 approved --> signed : authorized workload signs / bind evidence to promotion

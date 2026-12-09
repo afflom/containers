@@ -1,3 +1,4 @@
+import {prepareProposal,releaseCatalog} from './releases.mjs';
 import {observedSync,observedAsync} from './otel.mjs';
 import {discoverPublic} from './public-routing.mjs';
 import {verifyClosure} from './revision-closure.mjs';
@@ -17,8 +18,10 @@ function operation(action, parameters, execute, operator = false) {
 }
 function workspace({store,revision,current,context,running,status}) {
   const {members}=store.readRevision(revision);
+  const root=store.part(revision,ROOT,'model').specification;
+  const catalog=root.operationModel.release ? {releaseCatalog:releaseCatalog(root,store.part(revision,root.releaseAuthority.component,'model').specification)} : {};
   return {revision,address:store.currentAddress(revision),activation:status(),running,api:{revision:current,wasm_sha256:context.wasm_sha256,features:context.suite.features,implementation:context.suite.implementation},
-    root:ROOT,components:Object.keys(members).filter(name=>name!==ROOT).sort(),members,release:'pending'};
+    root:ROOT,components:Object.keys(members).filter(name=>name!==ROOT).sort(),members,...catalog,release:'pending'};
 }
 const specification = operation('spec',[],({store,revision})=>({
   revision,media_type:'text/markdown',content:store.spec(revision),release:'pending'}));
@@ -27,6 +30,7 @@ const executable = operation('wasm',[],({store,revision})=>{
   return {revision,address:executableRoot(bytes,store.blocks.keep),media_type:'application/wasm',sha256:sha(bytes),base64:bytes.toString('base64')};
 });
 const routes = Object.assign(Object.create(null), {
+  prepareproposal:operation('prepareproposal',['namespace','channel','namespaceRoot','release'],prepareProposal,true),
   workspace:operation('workspace',[],workspace),
   advanced:operation('advanced',[],workspace),
   prism:operation('model',['name'],({store,revision,args})=>({revision,document:store.part(revision,args.name,'model')})),

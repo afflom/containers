@@ -7,9 +7,22 @@ const index=JSON.parse(read('distribution/client.json')),mirror=JSON.parse(read(
 assert.equal(index.revision,mirror.bootstrapRevision);
 const policy=JSON.parse(read('namespaces/'+mirror.namespace+'/policy.json'));
 assert.equal(policy.namespace,mirror.namespace);
+const catalog=JSON.parse(read('distribution/releases.json'));
+assert.equal(catalog.namespace,mirror.namespace);
 const page=read('index.html').toString();
-assert.match(page,/no verified IPFS release/);
-assert.doesNotMatch(page,/<(?:a|area|base|script|form|button|iframe|link)\b|\b(?:href|src|action|http-equiv)\s*=/i);
+const links=Array.from(page.matchAll(/<a\s+href="([^"]+)"/g),match=>match[1]);
+const expected=[];
+for(const channel of catalog.channels) {
+  if(channel.head===null)continue;
+  const publication=catalog.releases.find(release=>release.promotion===channel.head);
+  assert.ok(publication,'Channel promotion must resolve');
+  for(const artifact of publication.artifacts)
+    for(const gateway of publication.gateways)
+      expected.push(gateway.origin+'/ipfs/'+artifact.cid);
+}
+assert.deepEqual(links,expected);
+assert.doesNotMatch(page,/<(?:area|base|script|form|button|iframe|link)\b|\b(?:src|action|http-equiv)\s*=/i);
+if(links.length===0)assert.match(page,/no verified IPFS release/);
 assert.equal(policy.distribution.primary,'public IPFS gateways');
 const hash=createHash('sha256');
 for(const file of index.parts)hash.update(read(file));

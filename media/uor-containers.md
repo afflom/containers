@@ -96,6 +96,7 @@ Determine whether the complete suite specification is eligible for emission from
 - Executing consumes an image revision κ, verifies its closure, and selects the executable declared by that image. The Container Engine starts the verified executable under its effective grant.
 - The Platform starts the Containers API image through run. After startup the API consumes inputs and produces outputs with zero calls from the API to its host.
 - The Containers specification and API are released in uor/containers. The namespace publishes through independently operated public IPFS gateways. Mirrors may reproduce a signed release from its κ.
+- A Release binds a verified revision to immutable IPFS artifacts. A namespace declares its Channels. A Channel selects a Release through its accepted Promotion. Preparing or signing a Proposal preserves the current channel head.
 
 ## Changing an accepted revision
 
@@ -154,14 +155,14 @@ The manifest records provenance. Ancestry, standards documents, DHT discovery an
 - [otel.otlp](https://opentelemetry.io/docs/specs/otlp/) · OpenTelemetry Protocol 1.12.0
 - [otel.trace](https://opentelemetry.io/docs/specs/otel/trace/api/) · OpenTelemetry Tracing API
 - [pinning](https://raw.githubusercontent.com/ipfs/pinning-services-api-spec/v1.0.0/ipfs-pinning-service.yaml) · 1.0.0
-- [sigstore.bundle](https://docs.sigstore.dev/about/bundle/) · Sigstore bundle format, accessed 2026-12-09
-- [sigstore.fulcio](https://docs.sigstore.dev/certificate_authority/overview/) · Fulcio overview, accessed 2026-12-09
-- [tuf.root](https://theupdateframework.github.io/specification/v1.0.34/) · TUF 1.0.34
 - [uor.addr.json](https://raw.githubusercontent.com/UOR-Foundation/uor-addr/v0.4.0/CONFORMANCE.md) · UOR-ADDR v0.4.0
 - [w3c.trace-context](https://www.w3.org/TR/trace-context/) · W3C Trace Context Level 1, 2021-11-23
 - [wasm.core](https://www.w3.org/TR/2019/REC-wasm-core-1-20191205/) · W3C Recommendation, 2019-12-05, baseline host-import constructs
 - [xacml.core](https://docs.oasis-open.org/xacml/3.0/xacml-3.0-core-spec-os-en.html) · OASIS Standard, 2013-01-22
 - [xacml.schema](https://docs.oasis-open.org/xacml/3.0/xacml-core-v3-schema-wd-17.xsd) · OASIS XACML 3.0 Core, normative schema
+- [tuf.root](https://theupdateframework.github.io/specification/v1.0.34/) · TUF 1.0.34
+- [sigstore.bundle](https://docs.sigstore.dev/about/bundle/) · Sigstore bundle format, accessed 2026-12-09
+- [sigstore.fulcio](https://docs.sigstore.dev/certificate_authority/overview/) · Fulcio overview, accessed 2026-12-09
 
 # uor-containers Specification
 

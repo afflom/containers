@@ -7,4 +7,9 @@ Promotion --> MaintainerApproval : includes
 NamespaceSigner --> Promotion : signs
 Channel --> Promotion : selects
 NamespaceRelease --> PublicGateway : available through two or more independent operators
+Release --> RevisionClosure : binds
+Release --> Artifact : contains
+Channel --> Promotion : selects zero or one
+ProposerAttestation --> Proposal : signs proposal role
+MaintainerApproval --> Proposal : signs approval role
 @enduml

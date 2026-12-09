@@ -1049,6 +1049,116 @@
               "release": {
                 "type": "string"
               },
+              "releaseCatalog": {
+                "additionalProperties": false,
+                "properties": {
+                  "channels": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "head": {
+                          "anyOf": [
+                            {
+                              "pattern": "^blake3:[0-9a-f]{64}$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "name": {
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "head"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "namespace": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "releases": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "artifacts": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "cid": {
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "name": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "cid"
+                            ],
+                            "type": "object"
+                          },
+                          "minItems": 1,
+                          "type": "array"
+                        },
+                        "gateways": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "operator": {
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "origin": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "origin",
+                              "operator"
+                            ],
+                            "type": "object"
+                          },
+                          "minItems": 2,
+                          "type": "array"
+                        },
+                        "promotion": {
+                          "pattern": "^blake3:[0-9a-f]{64}$",
+                          "type": "string"
+                        },
+                        "release": {
+                          "pattern": "^blake3:[0-9a-f]{64}$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "promotion",
+                        "release",
+                        "artifacts",
+                        "gateways"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "namespace",
+                  "releases",
+                  "channels"
+                ],
+                "type": "object"
+              },
               "revision": {
                 "pattern": "^[0-9a-f]{64}$",
                 "type": "string"
@@ -2098,6 +2208,243 @@
             }
           ]
         }
+      },
+      "release": {
+        "channelDeclarations": "uor-containers.releaseAuthority.channels",
+        "facets": {
+          "access-control": "access-control.opl",
+          "client": "client.opl",
+          "distribution": "distribution.opl",
+          "guest-network-authority": "guest-network-authority.opl",
+          "object-space-resolver": "object-space-resolver.opl",
+          "otel": "otel.opl",
+          "release-authority": "release-authority.opl",
+          "run": "run.opl"
+        },
+        "invariants": [
+          "Declaring a channel creates no head. A release is immutable across all channels that select it.",
+          "Any change to the proposal invalidates signatures over the previous proposal for this transition. An approval and proposer signature use different signed statements.",
+          "At publication, verify succession and quorum under the governing policy and independent gateway coverage. Duplicating a promotion is idempotent. Conflicting successors cannot advance the head.",
+          "Public mirror links must resolve the published release artifacts by IPFS CID. Offline execution uses the pinned closure."
+        ],
+        "namespacePolicy": "release-authority.namespacePolicy",
+        "objects": {
+          "Channel": [
+            "namespace",
+            "declared name",
+            "zero or one verified promotion head κ"
+          ],
+          "MaintainerApproval": [
+            "same proposal κ",
+            "approve purpose",
+            "keyless signature bundle κ"
+          ],
+          "Promotion": [
+            "namespace signer",
+            "proposal κ",
+            "approval evidence",
+            "release κ",
+            "channel and predecessor",
+            "namespace signature bundle κ"
+          ],
+          "Proposal": [
+            "namespace",
+            "namespace root κ",
+            "governing policy κ",
+            "release κ",
+            "revision closure κ",
+            "channel",
+            "expected predecessor κ or explicit genesis"
+          ],
+          "ProposerAttestation": [
+            "proposal κ",
+            "propose purpose",
+            "keyless signature bundle κ"
+          ],
+          "Release": [
+            "immutable release κ",
+            "workspace revision closure κ",
+            "artifact media types and IPFS file CIDs for the specification, policy, manifest and platform binaries"
+          ]
+        },
+        "owner": "release-authority",
+        "uml": {
+          "associations": [
+            [
+              "RegistryNamespace",
+              "binds",
+              "TrustRoot"
+            ],
+            [
+              "TrustRoot",
+              "authorizes",
+              "ReleasePolicy"
+            ],
+            [
+              "Proposal",
+              "binds",
+              "ChannelPredecessor"
+            ],
+            [
+              "MaintainerApproval",
+              "signs",
+              "Proposal"
+            ],
+            [
+              "Promotion",
+              "includes",
+              "MaintainerApproval"
+            ],
+            [
+              "NamespaceSigner",
+              "signs",
+              "Promotion"
+            ],
+            [
+              "Channel",
+              "selects",
+              "Promotion"
+            ],
+            [
+              "NamespaceRelease",
+              "available through two or more independent operators",
+              "PublicGateway"
+            ],
+            [
+              "Release",
+              "binds",
+              "RevisionClosure"
+            ],
+            [
+              "Release",
+              "contains",
+              "Artifact"
+            ],
+            [
+              "Channel",
+              "selects zero or one",
+              "Promotion"
+            ],
+            [
+              "ProposerAttestation",
+              "signs proposal role",
+              "Proposal"
+            ],
+            [
+              "MaintainerApproval",
+              "signs approval role",
+              "Proposal"
+            ]
+          ],
+          "initial": "prepared",
+          "sequence": [
+            [
+              "Proposer",
+              "ObjectStore",
+              "prepare unsigned proposal by kappa"
+            ],
+            [
+              "Proposer",
+              "ReleaseAuthority",
+              "submit keyless proposer attestation"
+            ],
+            [
+              "Maintainer",
+              "ReleaseAuthority",
+              "approve the same proposal in the approval role"
+            ],
+            [
+              "Maintainer",
+              "ObjectStore",
+              "submit keyless approval of proposal kappa"
+            ],
+            [
+              "NamespaceSigner",
+              "AccessControl",
+              "verify namespace policy and distinct approvals"
+            ],
+            [
+              "NamespaceSigner",
+              "ObjectStore",
+              "submit signed promotion"
+            ],
+            [
+              "Client",
+              "Distribution",
+              "retrieve content and evidence within permitted scope"
+            ],
+            [
+              "Client",
+              "ReleaseAuthority",
+              "verify root continuity, both signatures and channel succession"
+            ],
+            [
+              "Distribution",
+              "PublicGateways",
+              "verify release closure at independent gateways"
+            ],
+            [
+              "Distribution",
+              "Channel",
+              "publish verified namespace promotion subject to succession"
+            ]
+          ],
+          "terminal": [
+            "advanced",
+            "refused",
+            "conflict"
+          ],
+          "transitions": [
+            {
+              "effect": "make proposal available for maintainer approval",
+              "event": "verify proposer signature over exact proposal κ",
+              "from": "prepared",
+              "to": "proposed"
+            },
+            {
+              "effect": "bind approvals to proposal",
+              "event": "current policy threshold satisfied",
+              "from": "proposed",
+              "to": "approved"
+            },
+            {
+              "effect": "preserve channel",
+              "event": "invalid approval or scope",
+              "from": "proposed",
+              "to": "refused"
+            },
+            {
+              "effect": "bind evidence to promotion",
+              "event": "authorized workload signs",
+              "from": "approved",
+              "to": "signed"
+            },
+            {
+              "effect": "advance expected predecessor",
+              "event": "unique authorized successor and two independent verified public gateways",
+              "from": "signed",
+              "to": "advanced"
+            },
+            {
+              "effect": "preserve channel",
+              "event": "stale predecessor or invalid signature",
+              "from": "signed",
+              "to": "refused"
+            },
+            {
+              "effect": "preserve last trusted checkpoint",
+              "event": "competing eligible successors",
+              "from": "signed",
+              "to": "conflict"
+            },
+            {
+              "effect": "withhold publication and repair availability",
+              "event": "gateway redundancy insufficient",
+              "from": "signed",
+              "to": "signed"
+            }
+          ]
+        }
       }
     },
     "opl": [
@@ -2132,7 +2479,8 @@
       "Pulling transforms a requested Image into an available Image by resolving its closure within the permitted scope. A complete local closure satisfies Pulling offline. Pinning records a separate retention intent.",
       "Executing consumes an image revision κ, verifies its closure, and selects the executable declared by that image. The Container Engine starts the verified executable under its effective grant.",
       "The Platform starts the Containers API image through run. After startup the API consumes inputs and produces outputs with zero calls from the API to its host.",
-      "The Containers specification and API are released in uor/containers. The namespace publishes through independently operated public IPFS gateways. Mirrors may reproduce a signed release from its κ."
+      "The Containers specification and API are released in uor/containers. The namespace publishes through independently operated public IPFS gateways. Mirrors may reproduce a signed release from its κ.",
+      "A Release binds a verified revision to immutable IPFS artifacts. A namespace declares its Channels. A Channel selects a Release through its accepted Promotion. Preparing or signing a Proposal preserves the current channel head."
     ],
     "releaseAuthority": {
       "channels": [],

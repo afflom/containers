@@ -1,0 +1,12 @@
+@startuml
+Proposer -> ObjectStore : prepare unsigned proposal by kappa
+Proposer -> ReleaseAuthority : submit keyless proposer attestation
+Maintainer -> ReleaseAuthority : approve the same proposal in the approval role
+Maintainer -> ObjectStore : submit keyless approval of proposal kappa
+NamespaceSigner -> AccessControl : verify namespace policy and distinct approvals
+NamespaceSigner -> ObjectStore : submit signed promotion
+Client -> Distribution : retrieve content and evidence within permitted scope
+Client -> ReleaseAuthority : verify root continuity, both signatures and channel succession
+Distribution -> PublicGateways : verify release closure at independent gateways
+Distribution -> Channel : publish verified namespace promotion subject to succession
+@enduml

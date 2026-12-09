@@ -1,3 +1,4 @@
+import {releaseCatalog} from './releases.mjs';
 import {judge} from './prism/builder/vendor/prism-code/src/journey/spec.mjs';
 import {compilePolicy} from './policy.mjs';
 import {compileSchema} from './schema.mjs';
@@ -24,6 +25,7 @@ function decisionSchema(app){
 
 export function suiteApi(docs){
   const root=docs['uor-containers'], run=docs.run, change=changeContract(root,run);
+  if(root.specification.operationModel.release)releaseCatalog(root.specification,docs[root.specification.releaseAuthority.component].specification);
   const mutation = root.specification.operationModel.apply_change;
   const auth = mutation.authorization, program = run.specification.wasm.change;
   if (auth?.owner !== 'access-control' || auth.policy !== 'policyReference.selected' ||

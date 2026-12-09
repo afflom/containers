@@ -13,6 +13,7 @@ Apply the effective grant to a particular guest, operation and destination.
 - Guest Network Request and Effective Guest Grant are instruments of Authorizing.
 - Authorizing yields Access Decision.
 - Access Decision can be allow or deny.
+- An image obtained from a public channel retains the guest network policy of its execution scope.
 
 # guest-network-authority Specification
 

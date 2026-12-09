@@ -29,6 +29,7 @@ The accepted revision selects [urn:uor:containers:workspace-access](models/acces
 - Run Rendering consumes the selected mutation rule and the Access Control decision model. A matching Permit can authorize Changing only when its obligations can be fulfilled.
 - Release Authorization consumes the existing namespace policy. It checks the identities, roles and signing evidence of both maintainers and the namespace workload before channel promotion.
 - The current uor/containers approval threshold is one. Only the verified subject in its maintainer policy can approve a proposal. Namespace signing consumes the approved proposal and is a separate workload identity.
+- An operator may prepare an unsigned proposal. A proposer identity confers no approval or namespace signing grant.
 
 # access-control Specification
 

@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "d2542702d36e5fd9325f6689444009d075d0c3e14c9df14c39c71c0674e797b0",
-  "root_model": "1290a8e44b2941c2569ddbce899ec56821ecfd7d60bce119641b84050d972134",
-  "client_model": "cff81724c0dc7b7e9f04ff9effae4ed2cfad91b1debcf66324cf73646f4d1d78",
+  "revision": "820ecfa4e6469ee4d5c8877890b37233793ecc4ff4d492c0d06485b02ace2a60",
+  "root_model": "9a154fb876cb4ee55da29a59b5b9c1f8afdaf6cde96c4e41ec67f494120be516",
+  "client_model": "59ece28618bb3f78142837f07d95c080150ce8ab71b4d39728790f257df3eefd",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -532,6 +532,15 @@
             "sameoperator",
             "unverified"
           ]
+        },
+        "proposer": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "missing",
+            "invalid",
+            "wrongpurpose"
+          ]
         }
       },
       "required": [
@@ -543,9 +552,55 @@
         "predecessor",
         "successor",
         "maintainer",
-        "gateways"
+        "gateways",
+        "proposer"
       ],
       "additionalProperties": false
+    },
+    "prepare_release_proposal": {
+      "additionalProperties": false,
+      "properties": {
+        "channel": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "expectedPredecessor": {
+          "anyOf": [
+            {
+              "pattern": "^blake3:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "namespace": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "namespaceRoot": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "release": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "revision": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "namespace",
+        "channel",
+        "release",
+        "namespaceRoot",
+        "expectedPredecessor"
+      ],
+      "type": "object"
     },
     "evaluate_run": {
       "type": "object",
@@ -582,7 +637,8 @@
             "discover",
             "exchange",
             "disclosure",
-            "publicstate"
+            "publicstate",
+            "prepareproposal"
           ]
         },
         "grant": {
@@ -1656,13 +1712,15 @@
     },
     "release-authority": {
       "operations": [
-        "evaluate_release_authority"
+        "evaluate_release_authority",
+        "prepare_release_proposal"
       ],
       "requirements": [
         "AUTH-01",
         "AUTH-02",
         "AUTH-03",
-        "AUTH-04"
+        "AUTH-04",
+        "AUTH-05"
       ],
       "imports": [
         "tuf.root",
@@ -1723,6 +1781,26 @@
           "status": "partial",
           "detail": "The sole eligible subject and threshold are recorded. The model refuses unverified or unlisted subjects. Trusted issuer and workload verification remain open.",
           "operations": [
+            {
+              "operation": "evaluate_release_authority",
+              "owner": "release-authority",
+              "route": "decision",
+              "action": "evaluate",
+              "operator": false
+            }
+          ]
+        },
+        "AUTH-05": {
+          "status": "partial",
+          "detail": "Preparation stores the immutable proposal with separate signing inputs. Verification of real signature bundles, namespace signing and IPFS publication are pending.",
+          "operations": [
+            {
+              "operation": "prepare_release_proposal",
+              "owner": "release-authority",
+              "route": "prepareproposal",
+              "action": "prepareproposal",
+              "operator": true
+            },
             {
               "operation": "evaluate_release_authority",
               "owner": "release-authority",
@@ -3603,6 +3681,38 @@
         }
       }
     },
+    "prepare_release_proposal": {
+      "additionalProperties": false,
+      "properties": {
+        "approvalStatement": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "content": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "proposal": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "proposerStatement": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "status": {
+          "const": "unsigned"
+        }
+      },
+      "required": [
+        "proposal",
+        "content",
+        "proposerStatement",
+        "approvalStatement",
+        "status"
+      ],
+      "type": "object"
+    },
     "evaluate_run": {
       "type": "object",
       "required": [
@@ -3644,7 +3754,8 @@
             "discover",
             "exchange",
             "disclosure",
-            "publicstate"
+            "publicstate",
+            "prepareproposal"
           ]
         },
         "rule": {
@@ -4122,6 +4233,116 @@
         "release": {
           "type": "string"
         },
+        "releaseCatalog": {
+          "additionalProperties": false,
+          "properties": {
+            "channels": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "head": {
+                    "anyOf": [
+                      {
+                        "pattern": "^blake3:[0-9a-f]{64}$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "name": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "head"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "namespace": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "releases": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "artifacts": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "cid": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "name": {
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "cid"
+                      ],
+                      "type": "object"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "gateways": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "operator": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "origin": {
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "origin",
+                        "operator"
+                      ],
+                      "type": "object"
+                    },
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "promotion": {
+                    "pattern": "^blake3:[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "release": {
+                    "pattern": "^blake3:[0-9a-f]{64}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "promotion",
+                  "release",
+                  "artifacts",
+                  "gateways"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "namespace",
+            "releases",
+            "channels"
+          ],
+          "type": "object"
+        },
         "revision": {
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
@@ -4260,14 +4481,14 @@
   },
   "otherwise": "stop",
   "members": {
-    "access-control": "3c0afa2a35987a88b3aabdcc932d8118b9a02fdb95363c8ee51df07b343771d9",
-    "client": "cff81724c0dc7b7e9f04ff9effae4ed2cfad91b1debcf66324cf73646f4d1d78",
-    "distribution": "7567ca81db4b82a0a9ff6e66cc31267c820f2884817e5ef0efdf0a1182695d89",
-    "guest-network-authority": "3ec1a8d5d47447b4e3a1611331e606e8c0ca9de0b44a72dc7cc2c8e11cc88016",
-    "object-space-resolver": "d7d290fd5bfce5ac2d399a3c7634d63357ef3432d635792b15a8338027135b24",
-    "otel": "56863be389f093fa95f8e8f13925ecf4f9e413f6b14257342adecfaa4ba3b163",
-    "release-authority": "982d6a836ef6aada5f2e88063c7ac18a9991b9c8b4cfb540dce2594a0b37ad73",
-    "run": "da9e4e3f4f4531b4c1deb44f8d11e9ea644bf93a534f526684b3cd326b34bb24",
-    "uor-containers": "1290a8e44b2941c2569ddbce899ec56821ecfd7d60bce119641b84050d972134"
+    "access-control": "3acddd66c5be1901fe24dcc3997ffdcdb9e6a857304d9c8d1f6cac49f5828e17",
+    "client": "59ece28618bb3f78142837f07d95c080150ce8ab71b4d39728790f257df3eefd",
+    "distribution": "a05e3afb6962cc46055748301790aa40380f0df034cf39e699d119c38d31746b",
+    "guest-network-authority": "05a0d6e0e0e37a2a25eca744b356a847b153ee54c9e2d42fbab175cc7ffd74b5",
+    "object-space-resolver": "1d13c601931c15fe156f0484dee5e6fba82044090f6848e59c7d4452faf92a57",
+    "otel": "96dca2d68367376b7579bffe126cc499167b2a2be18ba9ff6412d2fa44da1661",
+    "release-authority": "23298a4f20c79815c736962ba021cf3d537882939f91fbbae8ca16b81fd56b93",
+    "run": "a98c51de978df0ba3899c0533c5d29186b3979b57b53c10f292c39f938536260",
+    "uor-containers": "9a154fb876cb4ee55da29a59b5b9c1f8afdaf6cde96c4e41ec67f494120be516"
   }
 }

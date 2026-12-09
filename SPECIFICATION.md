@@ -96,6 +96,7 @@ Determine whether the complete suite specification is eligible for emission from
 - Executing consumes an image revision κ, verifies its closure, and selects the executable declared by that image. The Container Engine starts the verified executable under its effective grant.
 - The Platform starts the Containers API image through run. After startup the API consumes inputs and produces outputs with zero calls from the API to its host.
 - The Containers specification and API are released in uor/containers. The namespace publishes through independently operated public IPFS gateways. Mirrors may reproduce a signed release from its κ.
+- A Release binds a verified revision to immutable IPFS artifacts. A namespace declares its Channels. A Channel selects a Release through its accepted Promotion. Preparing or signing a Proposal preserves the current channel head.
 
 ## Changing an accepted revision
 
@@ -154,14 +155,14 @@ The manifest records provenance. Ancestry, standards documents, DHT discovery an
 - [otel.otlp](https://opentelemetry.io/docs/specs/otlp/) · OpenTelemetry Protocol 1.12.0
 - [otel.trace](https://opentelemetry.io/docs/specs/otel/trace/api/) · OpenTelemetry Tracing API
 - [pinning](https://raw.githubusercontent.com/ipfs/pinning-services-api-spec/v1.0.0/ipfs-pinning-service.yaml) · 1.0.0
-- [sigstore.bundle](https://docs.sigstore.dev/about/bundle/) · Sigstore bundle format, accessed 2026-12-09
-- [sigstore.fulcio](https://docs.sigstore.dev/certificate_authority/overview/) · Fulcio overview, accessed 2026-12-09
-- [tuf.root](https://theupdateframework.github.io/specification/v1.0.34/) · TUF 1.0.34
 - [uor.addr.json](https://raw.githubusercontent.com/UOR-Foundation/uor-addr/v0.4.0/CONFORMANCE.md) · UOR-ADDR v0.4.0
 - [w3c.trace-context](https://www.w3.org/TR/trace-context/) · W3C Trace Context Level 1, 2021-11-23
 - [wasm.core](https://www.w3.org/TR/2019/REC-wasm-core-1-20191205/) · W3C Recommendation, 2019-12-05, baseline host-import constructs
 - [xacml.core](https://docs.oasis-open.org/xacml/3.0/xacml-3.0-core-spec-os-en.html) · OASIS Standard, 2013-01-22
 - [xacml.schema](https://docs.oasis-open.org/xacml/3.0/xacml-core-v3-schema-wd-17.xsd) · OASIS XACML 3.0 Core, normative schema
+- [tuf.root](https://theupdateframework.github.io/specification/v1.0.34/) · TUF 1.0.34
+- [sigstore.bundle](https://docs.sigstore.dev/about/bundle/) · Sigstore bundle format, accessed 2026-12-09
+- [sigstore.fulcio](https://docs.sigstore.dev/certificate_authority/overview/) · Fulcio overview, accessed 2026-12-09
 
 # uor-containers Specification
 
@@ -409,6 +410,7 @@ The accepted revision selects [urn:uor:containers:workspace-access](models/acces
 - Run Rendering consumes the selected mutation rule and the Access Control decision model. A matching Permit can authorize Changing only when its obligations can be fulfilled.
 - Release Authorization consumes the existing namespace policy. It checks the identities, roles and signing evidence of both maintainers and the namespace workload before channel promotion.
 - The current uor/containers approval threshold is one. Only the verified subject in its maintainer policy can approve a proposal. Namespace signing consumes the approved proposal and is a separate workload identity.
+- An operator may prepare an unsigned proposal. A proposer identity confers no approval or namespace signing grant.
 
 # access-control Specification
 
@@ -579,6 +581,7 @@ Submit one expected-revision mutation over HTTP MCP and read the generated speci
 - Submitting requires HTTP MCP Interface.
 - A release client carries the Containers API image identified by the release revision. Its local closure supplies the input for offline startup.
 - The release image contains the generated client contract, the API seed, the platform engine closure and a native launcher. Starting the binary materializes that revision locally. Connecting uses the pinned client over HTTP MCP.
+- Resolve a named channel within the explicit namespace and verify its promotion before following the artifact CIDs. A pinned release can be checked offline.
 
 # client Specification
 
@@ -861,6 +864,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - Public gateway retrieval resolves immutable proposal, approval and promotion objects. Their presence or arrival order supplies no authority to advance a channel.
 - Distributing a namespace release requires its signed promotion and independently verified public IPFS gateway availability. Mirroring follows the canonical namespace object by κ.
 - Mirror navigation resolves the artifacts selected by the published namespace promotion on IPFS. A mirror with no verified publication displays its status.
+- Publish the signed release closure on IPFS. Advance the selected channel from its expected predecessor after verifying independent gateway retrieval. Resolve mirror targets from that publication.
 
 ## Public distribution
 
@@ -1514,6 +1518,7 @@ Apply the effective grant to a particular guest, operation and destination.
 - Guest Network Request and Effective Guest Grant are instruments of Authorizing.
 - Authorizing yields Access Decision.
 - Access Decision can be allow or deny.
+- An image obtained from a public channel retains the guest network policy of its execution scope.
 
 # guest-network-authority Specification
 
@@ -1652,6 +1657,7 @@ Determine the next resolution action for an addressed representation under the h
 - When public resolution encounters a local miss, the resolver discovers providers of the root by CID and verifies every block from a permitted HTTPS gateway before admission. Resolution leaves the consumer revision head unchanged.
 - Resolving computes BLAKE3 over the canonical block wire bytes. During revision verification the serving Run Executable decides whether the digest matches the requested κ.
 - Pulling reuses verified resident blocks and resolves missing blocks only within the permitted scope. The image revision κ determines the closure.
+- Resolve release, proposal, policy, predecessor, signature bundles and revision closure by κ. Keep gateway origins separate from object identity.
 
 ## Block sequences
 
@@ -1850,6 +1856,7 @@ Record an authorized sampled verification as a local OpenTelemetry trace.
 - Observing records dispatch, authorization and verification as child spans when each occurs. Encoding produces a trace block. The receipt identifies its trace ID, server span ID and block κ.
 - A trace records an observation. The result and the workspace revision remain independent of telemetry availability.
 - Verification observes the implementation that admitted the request. Its target revision is independently resolved.
+- Record the proposal, channel predecessor, promotion and release identities on publication events. Signing credentials are excluded from telemetry.
 
 ## Verification traces
 
@@ -1959,12 +1966,19 @@ Evaluate eligibility to promote a release from already verified observations in 
 
 **AUTH-04** Only eligible maintainers in the current policy MAY approve a proposal. The namespace signer MUST verify the approval before signing the promotion.
 
+**AUTH-05** A proposer MUST keylessly attest to the proposal. The maintainer MUST approve the same proposal under a distinct signing purpose. The namespace MUST verify both before signing a promotion.
+
 ## Controller implementation
 
 - AUTH-01 (partial) · `evaluate_release_authority`. The decision model refuses absent or mismatched namespaces. Enforcement on all existing mutation routes remains open.
 - AUTH-02 (partial) · `evaluate_release_authority`. The decision consumes evaluated approval and root evidence. Cryptographic verification, enrollment and root rotation remain open.
 - AUTH-03 (partial) · `evaluate_release_authority`. Model evaluation distinguishes conflict, refusal and eligibility. Finalization and durable channel transition remain open.
 - AUTH-04 (partial) · `evaluate_release_authority`. The sole eligible subject and threshold are recorded. The model refuses unverified or unlisted subjects. Trusted issuer and workload verification remain open.
+- AUTH-05 (partial) · `prepare_release_proposal`, `evaluate_release_authority`. Preparation stores the immutable proposal with separate signing inputs. Verification of real signature bundles, namespace signing and IPFS publication are pending.
+
+## API operations
+
+- `prepare_release_proposal` · Store the candidate proposal by κ and return the exact base64-encoded proposer and maintainer signing statements. Preparation advances no channel.
 
 ## Object–Process Model
 
@@ -1974,6 +1988,7 @@ Evaluate eligibility to promote a release from already verified observations in 
 - Distributing makes these objects retrievable. Verifying replays the decision from the trusted root and retained evidence.
 - An eligible Maintainer signs the exact Proposal. Its verified approval permits the Namespace Signer to sign the Promotion.
 - Publishing consumes the verified Promotion and independent public Gateway observations. Losing redundancy changes Distribution Status to degraded and initiates repair.
+- Verify a role-bound proposer signature, a separate maintainer approval and the namespace promotion under the governing policy.
 
 # release-authority Specification
 
@@ -1993,9 +2008,8 @@ Verified: to be proved by Lean for every request (INV-001, theorem `inv001Holds`
 
 #### Scenario: INV-001 holds
 
-- **WHEN** the request is `absent trusted bound sufficient authorized current unique matched independent`
+- **WHEN** a request meets the conditions above
 - **THEN** the answer SHALL be `refuse`
-- **AND** the app answers `refuse`, decided by the fallback
 
 ### Requirement: Always refuse when namespace is other
 
@@ -2005,7 +2019,7 @@ Verified: to be proved by Lean for every request (INV-002, theorem `inv002Holds`
 
 #### Scenario: INV-002 holds
 
-- **WHEN** the request is `other trusted bound sufficient authorized current unique matched independent` (an acceptance example)
+- **WHEN** the request is `other trusted bound sufficient authorized current unique matched independent verified` (an acceptance example)
 - **THEN** the answer SHALL be `refuse`
 - **AND** the app answers `refuse`, decided by the fallback
 
@@ -2017,7 +2031,7 @@ Verified: to be proved by Lean for every request (INV-003, theorem `inv003Holds`
 
 #### Scenario: INV-003 holds
 
-- **WHEN** the request is `bound unknown bound sufficient authorized current unique matched independent`
+- **WHEN** the request is `bound unknown bound sufficient authorized current unique matched independent verified`
 - **THEN** the answer SHALL be `refuse`
 - **AND** the app answers `refuse`, decided by the fallback
 
@@ -2029,7 +2043,7 @@ Verified: to be proved by Lean for every request (INV-004, theorem `inv004Holds`
 
 #### Scenario: INV-004 holds
 
-- **WHEN** the request is `bound candidate bound sufficient authorized current unique matched independent` (an acceptance example)
+- **WHEN** the request is `bound candidate bound sufficient authorized current unique matched independent verified` (an acceptance example)
 - **THEN** the answer SHALL be `refuse`
 - **AND** the app answers `refuse`, decided by the fallback
 
@@ -2041,7 +2055,7 @@ Verified: to be proved by Lean for every request (INV-005, theorem `inv005Holds`
 
 #### Scenario: INV-005 holds
 
-- **WHEN** the request is `bound trusted mismatch sufficient authorized current unique matched independent`
+- **WHEN** the request is `bound trusted mismatch sufficient authorized current unique matched independent verified`
 - **THEN** the answer SHALL be `refuse`
 - **AND** the app answers `refuse`, decided by the fallback
 
@@ -2053,7 +2067,7 @@ Verified: to be proved by Lean for every request (INV-006, theorem `inv006Holds`
 
 #### Scenario: INV-006 holds
 
-- **WHEN** the request is `bound trusted bound insufficient authorized current unique matched independent`
+- **WHEN** the request is `bound trusted bound insufficient authorized current unique matched independent verified`
 - **THEN** the answer SHALL be `refuse`
 - **AND** the app answers `refuse`, decided by the fallback
 
@@ -2065,7 +2079,7 @@ Verified: to be proved by Lean for every request (INV-007, theorem `inv007Holds`
 
 #### Scenario: INV-007 holds
 
-- **WHEN** the request is `bound trusted bound duplicate authorized current unique matched independent` (an acceptance example)
+- **WHEN** the request is `bound trusted bound duplicate authorized current unique matched independent verified` (an acceptance example)
 - **THEN** the answer SHALL be `refuse`
 - **AND** the app answers `refuse`, decided by the fallback
 
@@ -2077,7 +2091,7 @@ Verified: to be proved by Lean for every request (INV-008, theorem `inv008Holds`
 
 #### Scenario: INV-008 holds
 
-- **WHEN** the request is `bound trusted bound invalid authorized current unique matched independent`
+- **WHEN** the request is `bound trusted bound invalid authorized current unique matched independent verified`
 - **THEN** the answer SHALL be `refuse`
 - **AND** the app answers `refuse`, decided by the fallback
 
@@ -2089,7 +2103,7 @@ Verified: to be proved by Lean for every request (INV-009, theorem `inv009Holds`
 
 #### Scenario: INV-009 holds
 
-- **WHEN** the request is `bound trusted bound sufficient other current unique matched independent`
+- **WHEN** the request is `bound trusted bound sufficient other current unique matched independent verified`
 - **THEN** the answer SHALL be `refuse`
 - **AND** the app answers `refuse`, decided by the fallback
 
@@ -2101,7 +2115,7 @@ Verified: to be proved by Lean for every request (INV-010, theorem `inv010Holds`
 
 #### Scenario: INV-010 holds
 
-- **WHEN** the request is `bound trusted bound sufficient invalid current unique matched independent`
+- **WHEN** the request is `bound trusted bound sufficient invalid current unique matched independent verified`
 - **THEN** the answer SHALL be `refuse`
 - **AND** the app answers `refuse`, decided by the fallback
 
@@ -2113,7 +2127,7 @@ Verified: to be proved by Lean for every request (INV-011, theorem `inv011Holds`
 
 #### Scenario: INV-011 holds
 
-- **WHEN** the request is `bound trusted bound sufficient authorized stale unique matched independent`
+- **WHEN** the request is `bound trusted bound sufficient authorized stale unique matched independent verified`
 - **THEN** the answer SHALL be `refuse`
 - **AND** the app answers `refuse`, decided by the fallback
 
@@ -2125,7 +2139,7 @@ Verified: to be proved by Lean for every request (INV-012, theorem `inv012Holds`
 
 #### Scenario: INV-012 holds
 
-- **WHEN** the request is `bound trusted bound sufficient authorized unknown unique matched independent`
+- **WHEN** the request is `bound trusted bound sufficient authorized unknown unique matched independent verified`
 - **THEN** the answer SHALL be `refuse`
 - **AND** the app answers `refuse`, decided by the fallback
 
@@ -2137,7 +2151,7 @@ Verified: to be proved by Lean for every request (INV-013, theorem `inv013Holds`
 
 #### Scenario: INV-013 holds
 
-- **WHEN** the request is `bound trusted bound sufficient authorized current unique unlisted independent`
+- **WHEN** the request is `bound trusted bound sufficient authorized current unique unlisted independent verified`
 - **THEN** the answer SHALL be `refuse`
 - **AND** the app answers `refuse`, decided by the fallback
 
@@ -2149,7 +2163,7 @@ Verified: to be proved by Lean for every request (INV-014, theorem `inv014Holds`
 
 #### Scenario: INV-014 holds
 
-- **WHEN** the request is `bound trusted bound sufficient authorized current unique unverified independent`
+- **WHEN** the request is `bound trusted bound sufficient authorized current unique unverified independent verified`
 - **THEN** the answer SHALL be `refuse`
 - **AND** the app answers `refuse`, decided by the fallback
 
@@ -2161,7 +2175,7 @@ Verified: to be proved by Lean for every request (INV-015, theorem `inv015Holds`
 
 #### Scenario: INV-015 holds
 
-- **WHEN** the request is `bound trusted bound sufficient authorized current unique matched single`
+- **WHEN** the request is `bound trusted bound sufficient authorized current unique matched single verified`
 - **THEN** the answer SHALL be `refuse`
 - **AND** the app answers `refuse`, decided by the fallback
 
@@ -2173,7 +2187,7 @@ Verified: to be proved by Lean for every request (INV-016, theorem `inv016Holds`
 
 #### Scenario: INV-016 holds
 
-- **WHEN** the request is `bound trusted bound sufficient authorized current unique matched sameoperator`
+- **WHEN** the request is `bound trusted bound sufficient authorized current unique matched sameoperator verified`
 - **THEN** the answer SHALL be `refuse`
 - **AND** the app answers `refuse`, decided by the fallback
 
@@ -2185,30 +2199,66 @@ Verified: to be proved by Lean for every request (INV-017, theorem `inv017Holds`
 
 #### Scenario: INV-017 holds
 
-- **WHEN** the request is `bound trusted bound sufficient authorized current unique matched unverified`
+- **WHEN** the request is `bound trusted bound sufficient authorized current unique matched unverified verified`
 - **THEN** the answer SHALL be `refuse`
 - **AND** the app answers `refuse`, decided by the fallback
 
-### Requirement: REQ-001 conflict when namespace is bound and authority is trusted and proposal is bound and approval is sufficient and signer is authorized and predecessor is current and successor is competing and maintainer is matched and gateways is independent
+### Requirement: Always refuse when proposer is missing
 
-The app SHALL answer `conflict` when namespace is bound and authority is trusted and proposal is bound and approval is sufficient and signer is authorized and predecessor is current and successor is competing and maintainer is matched and gateways is independent, because Two independently eligible successors of the same predecessor require resolution under the namespace policy.
+The app SHALL answer `refuse` when proposer is missing.
+
+Verified: to be proved by Lean for every request (INV-018, theorem `inv018Holds`).
+
+#### Scenario: INV-018 holds
+
+- **WHEN** the request is `bound trusted bound sufficient authorized current unique matched independent missing`
+- **THEN** the answer SHALL be `refuse`
+- **AND** the app answers `refuse`, decided by the fallback
+
+### Requirement: Always refuse when proposer is invalid
+
+The app SHALL answer `refuse` when proposer is invalid.
+
+Verified: to be proved by Lean for every request (INV-019, theorem `inv019Holds`).
+
+#### Scenario: INV-019 holds
+
+- **WHEN** the request is `bound trusted bound sufficient authorized current unique matched independent invalid`
+- **THEN** the answer SHALL be `refuse`
+- **AND** the app answers `refuse`, decided by the fallback
+
+### Requirement: Always refuse when proposer is wrongpurpose
+
+The app SHALL answer `refuse` when proposer is wrongpurpose.
+
+Verified: to be proved by Lean for every request (INV-020, theorem `inv020Holds`).
+
+#### Scenario: INV-020 holds
+
+- **WHEN** the request is `bound trusted bound sufficient authorized current unique matched independent wrongpurpose`
+- **THEN** the answer SHALL be `refuse`
+- **AND** the app answers `refuse`, decided by the fallback
+
+### Requirement: REQ-001 conflict when namespace is bound and authority is trusted and proposal is bound and approval is sufficient and signer is authorized and predecessor is current and successor is competing and maintainer is matched and gateways is independent and proposer is verified
+
+The app SHALL answer `conflict` when namespace is bound and authority is trusted and proposal is bound and approval is sufficient and signer is authorized and predecessor is current and successor is competing and maintainer is matched and gateways is independent and proposer is verified, because Two independently eligible successors of the same predecessor require resolution under the namespace policy.
 
 Verified: tested by the acceptance vectors (`rule1`).
 
 #### Scenario: REQ-001 decides
 
-- **WHEN** the request is `bound trusted bound sufficient authorized current competing matched independent` (an acceptance example)
+- **WHEN** the request is `bound trusted bound sufficient authorized current competing matched independent verified` (an acceptance example)
 - **THEN** the answer SHALL be `conflict`, decided by REQ-001
 
-### Requirement: REQ-002 eligible when namespace is bound and authority is trusted and proposal is bound and approval is sufficient and signer is authorized and predecessor is current and successor is unique and maintainer is matched and gateways is independent
+### Requirement: REQ-002 eligible when namespace is bound and authority is trusted and proposal is bound and approval is sufficient and signer is authorized and predecessor is current and successor is unique and maintainer is matched and gateways is independent and proposer is verified
 
-The app SHALL answer `eligible` when namespace is bound and authority is trusted and proposal is bound and approval is sufficient and signer is authorized and predecessor is current and successor is unique and maintainer is matched and gateways is independent and no earlier rule matches, because A single successor satisfies every namespace-bound promotion condition.
+The app SHALL answer `eligible` when namespace is bound and authority is trusted and proposal is bound and approval is sufficient and signer is authorized and predecessor is current and successor is unique and maintainer is matched and gateways is independent and proposer is verified and no earlier rule matches, because A single successor satisfies every namespace-bound promotion condition.
 
 Verified: tested by the acceptance vectors (`rule2`).
 
 #### Scenario: REQ-002 decides
 
-- **WHEN** the request is `bound trusted bound sufficient authorized current unique matched independent` (an acceptance example)
+- **WHEN** the request is `bound trusted bound sufficient authorized current unique matched independent verified` (an acceptance example)
 - **THEN** the answer SHALL be `eligible`, decided by REQ-002
 
 ### Requirement: Otherwise refuse
@@ -2219,12 +2269,12 @@ Verified: tested by the acceptance vectors.
 
 #### Scenario: No rule matches
 
-- **WHEN** the request is `other trusted bound sufficient authorized current unique matched independent` (an acceptance example)
+- **WHEN** the request is `other trusted bound sufficient authorized current unique matched independent verified` (an acceptance example)
 - **THEN** the answer SHALL be `refuse`
 
 ### Requirement: Request and answers
 
-The app SHALL read one request as one line of 9 fields separated by single spaces, in this order, and SHALL answer exactly one of `eligible`, `conflict`, `refuse`, or `invalid` for anything else.
+The app SHALL read one request as one line of 10 fields separated by single spaces, in this order, and SHALL answer exactly one of `eligible`, `conflict`, `refuse`, or `invalid` for anything else.
 
 | Field | Accepts | Means |
 | --- | --- | --- |
@@ -2237,6 +2287,7 @@ The app SHALL read one request as one line of 9 fields separated by single space
 | `successor` | `unique`, `competing`, `unknown` |  |
 | `maintainer` | `matched`, `unlisted`, `unverified` |  |
 | `gateways` | `independent`, `single`, `sameoperator`, `unverified` |  |
+| `proposer` | `verified`, `missing`, `invalid`, `wrongpurpose` |  |
 
 | Answer | Means |
 | --- | --- |
@@ -2249,7 +2300,7 @@ Verified: reading a request is tested, not proved.
 
 #### Scenario: A malformed request is invalid
 
-- **WHEN** the request is not 9 fields in this order
+- **WHEN** the request is not 10 fields in this order
 - **THEN** the answer SHALL be `invalid`
 
 ## Out of scope
@@ -2259,11 +2310,11 @@ Verified: reading a request is tested, not proved.
 
 ## Examples
 
-- `bound trusted bound sufficient authorized current unique matched independent` gives `eligible`
-- `bound trusted bound sufficient authorized current competing matched independent` gives `conflict`
-- `other trusted bound sufficient authorized current unique matched independent` gives `refuse`
-- `bound trusted bound duplicate authorized current unique matched independent` gives `refuse`
-- `bound candidate bound sufficient authorized current unique matched independent` gives `refuse`
+- `bound trusted bound sufficient authorized current unique matched independent verified` gives `eligible`
+- `bound trusted bound sufficient authorized current competing matched independent verified` gives `conflict`
+- `other trusted bound sufficient authorized current unique matched independent verified` gives `refuse`
+- `bound trusted bound duplicate authorized current unique matched independent verified` gives `refuse`
+- `bound candidate bound sufficient authorized current unique matched independent verified` gives `refuse`
 
 ## What is proved and what is tested
 
@@ -2340,6 +2391,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - Change Authorization is rendered from the selected Access Control policy for the modeled mutation. A change grant and a current base are necessary to advance the root.
 - The native run command starts the release image. The image execution contract belongs to the root operation model. The current Run Prism supplies the existing executable, dispatch and activation bindings.
 - Publication consumes a namespace-authorized promotion of the verified release κ. A transport or mirror receipt cannot authorize it.
+- Bind the executable selected by the release revision to the container engine and platform. Activation remains separate from channel publication.
 
 # run Specification
 
@@ -2752,6 +2804,17 @@ Verified: tested by the acceptance vectors (`rule31`).
 - **WHEN** the request is `publicstate operator`
 - **THEN** the answer SHALL be `publicstate`, decided by REQ-031
 
+### Requirement: REQ-032 prepareproposal when route is prepareproposal and grant is operator
+
+The app SHALL answer `prepareproposal` when route is prepareproposal and grant is operator and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule32`).
+
+#### Scenario: REQ-032 decides
+
+- **WHEN** the request is `prepareproposal operator`
+- **THEN** the answer SHALL be `prepareproposal`, decided by REQ-032
+
 ### Requirement: Otherwise refuse
 
 The app SHALL answer `refuse` when no rule matches.
@@ -2765,7 +2828,7 @@ Verified: tested by the acceptance vectors.
 
 ### Requirement: The first matching rule decides
 
-The app SHALL try REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017, REQ-018, REQ-019, REQ-020, REQ-021, REQ-022, REQ-023, REQ-024, REQ-025, REQ-026, REQ-027, REQ-028, REQ-029, REQ-030, REQ-031 in that order, and the first rule that matches SHALL decide.
+The app SHALL try REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017, REQ-018, REQ-019, REQ-020, REQ-021, REQ-022, REQ-023, REQ-024, REQ-025, REQ-026, REQ-027, REQ-028, REQ-029, REQ-030, REQ-031, REQ-032 in that order, and the first rule that matches SHALL decide.
 
 Verified: tested by the acceptance vectors.
 
@@ -2776,11 +2839,11 @@ Verified: tested by the acceptance vectors.
 
 ### Requirement: Request and answers
 
-The app SHALL read one request as one line of 2 fields separated by single spaces, in this order, and SHALL answer exactly one of `spec`, `wasm`, `hello`, `pong`, `catalog`, `workspace`, `advanced`, `model`, `mutate`, `publish`, `projection`, `mirror`, `refuse`, `evaluate`, `recordpin`, `readpin`, `withdrawpin`, `prismaddress`, `resolveprism`, `verifyrevision`, `putblock`, `readblock`, `executeblocks`, `advertise`, `discover`, `exchange`, `disclosure`, `publicstate`, or `invalid` for anything else.
+The app SHALL read one request as one line of 2 fields separated by single spaces, in this order, and SHALL answer exactly one of `spec`, `wasm`, `hello`, `pong`, `catalog`, `workspace`, `advanced`, `model`, `mutate`, `publish`, `projection`, `mirror`, `refuse`, `evaluate`, `recordpin`, `readpin`, `withdrawpin`, `prismaddress`, `resolveprism`, `verifyrevision`, `putblock`, `readblock`, `executeblocks`, `advertise`, `discover`, `exchange`, `disclosure`, `publicstate`, `prepareproposal`, or `invalid` for anything else.
 
 | Field | Accepts | Means |
 | --- | --- | --- |
-| `route` | `page`, `binary`, `initialize`, `ping`, `list`, `workspace`, `advanced`, `prism`, `specification`, `executable`, `change`, `release`, `export`, `mirror`, `unknown`, `decision`, `pinrequest`, `pinread`, `pinrelease`, `prismaddress`, `resolveprism`, `verifyrevision`, `putblock`, `readblock`, `executeblocks`, `advertise`, `discover`, `exchange`, `disclosure`, `publicstate` |  |
+| `route` | `page`, `binary`, `initialize`, `ping`, `list`, `workspace`, `advanced`, `prism`, `specification`, `executable`, `change`, `release`, `export`, `mirror`, `unknown`, `decision`, `pinrequest`, `pinread`, `pinrelease`, `prismaddress`, `resolveprism`, `verifyrevision`, `putblock`, `readblock`, `executeblocks`, `advertise`, `discover`, `exchange`, `disclosure`, `publicstate`, `prepareproposal` |  |
 | `grant` | `operator`, `reader`, `none`, `federation`, `public` |  |
 
 | Answer | Means |
@@ -2813,6 +2876,7 @@ The app SHALL read one request as one line of 2 fields separated by single space
 | `exchange` |  |
 | `disclosure` |  |
 | `publicstate` |  |
+| `prepareproposal` |  |
 | `invalid` | the request is malformed |
 
 Verified: reading a request is tested, not proved.

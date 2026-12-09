@@ -23,6 +23,7 @@ Record an authorized sampled verification as a local OpenTelemetry trace.
 - Observing records dispatch, authorization and verification as child spans when each occurs. Encoding produces a trace block. The receipt identifies its trace ID, server span ID and block κ.
 - A trace records an observation. The result and the workspace revision remain independent of telemetry availability.
 - Verification observes the implementation that admitted the request. Its target revision is independently resolved.
+- Record the proposal, channel predecessor, promotion and release identities on publication events. Signing credentials are excluded from telemetry.
 
 ## Verification traces
 

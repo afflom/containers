@@ -1,5 +1,7 @@
 @startuml
-Proposer -> ObjectStore : submit proposal by kappa
+Proposer -> ObjectStore : prepare unsigned proposal by kappa
+Proposer -> ReleaseAuthority : submit keyless proposer attestation
+Maintainer -> ReleaseAuthority : approve the same proposal in the approval role
 Maintainer -> ObjectStore : submit keyless approval of proposal kappa
 NamespaceSigner -> AccessControl : verify namespace policy and distinct approvals
 NamespaceSigner -> ObjectStore : submit signed promotion

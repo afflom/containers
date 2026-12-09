@@ -1,0 +1,14 @@
+@startuml
+[*] --> prepared
+prepared --> proposed : verify proposer signature over exact proposal κ / make proposal available for maintainer approval
+proposed --> approved : current policy threshold satisfied / bind approvals to proposal
+proposed --> refused : invalid approval or scope / preserve channel
+approved --> signed : authorized workload signs / bind evidence to promotion
+signed --> advanced : unique authorized successor and two independent verified public gateways / advance expected predecessor
+signed --> refused : stale predecessor or invalid signature / preserve channel
+signed --> conflict : competing eligible successors / preserve last trusted checkpoint
+signed --> signed : gateway redundancy insufficient / withhold publication and repair availability
+advanced --> [*]
+refused --> [*]
+conflict --> [*]
+@enduml

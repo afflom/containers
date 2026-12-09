@@ -1,3 +1,4 @@
+import {renderReleasePage,releaseCatalog} from './releases.mjs';
 import {renderBootstrapMirror} from './release-image.mjs';
 import {blockLink,sequenceRoot} from './blocks.mjs';
 import {revisionRoot} from './revision-closure.mjs';
@@ -122,6 +123,12 @@ export function projection(store,revision){
   if(client.specification.binary && root.specification.operationModel?.image){
     const registration=store.part(revision,'distribution','model').specification.mirrorRegistration;
     const authority=store.part(revision,root.specification.releaseAuthority.component,'model').specification;
+    if(root.specification.operationModel.release) {
+      const catalog=releaseCatalog(root.specification,authority);
+      add('distribution/releases.json',pretty(catalog));
+      for(const [name,diagram] of Object.entries(umlFiles(root.specification.operationModel.release.uml)))
+        add('models/release/'+name,diagram);
+    }
     const policy=pretty(authority.namespacePolicy);
     const address=sequenceRoot(Buffer.from(policy),(k,b)=>{
       store.blocks.keep(k,b);
@@ -131,18 +138,8 @@ export function projection(store,revision){
     add(policyPath,policy);
     add('distribution/mirror.json',pretty({namespace:authority.namespacePolicy.namespace,policy:address,cid:blockLink(address).toString(),role:'mirror',bootstrapRevision:registration.bootstrapRevision}));
     renderBootstrapMirror(store,files,registration);
-    // The publication operation cannot currently produce a verified namespace promotion.
-    // A local revision or a policy CID is insufficient to generate release links.
-    const namespaceText=authority.namespacePolicy.namespace.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-    add('index.html',[
-      '<!doctype html>', '<html lang="en"><head><meta charset="utf-8">',
-      '<meta name="viewport" content="width=device-width, initial-scale=1">',
-      '<title>'+namespaceText+' releases</title>',
-      '<style>body{font:18px/1.5 system-ui;max-width:42rem;margin:10vh auto;padding:0 1.2rem;color:#172924}h1{line-height:1.1}</style>',
-      '</head><body><main><h1>'+namespaceText+' releases</h1>',
-      '<p>This mirror has no verified IPFS release to link to yet.</p>',
-      '</main></body></html>', ''
-    ].join('\n'));
+    const landing=releaseCatalog(root.specification,authority);
+    add('index.html',renderReleasePage(landing));
     add('.nojekyll','');
 
   }
