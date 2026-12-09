@@ -20,6 +20,10 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - RUN-04 (bound) · `get_workspace`, `apply_change`. The controller distinguishes startup and accepted revisions after a change.
 - RUN-05 (bound) · `publish_release`. The publisher checks the manifest and executable at the selected commit, reconciles the release and verifies the tag target.
 
+## API operations
+
+- `get_executable` · Resolve the rendered Run WASM at a revision.
+
 ## Object–Process Model
 
 - Rendering requires the stored Run Prism and yields Executable WASM.

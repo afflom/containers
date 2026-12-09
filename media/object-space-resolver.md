@@ -20,6 +20,11 @@ Determine the next resolution action for an addressed representation under the h
 - RES-04 (bound) · `get_prism_address`. The resolver uses the pinned UOR-ADDR implementation and checks its module identity.
 - RES-05 (bound) · `resolve_prism`. Resolution checks the selected manifest and member identity and leaves the workspace unchanged.
 
+## API operations
+
+- `get_prism_address` · Compute the UOR-ADDR JSON label for a verified member of the selected revision.
+- `resolve_prism` · Resolve a local JSON member by its κ label within the selected revision and return its verified document.
+
 ## Object–Process Model
 
 - Resolving requires Object Address and Resolver Policy.

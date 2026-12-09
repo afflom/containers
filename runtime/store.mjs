@@ -80,6 +80,9 @@ export function openStore(folder){
     renderClient(docs[ROOT],docs.run,docs.client,base,candidateApi);
     check(root.executable?.component==='run'&&root.executable?.mediaType==='application/wasm','Invalid executable binding');
     const ids=Object.fromEntries(Object.entries(docs).map(([n,d])=>[n,id(d)]));
+    if(Object.keys(before.members).length===Object.keys(docs).length &&
+       Object.entries(ids).every(([name,identity])=>before.members[name]?.model===identity))
+      return {revision:base,base,built:[],members:before.members,release:'pending'};
     const entries={},built=[];
     for(const [n,d] of Object.entries(docs)){
       const s=d.specification;

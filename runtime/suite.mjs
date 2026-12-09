@@ -33,7 +33,8 @@ export function suiteApi(docs){
     tool.controller=bindOperation(tool,run,change);
     try {
       tool.checkInput=compileSchema(tool.inputSchema);
-      if(tool.outputSchema)tool.checkOutput=compileSchema(tool.outputSchema);
+      if(!tool.outputSchema)throw Error('Missing result schema');
+      tool.checkOutput=compileSchema(tool.outputSchema);
     } catch(error) {
       bindingError('Invalid schema for '+name+': '+error.message);
     }
@@ -43,7 +44,9 @@ export function suiteApi(docs){
     const spec=doc.specification, api=spec.api;
     if(!api || !Array.isArray(api.operations))bindingError('Missing API feature binding for '+name);
     const decision='evaluate_'+name.replaceAll('-','_');
-    add(decision,{owner:name,route:'decision',description:'Evaluate the '+doc.app.title+' decision model against supplied inputs. This operation has no side effects.',inputSchema:decisionSchema(doc.app)});
+    add(decision,{owner:name,route:'decision',description:'Evaluate the '+doc.app.title+' decision model against supplied inputs. This operation has no side effects.',inputSchema:decisionSchema(doc.app),
+      outputSchema:{type:'object',required:['component','outcome'],properties:{
+        component:{type:'string',const:name},outcome:{type:'string',enum:doc.app.outcomes},rule:{type:'string'}}}});
     const exposed=[decision];
     for(const binding of api.operations){
       const {name:operation,route,description}=binding;

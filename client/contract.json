@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "3bb9778c5e00317d8ff325c33b111b1d3780bd6d742e3913a9d1b3673d3c5227",
-  "root_model": "49cc1718427d1f8334879440d91e41dd03cca72f7c71ec6a895c06ab4008d725",
-  "client_model": "322f51ce74ccc39c3e135fb3c3e66a22ef26c47eab8012eb8decface7d504b40",
+  "revision": "4c5e0bf96af590b0e000f7e2c7cbe36e6afc1515fb26b4dcb9803255d3aad752",
+  "root_model": "ef74825f1ee293ee0804116049eed7800b9e99e16aba50c4e02dcbfe69a99f31",
+  "client_model": "7c4b54bda060ccd63730ca2270ebf541146b5c8e4045510b43121a1a6a2e65e4",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -1274,6 +1274,491 @@
     }
   ],
   "results": {
+    "evaluate_access_control": {
+      "type": "object",
+      "required": [
+        "component",
+        "outcome"
+      ],
+      "properties": {
+        "component": {
+          "type": "string",
+          "const": "access-control"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "permit",
+            "deny",
+            "indeterminate",
+            "not-applicable"
+          ]
+        },
+        "rule": {
+          "type": "string"
+        }
+      }
+    },
+    "evaluate_client": {
+      "type": "object",
+      "required": [
+        "component",
+        "outcome"
+      ],
+      "properties": {
+        "component": {
+          "type": "string",
+          "const": "client"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "write",
+            "read",
+            "generate",
+            "done",
+            "stop"
+          ]
+        },
+        "rule": {
+          "type": "string"
+        }
+      }
+    },
+    "evaluate_distribution": {
+      "type": "object",
+      "required": [
+        "component",
+        "outcome"
+      ],
+      "properties": {
+        "component": {
+          "type": "string",
+          "const": "distribution"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "local",
+            "sending",
+            "submitted",
+            "pending",
+            "pinned",
+            "degraded",
+            "releasing",
+            "released"
+          ]
+        },
+        "rule": {
+          "type": "string"
+        }
+      }
+    },
+    "publish_release": {
+      "properties": {
+        "commit": {
+          "type": "string"
+        },
+        "revision": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "tag": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "wasm_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision",
+        "commit",
+        "wasm_sha256",
+        "tag",
+        "url"
+      ],
+      "type": "object"
+    },
+    "publish_repository": {
+      "properties": {
+        "commit": {
+          "type": "string"
+        },
+        "revision": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision",
+        "commit"
+      ],
+      "type": "object"
+    },
+    "request_pin": {
+      "properties": {
+        "closure": {
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "intent": {
+          "type": "string"
+        },
+        "network": {
+          "type": "string"
+        },
+        "root": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "terms": {
+          "type": "string"
+        },
+        "withdrawn": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "intent",
+        "root",
+        "closure",
+        "scope",
+        "terms",
+        "withdrawn",
+        "network",
+        "evidence"
+      ],
+      "type": "object"
+    },
+    "get_pin": {
+      "properties": {
+        "closure": {
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "intent": {
+          "type": "string"
+        },
+        "network": {
+          "type": "string"
+        },
+        "root": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "terms": {
+          "type": "string"
+        },
+        "withdrawn": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "intent",
+        "root",
+        "closure",
+        "scope",
+        "terms",
+        "withdrawn",
+        "network",
+        "evidence"
+      ],
+      "type": "object"
+    },
+    "release_pin": {
+      "properties": {
+        "closure": {
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "intent": {
+          "type": "string"
+        },
+        "network": {
+          "type": "string"
+        },
+        "root": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "terms": {
+          "type": "string"
+        },
+        "withdrawn": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "intent",
+        "root",
+        "closure",
+        "scope",
+        "terms",
+        "withdrawn",
+        "network",
+        "evidence"
+      ],
+      "type": "object"
+    },
+    "evaluate_guest_network_authority": {
+      "type": "object",
+      "required": [
+        "component",
+        "outcome"
+      ],
+      "properties": {
+        "component": {
+          "type": "string",
+          "const": "guest-network-authority"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "allow",
+            "deny"
+          ]
+        },
+        "rule": {
+          "type": "string"
+        }
+      }
+    },
+    "evaluate_object_space_resolver": {
+      "type": "object",
+      "required": [
+        "component",
+        "outcome"
+      ],
+      "properties": {
+        "component": {
+          "type": "string",
+          "const": "object-space-resolver"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "use",
+            "refuse",
+            "unavailable",
+            "querypeer"
+          ]
+        },
+        "rule": {
+          "type": "string"
+        }
+      }
+    },
+    "get_prism_address": {
+      "properties": {
+        "address": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "media_type": {
+          "const": "application/json",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "revision": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision",
+        "name",
+        "address",
+        "media_type"
+      ],
+      "type": "object"
+    },
+    "resolve_prism": {
+      "oneOf": [
+        {
+          "properties": {
+            "address": {
+              "pattern": "^blake3:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "document": {
+              "type": "object"
+            },
+            "media_type": {
+              "const": "application/json",
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "outcome": {
+              "const": "use",
+              "type": "string"
+            },
+            "revision": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "revision",
+            "name",
+            "address",
+            "media_type",
+            "outcome",
+            "document"
+          ],
+          "type": "object"
+        },
+        {
+          "not": {
+            "required": [
+              "document"
+            ]
+          },
+          "properties": {
+            "address": {
+              "pattern": "^blake3:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "outcome": {
+              "enum": [
+                "unavailable",
+                "refuse"
+              ],
+              "type": "string"
+            },
+            "revision": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "revision",
+            "address",
+            "outcome"
+          ],
+          "type": "object"
+        }
+      ],
+      "type": "object"
+    },
+    "evaluate_run": {
+      "type": "object",
+      "required": [
+        "component",
+        "outcome"
+      ],
+      "properties": {
+        "component": {
+          "type": "string",
+          "const": "run"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "spec",
+            "wasm",
+            "hello",
+            "pong",
+            "catalog",
+            "workspace",
+            "advanced",
+            "model",
+            "mutate",
+            "publish",
+            "projection",
+            "mirror",
+            "refuse",
+            "evaluate",
+            "recordpin",
+            "readpin",
+            "withdrawpin",
+            "prismaddress",
+            "resolveprism",
+            "verifyrevision"
+          ]
+        },
+        "rule": {
+          "type": "string"
+        }
+      }
+    },
+    "get_executable": {
+      "properties": {
+        "base64": {
+          "type": "string"
+        },
+        "media_type": {
+          "const": "application/wasm",
+          "type": "string"
+        },
+        "revision": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision",
+        "media_type",
+        "sha256",
+        "base64"
+      ],
+      "type": "object"
+    },
+    "evaluate_uor_containers": {
+      "type": "object",
+      "required": [
+        "component",
+        "outcome"
+      ],
+      "properties": {
+        "component": {
+          "type": "string",
+          "const": "uor-containers"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "eligible",
+            "pending"
+          ]
+        },
+        "rule": {
+          "type": "string"
+        }
+      }
+    },
     "apply_change": {
       "properties": {
         "base": {
@@ -1305,16 +1790,423 @@
         "revision"
       ],
       "type": "object"
+    },
+    "get_prism": {
+      "properties": {
+        "document": {
+          "type": "object"
+        },
+        "revision": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision",
+        "document"
+      ],
+      "type": "object"
+    },
+    "get_projection": {
+      "properties": {
+        "files": {
+          "additionalProperties": {
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "encoding": {
+                "enum": [
+                  "utf-8",
+                  "base64"
+                ],
+                "type": "string"
+              },
+              "mode": {
+                "enum": [
+                  "100644",
+                  "100755"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "mode",
+              "encoding",
+              "content"
+            ],
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "revision": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision",
+        "files"
+      ],
+      "type": "object"
+    },
+    "get_specification": {
+      "properties": {
+        "content": {
+          "type": "string"
+        },
+        "media_type": {
+          "const": "text/markdown",
+          "type": "string"
+        },
+        "release": {
+          "type": "string"
+        },
+        "revision": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision",
+        "media_type",
+        "content",
+        "release"
+      ],
+      "type": "object"
+    },
+    "get_workspace": {
+      "properties": {
+        "api": {
+          "properties": {
+            "features": {
+              "additionalProperties": {
+                "properties": {
+                  "coverage": {
+                    "type": "string"
+                  },
+                  "definition": {
+                    "properties": {
+                      "arguments": {
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name"
+                        ],
+                        "type": "object"
+                      },
+                      "operation": {
+                        "const": "get_prism",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "operation",
+                      "arguments"
+                    ],
+                    "type": "object"
+                  },
+                  "implementation": {
+                    "additionalProperties": {
+                      "properties": {
+                        "detail": {
+                          "type": "string"
+                        },
+                        "operations": {
+                          "items": {
+                            "properties": {
+                              "action": {
+                                "type": "string"
+                              },
+                              "operation": {
+                                "type": "string"
+                              },
+                              "operator": {
+                                "type": "boolean"
+                              },
+                              "owner": {
+                                "type": "string"
+                              },
+                              "route": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "operation",
+                              "owner",
+                              "route",
+                              "action",
+                              "operator"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "status": {
+                          "enum": [
+                            "bound",
+                            "partial",
+                            "open"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "detail",
+                        "operations"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "object"
+                  },
+                  "imports": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "operations": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "requirements": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "operations",
+                  "requirements",
+                  "imports",
+                  "definition",
+                  "coverage",
+                  "implementation"
+                ],
+                "type": "object"
+              },
+              "type": "object"
+            },
+            "implementation": {
+              "properties": {
+                "bound": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "open": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "partial": {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "bound",
+                "partial",
+                "open"
+              ],
+              "type": "object"
+            },
+            "revision": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "wasm_sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "revision",
+            "wasm_sha256",
+            "features",
+            "implementation"
+          ],
+          "type": "object"
+        },
+        "components": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "members": {
+          "additionalProperties": {
+            "properties": {
+              "inputs": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "kappa": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "markdown": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "model": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "wasm": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "model",
+              "markdown",
+              "inputs"
+            ],
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "release": {
+          "type": "string"
+        },
+        "revision": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "root": {
+          "const": "uor-containers",
+          "type": "string"
+        },
+        "running": {
+          "properties": {
+            "revision": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "wasm_sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "revision",
+            "wasm_sha256"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "revision",
+        "running",
+        "api",
+        "root",
+        "components",
+        "members",
+        "release"
+      ],
+      "type": "object"
+    },
+    "verify_revision": {
+      "properties": {
+        "declared_imports": {
+          "additionalProperties": {
+            "properties": {
+              "sha256": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "source",
+              "sha256"
+            ],
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "executable": {
+          "properties": {
+            "bytes": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "component": {
+              "const": "run",
+              "type": "string"
+            },
+            "media_type": {
+              "const": "application/wasm",
+              "type": "string"
+            },
+            "sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "component",
+            "media_type",
+            "sha256",
+            "bytes"
+          ],
+          "type": "object"
+        },
+        "members": {
+          "additionalProperties": {
+            "properties": {
+              "kappa": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "markdown": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "model": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "model",
+              "markdown",
+              "kappa"
+            ],
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "revision": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision",
+        "members",
+        "executable",
+        "declared_imports"
+      ],
+      "type": "object"
     }
   },
   "otherwise": "stop",
   "members": {
     "access-control": "34b25eaa6de78e9d4fb1eebbfe73bcdc4286caaaade63d7b529eb41b5b049e0b",
-    "client": "322f51ce74ccc39c3e135fb3c3e66a22ef26c47eab8012eb8decface7d504b40",
-    "distribution": "cfc5050569e14979f51ae1287f7697a3d15fbff8bb97c089a964449828adad3c",
+    "client": "7c4b54bda060ccd63730ca2270ebf541146b5c8e4045510b43121a1a6a2e65e4",
+    "distribution": "cdc3c5f45e4d78e75f58cf9eaea6360e621ca22a9752777be5a07acd5256199b",
     "guest-network-authority": "0d242bf82da6365c6bdfa3508f560fb38f4b44611c169fe94fa81d1ddb4d32b5",
-    "object-space-resolver": "a95fb199bad7d1f423fa006d5a924910434618f527d8e7457095e2cac34f1cb2",
-    "run": "129c4d9546b812f003903b815692227e2c72f5bcc7288fa996a9c760713e4804",
-    "uor-containers": "49cc1718427d1f8334879440d91e41dd03cca72f7c71ec6a895c06ab4008d725"
+    "object-space-resolver": "301023de5b18410569675d9e936acc4686dae0e5dfee23d920855d5247a1d8c9",
+    "run": "4b5d14897ce1ba16996ddd00cdc7e414efba88fbf470955b75ae9ab150b985a2",
+    "uor-containers": "ef74825f1ee293ee0804116049eed7800b9e99e16aba50c4e02dcbfe69a99f31"
   }
 }

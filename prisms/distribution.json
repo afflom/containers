@@ -905,6 +905,35 @@
             "type": "object"
           },
           "name": "publish_release",
+          "outputSchema": {
+            "properties": {
+              "commit": {
+                "type": "string"
+              },
+              "revision": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "tag": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "wasm_sha256": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "revision",
+              "commit",
+              "wasm_sha256",
+              "tag",
+              "url"
+            ],
+            "type": "object"
+          },
           "route": "release"
         },
         {
@@ -923,21 +952,163 @@
             "type": "object"
           },
           "name": "publish_repository",
+          "outputSchema": {
+            "properties": {
+              "commit": {
+                "type": "string"
+              },
+              "revision": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "revision",
+              "commit"
+            ],
+            "type": "object"
+          },
           "route": "mirror"
         },
         {
           "description": "Record a distribution intent.",
           "name": "request_pin",
+          "outputSchema": {
+            "properties": {
+              "closure": {
+                "type": "string"
+              },
+              "evidence": {
+                "items": {
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "intent": {
+                "type": "string"
+              },
+              "network": {
+                "type": "string"
+              },
+              "root": {
+                "type": "string"
+              },
+              "scope": {
+                "type": "string"
+              },
+              "terms": {
+                "type": "string"
+              },
+              "withdrawn": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "intent",
+              "root",
+              "closure",
+              "scope",
+              "terms",
+              "withdrawn",
+              "network",
+              "evidence"
+            ],
+            "type": "object"
+          },
           "route": "pinrequest"
         },
         {
           "description": "Read the retained distribution intent and its local status.",
           "name": "get_pin",
+          "outputSchema": {
+            "properties": {
+              "closure": {
+                "type": "string"
+              },
+              "evidence": {
+                "items": {
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "intent": {
+                "type": "string"
+              },
+              "network": {
+                "type": "string"
+              },
+              "root": {
+                "type": "string"
+              },
+              "scope": {
+                "type": "string"
+              },
+              "terms": {
+                "type": "string"
+              },
+              "withdrawn": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "intent",
+              "root",
+              "closure",
+              "scope",
+              "terms",
+              "withdrawn",
+              "network",
+              "evidence"
+            ],
+            "type": "object"
+          },
           "route": "pinread"
         },
         {
           "description": "Withdraw the specified distribution intent.",
           "name": "release_pin",
+          "outputSchema": {
+            "properties": {
+              "closure": {
+                "type": "string"
+              },
+              "evidence": {
+                "items": {
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "intent": {
+                "type": "string"
+              },
+              "network": {
+                "type": "string"
+              },
+              "root": {
+                "type": "string"
+              },
+              "scope": {
+                "type": "string"
+              },
+              "terms": {
+                "type": "string"
+              },
+              "withdrawn": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "intent",
+              "root",
+              "closure",
+              "scope",
+              "terms",
+              "withdrawn",
+              "network",
+              "evidence"
+            ],
+            "type": "object"
+          },
           "route": "pinrelease"
         }
       ]

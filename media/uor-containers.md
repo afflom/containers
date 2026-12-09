@@ -38,6 +38,15 @@ Determine whether the complete suite specification is eligible for emission from
 - UOR-10 (bound) · `get_workspace`, `get_prism`. The controller composes the tool catalog and per-requirement bindings from the complete suite.
 - UOR-11 (bound) · `verify_revision`. The local verification operation checks exact membership and each declared stored representation.
 
+## API operations
+
+- `apply_change` · Commit a proposed suite change against its expected revision.
+- `get_prism` · Resolve the complete component model at a revision.
+- `get_projection` · Render the workspace media from a revision.
+- `get_specification` · Read the specification rendered from the root and its components.
+- `get_workspace` · Read the accepted revision, running executable, and complete API feature index.
+- `verify_revision` · Verify locally stored objects reachable from one suite manifest and report their checked identities and declared external imports.
+
 ## Object–Process Model
 
 - Resolver Policy and Effective Guest Grant are distinct objects.

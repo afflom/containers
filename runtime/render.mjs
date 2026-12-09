@@ -30,6 +30,11 @@ export async function markdown(doc){
     }
     text+='\n';
   }
+  if(s.api?.operations?.length){
+    text+='## API operations\n\n';
+    for(const op of s.api.operations)text+='- `'+op.name+'` · '+op.description+'\n';
+    text+='\n';
+  }
   if(s.opl)text+='## Object–Process Model\n\n'+s.opl.map(x=>'- '+x).join('\n')+'\n\n';
   if(s.operationModel?.apply_change){
     const op=s.operationModel.apply_change;

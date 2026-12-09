@@ -32,6 +32,14 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - DIST-08 (partial) · `release_pin`, `get_pin`. Withdrawal affects only the named local intent. Remote confirmation of release remains open.
 - DIST-09 (partial) · `request_pin`, `get_pin`. Intent is recorded before acknowledgement and survives disconnect. Background reconciliation remains open.
 
+## API operations
+
+- `publish_release` · Publish a revision and executable as a verified prerelease.
+- `publish_repository` · Publish a revision to the Git repository mirror.
+- `request_pin` · Record a distribution intent.
+- `get_pin` · Read the retained distribution intent and its local status.
+- `release_pin` · Withdraw the specified distribution intent.
+
 ## Object–Process Model
 
 - Container Graph consists of a root object and the dependency closure selected for distribution.

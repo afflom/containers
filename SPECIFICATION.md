@@ -38,6 +38,15 @@ Determine whether the complete suite specification is eligible for emission from
 - UOR-10 (bound) · `get_workspace`, `get_prism`. The controller composes the tool catalog and per-requirement bindings from the complete suite.
 - UOR-11 (bound) · `verify_revision`. The local verification operation checks exact membership and each declared stored representation.
 
+## API operations
+
+- `apply_change` · Commit a proposed suite change against its expected revision.
+- `get_prism` · Resolve the complete component model at a revision.
+- `get_projection` · Render the workspace media from a revision.
+- `get_specification` · Read the specification rendered from the root and its components.
+- `get_workspace` · Read the accepted revision, running executable, and complete API feature index.
+- `verify_revision` · Verify locally stored objects reachable from one suite manifest and report their checked identities and declared external imports.
+
 ## Object–Process Model
 
 - Resolver Policy and Effective Guest Grant are distinct objects.
@@ -709,6 +718,14 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - DIST-07 (partial) · `request_pin`, `get_pin`, `release_pin`. Repeating the same local intent is idempotent across restart. Reconciliation of remote requests remains open.
 - DIST-08 (partial) · `release_pin`, `get_pin`. Withdrawal affects only the named local intent. Remote confirmation of release remains open.
 - DIST-09 (partial) · `request_pin`, `get_pin`. Intent is recorded before acknowledgement and survives disconnect. Background reconciliation remains open.
+
+## API operations
+
+- `publish_release` · Publish a revision and executable as a verified prerelease.
+- `publish_repository` · Publish a revision to the Git repository mirror.
+- `request_pin` · Record a distribution intent.
+- `get_pin` · Read the retained distribution intent and its local status.
+- `release_pin` · Withdraw the specified distribution intent.
 
 ## Object–Process Model
 
@@ -1464,6 +1481,11 @@ Determine the next resolution action for an addressed representation under the h
 - RES-04 (bound) · `get_prism_address`. The resolver uses the pinned UOR-ADDR implementation and checks its module identity.
 - RES-05 (bound) · `resolve_prism`. Resolution checks the selected manifest and member identity and leaves the workspace unchanged.
 
+## API operations
+
+- `get_prism_address` · Compute the UOR-ADDR JSON label for a verified member of the selected revision.
+- `resolve_prism` · Resolve a local JSON member by its κ label within the selected revision and return its verified document.
+
 ## Object–Process Model
 
 - Resolving requires Object Address and Resolver Policy.
@@ -1649,6 +1671,10 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - RUN-03 (bound) · `publish_release`, `get_workspace`. The controller checks the rendered Run decision and the publisher binds the selected revision to the tag target.
 - RUN-04 (bound) · `get_workspace`, `apply_change`. The controller distinguishes startup and accepted revisions after a change.
 - RUN-05 (bound) · `publish_release`. The publisher checks the manifest and executable at the selected commit, reconciles the release and verifies the tag target.
+
+## API operations
+
+- `get_executable` · Resolve the rendered Run WASM at a revision.
 
 ## Object–Process Model
 

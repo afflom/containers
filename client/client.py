@@ -71,7 +71,11 @@ async def connect(endpoint, token=None, *, timeout=httpx.Timeout(5.0, read=None)
                 client_bytes = json.dumps(running_client["document"], sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
                 if hashlib.sha256(client_bytes).hexdigest() != CONTRACT["client_model"]:
                     raise ValueError("Running Client Prism differs from generated client pin")
-                tools = {tool.name: tool.inputSchema for tool in (await session.list_tools()).tools}
+                advertised = (await session.list_tools()).tools
+                tools = {tool.name: tool.inputSchema for tool in advertised}
+                results = {tool.name: tool.outputSchema for tool in advertised if tool.outputSchema is not None}
+                if results != CONTRACT['results']:
+                    raise ValueError('Running result contract differs from generated client pin')
                 if tools != CONTRACT["operations"]:
                     raise ValueError("Running API differs from generated contract")
                 yield client

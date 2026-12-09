@@ -653,6 +653,22 @@
             "type": "object"
           },
           "name": "get_prism",
+          "outputSchema": {
+            "properties": {
+              "document": {
+                "type": "object"
+              },
+              "revision": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "revision",
+              "document"
+            ],
+            "type": "object"
+          },
           "route": "prism"
         },
         {
@@ -669,6 +685,49 @@
             "type": "object"
           },
           "name": "get_projection",
+          "outputSchema": {
+            "properties": {
+              "files": {
+                "additionalProperties": {
+                  "properties": {
+                    "content": {
+                      "type": "string"
+                    },
+                    "encoding": {
+                      "enum": [
+                        "utf-8",
+                        "base64"
+                      ],
+                      "type": "string"
+                    },
+                    "mode": {
+                      "enum": [
+                        "100644",
+                        "100755"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "mode",
+                    "encoding",
+                    "content"
+                  ],
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              "revision": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "revision",
+              "files"
+            ],
+            "type": "object"
+          },
           "route": "export"
         },
         {
@@ -685,6 +744,31 @@
             "type": "object"
           },
           "name": "get_specification",
+          "outputSchema": {
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "media_type": {
+                "const": "text/markdown",
+                "type": "string"
+              },
+              "release": {
+                "type": "string"
+              },
+              "revision": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "revision",
+              "media_type",
+              "content",
+              "release"
+            ],
+            "type": "object"
+          },
           "route": "specification"
         },
         {
@@ -696,6 +780,243 @@
             "type": "object"
           },
           "name": "get_workspace",
+          "outputSchema": {
+            "properties": {
+              "api": {
+                "properties": {
+                  "features": {
+                    "additionalProperties": {
+                      "properties": {
+                        "coverage": {
+                          "type": "string"
+                        },
+                        "definition": {
+                          "properties": {
+                            "arguments": {
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "name"
+                              ],
+                              "type": "object"
+                            },
+                            "operation": {
+                              "const": "get_prism",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "operation",
+                            "arguments"
+                          ],
+                          "type": "object"
+                        },
+                        "implementation": {
+                          "additionalProperties": {
+                            "properties": {
+                              "detail": {
+                                "type": "string"
+                              },
+                              "operations": {
+                                "items": {
+                                  "properties": {
+                                    "action": {
+                                      "type": "string"
+                                    },
+                                    "operation": {
+                                      "type": "string"
+                                    },
+                                    "operator": {
+                                      "type": "boolean"
+                                    },
+                                    "owner": {
+                                      "type": "string"
+                                    },
+                                    "route": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "operation",
+                                    "owner",
+                                    "route",
+                                    "action",
+                                    "operator"
+                                  ],
+                                  "type": "object"
+                                },
+                                "type": "array"
+                              },
+                              "status": {
+                                "enum": [
+                                  "bound",
+                                  "partial",
+                                  "open"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "detail",
+                              "operations"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "object"
+                        },
+                        "imports": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "operations": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "requirements": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "operations",
+                        "requirements",
+                        "imports",
+                        "definition",
+                        "coverage",
+                        "implementation"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "object"
+                  },
+                  "implementation": {
+                    "properties": {
+                      "bound": {
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "open": {
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "partial": {
+                        "minimum": 0,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "bound",
+                      "partial",
+                      "open"
+                    ],
+                    "type": "object"
+                  },
+                  "revision": {
+                    "pattern": "^[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "wasm_sha256": {
+                    "pattern": "^[0-9a-f]{64}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "revision",
+                  "wasm_sha256",
+                  "features",
+                  "implementation"
+                ],
+                "type": "object"
+              },
+              "components": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "members": {
+                "additionalProperties": {
+                  "properties": {
+                    "inputs": {
+                      "pattern": "^[0-9a-f]{64}$",
+                      "type": "string"
+                    },
+                    "kappa": {
+                      "pattern": "^blake3:[0-9a-f]{64}$",
+                      "type": "string"
+                    },
+                    "markdown": {
+                      "pattern": "^[0-9a-f]{64}$",
+                      "type": "string"
+                    },
+                    "model": {
+                      "pattern": "^[0-9a-f]{64}$",
+                      "type": "string"
+                    },
+                    "wasm": {
+                      "pattern": "^[0-9a-f]{64}$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "markdown",
+                    "inputs"
+                  ],
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              "release": {
+                "type": "string"
+              },
+              "revision": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "root": {
+                "const": "uor-containers",
+                "type": "string"
+              },
+              "running": {
+                "properties": {
+                  "revision": {
+                    "pattern": "^[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "wasm_sha256": {
+                    "pattern": "^[0-9a-f]{64}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "revision",
+                  "wasm_sha256"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "revision",
+              "running",
+              "api",
+              "root",
+              "components",
+              "members",
+              "release"
+            ],
+            "type": "object"
+          },
           "route": "workspace"
         },
         {
@@ -712,6 +1033,92 @@
             "type": "object"
           },
           "name": "verify_revision",
+          "outputSchema": {
+            "properties": {
+              "declared_imports": {
+                "additionalProperties": {
+                  "properties": {
+                    "sha256": {
+                      "pattern": "^[0-9a-f]{64}$",
+                      "type": "string"
+                    },
+                    "source": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "sha256"
+                  ],
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              "executable": {
+                "properties": {
+                  "bytes": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "component": {
+                    "const": "run",
+                    "type": "string"
+                  },
+                  "media_type": {
+                    "const": "application/wasm",
+                    "type": "string"
+                  },
+                  "sha256": {
+                    "pattern": "^[0-9a-f]{64}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "component",
+                  "media_type",
+                  "sha256",
+                  "bytes"
+                ],
+                "type": "object"
+              },
+              "members": {
+                "additionalProperties": {
+                  "properties": {
+                    "kappa": {
+                      "pattern": "^blake3:[0-9a-f]{64}$",
+                      "type": "string"
+                    },
+                    "markdown": {
+                      "pattern": "^[0-9a-f]{64}$",
+                      "type": "string"
+                    },
+                    "model": {
+                      "pattern": "^[0-9a-f]{64}$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "markdown",
+                    "kappa"
+                  ],
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              "revision": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "revision",
+              "members",
+              "executable",
+              "declared_imports"
+            ],
+            "type": "object"
+          },
           "route": "verifyrevision"
         }
       ]
@@ -1055,7 +1462,7 @@
       ],
       "onUnbound": "Refuse the candidate before advancing the root when any member operation, Run route or pinned client binding is unresolved.",
       "requirements": "Each scoped clause binds to operations and identifies implemented behavior and outstanding work. The controller resolves each operation to its owner, Run route, and executable host action. Binding status and standards conformance are reported independently.",
-      "result": "HTTP MCP tool catalog, feature index, external contract",
+      "result": "One compiled input and result contract per public operation, enforced by the HTTP MCP controller and exported to the pinned external client.",
       "source": "Each owning Prism declares public operations in specification.api.operations. Every Prism contributes its own decision schema, clauses and imports. The root composes all members at the accepted revision."
     },
     "members": [

@@ -194,6 +194,32 @@
             "type": "object"
           },
           "name": "get_prism_address",
+          "outputSchema": {
+            "properties": {
+              "address": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "media_type": {
+                "const": "application/json",
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "revision": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "revision",
+              "name",
+              "address",
+              "media_type"
+            ],
+            "type": "object"
+          },
           "route": "prismaddress"
         },
         {
@@ -216,6 +242,76 @@
             "type": "object"
           },
           "name": "resolve_prism",
+          "outputSchema": {
+            "oneOf": [
+              {
+                "properties": {
+                  "address": {
+                    "pattern": "^blake3:[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "document": {
+                    "type": "object"
+                  },
+                  "media_type": {
+                    "const": "application/json",
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "outcome": {
+                    "const": "use",
+                    "type": "string"
+                  },
+                  "revision": {
+                    "pattern": "^[0-9a-f]{64}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "revision",
+                  "name",
+                  "address",
+                  "media_type",
+                  "outcome",
+                  "document"
+                ],
+                "type": "object"
+              },
+              {
+                "not": {
+                  "required": [
+                    "document"
+                  ]
+                },
+                "properties": {
+                  "address": {
+                    "pattern": "^blake3:[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "outcome": {
+                    "enum": [
+                      "unavailable",
+                      "refuse"
+                    ],
+                    "type": "string"
+                  },
+                  "revision": {
+                    "pattern": "^[0-9a-f]{64}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "revision",
+                  "address",
+                  "outcome"
+                ],
+                "type": "object"
+              }
+            ],
+            "type": "object"
+          },
           "route": "resolveprism"
         }
       ]

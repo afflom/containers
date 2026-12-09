@@ -126,6 +126,9 @@ async def main(tmp):
             assert miss['outcome'] == 'unavailable' and 'document' not in miss
             await expect_error(c.call('resolve_prism', address='invalid'), 'Invalid UOR-ADDR')
             features = state['api']['features']
+            advertised={tool.name:tool for tool in (await c.session.list_tools()).tools}
+            assert set(a.CONTRACT['results'])==set(advertised)
+            assert all(tool.outputSchema==a.CONTRACT['results'][name] for name,tool in advertised.items())
             counts={'bound':0,'partial':0,'open':0}
             for member in features.values():
                 for binding in member['implementation'].values():counts[binding['status']]+=1
