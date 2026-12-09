@@ -1,3 +1,4 @@
+import {enrollmentProjection} from './enrollment.mjs';
 import {identityState,identityTask,acceptIdentity,resolveApprover,identityEvidence} from './identities.mjs';
 import {randomBytes,createHash} from 'node:crypto';
 import {sequenceRoot} from './blocks.mjs';
@@ -175,30 +176,7 @@ async function deploy(req) {
   const manifestCID=await add('release.json',bytes(manifest));
   const evidence={identity:identityEvidence(req,a.identity.bindingHead,read),proposal:load(store,key),proposer:load(store,p.bundle),approval:load(store,a.bundle),promotion:value,signature:bundle};
   const promotionCID=await add('promotion.json',bytes(evidence));
-  const endpoints=policy.distribution.gateways??[];
-  if(new Set(endpoints.map(x=>x.origin)).size!==endpoints.length||new Set(endpoints.map(x=>x.operator)).size<2||endpoints.some(x=>!x.operator||new URL(x.origin).origin!==x.origin||!x.origin.startsWith('https://')))throw Error('Two independent public gateways must be enrolled');
-  const target=process.env.CONTAINERS_IPFS_IMPORT_URL;
-  if(!target)throw Error('IPFS publishing capability unavailable');
-  const url=new URL(target);
-  if(url.protocol!=='https:'&&!(url.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(url.hostname)))throw Error('Invalid IPFS publishing capability');
-  url.searchParams.set('pin-roots','true');
-  const form=new FormData();form.set('file',new Blob([await unixfs.archive(files)],{type:'application/vnd.ipld.car'}),'release.car');
-  const token=process.env.CONTAINERS_IPFS_IMPORT_TOKEN;
-  const sent=await fetch(url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(120000),headers:token?{Authorization:'Bearer '+token}:{},body:form});
-  if(!sent.ok)throw Error('IPFS pin import failed');
-  const receipts=(await sent.text()).trim().split('\n').map(line=>JSON.parse(line));
-  if(files.some(f=>!receipts.some(r=>r.Root?.Cid?.['/']===f.root.toString()&&!r.Root.PinErrorMsg)))throw Error('Missing IPFS pin receipt');
-  const working=[];
-  for(const gateway of endpoints){
-    try{for(const f of files){
-      const response=await fetch(gateway.origin+'/ipfs/'+f.root,{redirect:'error',signal:AbortSignal.timeout(60000)});
-      if(!response.ok)throw Error('Missing artifact');
-      const hash=createHash('sha256');let count=0;for await(const data of response.body){count+=data.length;if(count>f.data.length)throw Error('Size differs');hash.update(data);}
-      if(count!==f.data.length||hash.digest('hex')!==digest(f.data))throw Error('Release bytes differ');
-    }working.push(gateway);}catch{}
-    if(new Set(working.map(x=>x.operator)).size>=2)break;
-  }
-  if(new Set(working.map(x=>x.operator)).size<2)throw Error('Awaiting two independent gateways that serve the full release');
+  const working=await pinAndVerify(policy,()=>unixfs.archive(files),files.map(f=>f.root.toString()),files.map(f=>({path:f.root.toString(),data:f.data})));
   current(req,key);
   verifyRole(req,policy,key,'approval',load(store,a.bundle));
   const promotion=address(bytes(evidence));save(store,bytes(evidence));
@@ -210,4 +188,43 @@ export async function attemptDeployment(req){
   const key=req.args.proposal;
   if(!locks.has(key))locks.set(key,deploy(req).catch(error=>({...inspect(req,key),pendingReason:error.message})).finally(()=>locks.delete(key)));
   return locks.get(key);
+}
+
+async function pinAndVerify(policy,makeArchive,roots,files){
+  const endpoints=policy.distribution.gateways??[];
+  if(new Set(endpoints.map(x=>x.origin)).size!==endpoints.length||new Set(endpoints.map(x=>x.operator)).size<2||endpoints.some(x=>!x.operator||new URL(x.origin).origin!==x.origin||!x.origin.startsWith('https://')))throw Error('Two independent public gateways must be enrolled');
+  const target=process.env.CONTAINERS_IPFS_IMPORT_URL;
+  if(!target)throw Error('IPFS publishing capability unavailable');
+  const url=new URL(target);
+  if(url.protocol!=='https:'&&!(url.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(url.hostname)))throw Error('Invalid IPFS publishing capability');
+  url.searchParams.set('pin-roots','true');
+  const form=new FormData();form.set('file',new Blob([await makeArchive()],{type:'application/vnd.ipld.car'}),'objects.car');
+  const token=process.env.CONTAINERS_IPFS_IMPORT_TOKEN;
+  const sent=await fetch(url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(120000),headers:token?{Authorization:'Bearer '+token}:{},body:form});
+  if(!sent.ok)throw Error('IPFS pin import failed');
+  const receipts=(await sent.text()).trim().split('\n').map(line=>JSON.parse(line));
+  if(roots.some(root=>!receipts.some(r=>r.Root?.Cid?.['/']===root&&!r.Root.PinErrorMsg)))throw Error('Missing IPFS pin receipt');
+  const working=[];
+  for(const gateway of endpoints){
+    try{for(const f of files){
+      const response=await fetch(gateway.origin+'/ipfs/'+f.path,{redirect:'error',signal:AbortSignal.timeout(60000)});
+      if(!response.ok)throw Error('Missing artifact');
+      const hash=createHash('sha256');let count=0;for await(const data of response.body){count+=data.length;if(count>f.data.length)throw Error('Size differs');hash.update(data);}
+      if(count!==f.data.length||hash.digest('hex')!==digest(f.data))throw Error('Release bytes differ');
+    }working.push(gateway);}catch{}
+    if(new Set(working.map(x=>x.operator)).size>=2)break;
+  }
+  if(new Set(working.map(x=>x.operator)).size<2)throw Error('Awaiting two independent gateways that serve the full publication');
+  return working;
+}
+
+export async function publishEnrollment(req){
+  requireCurrent(req);
+  const {policy}=policyAt(req.store,req.current);
+  if(req.args.namespace!==policy.namespace)throw Error('Unknown enrollment namespace');
+  const pkg=enrollmentProjection(policy);
+  const files=Object.entries(pkg.documents).map(([name,text])=>({path:pkg.cid+'/'+name,data:Buffer.from(text)}));
+  const gateways=await pinAndVerify(policy,async()=>pkg.car,[pkg.cid],files);
+  const result={namespace:policy.namespace,directory:pkg.cid,gateways};
+  return result;
 }

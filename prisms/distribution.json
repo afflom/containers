@@ -2035,6 +2035,59 @@
             "type": "object"
           },
           "route": "lifecycle"
+        },
+        {
+          "description": "Pin the public enrollment directory and verify its documents through two independently operated public gateways.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "namespace": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "namespace"
+            ],
+            "type": "object"
+          },
+          "name": "publish_enrollment_request",
+          "outputSchema": {
+            "properties": {
+              "directory": {
+                "type": "string"
+              },
+              "gateways": {
+                "items": {
+                  "properties": {
+                    "operator": {
+                      "type": "string"
+                    },
+                    "origin": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "origin",
+                    "operator"
+                  ],
+                  "type": "object"
+                },
+                "minItems": 2,
+                "type": "array"
+              },
+              "namespace": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "namespace",
+              "directory",
+              "gateways"
+            ],
+            "type": "object"
+          },
+          "route": "lifecycle"
         }
       ]
     },
@@ -2595,10 +2648,15 @@
             "get_projection": {
               "action": "projection",
               "owner": "uor-containers"
+            },
+            "publish_enrollment_request": {
+              "action": "lifecycle",
+              "owner": "distribution"
             }
           },
           "operations": [
-            "get_projection"
+            "get_projection",
+            "publish_enrollment_request"
           ],
           "requirement": "200401f15915a57eff6ab53ccfed4ad3dbc18d1ad653d78dd8ec82baff167a26",
           "status": "bound"
@@ -2768,7 +2826,8 @@
       "Mirror navigation resolves the artifacts selected by the published namespace promotion on IPFS. A mirror with no verified publication displays its status.",
       "Publish the signed release closure on IPFS. Advance the selected channel from its expected predecessor after verifying independent gateway retrieval. Resolve mirror targets from that publication.",
       "Publishing pins the management console and release artifacts, signed promotion and binding evidence, then verifies their contents through independent public gateways before recording a channel successor.",
-      "Public enrollment media are distributable before the first namespace release. Their CAR contains the review page and the byte-exact enrollment statement. Mirroring these public objects preserves release channel state."
+      "Public enrollment media are distributable before the first namespace release. Their CAR contains the review page and the byte-exact enrollment statement. Mirroring these public objects preserves release channel state.",
+      "An operator may publish the enrollment directory before any channel advances. A successful pin returns its directory CID only after the review page and statement are retrieved from two independent gateway operators."
     ],
     "parent": "uor-containers",
     "publicDisclosure": {
