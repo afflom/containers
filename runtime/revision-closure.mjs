@@ -28,13 +28,23 @@ function validNames(members){
 
 // The manifest preserves the accepted revision's provenance. Traversal uses only CID links.
 export function revisionRoot(snapshot,emit){
+  return describeRevision(snapshot,emit).address;
+}
+export function describeRevision(snapshot,emit,previous){
   const {manifest,part,executable}=snapshot;
   const put=bytes=>blockLink(sequenceRoot(bytes,emit));
   const members=Object.create(null);
   for(const name of Object.keys(manifest.members)){
-    members[name]={model:put(encode(part(name,'model'))),markdown:put(Buffer.from(part(name,'markdown')))};
+    const entry=manifest.members[name], prior=previous?.manifest.members[name];
+    members[name]={
+      model:prior?.model===entry.model ? previous.members[name].model : put(encode(part(name,'model'))),
+      markdown:prior?.markdown===entry.markdown ? previous.members[name].markdown : put(Buffer.from(part(name,'markdown')))
+    };
   }
-  return sequenceRoot(encode({kind,manifest:put(encode(manifest)),members,executable:put(executable())}),emit);
+  const wasm=previous?.manifest.members.run.wasm===manifest.members.run.wasm ?
+    previous.wasm : put(executable());
+  const address=sequenceRoot(encode({kind,manifest:put(encode(manifest)),members,executable:wasm}),emit);
+  return {address,members,manifest,wasm};
 }
 
 function readBudget(){

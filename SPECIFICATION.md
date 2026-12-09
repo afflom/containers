@@ -74,6 +74,7 @@ Determine whether the complete suite specification is eligible for emission from
 - Accepting a suite revision changes the Active API. Starting determines the Startup Revision of the listening process.
 - Verifying a Local Revision uses its Manifest, Member Models, Specification Media and Selected Executable. Verifying yields the identities of the checked objects.
 - Revision verification starts at the revision κ and consumes the manifest, each declared model and rendering, and the selected executable. Verification leaves the accepted revision unchanged.
+- Mutation compares the expected base with the current accepted revision. A change derives the next revision κ while retaining the κ links of unchanged member representations.
 
 ## Changing an accepted revision
 
@@ -86,6 +87,20 @@ Determine whether the complete suite specification is eligible for emission from
 - resolving → refused when root advanced concurrently. Effect: preserve winning revision.
 
 [Class model](models/apply_change/classes.puml) · [State model](models/apply_change/states.puml) · [Sequence model](models/apply_change/sequence.puml)
+
+## Revision identity and closure
+
+The κ of the canonical afflom/containers/revision/1 DAG-CBOR descriptor, wrapped in the resolver’s deterministic block sequence.
+
+- executable — CID of the selected WASM byte sequence
+- kind — afflom/containers/revision/1
+- manifest — CID of canonical DAG-CBOR accepted manifest
+- markdown — UTF-8
+- members — exact map by name to model and markdown CIDs
+- model — DAG-CBOR Prism document
+- sequence — Use 262144-octet payloads counted from the end, with a possibly shorter first payload. The empty stream is a single terminal block.
+
+The manifest records provenance. Ancestry, standards documents, DHT discovery and retention evidence are outside the verified revision snapshot.
 
 ## Specification coverage
 

@@ -50,6 +50,13 @@ export async function markdown(doc){
     for(const t of op.transitions) text+='- '+t.from+' → '+t.to+' when '+t.event+'. Effect: '+t.effect+'.\n';
     text+='\n[Class model](models/apply_change/classes.puml) · [State model](models/apply_change/states.puml) · [Sequence model](models/apply_change/sequence.puml)\n\n';
   }
+  if(s.revisionClosure?.layout){
+    const layout=s.revisionClosure.layout;
+    text+='## Revision identity and closure\n\n'+s.revisionClosure.root+'\n\n';
+    for(const [field,definition] of Object.entries(layout))text+='- '+field+' — '+definition+'\n';
+    text+='\n'+s.revisionClosure.externalReferences+'\n\n';
+    if(s.revisionClosure.uml)text+='[Revision class model](models/revision/classes.puml) · [Verification sequence](models/revision/sequence.puml)\n\n';
+  }
   if(s.coverage)text+='## Specification coverage\n\n'+Object.entries(s.coverage).map(([facet,coverage])=>'- '+facet+' — '+coverage).join('\n')+'\n\n';
   if(s.renewal)text+='## Pin renewal\n\n'+s.renewal.retentionTerms+'\n\n'+s.events.republished+'\n\n';
   if(s.standardImports)text+='## Imported publications\n\n'+Object.entries(s.standardImports).map(([k,x])=>'- ['+k+']('+x.source+') · '+x.edition).join('\n')+'\n\n';

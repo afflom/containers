@@ -28,14 +28,20 @@ async def framed_peer(peer):
     async with httpx.AsyncClient(trust_env=False) as upstream:
         async def forward(reader, writer):
             try:
-                header = (await reader.readuntil(b'\r\n\r\n')).decode('ascii')
+                try:
+                    header = (await reader.readuntil(b'\r\n\r\n')).decode('ascii')
+                except asyncio.IncompleteReadError as error:
+                    if error.partial:
+                        raise
+                    return
                 headers = dict(row.lower().split(': ', 1) for row in header.split('\r\n')[1:] if row)
                 message = json.loads(await reader.readexactly(int(headers['content-length'])))
                 response = await upstream.post(peer, json=message, headers={'Authorization':'Bearer acceptance-operator'})
                 data = response.content
                 if message.get('params', {}).get('name') == 'read_block':
                     state['reads'] += 1
-                    if state['corrupt']:
+                    selected=message['params']['arguments']['address']
+                    if state['corrupt'] or (state.get('except_root') and selected!=state['except_root']):
                         reply = response.json()
                         reply['result']['structuredContent']['bytes'] = envelope(b'wrong block')
                         data = json.dumps(reply).encode()
@@ -56,6 +62,7 @@ async def framed_peer(peer):
 async def main():
     async with connect(sys.argv[1], os.environ.get('CONTAINERS_API_TOKEN')) as live:
         projection = await live.call('get_projection')
+    assert {'models/revision/classes.puml','models/revision/sequence.puml'} <= projection['files'].keys()
     token = 'acceptance-operator'
     with tempfile.TemporaryDirectory() as tmp:
         local, peer = (Path(tmp) / name for name in ('local', 'peer'))
@@ -100,16 +107,27 @@ async def main():
                     # Advance only the peer. Local verification cannot rely on its own revision files.
                     remote_model=(await remote.call('get_prism',name='distribution'))['document']
                     remote_model['specification']['scope']+=' Peer-only closure fixture.'
-                    peer_revision=(await remote.apply_change(local_head,{'distribution':remote_model}))['revision']
+                    base_kappa=(await remote.call('get_workspace'))['address']
+                    changed=await remote.apply_change(base_kappa,{'distribution':remote_model})
+                    assert changed['base_address']==base_kappa and changed['base']==local_head
+                    peer_revision=changed['revision']
+                    await expect_error(remote.apply_change(base_kappa,{'distribution':remote_model}), 'Stale base')
+                    same=await remote.apply_change(changed['address'],{'distribution':remote_model})
+                    assert same['built']==[] and same['address']==same['base_address']==changed['address']
                     certificate=await remote.call('verify_revision',revision=peer_revision)
                     root=certificate['address']
-                    assert root!=(await api.call('verify_revision'))['address']
+                    assert root==changed['address'] and root!=(await api.call('verify_revision'))['address']
                     before=wire['reads']
                     await expect_error(api.call('verify_revision',address=root),'Local block unavailable')
                     assert wire['reads']==before
                     wire['corrupt']=True
                     await expect_error(api.call('verify_revision',address=root,scope='federated'),'Block κ mismatch')
                     wire['corrupt']=False
+                    wire['except_root']=root
+                    await expect_error(api.call('verify_revision',address=root,scope='federated'),'Block κ mismatch')
+                    del wire['except_root']
+                    assert (await api.call('read_block',address=root))['outcome']=='use'
+                    await expect_error(api.call('verify_revision',address=root),'Local block unavailable')
                     verified=await api.call('verify_revision',address=root,scope='federated',revision=peer_revision)
                     assert verified==certificate
                     await expect_error(api.call('verify_revision',address=root,revision=local_head),'Expected revision differs')
@@ -129,8 +147,10 @@ async def main():
                         await expect_error(put(reader, b'x'), 'refused')
                         await expect_error(reader.call('execute_block_sequence',address=a,scope='federated',route='change',grant='operator'), 'refused')
         async with serving(local) as url, connect(url,token) as api:
+            assert await api.call('verify_revision',address=root,scope='local')==certificate
+            assert (await api.call('get_workspace'))['address']==base_kappa
             assert (await api.call('execute_block_sequence',address=b,scope='local',route='change',grant='operator'))['outcome']=='mutate'
-    print('Verified shared tails, federated resolution, offline restart, independent inputs, mutation and grants.')
+    print('Verified shared tails, revision κ mutation, corrupt descendants, peer-only closure, offline restart and grants.')
 
 if __name__ == '__main__':
     asyncio.run(main())

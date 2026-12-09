@@ -1,4 +1,4 @@
-import {revisionRoot} from './revision-closure.mjs';
+import {describeRevision} from './revision-closure.mjs';
 import {blockStore} from './blocks.mjs';
 import {jsonAddress} from './resolver.mjs';
 import {suiteApi} from './suite.mjs';
@@ -70,8 +70,22 @@ export function openStore(folder){
     catch(e){if(e.code==='EEXIST')return false;throw e;}
     finally{fs.unlinkSync(tmp);}
   }
-  async function apply(base,changes){
-    check(base===head(),'Stale base revision');
+  let accepted;
+  function currentAddress(revision=head()){
+    if(accepted?.revision!==revision){
+      accepted={revision,...describeRevision(snapshot(revision),blocks.keep)};
+    }
+    return accepted.address;
+  }
+  function matchesHead(key){
+    const current=head();
+    return key===current || (typeof key==='string' && key.startsWith('blake3:') && key===currentAddress(current));
+  }
+  async function apply(expected,changes){
+    check(matchesHead(expected),'Stale base revision');
+    const base=head();
+    const base_address=currentAddress(base);
+    const prior=accepted;
     check(changes && typeof changes==='object'&&!Array.isArray(changes)&&Object.keys(changes).length,'Missing Prism changes');
     const before=readRevision(base);
     const docs=Object.fromEntries(Object.keys(before.members).map(n=>[n,part(base,n,'model')]));
@@ -85,7 +99,7 @@ export function openStore(folder){
     const ids=Object.fromEntries(Object.entries(docs).map(([n,d])=>[n,id(d)]));
     if(Object.keys(before.members).length===Object.keys(docs).length &&
        Object.entries(ids).every(([name,identity])=>before.members[name]?.model===identity))
-      return {revision:base,base,built:[],members:before.members,release:'pending'};
+      return {revision:base,base,base_address,address:base_address,built:[],members:before.members,release:'pending'};
     // Containment points from the root to its members. Authorization consumes the
     // referenced policy model and its own imports. Parent names identify scope.
     const dependencies=new Map();
@@ -124,7 +138,7 @@ export function openStore(folder){
       writeOnce(objDir,ids[n],JSON.stringify(sorted(d)));writeOnce(objDir,id(md),JSON.stringify(md));built.push(n);
       if(n==='run'){const bytes=renderServer(d);entries[n].wasm=sha(bytes);writeOnce(objDir,sha(bytes)+'.wasm',bytes);}
     }
-    if(!built.length)return {revision:base,base,built,members:entries,release:'pending'};
+    if(!built.length)return {revision:base,base,base_address,address:base_address,built,members:entries,release:'pending'};
     for(const [name, entry] of Object.entries(entries)) {
       const previous=before.members[name];
       if (entry.kappa === undefined) {
@@ -134,9 +148,10 @@ export function openStore(folder){
     }
     const manifest={base,members:entries};const revision=id(manifest);
     writeOnce(objDir,revision,JSON.stringify(sorted(manifest)));
-    revisionRoot(snapshot(revision),blocks.keep);
+    const next=describeRevision(snapshot(revision),blocks.keep,prior);
     check(writeOnce(nextDir,base,revision),'Stale base revision');
-    return {revision,base,members:entries,built,release:'pending'};
+    accepted={revision,...next};
+    return {revision,base,address:next.address,base_address,members:entries,built,release:'pending'};
   }
   // Intent records survive client disconnects and do not advance the specification root.
   const marker=(kind,intent)=>file('.uor','distribution',id([kind,intent]));
@@ -157,5 +172,5 @@ export function openStore(folder){
     return pinRecord(intent);
   }
   const blocks=blockStore(folder);
-  return {blocks,seed,head,readRevision,snapshot,part,executable,spec,apply,requestPin,pinRecord,withdrawPin};
+  return {blocks,seed,head,currentAddress,matchesHead,readRevision,snapshot,part,executable,spec,apply,requestPin,pinRecord,withdrawPin};
 }

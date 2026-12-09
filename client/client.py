@@ -40,7 +40,7 @@ class Client:
         if decision("receipt") != "read":
             raise ValueError("Client Prism refused receipt readback")
         view = await self.call("get_prism", name=CONTRACT["root"], revision=result["revision"])
-        if result["base"] != expected_revision or view["revision"] != result["revision"]:
+        if expected_revision not in (result["base"], result.get("base_address")) or view["revision"] != result["revision"]:
             raise ValueError("Receipt does not identify the accepted change")
         for member, submitted in documents.items():
             actual = await self.call("get_prism", name=member, revision=result["revision"])

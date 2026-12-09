@@ -1,0 +1,9 @@
+@startuml
+Client -> Controller : verify_revision(address, scope)
+Controller -> AccessControl : enforce operation grant
+Controller -> Resolver : resolve descriptor and referenced blocks
+Resolver -> AccessControl : authorize peer calls on federated misses
+Resolver -> Controller : supply κ-verified blocks
+Controller -> Controller : check membership and manifest identities
+Controller -> Client : return verified revision and executable κ
+@enduml

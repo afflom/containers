@@ -1,4 +1,3 @@
-import {revisionRoot} from './revision-closure.mjs';
 import {AccessRefused,compilePolicy,enforce} from './policy.mjs';
 import {executableRoot} from './blocks.mjs';
 import {compileSequence} from './block-run.mjs';
@@ -116,7 +115,7 @@ async function handle(req,res){
     send({structuredContent:value,content:[{type:'text',text:JSON.stringify(value)}]});
   }catch(e){send({isError:true,content:[{type:'text',text:e.message}]});}
 }
-const bootRoot=revisionRoot(store.snapshot(boot),store.blocks.keep);
+const bootRoot=store.currentAddress(boot);
 if(boot===store.seed.revision && store.seed.revision_block && bootRoot!==store.seed.revision_block)
   throw Error('Incorrect projected revision κ');
 const bytes=store.executable(boot);

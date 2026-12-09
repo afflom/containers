@@ -1,0 +1,9 @@
+@startuml
+RevisionDescriptor --> AcceptedManifest : manifest κ
+RevisionDescriptor --> Member : one per declared member
+Member --> BlockSequence : model κ
+Member --> BlockSequence : rendered Markdown κ
+RevisionDescriptor --> BlockSequence : executable κ
+BlockSequence --> Block : entry κ
+Block --> Block : optional next κ
+@enduml

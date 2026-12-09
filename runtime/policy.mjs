@@ -77,7 +77,7 @@ export function enforce(policy,operation,grant,request={}){
   for(const id of rule.ids){
     if(id===baseObligation && operation==='uor-containers/change'){
       const base=request.context.suite.change.roles.base;
-      if(request.args[base]!==request.store.head())throw new AccessRefused('Stale base revision');
+      if(!request.store.matchesHead(request.args[base]))throw new AccessRefused('Stale base revision');
     }else if(id===peerObligation && operation==='peer.lookup'){
       if(!process.env.CONTAINERS_BLOCK_PEER || request.destination!==new URL(process.env.CONTAINERS_BLOCK_PEER).href)
         throw new AccessRefused('Peer destination refused by policy');

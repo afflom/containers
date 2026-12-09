@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "2b392dd4952095bffc219ab57c5f4c2812503f3fcd7371cbb107f5e3af23c7f0",
-  "root_model": "29e1cffeb970e9eecb1974cf10335f005d1151e46f6ae914d6e415f122cfe5a7",
-  "client_model": "5a86f2688406f0682b3f5e8d7b57aceb11695c77ca622610d8500545f9676e96",
+  "revision": "c5867961268bae0b0d4b23e06b8bfc89ada658c590c9894f625fd486281f4221",
+  "root_model": "cb6420d6d3dee28245c3fe489b86039963af72fbcfc03eaa6e02da80691628ed",
+  "client_model": "be9e8d99b9e323c9b42740c197af392ea7daa970e21978ec188f3dacbd104dfa",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -2037,8 +2037,16 @@
     },
     "apply_change": {
       "properties": {
+        "address": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        },
         "base": {
           "minLength": 1,
+          "type": "string"
+        },
+        "base_address": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
           "type": "string"
         },
         "built": {
@@ -2063,7 +2071,9 @@
         "built",
         "members",
         "release",
-        "revision"
+        "revision",
+        "address",
+        "base_address"
       ],
       "type": "object"
     },
@@ -2153,6 +2163,10 @@
     },
     "get_workspace": {
       "properties": {
+        "address": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        },
         "api": {
           "properties": {
             "features": {
@@ -2384,7 +2398,8 @@
         "root",
         "components",
         "members",
-        "release"
+        "release",
+        "address"
       ],
       "type": "object"
     },
@@ -2488,11 +2503,11 @@
   "otherwise": "stop",
   "members": {
     "access-control": "8b625fbce3430b7849170cf4f9309a1f44e77f93af5d564f09a094f4535524f9",
-    "client": "5a86f2688406f0682b3f5e8d7b57aceb11695c77ca622610d8500545f9676e96",
+    "client": "be9e8d99b9e323c9b42740c197af392ea7daa970e21978ec188f3dacbd104dfa",
     "distribution": "30360a82ccf5d8a88355b34c8bc9c60642e63df614a8d15429fad15bf2fc754d",
     "guest-network-authority": "0d242bf82da6365c6bdfa3508f560fb38f4b44611c169fe94fa81d1ddb4d32b5",
     "object-space-resolver": "d4df4c954237d689d632b4263bc8a94bd2d3317f59567fcc38cd58721113b762",
-    "run": "484c47eace9d1f39c835cb21b52a95cb18281cc3ac5ec4e9d47dcc1b39f1ddd0",
-    "uor-containers": "29e1cffeb970e9eecb1974cf10335f005d1151e46f6ae914d6e415f122cfe5a7"
+    "run": "98be89e69abdee3c6f8cdd91ef8ddea76b72d7de65ae8f1b2ba32e0a5d8b9ca7",
+    "uor-containers": "cb6420d6d3dee28245c3fe489b86039963af72fbcfc03eaa6e02da80691628ed"
   }
 }

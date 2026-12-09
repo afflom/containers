@@ -782,6 +782,10 @@
           "name": "get_workspace",
           "outputSchema": {
             "properties": {
+              "address": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
               "api": {
                 "properties": {
                   "features": {
@@ -1013,7 +1017,8 @@
               "root",
               "components",
               "members",
-              "release"
+              "release",
+              "address"
             ],
             "type": "object"
           },
@@ -1718,8 +1723,16 @@
         "types": {
           "ChangeReceipt": {
             "properties": {
+              "address": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
               "base": {
                 "minLength": 1,
+                "type": "string"
+              },
+              "base_address": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
                 "type": "string"
               },
               "built": {
@@ -1744,7 +1757,9 @@
               "built",
               "members",
               "release",
-              "revision"
+              "revision",
+              "address",
+              "base_address"
             ],
             "type": "object"
           },
@@ -1801,7 +1816,8 @@
       "Composing requires the accepted Root Prism and every member Prism and yields the Workspace API.",
       "Accepting a suite revision changes the Active API. Starting determines the Startup Revision of the listening process.",
       "Verifying a Local Revision uses its Manifest, Member Models, Specification Media and Selected Executable. Verifying yields the identities of the checked objects.",
-      "Revision verification starts at the revision κ and consumes the manifest, each declared model and rendering, and the selected executable. Verification leaves the accepted revision unchanged."
+      "Revision verification starts at the revision κ and consumes the manifest, each declared model and rendering, and the selected executable. Verification leaves the accepted revision unchanged.",
+      "Mutation compares the expected base with the current accepted revision. A change derives the next revision κ while retaining the κ links of unchanged member representations."
     ],
     "revisionClosure": {
       "externalReferences": "The manifest records provenance. Ancestry, standards documents, DHT discovery and retention evidence are outside the verified revision snapshot.",
@@ -1826,7 +1842,85 @@
         "root-selected executable WASM"
       ],
       "members": "exact root membership",
-      "root": "The κ of the canonical afflom/containers/revision/1 DAG-CBOR descriptor, wrapped in the resolver’s deterministic block sequence."
+      "mutation": "The accepted revision κ or its compatibility manifest identity may name the expected base. Receipts carry both the accepted and base κ.",
+      "root": "The κ of the canonical afflom/containers/revision/1 DAG-CBOR descriptor, wrapped in the resolver’s deterministic block sequence.",
+      "uml": {
+        "associations": [
+          [
+            "RevisionDescriptor",
+            "manifest κ",
+            "AcceptedManifest"
+          ],
+          [
+            "RevisionDescriptor",
+            "one per declared member",
+            "Member"
+          ],
+          [
+            "Member",
+            "model κ",
+            "BlockSequence"
+          ],
+          [
+            "Member",
+            "rendered Markdown κ",
+            "BlockSequence"
+          ],
+          [
+            "RevisionDescriptor",
+            "executable κ",
+            "BlockSequence"
+          ],
+          [
+            "BlockSequence",
+            "entry κ",
+            "Block"
+          ],
+          [
+            "Block",
+            "optional next κ",
+            "Block"
+          ]
+        ],
+        "sequence": [
+          [
+            "Client",
+            "Controller",
+            "verify_revision(address, scope)"
+          ],
+          [
+            "Controller",
+            "AccessControl",
+            "enforce operation grant"
+          ],
+          [
+            "Controller",
+            "Resolver",
+            "resolve descriptor and referenced blocks"
+          ],
+          [
+            "Resolver",
+            "AccessControl",
+            "authorize peer calls on federated misses"
+          ],
+          [
+            "Resolver",
+            "Controller",
+            "supply κ-verified blocks"
+          ],
+          [
+            "Controller",
+            "Controller",
+            "check membership and manifest identities"
+          ],
+          [
+            "Controller",
+            "Client",
+            "return verified revision and executable κ"
+          ]
+        ],
+        "transitions": []
+      }
     },
     "scope": "Composition and revision of the UOR Containers Prism and its member Prisms, including their shared HTTP and Access Control contracts.",
     "sourceCoverage": {
@@ -1845,7 +1939,7 @@
         "UOR-12": "The resolver and Run bindings share one immutable block store and one block decoder.",
         "UOR-13": "DAG-CBOR canonical encoding and CID links, composed with the RES-06 sequence and UOR-11 snapshot."
       },
-      "open": "Bindings for whole-Prism revision, kappa identity, object storage, OPM/UML and remaining suite facets. Run now binds the executable projection to a core WASM representation. Its host ABI is draft.",
+      "open": "The accepted revision and its snapshot closure are verifiable by κ. Ancestry closure, authenticated discovery and retention evidence, and the remaining platform and lifecycle facets are open.",
       "status": "partial"
     },
     "sourceVerdict": "pending",
