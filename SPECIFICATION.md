@@ -30,6 +30,8 @@ Determine whether the complete suite specification is eligible for emission from
 
 **UOR-14** The root MUST include the OpenTelemetry component. For a recorded verification, the controller MUST distinguish the executing workspace revision and dispatch executable from the revision it verified. A trace or parent supplied by a caller MUST NOT grant authority.
 
+**UOR-15** The descriptor, manifest and root declaration MUST agree on target membership independently of the serving revision.
+
 ## Controller implementation
 
 - UOR-01 (bound) · `evaluate_guest_network_authority`, `evaluate_object_space_resolver`. Guest and resolver decisions consume independent model inputs.
@@ -46,6 +48,7 @@ Determine whether the complete suite specification is eligible for emission from
 - UOR-12 (bound) · `put_block`, `read_block`, `execute_block_sequence`. The resolver and Run bindings share one immutable block store and one block decoder.
 - UOR-13 (bound) · `verify_revision`. Local and peer verification compare all snapshot objects against the same manifest and resolve each sequence by κ.
 - UOR-14 (bound) · `verify_revision`, `evaluate_otel`. The generated suite checks the tracing profile, and the server span records the active revision, dispatch executable κ and successfully verified revision κ.
+- UOR-15 (bound) · `verify_revision`. Run verifies the served or historical target. A manifest that predates the optional JSON κ uses its existing model identity.
 
 ## API operations
 
@@ -81,6 +84,7 @@ Determine whether the complete suite specification is eligible for emission from
 - The root contains the OpenTelemetry Prism. Recording observes an operation under its applicable access decision and yields a trace block without advancing the root revision.
 - Acceptance creates the revision. Run activation determines which accepted revision serves requests.
 - Revision Verifying consumes a Target Block Sequence. The Resolver supplies verified wire bytes. The admitted Run Executable decides κ equality and canonical sequence layout as each block arrives.
+- Manifest Verifying consumes the target manifest, closure descriptor and root declaration. The admitted Run Executable decides exact membership, member naming, executable binding and equality of manifest digests.
 
 ## Changing an accepted revision
 
@@ -1925,6 +1929,8 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 
 **RUN-08** During revision verification the serving Run WASM MUST compare the complete requested and observed block κ values and MUST reject invalid sequence boundaries.
 
+**RUN-09** The serving Run WASM MUST decide exact target Prism membership, target executable binding, and equality of the target manifest digests used by closure verification.
+
 ## Controller implementation
 
 - RUN-01 (bound) · `get_executable`, `get_projection`. The projection includes the executable bytes rendered from the stored Run model.
@@ -1935,6 +1941,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - RUN-06 (bound) · `execute_block_sequence`. The streaming compiler verifies payload length and BLAKE3 against the revision-selected executable before instantiation.
 - RUN-07 (bound) · `get_workspace`, `verify_revision`. The bootstrap verifies the engine block sequence. Run binds the verified WASM and its selected controller modules to each admitted request.
 - RUN-08 (bound) · `verify_revision`. The resolver hashes canonical wire bytes. The Run exports compare all 256 digest bits, allow a short initial block, and require a full payload in every continuation block. Only a single terminal block may be empty.
+- RUN-09 (bound) · `verify_revision`. The adapter decodes maps, validates name syntax, hashes and orders their existing text keys. Run compares the ordered inputs, rejects duplicate or missing members and checks the required root and executable component. Manifest SHA-256 retains its distinct identity domain.
 
 ## API operations
 
@@ -1955,6 +1962,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - Bootstrapping consumes the locally projected engine blocks and starts Run. Resolving uses the accepted revision and yields the verified implementation. Activating changes the serving revision.
 - Admitting binds a request to one serving implementation. Failure preserves the previous serving implementation.
 - Block Verifying consumes the requested κ, the BLAKE3 digest of the wire bytes, the payload length, its position and continuation presence. The serving Run Executable yields acceptance or refusal.
+- Membership Verifying uses ordered κ values of existing DAG-CBOR member names. Comparing detects missing, unexpected or duplicate names and requires the root and Run component. The verifier carries its state within one call to verify_revision.
 
 # run Specification
 

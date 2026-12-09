@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "d40d8a33115bf2260480d7a3fa40237801a0bde2614527438db6021364276775",
-  "root_model": "439f27e9c2535fac2e3015b8e28a4d36335899990e9acb4cd6abbabaabd400a8",
-  "client_model": "1b90ee05e3b893364801c0b27075bd4f305eaa93761700d1a70427b47cb095ec",
+  "revision": "0ab5628c7520cf7d8b05e505e892c792338ad4ab0fab87f51d59caa743cab1e9",
+  "root_model": "a5c13fc311188bcf19c021a3fa9373ac1428b1e642877c87d7cbf29da3fbca2a",
+  "client_model": "9f1aa81623a04d7285d46d4caced9b12228ee22f84efb4a7a05e0b5ea5ea7176",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -1503,7 +1503,8 @@
         "RUN-05",
         "RUN-06",
         "RUN-07",
-        "RUN-08"
+        "RUN-08",
+        "RUN-09"
       ],
       "imports": [
         "wasm.core",
@@ -1657,6 +1658,19 @@
               "operator": false
             }
           ]
+        },
+        "RUN-09": {
+          "status": "bound",
+          "detail": "The adapter decodes maps, validates name syntax, hashes and orders their existing text keys. Run compares the ordered inputs, rejects duplicate or missing members and checks the required root and executable component. Manifest SHA-256 retains its distinct identity domain.",
+          "operations": [
+            {
+              "operation": "verify_revision",
+              "owner": "uor-containers",
+              "route": "verifyrevision",
+              "action": "verifyrevision",
+              "operator": false
+            }
+          ]
         }
       }
     },
@@ -1684,7 +1698,8 @@
         "UOR-11",
         "UOR-12",
         "UOR-13",
-        "UOR-14"
+        "UOR-14",
+        "UOR-15"
       ],
       "imports": [
         "mcp.tools",
@@ -1963,6 +1978,19 @@
               "owner": "otel",
               "route": "decision",
               "action": "evaluate",
+              "operator": false
+            }
+          ]
+        },
+        "UOR-15": {
+          "status": "bound",
+          "detail": "Run verifies the served or historical target. A manifest that predates the optional JSON κ uses its existing model identity.",
+          "operations": [
+            {
+              "operation": "verify_revision",
+              "owner": "uor-containers",
+              "route": "verifyrevision",
+              "action": "verifyrevision",
               "operator": false
             }
           ]
@@ -3894,12 +3922,12 @@
   "otherwise": "stop",
   "members": {
     "access-control": "17ac19935c60da4b9fb88177400786a4f7f924580f85da873486e14c80689a16",
-    "client": "1b90ee05e3b893364801c0b27075bd4f305eaa93761700d1a70427b47cb095ec",
+    "client": "9f1aa81623a04d7285d46d4caced9b12228ee22f84efb4a7a05e0b5ea5ea7176",
     "distribution": "22bafa0bcb2be9fef204f51d05e4345437311bce9700f89028bb756782492562",
     "guest-network-authority": "0d242bf82da6365c6bdfa3508f560fb38f4b44611c169fe94fa81d1ddb4d32b5",
     "object-space-resolver": "67f2e3dff2b03bf88855cffd69adb06ffdd83eafac90fe3111093ae791eae497",
     "otel": "843b4efb9f5c9fe1f3bf289ed245a6ed4807ff6a0f0641da4af30b7a80983747",
-    "run": "a061fb8d9052087d45e636edbb8744bc0c41fd05b6e16dee85116f229107f11a",
-    "uor-containers": "439f27e9c2535fac2e3015b8e28a4d36335899990e9acb4cd6abbabaabd400a8"
+    "run": "ba8e20110e930d68bf37e2923b3d59a3b220288e55f0b9d9cde6140429f84512",
+    "uor-containers": "a5c13fc311188bcf19c021a3fa9373ac1428b1e642877c87d7cbf29da3fbca2a"
   }
 }

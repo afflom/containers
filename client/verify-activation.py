@@ -65,6 +65,78 @@ async def proof(repo):
             except ValueError as error:
                 assert 'Noncanonical revision sequence' in str(error) and error.trace_receipt
             else:raise AssertionError('Noncanonical segmentation was accepted')
+            # Construct independently addressed targets through the API. The serving
+            # workspace and its accepted head stay fixed throughout these checks.
+            import hashlib
+            def identity(obj):
+                return hashlib.sha256(json.dumps(obj,sort_keys=True,ensure_ascii=False,
+                    separators=(',',':')).encode()).hexdigest()
+            def link(addr):
+                return cbor2.CBORTag(42,b'\x00\x01\x71\x1e\x20'+bytes.fromhex(addr[7:]))
+            def address(cid):
+                return 'blake3:'+cid.value[5:].hex()
+            async def save(obj):
+                data=cbor2.dumps(obj,canonical=True)
+                nxt=None
+                for end in range(len(data),0,-262144):
+                    nxt=await put(data[max(0,end-262144):end],nxt)
+                return nxt
+            async def obj_at(cid):
+                stream=bytearray()
+                while cid:
+                    reply=await c.call('read_block',address=address(cid))
+                    block=cbor2.loads(base64.b64decode(reply['bytes']))
+                    stream.extend(block['data']);cid=block.get('next')
+                return cbor2.loads(stream)
+            async def refused(addr,message,**args):
+                try:await c.verify_with_trace(address=addr,scope='local',**args)
+                except ValueError as error:
+                    assert message in str(error),str(error)
+                    assert error.trace_receipt
+                else:raise AssertionError('Expected refusal: '+message)
+            original_descriptor=cbor2.loads(descriptor)
+            manifest=await obj_at(original_descriptor['manifest'])
+            root_name=initial['root']
+            original_root=(await c.call('get_prism',name=root_name))['document']
+            async def retarget(model,desc=None,record=None):
+                desc=cbor2.loads(descriptor) if desc is None else desc
+                record=copy.deepcopy(manifest) if record is None else record
+                desc['members'][root_name]['model']=link(await save(model))
+                record['members'][root_name]['model']=identity(model)
+                record['members'][root_name].pop('kappa',None)  # Legacy entry, verified by its model digest.
+                desc['manifest']=link(await save(record))
+                return await save(desc)
+            for action in ('missing','extra','duplicate'):
+                modified=copy.deepcopy(original_root);names=modified['specification']['members']
+                if action=='missing':names.remove('otel')
+                elif action=='extra':names.append('unknown-member')
+                else:names.append('otel')
+                await refused(await retarget(modified),'Root and manifest membership differ')
+            for action in ('extra','missing','no-root','no-run'):
+                desc=cbor2.loads(descriptor);record=copy.deepcopy(manifest)
+                if action=='extra':desc['members']['extra']=desc['members']['otel']
+                elif action=='missing':del desc['members']['otel']
+                else:
+                    key=root_name if action=='no-root' else 'run'
+                    del desc['members'][key];del record['members'][key]
+                    desc['manifest']=link(await save(record))
+                await refused(await save(desc),'descriptor and manifest membership differ')
+            wrong=copy.deepcopy(original_root);wrong['specification']['executable']['mediaType']='text/plain'
+            await refused(await retarget(wrong),'Unsupported root executable binding')
+            wrong=copy.deepcopy(original_root);wrong['app']['name']='another-root'
+            await refused(await retarget(wrong),'Member identity differs')
+            bad_manifest=copy.deepcopy(manifest);bad_manifest['members'][root_name]['markdown']='0'*64
+            desc=cbor2.loads(descriptor);desc['manifest']=link(await save(bad_manifest))
+            await refused(await save(desc),'Member differs from revision manifest')
+            await refused(initial['address'],'Expected revision differs from closure',revision='0'*64)
+            # Reordering a declaration preserves membership. This fixture also
+            # verifies a manifest entry that predates the optional JSON κ.
+            reordered=copy.deepcopy(original_root)
+            reordered['specification']['members'].reverse()
+            alternate_order=await retarget(reordered)
+            report,receipt=await c.verify_with_trace(address=alternate_order,scope='local')
+            assert set(report['members'])==set(manifest['members']) and receipt
+            assert (await c.call('get_workspace'))['revision']==target
             original=(await c.call('get_prism',name='run'))['document']
             a=copy.deepcopy(original)
             sources=a['specification']['hostSources']
@@ -82,7 +154,24 @@ async def proof(repo):
 """
             sources['runtime/verify-revision.mjs']=sources['runtime/verify-revision.mjs'].replace(marker,
                 marker+checks+"\n  console.log('verification entered'); await new Promise(resolve=>process.stdin.once('data',resolve));")
-            ra=await c.apply_change(target,{'run':a})
+            # Accept a larger suite through the ordinary mutation operation.
+            # Both live generations subsequently verify the smaller historical target.
+            extra=(await c.call('get_prism',name='guest-network-authority'))['document']
+            extra_name='verification-fixture'
+            extra['app']['name']=extra_name
+            extra['app']['title']='Verification fixture'
+            for clause in extra['specification']['clauses']:
+                binding=clause['implementation']
+                effect=binding['effects'].pop('evaluate_guest_network_authority')
+                effect['owner']=extra_name
+                binding['operations']=['evaluate_verification_fixture']
+                binding['effects']['evaluate_verification_fixture']=effect
+            expanded=copy.deepcopy(original_root)
+            expanded['specification']['members'].append(extra_name)
+            ra=await c.apply_change(target,{'run':a,root_name:expanded,extra_name:extra})
+            assert extra_name in (await c.call('get_workspace'))['members']
+            historical,receipt=await c.verify_with_trace(address=initial['address'],scope='local')
+            assert extra_name not in historical['members'] and historical['revision']==target and receipt
             sa=(await c.call('get_workspace'))['activation']['serving']
             assert sa['revision']==ra['revision']
             first=asyncio.create_task(other.verify_with_trace(revision=target))

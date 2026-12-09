@@ -24,10 +24,11 @@ export function openStore(folder,sources){
       .filter(name=>name.endsWith('.mjs')).sort().map(name=>'runtime/prism/'+name)];
   const renderer=id(generatorFiles.map(name=>[name,sha(sources?sources[name]:fs.readFileSync(file(name)))]));
   const validName=n=>/^[a-z][a-z0-9-]*$/.test(n);
-  function readRevision(rev){
+  const equal=(a,b)=>a===b;
+  function readRevision(rev,matches=equal){
     safeHash(rev);
     const m=rev===seed.revision?seed.manifest:readJSON(path.join(objDir,rev));
-    check(id(m)===rev,'Revision integrity check failed');return m;
+    check(matches(rev,id(m)),'Revision integrity check failed');return m;
   }
   function head(){
     let rev=seed.revision;
@@ -38,23 +39,23 @@ export function openStore(folder,sources){
       check(readRevision(next).base===rev,'Invalid successor');rev=next;
     }
   }
-  function memberPart(manifest,n,k){
+  function memberPart(manifest,n,k,matches=equal){
     check(validName(n),'Invalid Prism name');
     const hash=manifest.members[n]?.[k];safeHash(hash);
     let v;
     if(seed.manifest.members[n]?.[k]===hash){
       v=k==='model'?readJSON(file('prisms',n+'.json')):fs.readFileSync(file('media',n+'.md'),'utf8');
     }else v=readJSON(path.join(objDir,hash));
-    check(id(v)===hash,'Object integrity check failed for '+n);return v;
+    check(matches(hash,id(v)),'Object integrity check failed for '+n);return v;
   }
-  function executableBytes(manifest){
+  function executableBytes(manifest,matches=equal){
     const key=manifest.members.run?.wasm; safeHash(key);
     const f=key===seed.manifest.members.run.wasm?file('objects',key+'.wasm'):path.join(objDir,key+'.wasm');
-    const b=fs.readFileSync(f);check(sha(b)===key,'WASM integrity check failed');return b;
+    const b=fs.readFileSync(f);check(matches(key,sha(b)),'WASM integrity check failed');return b;
   }
-  function snapshot(revision) {
-    const manifest = readRevision(revision);
-    return {manifest, part:(name,kind)=>memberPart(manifest,name,kind), executable:()=>executableBytes(manifest)};
+  function snapshot(revision,matches=equal) {
+    const manifest = readRevision(revision,matches);
+    return {manifest, part:(name,kind)=>memberPart(manifest,name,kind,matches), executable:()=>executableBytes(manifest,matches)};
   }
   const part = (revision,name,kind) => memberPart(readRevision(revision),name,kind);
   const executable = revision => executableBytes(readRevision(revision));

@@ -6,6 +6,8 @@ Resolver -> AccessControl : authorize peer calls on federated misses
 Resolver -> RunWasm : compare requested κ with BLAKE3 of canonical wire bytes
 Resolver -> Controller : return matching block data and continuation
 Controller -> RunWasm : check payload length and continuation position
-Controller -> Controller : check membership and manifest identities
+Controller -> RunWasm : compare target descriptor and manifest members
+Controller -> RunWasm : verify model, media and executable digests
+Controller -> RunWasm : compare target root declaration and manifest members and select executable binding
 Controller -> Client : return verified revision and executable κ
 @enduml

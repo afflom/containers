@@ -2,7 +2,7 @@ import {CID,code,decode,encode} from './vendor/block-codecs.mjs';
 import {blockLink,sequenceRoot} from './blocks.mjs';
 import {resolveBlock} from './block-run.mjs';
 import {id,ROOT,sha} from './store.mjs';
-import {inspectSnapshot} from './verify-revision.mjs';
+import {inspectManifest,inspectSnapshot} from './verify-revision.mjs';
 
 const kind='afflom/containers/revision/1';
 function requireValue(condition,message){if(!condition)throw Error(message);}
@@ -20,10 +20,9 @@ function canonical(bytes){
 function sameKeys(a,b){
   return JSON.stringify(Object.keys(a).sort())===JSON.stringify(Object.keys(b).sort());
 }
-function validNames(members){
-  requireValue(members && typeof members==='object' && !Array.isArray(members) &&
-    Object.hasOwn(members,ROOT) && Object.hasOwn(members,'run') &&
-    Object.keys(members).every(n=>/^[a-z][a-z0-9-]*$/.test(n)), 'Invalid closure membership');
+function memberKeys(members){
+  requireValue(members && typeof members==='object' && !Array.isArray(members),'Invalid closure membership');
+  return Object.keys(members);
 }
 
 // The manifest preserves the accepted revision's provenance. Traversal uses only CID links.
@@ -81,26 +80,30 @@ export async function verifyClosure(request,observeBlock){
   const root=canonical(await read(args.address));
   requireValue(root?.kind===kind && sameKeys(root,{kind:0,manifest:0,members:0,executable:0}),'Invalid revision descriptor');
   const manifest=canonical(await read(address(root.manifest)));
-  validNames(manifest.members);validNames(root.members);
-  requireValue(sameKeys(root.members,manifest.members),'Revision descriptor and manifest membership differ');
+  const verification=request.verification;
+  requireValue(verification.members(memberKeys(root.members),memberKeys(manifest.members)),'Revision descriptor and manifest membership differ');
   const revision=id(manifest);
-  requireValue(!Object.hasOwn(args,'revision') || args.revision===revision,'Expected revision differs from closure');
+  requireValue(!Object.hasOwn(args,'revision') || verification.digest(args.revision,revision),'Expected revision differs from closure');
   const parts=Object.create(null);
-  for(const [name,links] of Object.entries(root.members)){
+  async function readMember(name){
+    const links=root.members[name];
     requireValue(sameKeys(links,{model:0,markdown:0}),'Invalid member links');
     const model=canonical(await read(address(links.model)));
     const markdown=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await read(address(links.markdown)));
     const entry=manifest.members[name];
-    requireValue(id(model)===entry.model && id(markdown)===entry.markdown,'Member differs from revision manifest');
-    parts[name]={model,markdown};
+    requireValue(verification.digest(entry.model,id(model)) && verification.digest(entry.markdown,id(markdown)),'Member differs from revision manifest');
+    return {model,markdown};
   }
+  parts[ROOT]=await readMember(ROOT);
+  const target=inspectManifest(manifest,parts[ROOT].model,verification);
+  for(const name of target.names)if(name!==ROOT)parts[name]=await readMember(name);
   const platform=parts.run.model.specification.platform;
   if(platform){
     const size=await walk(platform.engine.entry);
     requireValue(size===platform.engine.bytes,'Invalid platform closure size');
   }
   const bytes=await read(address(root.executable));
-  requireValue(sha(bytes)===manifest.members.run.wasm,'Executable differs from revision manifest');
-  const report=await inspectSnapshot({manifest,part:(name,field)=>parts[name][field],executable:()=>bytes},revision);
+  requireValue(verification.digest(manifest.members.run.wasm,sha(bytes)),'Executable differs from revision manifest');
+  const report=await inspectSnapshot({manifest,part:(name,field)=>parts[name][field],executable:()=>bytes},revision,verification,target);
   return {...report,address:args.address};
 }

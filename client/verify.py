@@ -339,13 +339,6 @@ async def main(tmp):
             assert answer['outcome']=='refuse' and 'document' not in answer
             await expect_error(c.call('verify_revision'), 'integrity')
     print('PASS complete member catalog, live API regeneration, pin intent persistence, mutation refusals, concurrent commit and fresh startup', base, nextrev)
-if __name__ == '__main__':
-    if len(sys.argv) != 2:
-        raise SystemExit('Usage: python client/verify.py HTTP_MCP_URL')
-    with tempfile.TemporaryDirectory() as d:
-        asyncio.run(main(Path(d)))
-
-
 def fixture_clock(directory, offset_ms):
     """Advance only a disposable platform process clock for lease and record expiry tests."""
     path=Path(directory).resolve()/('clock-'+str(int(offset_ms))+'.mjs')
@@ -356,3 +349,9 @@ async def wait_serving(p):
     ready=await asyncio.wait_for(asyncio.to_thread(p.stdout.readline),60)
     if not ready.startswith(b'Serving '):
         raise RuntimeError(p.stderr.read().decode() or 'Run exited before serving')
+
+if __name__ == '__main__':
+    if len(sys.argv) != 2:
+        raise SystemExit('Usage: python client/verify.py HTTP_MCP_URL')
+    with tempfile.TemporaryDirectory() as d:
+        asyncio.run(main(Path(d)))

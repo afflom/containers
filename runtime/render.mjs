@@ -1,8 +1,40 @@
+import {sequenceRoot} from './blocks.mjs';
+import {encode} from './vendor/block-codecs.mjs';
 import {compile} from './vendor/watr.mjs';
 import {buildApp} from './prism/builder/build.mjs';
 
 // The resolver computes BLAKE3 over the canonical wire bytes. Run compares the
 // full identities and checks the tail-aligned layout specified by sequenceRoot.
+function membershipExports(profile) {
+  if(!profile)return '';
+  // Match and order four unsigned, big-endian digest lanes. Values represent
+  // existing DAG-CBOR text blocks. No names are interned in the workspace.
+  const lanes=[0,1,2,3];
+  const params=name=>lanes.map(i=>'(param $'+name+i+' i64)').join(' ');
+  const get=name=>lanes.map(i=>'(local.get $'+name+i+')').join(' ');
+  const constants=text=>sequenceRoot(encode(text)).slice(7).match(/.{16}/g)
+    .map(hex=>'(i64.const 0x'+hex+')').join(' ');
+  const same=(a,b)=>'(call $equal256 '+a+' '+b+')';
+  const isMember=name=>same(get('a'),constants(name));
+  const less=lanes.reduceRight((tail,i)=>
+    '(i32.or (i64.lt_u (local.get $p'+i+') (local.get $a'+i+')) '+
+      '(i32.and (i64.eq (local.get $p'+i+') (local.get $a'+i+')) '+tail+'))','(i32.const 0)');
+  return `
+    (func (export "verify_member") (param $seen i32) ${params('p')} ${params('a')} ${params('b')} (result i32)
+      (if (i32.or (i32.gt_u (local.get $seen) (i32.const 7))
+                  (i32.eqz ${same(get('a'),get('b'))})) (then (return (i32.const -1))))
+      (if (i32.and (i32.and (local.get $seen) (i32.const 1)) (i32.eqz ${less}))
+          (then (return (i32.const -1))))
+      (i32.or (i32.or (local.get $seen) (i32.const 1))
+        (i32.or (i32.shl ${isMember(profile.root)} (i32.const 1))
+                (i32.shl ${isMember(profile.component)} (i32.const 2)))))
+    (func (export "verify_membership") (param $seen i32) (param $left i32) (param $right i32) (result i32)
+      (i32.and (i32.eq (local.get $seen) (i32.const 7)) (i32.eq (local.get $left) (local.get $right))))
+    (func (export "verify_executable_binding") ${params('a')} ${params('b')} (result i32)
+      (i32.and ${isMember(profile.component)} ${same(get('b'),constants(profile.mediaType))}))
+    (export "verify_manifest_digest" (func $equal256))`;
+}
+
 function verificationExports(profile) {
   if(!profile)return '';
   const limit=profile.payloadLimit;
@@ -10,7 +42,7 @@ function verificationExports(profile) {
      profile.algorithm!=='blake3' || profile.digestBytes!==32)
     throw Error('Invalid Run block verification profile');
   return `
-  (func (export "verify_kappa")
+  (func $equal256 (export "verify_kappa")
     (param $a0 i64) (param $a1 i64) (param $a2 i64) (param $a3 i64)
     (param $b0 i64) (param $b1 i64) (param $b2 i64) (param $b3 i64) (result i32)
     (i64.eqz (i64.or
@@ -35,7 +67,7 @@ export function renderServer(doc) {
     return '(if '+match+' (then (return (i32.const '+app.outcomes.indexOf(rule.then)+'))))';
   });
   const fields=app.fields.map(f=>'(param $'+f.name+' i32)').join(' ');
-  const source='(module (import "http" "listen" (func $listen)) (start $listen) (func (export "dispatch") '+fields+' (result i32) '+rules.join(' ')+' (i32.const '+app.outcomes.indexOf(app.otherwise)+'))'+verificationExports(wasm.verification)+')'; 
+  const source='(module (import "http" "listen" (func $listen)) (start $listen) (func (export "dispatch") '+fields+' (result i32) '+rules.join(' ')+' (i32.const '+app.outcomes.indexOf(app.otherwise)+'))'+verificationExports(wasm.verification)+membershipExports(wasm.manifestVerification)+')'; 
   if(wasm.mediaType!=='application/wasm')throw Error('Invalid executable representation');
   return Buffer.from(compile(source));
 }

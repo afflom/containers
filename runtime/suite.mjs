@@ -28,6 +28,13 @@ export function suiteApi(docs){
   if(run.specification.api.validation?.dialect !== 'https://json-schema.org/draft/2020-12/schema')
     bindingError('Unsupported controller schema dialect');
   const block=docs['object-space-resolver'].specification.blockSequence;
+  const manifestVerification=run.specification.wasm.manifestVerification;
+  const selected=root.specification.executable;
+  if(!manifestVerification || manifestVerification.root!==root.app.name ||
+     manifestVerification.component!==selected.component || manifestVerification.mediaType!==selected.mediaType ||
+     manifestVerification.source!=='uor-containers.revisionClosure' ||
+     JSON.stringify(manifestVerification.exports)!=='["verify_member","verify_membership","verify_manifest_digest","verify_executable_binding"]')
+    bindingError('Run manifest verification differs from the root binding');
   const verification=docs.run.specification.wasm.verification;
   if(!verification || verification.algorithm!=='blake3' || verification.digestBytes!==32 ||
      verification.payloadLimit!==block?.payloadLimit || verification.source!=='object-space-resolver.blockSequence' ||

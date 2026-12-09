@@ -8,8 +8,8 @@ function requireValue(condition, message) {
 }
 
 export async function verifyRevision(store, revision, verification) {
-  const snapshot=store.snapshot(revision);
-  const report=await inspectSnapshot(snapshot,revision);
+  const snapshot=store.snapshot(revision,verification.digest);
+  const report=await inspectSnapshot(snapshot,revision,verification);
   const seed=revision===store.seed.revision;
   const entry=report.executable.address;
   if(seed && store.seed.executable_block && !verification.matches(store.seed.executable_block,entry))
@@ -30,27 +30,32 @@ export async function verifyRevision(store, revision, verification) {
   return {...report,address:root};
 }
 
-export async function inspectSnapshot({manifest,part,executable},revision) {
-  const root = part(ROOT, 'model');
+export function inspectManifest(manifest,root,verification) {
   const spec = root.specification;
   const names = Object.keys(manifest.members).sort();
-  const declared = [ROOT, ...spec.members].sort();
-  requireValue(names.length === declared.length && names.every((name, i) => name === declared[i]),
+  requireValue(Array.isArray(spec.members) && verification.members(names,[ROOT,...spec.members]),
     'Root and manifest membership differ');
   const selected = spec.executable;
-  requireValue(selected?.component === 'run' && selected.mediaType === 'application/wasm',
+  requireValue(verification.executable(selected),
     'Unsupported root executable binding');
+  return {root,names,selected};
+}
+
+export async function inspectSnapshot({manifest,part,executable},revision,verification,
+    target=inspectManifest(manifest,part(ROOT,'model'),verification)) {
+  const {root,names,selected}=target;
+  const spec=root.specification;
 
   const members = Object.create(null);
   const imports = Object.create(null);
   for (const name of names) {
     const entry = manifest.members[name];
     const document = name === ROOT ? root : part(name, 'model');
-    requireValue(document.app?.name === name, 'Member identity differs for '+name);
+    requireValue(verification.named(name,document.app?.name), 'Member identity differs for '+name);
     requireValue(typeof part(name, 'markdown') === 'string', 'Invalid specification media for '+name);
     const kappa = await jsonAddress(document);
     if (Object.hasOwn(entry,'kappa'))
-      requireValue(entry.kappa === kappa, 'JSON address differs for '+name);
+      requireValue(verification.matches(entry.kappa,kappa), 'JSON address differs for '+name);
     for (const key of document.specification.imports) {
       const source = Object.hasOwn(spec.standardImports,key) && spec.standardImports[key];
       requireValue(typeof source?.source === 'string' && /^[0-9a-f]{64}$/.test(source.sha256),

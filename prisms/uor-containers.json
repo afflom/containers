@@ -1603,6 +1603,27 @@
           "object-space-resolver"
         ],
         "statement": "The root MUST include the OpenTelemetry component. For a recorded verification, the controller MUST distinguish the executing workspace revision and dispatch executable from the revision it verified. A trace or parent supplied by a caller MUST NOT grant authority."
+      },
+      {
+        "id": "UOR-15",
+        "implementation": {
+          "detail": "Run verifies the served or historical target. A manifest that predates the optional JSON κ uses its existing model identity.",
+          "effects": {
+            "verify_revision": {
+              "action": "verifyrevision",
+              "owner": "uor-containers"
+            }
+          },
+          "operations": [
+            "verify_revision"
+          ],
+          "requirement": "dd97b6cd31b398a037e51bfc188dc811a6d705698f78bd512dd3b171db9b6031",
+          "status": "bound"
+        },
+        "model": [
+          "revisionClosure.membership"
+        ],
+        "statement": "The descriptor, manifest and root declaration MUST agree on target membership independently of the serving revision."
       }
     ],
     "composition": {
@@ -1919,7 +1940,8 @@
       "Mutation compares the expected base with the current accepted revision. A change derives the next revision κ while retaining the κ links of unchanged member representations.",
       "The root contains the OpenTelemetry Prism. Recording observes an operation under its applicable access decision and yields a trace block without advancing the root revision.",
       "Acceptance creates the revision. Run activation determines which accepted revision serves requests.",
-      "Revision Verifying consumes a Target Block Sequence. The Resolver supplies verified wire bytes. The admitted Run Executable decides κ equality and canonical sequence layout as each block arrives."
+      "Revision Verifying consumes a Target Block Sequence. The Resolver supplies verified wire bytes. The admitted Run Executable decides κ equality and canonical sequence layout as each block arrives.",
+      "Manifest Verifying consumes the target manifest, closure descriptor and root declaration. The admitted Run Executable decides exact membership, member naming, executable binding and equality of manifest digests."
     ],
     "revisionClosure": {
       "externalReferences": "The manifest records provenance. Ancestry, standards documents, DHT discovery and retention evidence are outside the verified revision snapshot.",
@@ -1944,6 +1966,7 @@
         "root-selected executable WASM"
       ],
       "members": "exact root membership",
+      "membership": "The target root declaration, manifest member keys and descriptor member keys form the same exact set. Both the root and its selected Run component are required. Duplicate names are refused. Member order has no significance. The serving executable checks the target revision independently of its own membership.",
       "mutation": "The accepted revision κ or its compatibility manifest identity may name the expected base. Receipts carry both the accepted and base κ.",
       "root": "The κ of the canonical afflom/containers/revision/1 DAG-CBOR descriptor, wrapped in the resolver’s deterministic block sequence.",
       "uml": {
@@ -2027,8 +2050,18 @@
           ],
           [
             "Controller",
+            "RunWasm",
+            "compare target descriptor and manifest members"
+          ],
+          [
             "Controller",
-            "check membership and manifest identities"
+            "RunWasm",
+            "verify model, media and executable digests"
+          ],
+          [
+            "Controller",
+            "RunWasm",
+            "compare target root declaration and manifest members and select executable binding"
           ],
           [
             "Controller",
