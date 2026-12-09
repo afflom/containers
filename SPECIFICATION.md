@@ -111,10 +111,10 @@ Determine whether the complete suite specification is eligible for emission from
 
 ## Revision identity and closure
 
-The κ of the canonical afflom/containers/revision/1 DAG-CBOR descriptor, wrapped in the resolver’s deterministic block sequence.
+The κ of the canonical uor/containers/revision/1 DAG-CBOR descriptor, wrapped in the resolver’s deterministic block sequence.
 
 - executable — CID of the selected WASM byte sequence
-- kind — afflom/containers/revision/1
+- kind — uor/containers/revision/1
 - manifest — CID of canonical DAG-CBOR accepted manifest
 - markdown — UTF-8
 - members — exact map by name to model and markdown CIDs
@@ -393,7 +393,7 @@ Expose the decision returned by the imported policy contract to the consuming Pr
 
 ## Applicable policy
 
-The accepted revision selects [https://github.com/afflom/containers#workspace-access](models/access-control/policy.xml), version 1.1, with deny-biased enforcement.
+The accepted revision selects [urn:uor:containers:workspace-access](models/access-control/policy.xml), version 1.1, with deny-biased enforcement.
 
 ## Object–Process Model
 
@@ -1849,7 +1849,7 @@ Record an authorized sampled verification as a local OpenTelemetry trace.
 
 ## Verification traces
 
-An authorized verify_revision request returns its usual result. A recorded request also returns trace_id, span_id and address in result._meta["afflom.github.io/otel"]. The generated client exposes verify_with_trace() and read_trace(receipt). The address identifies a local block containing an OTLP/JSON ExportTraceServiceRequest. Reading that block uses the existing read_block policy. Evidence belongs to the observing workspace and survives restart.
+An authorized verify_revision request returns its usual result. A recorded request also returns trace_id, span_id and address in result._meta["uor/containers/otel"]. The generated client exposes verify_with_trace() and read_trace(receipt). The address identifies a local block containing an OTLP/JSON ExportTraceServiceRequest. Reading that block uses the existing read_block policy. Evidence belongs to the observing workspace and survives restart.
 
 MCP _meta.traceparent takes precedence over the HTTP traceparent header. An invalid parent starts a new trace. An unsampled parent suppresses recording.
 

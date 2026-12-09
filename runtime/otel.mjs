@@ -3,7 +3,7 @@ import {TracerProvider,JsonTraceSerializer,W3CTraceContextPropagator,resourceFro
 import {judge} from './prism/builder/vendor/prism-code/src/journey/spec.mjs';
 import {enforce} from './policy.mjs';
 
-const scope='afflom/containers';
+const scope='uor/containers';
 const owners=new WeakMap();
 const provider=new TracerProvider({
   resource:resourceFromAttributes({'service.name':scope}),
@@ -53,7 +53,7 @@ export function beginTrace(request,operation,grant,traceparent){
           if(!bytes?.length || !spans.includes(root))return {};
           const address=request.store.blocks.put(bytes);
           const {traceId,spanId}=root.spanContext();
-          return {_meta:{'afflom.github.io/otel':{trace_id:traceId,span_id:spanId,address,media_type:'application/json'}}};
+          return {_meta:{'uor/containers/otel':{trace_id:traceId,span_id:spanId,address,media_type:'application/json'}}};
         }catch{return {};}
       }
     };

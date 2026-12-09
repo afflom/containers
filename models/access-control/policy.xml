@@ -1,4 +1,4 @@
-<Policy xmlns="urn:oasis:names:tc:xacml:3.0:core:schema:wd-17" PolicyId="https://github.com/afflom/containers#workspace-access" Version="1.1" RuleCombiningAlgId="urn:oasis:names:tc:xacml:1.0:rule-combining-algorithm:first-applicable">
+<Policy xmlns="urn:oasis:names:tc:xacml:3.0:core:schema:wd-17" PolicyId="urn:uor:containers:workspace-access" Version="1.1" RuleCombiningAlgId="urn:oasis:names:tc:xacml:1.0:rule-combining-algorithm:first-applicable">
   <Target />
   <Rule RuleId="http.listen" Effect="Permit">
     <Target>
@@ -40,7 +40,7 @@
       </AnyOf>
     </Target>
     <ObligationExpressions>
-      <ObligationExpression ObligationId="https://github.com/afflom/containers#RES-03" FulfillOn="Permit" />
+      <ObligationExpression ObligationId="urn:uor:containers:RES-03" FulfillOn="Permit" />
     </ObligationExpressions>
   </Rule>
   <Rule RuleId="access-control/decision" Effect="Permit">
@@ -391,7 +391,7 @@
       </AnyOf>
     </Target>
     <ObligationExpressions>
-      <ObligationExpression ObligationId="https://github.com/afflom/containers#DIST-12" FulfillOn="Permit" />
+      <ObligationExpression ObligationId="urn:uor:containers:DIST-12" FulfillOn="Permit" />
     </ObligationExpressions>
   </Rule>
   <Rule RuleId="object-space-resolver/readblock" Effect="Permit">
@@ -544,7 +544,7 @@
       </AnyOf>
     </Target>
     <ObligationExpressions>
-      <ObligationExpression ObligationId="https://github.com/afflom/containers#UOR-07" FulfillOn="Permit" />
+      <ObligationExpression ObligationId="urn:uor:containers:UOR-07" FulfillOn="Permit" />
     </ObligationExpressions>
   </Rule>
   <Rule RuleId="uor-containers/prism" Effect="Permit">
@@ -865,7 +865,7 @@
       </AnyOf>
     </Target>
     <ObligationExpressions>
-      <ObligationExpression FulfillOn="Permit" ObligationId="https://github.com/afflom/containers#DIST-02" />
+      <ObligationExpression FulfillOn="Permit" ObligationId="urn:uor:containers:DIST-02" />
     </ObligationExpressions>
   </Rule>
   <Rule RuleId="routing.lookup" Effect="Permit">
@@ -888,7 +888,7 @@
       </AnyOf>
     </Target>
     <ObligationExpressions>
-      <ObligationExpression FulfillOn="Permit" ObligationId="https://github.com/afflom/containers#DIST-02" />
+      <ObligationExpression FulfillOn="Permit" ObligationId="urn:uor:containers:DIST-02" />
     </ObligationExpressions>
   </Rule>
   <Rule RuleId="routing.callback" Effect="Permit">
@@ -917,7 +917,7 @@
       </AnyOf>
     </Target>
     <ObligationExpressions>
-      <ObligationExpression FulfillOn="Permit" ObligationId="https://github.com/afflom/containers#DIST-02" />
+      <ObligationExpression FulfillOn="Permit" ObligationId="urn:uor:containers:DIST-02" />
     </ObligationExpressions>
   </Rule>
   <Rule RuleId="distribution/disclosure" Effect="Permit">
@@ -980,7 +980,7 @@
       </AnyOf>
     </Target>
     <ObligationExpressions>
-      <ObligationExpression FulfillOn="Permit" ObligationId="https://github.com/afflom/containers#DIST-13" />
+      <ObligationExpression FulfillOn="Permit" ObligationId="urn:uor:containers:DIST-13" />
     </ObligationExpressions>
   </Rule>
   <Rule RuleId="routing.public.announce" Effect="Permit">
@@ -1003,7 +1003,7 @@
       </AnyOf>
     </Target>
     <ObligationExpressions>
-      <ObligationExpression FulfillOn="Permit" ObligationId="https://github.com/afflom/containers#DIST-14" />
+      <ObligationExpression FulfillOn="Permit" ObligationId="urn:uor:containers:DIST-14" />
     </ObligationExpressions>
   </Rule>
   <Rule RuleId="distribution/ipni-read" Effect="Permit">
@@ -1064,7 +1064,7 @@
       </AnyOf>
     </Target>
     <ObligationExpressions>
-      <ObligationExpression FulfillOn="Permit" ObligationId="https://github.com/afflom/containers#RES-07" />
+      <ObligationExpression FulfillOn="Permit" ObligationId="urn:uor:containers:RES-07" />
     </ObligationExpressions>
   </Rule>
   <Rule RuleId="otel/decision" Effect="Permit">

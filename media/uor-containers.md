@@ -111,10 +111,10 @@ Determine whether the complete suite specification is eligible for emission from
 
 ## Revision identity and closure
 
-The κ of the canonical afflom/containers/revision/1 DAG-CBOR descriptor, wrapped in the resolver’s deterministic block sequence.
+The κ of the canonical uor/containers/revision/1 DAG-CBOR descriptor, wrapped in the resolver’s deterministic block sequence.
 
 - executable — CID of the selected WASM byte sequence
-- kind — afflom/containers/revision/1
+- kind — uor/containers/revision/1
 - manifest — CID of canonical DAG-CBOR accepted manifest
 - markdown — UTF-8
 - members — exact map by name to model and markdown CIDs

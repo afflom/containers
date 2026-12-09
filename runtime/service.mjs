@@ -140,7 +140,7 @@ async function handle(req,res){
   if(['hello','pong','catalog'].includes(act)){
     try{enforce(suite.policy,q.method,grant);}catch(e){if(!(e instanceof AccessRefused))throw e;err(-32003,e.message);return;}
   }
-  if(act==='hello'){const v=q.params?.protocolVersion;send({protocolVersion:versions.includes(v)?v:versions[0],serverInfo:{name:'afflom/containers',version:'draft'},capabilities:{tools:{}}});return;}
+  if(act==='hello'){const v=q.params?.protocolVersion;send({protocolVersion:versions.includes(v)?v:versions[0],serverInfo:{name:'uor/containers',version:'draft'},capabilities:{tools:{}}});return;}
   if(act==='pong'){send({});return;}
   if(act==='catalog'){
     const tools=Object.entries(suite.tools).filter(([,tool])=>grant!=='public' || decide(tool.route,grant,run,dispatch)!=='refuse').map(([name,{description,inputSchema,outputSchema}])=>({

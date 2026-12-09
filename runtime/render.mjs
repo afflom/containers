@@ -59,7 +59,7 @@ function verificationExports(profile) {
 function disclosureExport(profile,policy){
   if(!profile)return '';
   if(profile.operation!=='object-space-resolver/readblock' || profile.grant!=='public' ||
-     profile.obligation!=='https://github.com/afflom/containers#DIST-12')throw Error('Invalid disclosure binding');
+     profile.obligation!=='urn:uor:containers:DIST-12')throw Error('Invalid disclosure binding');
   const predicate='(func $disclosed (export "permit_disclosure") (param $expires i64) (param $now i64) (result i32) '+
     '(i32.and (i64.gt_s (local.get $expires) (i64.const 0)) (i64.gt_s (local.get $expires) (local.get $now))))';
   if(!profile.policy)return predicate;

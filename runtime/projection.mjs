@@ -130,7 +130,7 @@ export function projection(store,revision){
     add('namespaces/'+authority.namespacePolicy.namespace+'/policy.json',policy);
     add('distribution/mirror.json',pretty({namespace:authority.namespacePolicy.namespace,policy:address,cid:blockLink(address).toString(),role:'mirror',bootstrapRevision:registration.bootstrapRevision}));
     renderBootstrapMirror(store,files,registration);
-    add('index.html',client.specification.binary.page);
+    add('index.html',registration.page);
     add('.nojekyll','');
 
   }

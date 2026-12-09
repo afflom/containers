@@ -29,7 +29,7 @@ export function suiteApi(docs){
   if (auth?.owner !== 'access-control' || auth.policy !== 'policyReference.selected' ||
       auth.program !== 'run.wasm.change' || program?.export !== 'authorize_change' ||
       program.operation !== mutation.owner + '/' + change.route || program.grant !== mutation.dispatch.grant ||
-      program.obligation !== auth.obligation || auth.obligation !== 'https://github.com/afflom/containers#UOR-07')
+      program.obligation !== auth.obligation || auth.obligation!=='urn:uor:containers:UOR-07')
     bindingError('Unresolved apply_change policy program');
   checkIdentityProfile(docs['object-space-resolver'].specification,root.specification.standardImports);
   if(run.specification.api.validation?.dialect !== 'https://json-schema.org/draft/2020-12/schema')
@@ -61,7 +61,7 @@ export function suiteApi(docs){
        access.publicRead.combining!=='first-applicable' || run.specification.authorization.owner!==profile.owner)
       bindingError('Unresolved public read policy program');
     const gate=run.specification.wasm.publicRead;
-    if(disclosure?.obligation!=='https://github.com/afflom/containers#DIST-12' || gate?.obligation!==disclosure.obligation ||
+    if(disclosure?.obligation!=='urn:uor:containers:DIST-12' || gate?.obligation!==disclosure.obligation ||
        gate.operation!=='object-space-resolver/readblock' || gate.grant!=='public' || gate.export!=='permit_disclosure')
       bindingError('Unbound public read obligation');
     if(disclosure?.grant!=='public' || !run.app.fields.find(f=>f.name==='grant')?.values.includes('public'))
@@ -91,7 +91,7 @@ export function suiteApi(docs){
     if(root.specification.composition.telemetry!=='otel' ||
        !['otel.trace','otel.otlp','w3c.trace-context','mcp.trace-context'].every(key=>signal?.imports.includes(key)) ||
        profile?.encoding!=='OTLP/HTTP JSON' || JSON.stringify(profile.operations)!=='["verify_revision"]' ||
-       profile.receipt!=='afflom.github.io/otel' || profile.storage!=='block' ||
+       profile.receipt!=='uor/containers/otel' || profile.storage!=='block' ||
        id(profile.attributes)!==id(['containers.workspace.revision','containers.dispatch.executable.kappa','containers.verified.kappa']) ||
        id(profile.spans)!==id(['verify_revision','run.dispatch','access-control.enforce','revision.verify']) ||
        !['sampled','unsampled'].every(s=>judge(docs.otel.app,{sampling:s}).outcome===(s==='sampled'?'record':'drop')))

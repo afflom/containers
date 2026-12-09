@@ -37,7 +37,7 @@ class Client:
         validate(arguments, CONTRACT["operations"]["verify_revision"])
         meta = {"traceparent": traceparent} if traceparent is not None else None
         response = await self.session.call_tool("verify_revision", arguments, meta=meta)
-        receipt = (response.meta or {}).get("afflom.github.io/otel")
+        receipt = (response.meta or {}).get("uor/containers/otel")
         if response.isError:
             error = ValueError(response.content[0].text)
             error.trace_receipt = receipt

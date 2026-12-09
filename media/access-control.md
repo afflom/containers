@@ -13,7 +13,7 @@ Expose the decision returned by the imported policy contract to the consuming Pr
 
 ## Applicable policy
 
-The accepted revision selects [https://github.com/afflom/containers#workspace-access](models/access-control/policy.xml), version 1.1, with deny-biased enforcement.
+The accepted revision selects [urn:uor:containers:workspace-access](models/access-control/policy.xml), version 1.1, with deny-biased enforcement.
 
 ## Object–Process Model
 

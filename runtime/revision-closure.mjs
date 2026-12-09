@@ -4,7 +4,11 @@ import {resolveBlock} from './block-run.mjs';
 import {id,ROOT,sha} from './store.mjs';
 import {inspectManifest,inspectSnapshot} from './verify-revision.mjs';
 
-const kind='afflom/containers/revision/1';
+function descriptorKind(root) {
+  const kind=root.specification.revisionClosure.layout.kind;
+  if(typeof kind!=='string' || !/^[a-z0-9_-]+\/[a-z0-9_-]+\/revision\/1$/.test(kind))throw Error('Invalid revision descriptor');
+  return kind;
+}
 function requireValue(condition,message){if(!condition)throw Error(message);}
 function address(link){
   const cid=CID.asCID(link);
@@ -31,6 +35,7 @@ export function revisionRoot(snapshot,emit){
 }
 export function describeRevision(snapshot,emit,previous){
   const {manifest,part,executable}=snapshot;
+  const kind=descriptorKind(part(ROOT,'model'));
   const put=bytes=>blockLink(sequenceRoot(bytes,emit));
   const members=Object.create(null);
   for(const name of Object.keys(manifest.members)){
@@ -78,7 +83,7 @@ export async function verifyClosure(request,observeBlock){
     return Buffer.concat(chunks,size);
   }
   const root=canonical(await read(args.address));
-  requireValue(root?.kind===kind && sameKeys(root,{kind:0,manifest:0,members:0,executable:0}),'Invalid revision descriptor');
+  requireValue(typeof root?.kind==='string' && sameKeys(root,{kind:0,manifest:0,members:0,executable:0}),'Invalid revision descriptor');
   const manifest=canonical(await read(address(root.manifest)));
   const verification=request.verification;
   requireValue(verification.members(memberKeys(root.members),memberKeys(manifest.members)),'Revision descriptor and manifest membership differ');
@@ -95,6 +100,7 @@ export async function verifyClosure(request,observeBlock){
     return {model,markdown};
   }
   parts[ROOT]=await readMember(ROOT);
+  requireValue(root.kind===descriptorKind(parts[ROOT].model),'Invalid revision descriptor');
   const target=inspectManifest(manifest,parts[ROOT].model,verification);
   for(const name of target.names)if(name!==ROOT)parts[name]=await readMember(name);
   const platform=parts.run.model.specification.platform;

@@ -14,7 +14,7 @@ export async function callPeer(endpoint,token,operation,args,authorize){
     if(response.id!==message.id || response.jsonrpc!=='2.0' || response.error || !response.result)throw Error('Invalid MCP peer response');
     return response.result;
   }
-  const hello=await post({id:1,method:'initialize',params:{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'afflom/containers',version:'1'}}});
+  const hello=await post({id:1,method:'initialize',params:{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'uor/containers',version:'1'}}});
   if(hello.protocolVersion!=='2025-06-18' || !hello.capabilities?.tools)throw Error('Incompatible MCP peer');
   headers['mcp-protocol-version']=hello.protocolVersion;
   await post({method:'notifications/initialized'});

@@ -243,7 +243,7 @@ async def main():
             import copy
             changed=copy.deepcopy(policy)
             xml=changed['specification']['policyDocument']
-            rule='<ObligationExpression ObligationId="https://github.com/afflom/containers#DIST-12" FulfillOn="Permit" />'
+            rule='<ObligationExpression ObligationId="urn:uor:containers:DIST-12" FulfillOn="Permit" />'
             assert xml.count(rule)==1
             changed['specification']['policyDocument']=xml.replace(rule,rule+'\n      <ObligationExpression ObligationId="urn:test:unfulfilled" FulfillOn="Permit" />')
             b=await owner.apply_change(a['revision'],{'access-control':changed})

@@ -26,7 +26,7 @@ Record an authorized sampled verification as a local OpenTelemetry trace.
 
 ## Verification traces
 
-An authorized verify_revision request returns its usual result. A recorded request also returns trace_id, span_id and address in result._meta["afflom.github.io/otel"]. The generated client exposes verify_with_trace() and read_trace(receipt). The address identifies a local block containing an OTLP/JSON ExportTraceServiceRequest. Reading that block uses the existing read_block policy. Evidence belongs to the observing workspace and survives restart.
+An authorized verify_revision request returns its usual result. A recorded request also returns trace_id, span_id and address in result._meta["uor/containers/otel"]. The generated client exposes verify_with_trace() and read_trace(receipt). The address identifies a local block containing an OTLP/JSON ExportTraceServiceRequest. Reading that block uses the existing read_block policy. Evidence belongs to the observing workspace and survives restart.
 
 MCP _meta.traceparent takes precedence over the HTTP traceparent header. An invalid parent starts a new trace. An unsampled parent suppresses recording.
 

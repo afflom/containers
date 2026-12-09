@@ -1771,7 +1771,7 @@
           ]
         ],
         "authorization": {
-          "obligation": "https://github.com/afflom/containers#UOR-07",
+          "obligation": "urn:uor:containers:UOR-07",
           "owner": "access-control",
           "policy": "policyReference.selected",
           "program": "run.wasm.change"
@@ -2150,7 +2150,7 @@
       ],
       "layout": {
         "executable": "CID of the selected WASM byte sequence",
-        "kind": "afflom/containers/revision/1",
+        "kind": "uor/containers/revision/1",
         "manifest": "CID of canonical DAG-CBOR accepted manifest",
         "markdown": "UTF-8",
         "members": "exact map by name to model and markdown CIDs",
@@ -2165,7 +2165,7 @@
       "members": "exact root membership",
       "membership": "The target root declaration, manifest member keys and descriptor member keys form the same exact set. Both the root and its selected Run component are required. Duplicate names are refused. Member order has no significance. The serving executable checks the target revision independently of its own membership.",
       "mutation": "The accepted revision κ or its compatibility manifest identity may name the expected base. Receipts carry both the accepted and base κ.",
-      "root": "The κ of the canonical afflom/containers/revision/1 DAG-CBOR descriptor, wrapped in the resolver’s deterministic block sequence.",
+      "root": "The κ of the canonical uor/containers/revision/1 DAG-CBOR descriptor, wrapped in the resolver’s deterministic block sequence.",
       "uml": {
         "associations": [
           [

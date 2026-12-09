@@ -67,11 +67,11 @@ async def main():
                     return r.json()
                 assert (await rpc('unsupported/method',{}))['error']['code']==-32601
                 params={'name':'verify_revision','arguments':{}}
-                reply=(await rpc('tools/call',params))['result']['_meta']['afflom.github.io/otel']
+                reply=(await rpc('tools/call',params))['result']['_meta']['uor/containers/otel']
                 assert reply['trace_id']==tid
                 alternate='1'*32
                 params['_meta']={'traceparent':f'00-{alternate}-{pid}-01'}
-                reply=(await rpc('tools/call',params))['result']['_meta']['afflom.github.io/otel']
+                reply=(await rpc('tools/call',params))['result']['_meta']['uor/containers/otel']
                 assert reply['trace_id']==alternate
             assert (await client.verify_with_trace(traceparent=parent[:-2]+'00'))[1] is None
             assert (await client.verify_with_trace(traceparent='invalid'))[1]['trace_id']!=tid
@@ -83,7 +83,7 @@ async def main():
             failed=await client.session.call_tool('verify_revision',{'address':'blake3:'+'11'*32},
                                                   meta={'traceparent':parent,'baggage':'test-no-export=secret-value'})
             assert failed.isError
-            error_payload=await client.read_trace(failed.meta['afflom.github.io/otel'])
+            error_payload=await client.read_trace(failed.meta['uor/containers/otel'])
             assert 'secret-value' not in json.dumps(error_payload) and '11'*32 not in json.dumps(error_payload)
             ss=spans(error_payload)
             assert ss['revision.verify'].status.code==ss['verify_revision'].status.code==2
@@ -107,7 +107,7 @@ async def main():
             await client.apply_change(accepted['revision'],{'access-control':doc})
             denied=await client.session.call_tool('verify_revision',{})
             assert denied.isError
-            ss=spans(await client.read_trace(denied.meta['afflom.github.io/otel']))
+            ss=spans(await client.read_trace(denied.meta['uor/containers/otel']))
             assert ss['access-control.enforce'].status.code==2 and 'revision.verify' not in ss
     print('PASS OTel membership, SDK sampling, correlation, isolated concurrent requests, OTLP decode, access denial, κ readback and restart.')
 
