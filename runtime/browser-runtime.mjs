@@ -6,14 +6,9 @@ const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
 const sha=async b=>hex(new Uint8Array(await crypto.subtle.digest('SHA-256',b)));
 const data=o=>te.encode(JSON.stringify(o));
 async function unpack(s){return new Response(new Blob([binary(s)]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}
-async function mod(source){
- const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
- try{return await import(url);}finally{URL.revokeObjectURL(url);}
-}
 async function boot(seed){
  const b=seed.browser,model=b.app;
- const codec=await mod(await unpack(b.codec));
- const verifier=(await mod((await unpack(b.verifier))+'\nexport default reviewVerifier;')).default;
+ const codec=blockCodec,verifier=reviewVerifier;
  function address(bytes){
   let end=bytes.length,next;
   do{const start=Math.max(0,end-262144);const block=codec.encode(next?{data:bytes.subarray(start,end),next}:{data:bytes.subarray(start,end)});
@@ -38,7 +33,7 @@ async function boot(seed){
   if(args.revision&&args.revision!==b.revision)throw Error('Revision unavailable in this browser');
   if(op.name!=='resolve_namespace'&&args.namespace&&args.namespace!==seed.namespace)throw Error('Unknown namespace');
  };
- const readDirectory=(await mod(b.evidence)).checkedPacket;
+ const readDirectory=checkedPacket;
  async function discover(){
   const name=b.policy.distribution.proposalName;if(!name)throw Error('Namespace proposal discovery has no IPNS name bound');
   const cid=codec.CID.parse(name);
@@ -60,7 +55,7 @@ async function boot(seed){
    }catch{}
   }throw Error('No verified proposal index from two independent gateways');
  }
- const resolveView=(await mod(b.namespaceView)).namespaceView;
+ const resolveView=namespaceView;
  const fetched=new Map();
  async function readRaw(k,scope){
   if(Object.hasOwn(b.blocks,k)){
