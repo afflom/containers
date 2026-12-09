@@ -385,6 +385,39 @@ Verified: tested by the acceptance vectors (`rule25`).
 - **WHEN** the request is `executeblocks operator`
 - **THEN** the answer SHALL be `executeblocks`, decided by REQ-025
 
+### Requirement: REQ-026 advertise when route is advertise and grant is operator
+
+The app SHALL answer `advertise` when route is advertise and grant is operator and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule26`).
+
+#### Scenario: REQ-026 decides
+
+- **WHEN** the request is `advertise operator`
+- **THEN** the answer SHALL be `advertise`, decided by REQ-026
+
+### Requirement: REQ-027 discover when route is discover and grant is operator
+
+The app SHALL answer `discover` when route is discover and grant is operator and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule27`).
+
+#### Scenario: REQ-027 decides
+
+- **WHEN** the request is `discover operator`
+- **THEN** the answer SHALL be `discover`, decided by REQ-027
+
+### Requirement: REQ-028 exchange when route is exchange
+
+The app SHALL answer `exchange` when route is exchange and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule28`).
+
+#### Scenario: REQ-028 decides
+
+- **WHEN** the request is `exchange operator`
+- **THEN** the answer SHALL be `exchange`, decided by REQ-028
+
 ### Requirement: Otherwise refuse
 
 The app SHALL answer `refuse` when no rule matches.
@@ -398,7 +431,7 @@ Verified: tested by the acceptance vectors.
 
 ### Requirement: The first matching rule decides
 
-The app SHALL try REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017, REQ-018, REQ-019, REQ-020, REQ-021, REQ-022, REQ-023, REQ-024, REQ-025 in that order, and the first rule that matches SHALL decide.
+The app SHALL try REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017, REQ-018, REQ-019, REQ-020, REQ-021, REQ-022, REQ-023, REQ-024, REQ-025, REQ-026, REQ-027, REQ-028 in that order, and the first rule that matches SHALL decide.
 
 Verified: tested by the acceptance vectors.
 
@@ -409,12 +442,12 @@ Verified: tested by the acceptance vectors.
 
 ### Requirement: Request and answers
 
-The app SHALL read one request as one line of 2 fields separated by single spaces, in this order, and SHALL answer exactly one of `spec`, `wasm`, `hello`, `pong`, `catalog`, `workspace`, `advanced`, `model`, `mutate`, `publish`, `projection`, `mirror`, `refuse`, `evaluate`, `recordpin`, `readpin`, `withdrawpin`, `prismaddress`, `resolveprism`, `verifyrevision`, `putblock`, `readblock`, `executeblocks`, or `invalid` for anything else.
+The app SHALL read one request as one line of 2 fields separated by single spaces, in this order, and SHALL answer exactly one of `spec`, `wasm`, `hello`, `pong`, `catalog`, `workspace`, `advanced`, `model`, `mutate`, `publish`, `projection`, `mirror`, `refuse`, `evaluate`, `recordpin`, `readpin`, `withdrawpin`, `prismaddress`, `resolveprism`, `verifyrevision`, `putblock`, `readblock`, `executeblocks`, `advertise`, `discover`, `exchange`, or `invalid` for anything else.
 
 | Field | Accepts | Means |
 | --- | --- | --- |
-| `route` | `page`, `binary`, `initialize`, `ping`, `list`, `workspace`, `advanced`, `prism`, `specification`, `executable`, `change`, `release`, `export`, `mirror`, `unknown`, `decision`, `pinrequest`, `pinread`, `pinrelease`, `prismaddress`, `resolveprism`, `verifyrevision`, `putblock`, `readblock`, `executeblocks` |  |
-| `grant` | `operator`, `reader`, `none` |  |
+| `route` | `page`, `binary`, `initialize`, `ping`, `list`, `workspace`, `advanced`, `prism`, `specification`, `executable`, `change`, `release`, `export`, `mirror`, `unknown`, `decision`, `pinrequest`, `pinread`, `pinrelease`, `prismaddress`, `resolveprism`, `verifyrevision`, `putblock`, `readblock`, `executeblocks`, `advertise`, `discover`, `exchange` |  |
+| `grant` | `operator`, `reader`, `none`, `federation` |  |
 
 | Answer | Means |
 | --- | --- |
@@ -441,6 +474,9 @@ The app SHALL read one request as one line of 2 fields separated by single space
 | `putblock` |  |
 | `readblock` |  |
 | `executeblocks` |  |
+| `advertise` |  |
+| `discover` |  |
+| `exchange` |  |
 | `invalid` | the request is malformed |
 
 Verified: reading a request is tested, not proved.

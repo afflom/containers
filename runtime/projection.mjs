@@ -38,6 +38,12 @@ export function projection(store,revision){
   add('client/contract.json',pretty(contract));
   add('client/client.py',client.specification.adapter);
   add('client/verify.py',client.specification.verificationAdapter);
+  const routing=store.part(revision,'distribution','model').specification.routingProfile;
+  if(routing){
+    add('client/verify-routing.py',client.specification.routingVerification);
+    const diagrams=umlFiles(routing.uml);
+    for(const name of ['classes.puml','sequence.puml'])add('models/routing/'+name,diagrams[name]);
+  }
   add('client/verify-release.mjs',client.specification.releaseVerificationAdapter);
   add('client/requirements.txt','mcp>=1.12,<2\nhttpx>=0.27,<1\njsonschema>=4,<5\n');
   for(const [file,source] of Object.entries(umlFiles(op))) add('models/apply_change/'+file,source);

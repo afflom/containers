@@ -1,0 +1,11 @@
+@startuml
+Client -> ProviderAPI : advertise_revision
+ProviderAPI -> ObjectStore : verify closure
+ProviderAPI -> RoutingAPI : dht_exchange ADD_PROVIDER
+RoutingAPI -> ProviderAPI : confirm self record
+RoutingAPI -> ProviderAPI : acknowledge exact κ and provider
+Client -> ReaderAPI : verify_revision federated
+ReaderAPI -> RoutingAPI : dht_exchange GET_PROVIDERS
+ReaderAPI -> ProviderAPI : read_block over HTTP MCP
+ReaderAPI -> ObjectStore : verify and retain each block
+@enduml

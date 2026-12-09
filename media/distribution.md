@@ -22,11 +22,13 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 
 **DIST-10** Local traversal MUST issue no peer query. On an authorized federated miss only the configured peer MAY be queried. A response MUST verify against the requested κ before admission. Transport framing MUST preserve the canonical block bytes.
 
+**DIST-11** When federation is enabled, run MUST implement advertisement, provider lookup and routing exchange within the workspace API. All workspace and peer operations MUST use its single HTTP MCP interface or the browser interface to that same API. Base execution MUST require neither a network connection nor an external DHT client or daemon.
+
 ## Controller implementation
 
 - DIST-01 (partial) · `request_pin`, `verify_revision`. The receiving workspace verifies every block under the declared revision κ before issuing retention evidence. DHT admission evidence remains open.
 - DIST-02 (partial) · `request_pin`, `evaluate_distribution`. Local retention operates offline. Federated retrieval checks current operation and destination policy before peer traffic. DHT publication authority remains open.
-- DIST-03 (open) · `request_pin`. Peer transfer, routing publication and correlated admission acknowledgement remain unimplemented.
+- DIST-03 (bound) · `advertise_revision`, `discover_revision`, `dht_exchange`. The private MCP federation publishes a verified revision and records admission only after receiving the matching acknowledgement from its routing participants.
 - DIST-04 (partial) · `request_pin`, `get_pin`. The receiving workspace confirms only after verifying the entire revision locally. Observations bind the intent, scope, terms, participant, revision and block count. External participant receipt validation remains open.
 - DIST-05 (open) · `get_pin`. Renewal and republication transitions are modeled. A scheduler with retention and discovery deadlines remains open.
 - DIST-06 (partial) · `get_pin`. Current status rechecks local closure, including after restart. Missing blocks degrade a confirmed intent and federated maintenance can repair them. Finite expiry and corrupt-block replacement remain open.
@@ -34,6 +36,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - DIST-08 (partial) · `release_pin`, `get_pin`. Local participant withdrawal terminates one intent, including in-flight repair. External provider release acknowledgement remains open.
 - DIST-09 (bound) · `request_pin`, `get_pin`. A durable enrolled intent survives MCP disconnect. The participant resumes eligible reconciliation at startup and checks current authority before outbound effects.
 - DIST-10 (bound) · `execute_block_sequence`. The host operator configures the peer using CONTAINERS_BLOCK_PEER and optionally CONTAINERS_BLOCK_PEER_TOKEN. The operator-only operation requests federated scope. Shared continuations use the same verified object.
+- DIST-11 (bound) · `advertise_revision`, `discover_revision`, `dht_exchange`. The generated controller handles all three operations in process through /mcp. Every outgoing request uses the current federation policy.
 
 ## API operations
 
@@ -42,6 +45,9 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - `request_pin` · Record the intent and verify retention when it names a supported revision closure.
 - `get_pin` · Read the intent and recheck the participant’s complete local closure before reporting current retention.
 - `release_pin` · Withdraw this intent at the retaining workspace and stop its pending maintenance.
+- `advertise_revision` · Verify a complete local revision and publish its κ to the federation through HTTP MCP.
+- `discover_revision` · Find the provider MCP endpoints for a revision κ in the configured federation.
+- `dht_exchange` · Process a provider or routing message inside this workspace API.
 
 ## Object–Process Model
 
@@ -57,6 +63,9 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - Confirming retention uses locally verified blocks and produces a time-stamped observation for the intent.
 - Losing a required block degrades previously confirmed retention. Repairing retrieves missing blocks from an authorized peer when the accepted scope permits it.
 - Withdrawing retention ends the commitment of one intent and prevents its pending work from reactivating it.
+- The workspace API owns its routing table and provider records. Publication verifies the local closure and sends its κ to reachable routing participants.
+- Receiving a provider record checks the claimed provider at its authorized MCP origin. An acknowledgement binds the accepting participant, provider and revision κ.
+- Resolving a federated miss may discover a provider via the same HTTP MCP API. Supplied bytes must verify before use.
 
 ## Revision retention
 

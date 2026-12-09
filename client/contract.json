@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "5baeebf2cff0b96e931e492f082b8f6d655483a2fae581fb5bd9d03443c09edd",
-  "root_model": "31749aae884628c3cfb5fb7be2a73a2c4fdb46639bfa5ade001b5d306639d2e8",
-  "client_model": "00f1fd13756c7a7c061407e71529aeb729d59724cda3e067cec9a4a80c89c98e",
+  "revision": "dad7ced32e68780acdfa3ca52355fcdd6c7ed4d478a58e303e4fd67cb14c71b5",
+  "root_model": "3e585ec6246d6ad8285d7f7abd3db7be5b9b4d847a1ca2780f06cfceb4ac5f64",
+  "client_model": "1f278d1aa73a12d00f9824e87ce36a16e040f41d017df5a7683d6157c0738151",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -179,6 +179,79 @@
       ],
       "type": "object"
     },
+    "advertise_revision": {
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "address"
+      ],
+      "type": "object"
+    },
+    "discover_revision": {
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "address"
+      ],
+      "type": "object"
+    },
+    "dht_exchange": {
+      "additionalProperties": false,
+      "else": {
+        "not": {
+          "required": [
+            "source"
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "method": {
+            "const": "ADD_PROVIDER"
+          }
+        }
+      },
+      "properties": {
+        "address": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "method": {
+          "enum": [
+            "FIND_NODE",
+            "ADD_PROVIDER",
+            "GET_PROVIDERS",
+            "SELF"
+          ],
+          "type": "string"
+        },
+        "source": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "address",
+        "method"
+      ],
+      "then": {
+        "required": [
+          "source"
+        ]
+      },
+      "type": "object"
+    },
     "evaluate_guest_network_authority": {
       "type": "object",
       "properties": {
@@ -314,7 +387,10 @@
             "verifyrevision",
             "putblock",
             "readblock",
-            "executeblocks"
+            "executeblocks",
+            "advertise",
+            "discover",
+            "exchange"
           ]
         },
         "grant": {
@@ -322,7 +398,8 @@
           "enum": [
             "operator",
             "reader",
-            "none"
+            "none",
+            "federation"
           ]
         }
       },
@@ -636,7 +713,10 @@
         "publish_repository",
         "request_pin",
         "get_pin",
-        "release_pin"
+        "release_pin",
+        "advertise_revision",
+        "discover_revision",
+        "dht_exchange"
       ],
       "requirements": [
         "DIST-01",
@@ -648,7 +728,8 @@
         "DIST-07",
         "DIST-08",
         "DIST-09",
-        "DIST-10"
+        "DIST-10",
+        "DIST-11"
       ],
       "imports": [
         "pinning",
@@ -703,15 +784,29 @@
           ]
         },
         "DIST-03": {
-          "status": "open",
-          "detail": "Peer transfer, routing publication and correlated admission acknowledgement remain unimplemented.",
+          "status": "bound",
+          "detail": "The private MCP federation publishes a verified revision and records admission only after receiving the matching acknowledgement from its routing participants.",
           "operations": [
             {
-              "operation": "request_pin",
+              "operation": "advertise_revision",
               "owner": "distribution",
-              "route": "pinrequest",
-              "action": "recordpin",
+              "route": "advertise",
+              "action": "advertise",
               "operator": true
+            },
+            {
+              "operation": "discover_revision",
+              "owner": "distribution",
+              "route": "discover",
+              "action": "discover",
+              "operator": true
+            },
+            {
+              "operation": "dht_exchange",
+              "owner": "distribution",
+              "route": "exchange",
+              "action": "exchange",
+              "operator": false
             }
           ]
         },
@@ -838,6 +933,33 @@
               "route": "executeblocks",
               "action": "executeblocks",
               "operator": true
+            }
+          ]
+        },
+        "DIST-11": {
+          "status": "bound",
+          "detail": "The generated controller handles all three operations in process through /mcp. Every outgoing request uses the current federation policy.",
+          "operations": [
+            {
+              "operation": "advertise_revision",
+              "owner": "distribution",
+              "route": "advertise",
+              "action": "advertise",
+              "operator": true
+            },
+            {
+              "operation": "discover_revision",
+              "owner": "distribution",
+              "route": "discover",
+              "action": "discover",
+              "operator": true
+            },
+            {
+              "operation": "dht_exchange",
+              "owner": "distribution",
+              "route": "exchange",
+              "action": "exchange",
+              "operator": false
             }
           ]
         }
@@ -2079,6 +2201,112 @@
       ],
       "type": "object"
     },
+    "advertise_revision": {
+      "additionalProperties": false,
+      "properties": {
+        "acknowledged": {
+          "items": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "address": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "blocks": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "expires": {
+          "type": "integer"
+        },
+        "provider": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "address",
+        "provider",
+        "revision",
+        "blocks",
+        "acknowledged",
+        "expires"
+      ],
+      "type": "object"
+    },
+    "discover_revision": {
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "providers": {
+          "items": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "address",
+        "providers"
+      ],
+      "type": "object"
+    },
+    "dht_exchange": {
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "closer": {
+          "items": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "providers": {
+          "items": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "source": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "address",
+        "source",
+        "closer",
+        "providers"
+      ],
+      "type": "object"
+    },
     "evaluate_guest_network_authority": {
       "type": "object",
       "required": [
@@ -2315,7 +2543,10 @@
             "verifyrevision",
             "putblock",
             "readblock",
-            "executeblocks"
+            "executeblocks",
+            "advertise",
+            "discover",
+            "exchange"
           ]
         },
         "rule": {
@@ -2865,12 +3096,12 @@
   },
   "otherwise": "stop",
   "members": {
-    "access-control": "8b625fbce3430b7849170cf4f9309a1f44e77f93af5d564f09a094f4535524f9",
-    "client": "00f1fd13756c7a7c061407e71529aeb729d59724cda3e067cec9a4a80c89c98e",
-    "distribution": "b21138729ab311fc54641233cfd686a04ad2f302f1803c164e7c12714addb784",
+    "access-control": "7f75cdeed7588ce70bb6aca401619dab0e98e37d6eb796aea54fc1e25dc37951",
+    "client": "1f278d1aa73a12d00f9824e87ce36a16e040f41d017df5a7683d6157c0738151",
+    "distribution": "e562abdf4681664e3f737882814f27db529a72979105007a1afcd3cb2b132a31",
     "guest-network-authority": "0d242bf82da6365c6bdfa3508f560fb38f4b44611c169fe94fa81d1ddb4d32b5",
-    "object-space-resolver": "d4df4c954237d689d632b4263bc8a94bd2d3317f59567fcc38cd58721113b762",
-    "run": "f2d9887439b1785df7d68a57531f5e2587111c6fc897a15d29f4b0e19dbd731a",
-    "uor-containers": "31749aae884628c3cfb5fb7be2a73a2c4fdb46639bfa5ade001b5d306639d2e8"
+    "object-space-resolver": "61ca9f678139f4c4e5b85344f3369ee5b3ee4011b09109b9fdade9b4617b24c1",
+    "run": "4974421559602a3666c01298f4b3bc0ab2be311c0c389801d6a6f7dc58fa7fa0",
+    "uor-containers": "3e585ec6246d6ad8285d7f7abd3db7be5b9b4d847a1ca2780f06cfceb4ac5f64"
   }
 }

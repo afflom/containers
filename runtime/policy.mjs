@@ -1,3 +1,4 @@
+import {allowedEndpoint} from './federation.mjs';
 import {judge} from './prism/builder/vendor/prism-code/src/journey/spec.mjs';
 import {DOMParser} from './vendor/policy-xml.mjs';
 
@@ -78,6 +79,10 @@ export function enforce(policy,operation,grant,request={}){
     if(id===baseObligation && operation==='uor-containers/change'){
       const base=request.context.suite.change.roles.base;
       if(!request.store.matchesHead(request.args[base]))throw new AccessRefused('Stale base revision');
+    }else if(id==='https://github.com/afflom/containers#DIST-02' && ['routing.publish','routing.lookup','routing.callback'].includes(operation) ||
+             id===peerObligation && operation==='peer.lookup' && request.federation){
+      if(!request.federation || allowedEndpoint(request.destination)!==request.destination)
+        throw new AccessRefused('Federation destination refused by policy');
     }else if(id===peerObligation && operation==='peer.lookup'){
       if(!process.env.CONTAINERS_BLOCK_PEER || request.destination!==new URL(process.env.CONTAINERS_BLOCK_PEER).href)
         throw new AccessRefused('Peer destination refused by policy');

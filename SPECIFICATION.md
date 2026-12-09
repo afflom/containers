@@ -108,7 +108,7 @@ The manifest records provenance. Ancestry, standards documents, DHT discovery an
 
 - client and API — Every member contributes its decision model, operation bindings and traceable requirements to the API. apply_change is typed by its operation model. Cross-standard conformance evidence is partial.
 - computation and platforms — Partial: Run binds core WASM. Complete host ABI and platform conformance.
-- distribution, transport and federation — A receiving workspace supports until-release retention of locally verified revision closures and authorized peer repair of missing blocks. DHT advertisement, provider-record republication and finite retention leases remain open.
+- distribution, transport and federation — The API owns a private Kademlia provider-record federation over HTTP MCP. Local operation remains offline. Until-release retention, authorized peer repair, advertisement and lookup are implemented. Automatic republication and finite leases remain open.
 - identity and object storage — The accepted revision and selected executable have κ roots. verify_revision validates their snapshot closure locally or through an authorized peer and checks the compatibility manifest identity. Ancestry closure and authenticated discovery or retention evidence remain open.
 - identity, policy and access control — The selected local XACML policy governs modeled host operations. The enforcement point checks the authenticated grant, applicable decision and mandatory obligations before the effect. General XACML engine conformance is outside the implemented profile.
 - logging and monitoring — Open: bind observable events, evidence and their imported information models.
@@ -366,6 +366,7 @@ The accepted revision selects [https://github.com/afflom/containers#workspace-ac
 - Enforcing uses Policy Decision and its applicable Obligations.
 - Policy selection resolves the exact policy ID and version within the accepted Access Control Prism.
 - The enforcement point evaluates the current policy using the component action and the authenticated grant. A Permit releases the effect only after all its obligations succeed.
+- A distinct federation credential permits the routing exchange and reading published blocks. Each outbound call enforces the current destination policy.
 
 # access-control Specification
 
@@ -740,11 +741,13 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 
 **DIST-10** Local traversal MUST issue no peer query. On an authorized federated miss only the configured peer MAY be queried. A response MUST verify against the requested κ before admission. Transport framing MUST preserve the canonical block bytes.
 
+**DIST-11** When federation is enabled, run MUST implement advertisement, provider lookup and routing exchange within the workspace API. All workspace and peer operations MUST use its single HTTP MCP interface or the browser interface to that same API. Base execution MUST require neither a network connection nor an external DHT client or daemon.
+
 ## Controller implementation
 
 - DIST-01 (partial) · `request_pin`, `verify_revision`. The receiving workspace verifies every block under the declared revision κ before issuing retention evidence. DHT admission evidence remains open.
 - DIST-02 (partial) · `request_pin`, `evaluate_distribution`. Local retention operates offline. Federated retrieval checks current operation and destination policy before peer traffic. DHT publication authority remains open.
-- DIST-03 (open) · `request_pin`. Peer transfer, routing publication and correlated admission acknowledgement remain unimplemented.
+- DIST-03 (bound) · `advertise_revision`, `discover_revision`, `dht_exchange`. The private MCP federation publishes a verified revision and records admission only after receiving the matching acknowledgement from its routing participants.
 - DIST-04 (partial) · `request_pin`, `get_pin`. The receiving workspace confirms only after verifying the entire revision locally. Observations bind the intent, scope, terms, participant, revision and block count. External participant receipt validation remains open.
 - DIST-05 (open) · `get_pin`. Renewal and republication transitions are modeled. A scheduler with retention and discovery deadlines remains open.
 - DIST-06 (partial) · `get_pin`. Current status rechecks local closure, including after restart. Missing blocks degrade a confirmed intent and federated maintenance can repair them. Finite expiry and corrupt-block replacement remain open.
@@ -752,6 +755,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - DIST-08 (partial) · `release_pin`, `get_pin`. Local participant withdrawal terminates one intent, including in-flight repair. External provider release acknowledgement remains open.
 - DIST-09 (bound) · `request_pin`, `get_pin`. A durable enrolled intent survives MCP disconnect. The participant resumes eligible reconciliation at startup and checks current authority before outbound effects.
 - DIST-10 (bound) · `execute_block_sequence`. The host operator configures the peer using CONTAINERS_BLOCK_PEER and optionally CONTAINERS_BLOCK_PEER_TOKEN. The operator-only operation requests federated scope. Shared continuations use the same verified object.
+- DIST-11 (bound) · `advertise_revision`, `discover_revision`, `dht_exchange`. The generated controller handles all three operations in process through /mcp. Every outgoing request uses the current federation policy.
 
 ## API operations
 
@@ -760,6 +764,9 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - `request_pin` · Record the intent and verify retention when it names a supported revision closure.
 - `get_pin` · Read the intent and recheck the participant’s complete local closure before reporting current retention.
 - `release_pin` · Withdraw this intent at the retaining workspace and stop its pending maintenance.
+- `advertise_revision` · Verify a complete local revision and publish its κ to the federation through HTTP MCP.
+- `discover_revision` · Find the provider MCP endpoints for a revision κ in the configured federation.
+- `dht_exchange` · Process a provider or routing message inside this workspace API.
 
 ## Object–Process Model
 
@@ -775,6 +782,9 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - Confirming retention uses locally verified blocks and produces a time-stamped observation for the intent.
 - Losing a required block degrades previously confirmed retention. Repairing retrieves missing blocks from an authorized peer when the accepted scope permits it.
 - Withdrawing retention ends the commitment of one intent and prevents its pending work from reactivating it.
+- The workspace API owns its routing table and provider records. Publication verifies the local closure and sends its κ to reachable routing participants.
+- Receiving a provider record checks the claimed provider at its authorized MCP origin. An acknowledgement binds the accepting participant, provider and revision κ.
+- Resolving a federated miss may discover a provider via the same HTTP MCP API. Supplied bytes must verify before use.
 
 ## Revision retention
 
@@ -2094,6 +2104,39 @@ Verified: tested by the acceptance vectors (`rule25`).
 - **WHEN** the request is `executeblocks operator`
 - **THEN** the answer SHALL be `executeblocks`, decided by REQ-025
 
+### Requirement: REQ-026 advertise when route is advertise and grant is operator
+
+The app SHALL answer `advertise` when route is advertise and grant is operator and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule26`).
+
+#### Scenario: REQ-026 decides
+
+- **WHEN** the request is `advertise operator`
+- **THEN** the answer SHALL be `advertise`, decided by REQ-026
+
+### Requirement: REQ-027 discover when route is discover and grant is operator
+
+The app SHALL answer `discover` when route is discover and grant is operator and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule27`).
+
+#### Scenario: REQ-027 decides
+
+- **WHEN** the request is `discover operator`
+- **THEN** the answer SHALL be `discover`, decided by REQ-027
+
+### Requirement: REQ-028 exchange when route is exchange
+
+The app SHALL answer `exchange` when route is exchange and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule28`).
+
+#### Scenario: REQ-028 decides
+
+- **WHEN** the request is `exchange operator`
+- **THEN** the answer SHALL be `exchange`, decided by REQ-028
+
 ### Requirement: Otherwise refuse
 
 The app SHALL answer `refuse` when no rule matches.
@@ -2107,7 +2150,7 @@ Verified: tested by the acceptance vectors.
 
 ### Requirement: The first matching rule decides
 
-The app SHALL try REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017, REQ-018, REQ-019, REQ-020, REQ-021, REQ-022, REQ-023, REQ-024, REQ-025 in that order, and the first rule that matches SHALL decide.
+The app SHALL try REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017, REQ-018, REQ-019, REQ-020, REQ-021, REQ-022, REQ-023, REQ-024, REQ-025, REQ-026, REQ-027, REQ-028 in that order, and the first rule that matches SHALL decide.
 
 Verified: tested by the acceptance vectors.
 
@@ -2118,12 +2161,12 @@ Verified: tested by the acceptance vectors.
 
 ### Requirement: Request and answers
 
-The app SHALL read one request as one line of 2 fields separated by single spaces, in this order, and SHALL answer exactly one of `spec`, `wasm`, `hello`, `pong`, `catalog`, `workspace`, `advanced`, `model`, `mutate`, `publish`, `projection`, `mirror`, `refuse`, `evaluate`, `recordpin`, `readpin`, `withdrawpin`, `prismaddress`, `resolveprism`, `verifyrevision`, `putblock`, `readblock`, `executeblocks`, or `invalid` for anything else.
+The app SHALL read one request as one line of 2 fields separated by single spaces, in this order, and SHALL answer exactly one of `spec`, `wasm`, `hello`, `pong`, `catalog`, `workspace`, `advanced`, `model`, `mutate`, `publish`, `projection`, `mirror`, `refuse`, `evaluate`, `recordpin`, `readpin`, `withdrawpin`, `prismaddress`, `resolveprism`, `verifyrevision`, `putblock`, `readblock`, `executeblocks`, `advertise`, `discover`, `exchange`, or `invalid` for anything else.
 
 | Field | Accepts | Means |
 | --- | --- | --- |
-| `route` | `page`, `binary`, `initialize`, `ping`, `list`, `workspace`, `advanced`, `prism`, `specification`, `executable`, `change`, `release`, `export`, `mirror`, `unknown`, `decision`, `pinrequest`, `pinread`, `pinrelease`, `prismaddress`, `resolveprism`, `verifyrevision`, `putblock`, `readblock`, `executeblocks` |  |
-| `grant` | `operator`, `reader`, `none` |  |
+| `route` | `page`, `binary`, `initialize`, `ping`, `list`, `workspace`, `advanced`, `prism`, `specification`, `executable`, `change`, `release`, `export`, `mirror`, `unknown`, `decision`, `pinrequest`, `pinread`, `pinrelease`, `prismaddress`, `resolveprism`, `verifyrevision`, `putblock`, `readblock`, `executeblocks`, `advertise`, `discover`, `exchange` |  |
+| `grant` | `operator`, `reader`, `none`, `federation` |  |
 
 | Answer | Means |
 | --- | --- |
@@ -2150,6 +2193,9 @@ The app SHALL read one request as one line of 2 fields separated by single space
 | `putblock` |  |
 | `readblock` |  |
 | `executeblocks` |  |
+| `advertise` |  |
+| `discover` |  |
+| `exchange` |  |
 | `invalid` | the request is malformed |
 
 Verified: reading a request is tested, not proved.

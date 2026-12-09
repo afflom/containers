@@ -1473,6 +1473,200 @@
             "type": "object"
           },
           "route": "pinrelease"
+        },
+        {
+          "description": "Verify a complete local revision and publish its κ to the federation through HTTP MCP.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "address": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "address"
+            ],
+            "type": "object"
+          },
+          "name": "advertise_revision",
+          "outputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "acknowledged": {
+                "items": {
+                  "maxLength": 2048,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array",
+                "uniqueItems": true
+              },
+              "address": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "blocks": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "expires": {
+                "type": "integer"
+              },
+              "provider": {
+                "maxLength": 2048,
+                "minLength": 1,
+                "type": "string"
+              },
+              "revision": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "address",
+              "provider",
+              "revision",
+              "blocks",
+              "acknowledged",
+              "expires"
+            ],
+            "type": "object"
+          },
+          "route": "advertise"
+        },
+        {
+          "description": "Find the provider MCP endpoints for a revision κ in the configured federation.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "address": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "address"
+            ],
+            "type": "object"
+          },
+          "name": "discover_revision",
+          "outputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "address": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "providers": {
+                "items": {
+                  "maxLength": 2048,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array",
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "address",
+              "providers"
+            ],
+            "type": "object"
+          },
+          "route": "discover"
+        },
+        {
+          "description": "Process a provider or routing message inside this workspace API.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "else": {
+              "not": {
+                "required": [
+                  "source"
+                ]
+              }
+            },
+            "if": {
+              "properties": {
+                "method": {
+                  "const": "ADD_PROVIDER"
+                }
+              }
+            },
+            "properties": {
+              "address": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "method": {
+                "enum": [
+                  "FIND_NODE",
+                  "ADD_PROVIDER",
+                  "GET_PROVIDERS",
+                  "SELF"
+                ],
+                "type": "string"
+              },
+              "source": {
+                "maxLength": 2048,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "address",
+              "method"
+            ],
+            "then": {
+              "required": [
+                "source"
+              ]
+            },
+            "type": "object"
+          },
+          "name": "dht_exchange",
+          "outputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "address": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "closer": {
+                "items": {
+                  "maxLength": 2048,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array",
+                "uniqueItems": true
+              },
+              "providers": {
+                "items": {
+                  "maxLength": 2048,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array",
+                "uniqueItems": true
+              },
+              "source": {
+                "maxLength": 2048,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "address",
+              "source",
+              "closer",
+              "providers"
+            ],
+            "type": "object"
+          },
+          "route": "exchange"
         }
       ]
     },
@@ -1543,18 +1737,28 @@
       {
         "id": "DIST-03",
         "implementation": {
-          "detail": "Peer transfer, routing publication and correlated admission acknowledgement remain unimplemented.",
+          "detail": "The private MCP federation publishes a verified revision and records admission only after receiving the matching acknowledgement from its routing participants.",
           "effects": {
-            "request_pin": {
-              "action": "recordpin",
+            "advertise_revision": {
+              "action": "advertise",
+              "owner": "distribution"
+            },
+            "dht_exchange": {
+              "action": "exchange",
+              "owner": "distribution"
+            },
+            "discover_revision": {
+              "action": "discover",
               "owner": "distribution"
             }
           },
           "operations": [
-            "request_pin"
+            "advertise_revision",
+            "discover_revision",
+            "dht_exchange"
           ],
           "requirement": "3668f5797fad8f30855859d0912872f3331fefdb9d02dfdcc7086a00a028ddb6",
-          "status": "open"
+          "status": "bound"
         },
         "model": [
           "REQ-001",
@@ -1759,6 +1963,39 @@
           "object-space-resolver"
         ],
         "statement": "Local traversal MUST issue no peer query. On an authorized federated miss only the configured peer MAY be queried. A response MUST verify against the requested κ before admission. Transport framing MUST preserve the canonical block bytes."
+      },
+      {
+        "id": "DIST-11",
+        "implementation": {
+          "detail": "The generated controller handles all three operations in process through /mcp. Every outgoing request uses the current federation policy.",
+          "effects": {
+            "advertise_revision": {
+              "action": "advertise",
+              "owner": "distribution"
+            },
+            "dht_exchange": {
+              "action": "exchange",
+              "owner": "distribution"
+            },
+            "discover_revision": {
+              "action": "discover",
+              "owner": "distribution"
+            }
+          },
+          "operations": [
+            "advertise_revision",
+            "discover_revision",
+            "dht_exchange"
+          ],
+          "requirement": "1f4e017da803a7d2a2978b65b66ec8ff41f3bc3c896938b9bb0214b121fe9dcf",
+          "status": "bound"
+        },
+        "model": [
+          "routingProfile",
+          "authorization",
+          "DIST-03"
+        ],
+        "statement": "When federation is enabled, run MUST implement advertisement, provider lookup and routing exchange within the workspace API. All workspace and peer operations MUST use its single HTTP MCP interface or the browser interface to that same API. Base execution MUST require neither a network connection nor an external DHT client or daemon."
       }
     ],
     "events": {
@@ -1888,7 +2125,10 @@
       "Requesting retention records a durable intent for the exact revision closure at the receiving workspace.",
       "Confirming retention uses locally verified blocks and produces a time-stamped observation for the intent.",
       "Losing a required block degrades previously confirmed retention. Repairing retrieves missing blocks from an authorized peer when the accepted scope permits it.",
-      "Withdrawing retention ends the commitment of one intent and prevents its pending work from reactivating it."
+      "Withdrawing retention ends the commitment of one intent and prevents its pending work from reactivating it.",
+      "The workspace API owns its routing table and provider records. Publication verifies the local closure and sends its κ to reachable routing participants.",
+      "Receiving a provider record checks the claimed provider at its authorized MCP origin. An acknowledgement binds the accepting participant, provider and revision κ.",
+      "Resolving a federated miss may discover a provider via the same HTTP MCP API. Supplied bytes must verify before use."
     ],
     "parent": "uor-containers",
     "renewal": {
@@ -1996,6 +2236,89 @@
       },
       "verification": "A retained observation requires successful local verification of every reachable revision block. A federated request permits the participant to retrieve missing blocks under the current peer lookup policy."
     },
+    "routingProfile": {
+      "bucketSize": 20,
+      "endpoint": "/mcp",
+      "identity": "A private federation names a participant by its configured canonical MCP URL. Contact coordinates are SHA-256 of that URL; content routing coordinates are SHA-256 of the block multihash.",
+      "implementation": {
+        "integrity": "sha512-Fac7iINEovXIWU20GPnOMLUbjctiS+cnmyjC4zAUgvs3XPf1vo9akfCHkigftSic/jiKqKl+KA3a/vFcJbHyCg==",
+        "package": "k-bucket",
+        "version": "5.1.0"
+      },
+      "parallelism": 3,
+      "protocol": "HTTP MCP carries FIND_NODE, ADD_PROVIDER, GET_PROVIDERS and a self-record check. The profile uses endpoint identities inside a private federation. Public libp2p wire interoperability is outside this profile.",
+      "providerValidityHours": 48,
+      "routing": "Kademlia XOR",
+      "scope": "CONTAINERS_FEDERATION_URL enables routing in run. CONTAINERS_FEDERATION_DOMAIN authorizes HTTPS port 443 within one DNS domain, or explicit loopback HTTP for a local federation. CONTAINERS_FEDERATION_BOOTSTRAP is a JSON array of authorized MCP starting contacts. CONTAINERS_FEDERATION_TOKEN is a separate shared credential scoped to routing and reading advertised blocks.",
+      "transport": "mcp.http",
+      "uml": {
+        "associations": [
+          [
+            "WorkspaceAPI",
+            "owns",
+            "RoutingTable"
+          ],
+          [
+            "ProviderRecord",
+            "names by κ",
+            "RevisionClosure"
+          ],
+          [
+            "ProviderRecord",
+            "identifies",
+            "ProviderAPI"
+          ]
+        ],
+        "sequence": [
+          [
+            "Client",
+            "ProviderAPI",
+            "advertise_revision"
+          ],
+          [
+            "ProviderAPI",
+            "ObjectStore",
+            "verify closure"
+          ],
+          [
+            "ProviderAPI",
+            "RoutingAPI",
+            "dht_exchange ADD_PROVIDER"
+          ],
+          [
+            "RoutingAPI",
+            "ProviderAPI",
+            "confirm self record"
+          ],
+          [
+            "RoutingAPI",
+            "ProviderAPI",
+            "acknowledge exact κ and provider"
+          ],
+          [
+            "Client",
+            "ReaderAPI",
+            "verify_revision federated"
+          ],
+          [
+            "ReaderAPI",
+            "RoutingAPI",
+            "dht_exchange GET_PROVIDERS"
+          ],
+          [
+            "ReaderAPI",
+            "ProviderAPI",
+            "read_block over HTTP MCP"
+          ],
+          [
+            "ReaderAPI",
+            "ObjectStore",
+            "verify and retain each block"
+          ]
+        ],
+        "transitions": []
+      }
+    },
     "scope": "The external client submits intent and reads status over HTTP MCP. The workspace records accepted intent in its object store and owns publication, retention, repair and release. Federation is optional and independent of local HTTP service.",
     "sourceCoverage": {
       "clauses": {
@@ -2008,9 +2331,10 @@
         "DIST-07": "composition requirement; complete clause-level import trace pending",
         "DIST-08": "composition requirement; complete clause-level import trace pending",
         "DIST-09": "composition requirement; complete clause-level import trace pending",
-        "DIST-10": "The host operator configures the peer using CONTAINERS_BLOCK_PEER and optionally CONTAINERS_BLOCK_PEER_TOKEN. The operator-only operation requests federated scope. Shared continuations use the same verified object."
+        "DIST-10": "The host operator configures the peer using CONTAINERS_BLOCK_PEER and optionally CONTAINERS_BLOCK_PEER_TOKEN. The operator-only operation requests federated scope. Shared continuations use the same verified object.",
+        "DIST-11": "Workspace API boundary and imported IPFS Kademlia provider-record semantics, profiled for MCP."
       },
-      "open": "Authenticated workspace participant retention is implemented for until-release terms. DHT discovery, finite leases, external-service receipts and corrupt-block repair remain open.",
+      "open": "Automatic provider republication, finite retention leases and external-service evidence remain open.",
       "status": "partial"
     }
   },

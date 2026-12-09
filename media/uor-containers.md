@@ -108,7 +108,7 @@ The manifest records provenance. Ancestry, standards documents, DHT discovery an
 
 - client and API — Every member contributes its decision model, operation bindings and traceable requirements to the API. apply_change is typed by its operation model. Cross-standard conformance evidence is partial.
 - computation and platforms — Partial: Run binds core WASM. Complete host ABI and platform conformance.
-- distribution, transport and federation — A receiving workspace supports until-release retention of locally verified revision closures and authorized peer repair of missing blocks. DHT advertisement, provider-record republication and finite retention leases remain open.
+- distribution, transport and federation — The API owns a private Kademlia provider-record federation over HTTP MCP. Local operation remains offline. Until-release retention, authorized peer repair, advertisement and lookup are implemented. Automatic republication and finite leases remain open.
 - identity and object storage — The accepted revision and selected executable have κ roots. verify_revision validates their snapshot closure locally or through an authorized peer and checks the compatibility manifest identity. Ancestry closure and authenticated discovery or retention evidence remain open.
 - identity, policy and access control — The selected local XACML policy governs modeled host operations. The enforcement point checks the authenticated grant, applicable decision and mandatory obligations before the effect. General XACML engine conformance is outside the implemented profile.
 - logging and monitoring — Open: bind observable events, evidence and their imported information models.

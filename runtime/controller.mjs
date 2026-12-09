@@ -29,8 +29,13 @@ const routes = Object.assign(Object.create(null), {
   advanced:operation('advanced',[],workspace),
   prism:operation('model',['name'],({store,revision,args})=>({revision,document:store.part(revision,args.name,'model')})),
   specification, executable,
+  advertise:operation('advertise',['address'],request=>request.context.federation.publish(request),true),
+  discover:operation('discover',['address'],request=>request.context.federation.discover(request),true),
+  exchange:operation('exchange',['address','method'],request=>request.context.federation.exchange(request)),
   putblock:operation('putblock',['data'],({store,args})=>({address:store.blocks.put(fromEnvelope(args.data),args.next)}),true),
-  readblock:operation('readblock',['address'],({store,args})=>{
+  readblock:operation('readblock',['address'],({store,args,context,authenticatedGrant})=>{
+    if(authenticatedGrant==='federation' && !store.canServe(args.address,context.federation.self))
+      return {address:args.address,outcome:'unavailable'};
     const block=store.blocks.get(args.address);
     return block ? {address:args.address,outcome:'use',bytes:block.bytes.toString('base64')} :
       {address:args.address,outcome:'unavailable'};

@@ -1,0 +1,5 @@
+@startuml
+WorkspaceAPI --> RoutingTable : owns
+ProviderRecord --> RevisionClosure : names by κ
+ProviderRecord --> ProviderAPI : identifies
+@enduml

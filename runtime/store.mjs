@@ -203,6 +203,43 @@ export function openStore(folder){
       check(id(readJSON(path.join(dir,key)))===id(confirmation),'Pin confirmation binding differs');
   }
   const confirmedRetention=intent=>fs.existsSync(marker('confirmed',intent));
+  // Routing observations and pin commitments have separate lifetimes.
+  const routing=file('.uor','distribution','routing');
+  const servable=new Map();
+  function replaceRecord(dir,name,value){
+    fs.mkdirSync(dir,{recursive:true});
+    const tmp=path.join(dir,'.'+randomUUID());
+    try{
+      fs.writeFileSync(tmp,JSON.stringify(value),{flag:'wx',flush:true});
+      fs.renameSync(tmp,path.join(dir,name));syncDirectory(dir);
+    }finally{fs.rmSync(tmp,{force:true});}
+  }
+  function records(dir){
+    if(!fs.existsSync(dir))return [];
+    return fs.readdirSync(dir).filter(n=>/^[0-9a-f]{64}$/.test(n)).map(n=>readJSON(path.join(dir,n)));
+  }
+  const keyOf=address=>{
+    if(!/^blake3:[a-f0-9]{64}$/.test(address))throw Error('Invalid routing address');
+    return address.slice(7);
+  };
+  function providerRecords(address){return records(path.join(routing,'providers',keyOf(address)));}
+  function keepProvider(address,provider,expires){
+    replaceRecord(path.join(routing,'providers',keyOf(address)),sha(provider),{address,provider,expires});
+  }
+  function rememberBlocks(r){
+    if(r.expires<=Date.now())return;
+    for(const address of r.blocks)servable.set(r.provider+' '+address,r.expires);
+  }
+  function stageAdvertisement(r){
+    replaceRecord(path.join(routing,'local'),keyOf(r.address),r);rememberBlocks(r);
+  }
+  function advertisement(address){
+    try{return readJSON(path.join(routing,'local',keyOf(address)));}
+    catch(error){if(error.code==='ENOENT')return null;throw error;}
+  }
+  function recordAdvertisement(r){replaceRecord(path.join(routing,'confirmed'),keyOf(r.address),r);}
+  function canServe(address,provider){return (servable.get(provider+' '+address)??0)>Date.now();}
+  for(const r of records(path.join(routing,'local')))rememberBlocks(r);
   const blocks=blockStore(folder);
-  return {blocks,seed,head,currentAddress,matchesHead,readRevision,snapshot,part,executable,spec,apply,requestPin,pinRecord,withdrawPin,retentionIntents,confirmRetention,confirmedRetention};
+  return {blocks,seed,head,providerRecords,keepProvider,stageAdvertisement,advertisement,recordAdvertisement,canServe,currentAddress,matchesHead,readRevision,snapshot,part,executable,spec,apply,requestPin,pinRecord,withdrawPin,retentionIntents,confirmRetention,confirmedRetention};
 }

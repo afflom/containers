@@ -18,6 +18,7 @@ The accepted revision selects [https://github.com/afflom/containers#workspace-ac
 - Enforcing uses Policy Decision and its applicable Obligations.
 - Policy selection resolves the exact policy ID and version within the accepted Access Control Prism.
 - The enforcement point evaluates the current policy using the component action and the authenticated grant. A Permit releases the effect only after all its obligations succeed.
+- A distinct federation credential permits the routing exchange and reading published blocks. Each outbound call enforces the current destination policy.
 
 # access-control Specification
 

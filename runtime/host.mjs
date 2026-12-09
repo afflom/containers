@@ -1,3 +1,4 @@
+import {createFederation} from './federation.mjs';
 import {createRetention} from './retention.mjs';
 import {AccessRefused,compilePolicy,enforce} from './policy.mjs';
 import {executableRoot} from './blocks.mjs';
@@ -34,7 +35,7 @@ const run=store.part(boot,binding.component,'model');
 
 const versions=['2025-11-25','2025-06-18','2025-03-26'];
 const allowedHost=(address.includes(':')?'['+address+']':address)+':'+port;
-const credential=req=>{
+const credential=(req,token)=>{
   if(!token)return false;
   const actual=Buffer.from(req.headers.authorization??''),expected=Buffer.from('Bearer '+token);
   return actual.length===expected.length&&timingSafeEqual(actual,expected);
@@ -50,18 +51,21 @@ function json(res,code,body,type='application/json'){
   res.end(type==='application/json'?JSON.stringify(body):body);
 }
 let active;
+const federation=createFederation(store,()=>contractAt(store.head()));
 const retention=createRetention(store,()=>contractAt(store.head()));
 function contractAt(revision){
   if(active?.revision===revision)return active;
   const docs=documentsAt(store,revision), suite=suiteApi(docs);
   const bytes=store.executable(revision);
   const dispatch=revision===boot?instance:new WebAssembly.Instance(new WebAssembly.Module(bytes),{http:{listen(){}}});
-  active={revision,docs,suite,dispatch,wasm_sha256:sha(bytes)};
+  active={revision,docs,suite,dispatch,federation,wasm_sha256:sha(bytes)};
   return active;
 }
 async function handle(req,res){
   if(req.headers.host!==allowedHost||req.headers.origin&&req.headers.origin!=='http://'+allowedHost){json(res,403,'Origin refused');return;}
-  const grant=credential(req)?'operator':local?'reader':'none';
+  const grant=credential(req,token)?'operator':
+    federation.self && credential(req,process.env.CONTAINERS_FEDERATION_TOKEN)?'federation':
+    req.headers.authorization?'none':local?'reader':'none';
   if(grant==='none'){json(res,401,'Credential required');return;}
   const current=store.head();
   const context=contractAt(current);

@@ -54,6 +54,7 @@ function readBudget(){
   return maximum;
 }
 export async function verifyClosure(request,observeBlock){
+  request={...request,providerHints:new Set()};
   const {args}=request;
   let remaining=readBudget();
   async function read(entry){

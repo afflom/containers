@@ -1,3 +1,4 @@
+import {callPeer} from './mcp-peer.mjs';
 import {enforce} from './policy.mjs';
 import {judge} from './prism/builder/vendor/prism-code/src/journey/spec.mjs';
 import {blake3} from './vendor/block-codecs.mjs';
@@ -17,34 +18,9 @@ function peerEndpoint() {
 async function peerBlock(address, activePolicy, grant) {
   const url = peerEndpoint();
   const destination=url.href;
-  const headers = {'content-type':'application/json',accept:'application/json, text/event-stream'};
-  if (process.env.CONTAINERS_BLOCK_PEER_TOKEN) headers.authorization = 'Bearer '+process.env.CONTAINERS_BLOCK_PEER_TOKEN;
-  async function post(message) {
-    enforce(activePolicy(),'peer.lookup',grant,{destination});
-    const reply = await fetch(url,{method:'POST',headers,redirect:'error',signal:AbortSignal.timeout(10000),
-      body:JSON.stringify({jsonrpc:'2.0',...message})});
-    if (!reply.ok) throw Error('Block peer HTTP '+reply.status);
-    if (!Object.hasOwn(message,'id')) { await reply.body?.cancel(); return; }
-    const session = reply.headers.get('mcp-session-id');
-    if (session) headers['mcp-session-id'] = session;
-    const chunks=[]; let size=0;
-    for await (const chunk of reply.body) {
-      size+=chunk.length;
-      if (size>1024*1024) throw Error('Block peer response exceeds limit');
-      chunks.push(chunk);
-    }
-    const response=JSON.parse(Buffer.concat(chunks));
-    if (response.id!==message.id || response.jsonrpc!=='2.0' || response.error || !response.result)
-      throw Error('Invalid block peer response');
-    return response.result;
-  }
-  const hello=await post({id:1,method:'initialize',params:{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'uor-containers',version:'1'}}});
-  if (hello.protocolVersion!=='2025-06-18' || !hello.capabilities?.tools) throw Error('Incompatible block peer');
-  headers['mcp-protocol-version']=hello.protocolVersion;
-  await post({method:'notifications/initialized'});
-  const reply=await post({id:2,method:'tools/call',params:{name:'read_block',arguments:{address}}});
-  const record=reply.structuredContent;
-  if (reply.isError || record?.address!==address || record.outcome!=='use') throw Error('Requested block unavailable from peer');
+  const record=await callPeer(url,process.env.CONTAINERS_BLOCK_PEER_TOKEN,'read_block',{address},
+    ()=>enforce(activePolicy(),'peer.lookup',grant,{destination}));
+  if(record.address!==address || record.outcome!=='use')throw Error('Requested block unavailable from peer');
   return fromEnvelope(record.bytes);
 }
 export async function executeSequence({store,revision,args,context,activePolicy,authenticatedGrant}) {
@@ -83,11 +59,13 @@ export async function compileSequence(entry, expected, resolve) {
   return WebAssembly.compileStreaming(new Response(stream,{headers:{'Content-Type':'application/wasm'}}));
 }
 
-export async function resolveBlock({store,context,activePolicy,authenticatedGrant},address,scope){
+export async function resolveBlock(request,address,scope){
+  const {store,context,activePolicy,authenticatedGrant}=request;
   const resolver=context.docs['object-space-resolver'].app;
     let block=store.blocks.get(address);
     if (!block) {
       if (judge(resolver,{local:'absent',scope}).outcome!=='querypeer') throw Error('Local block unavailable');
+      if(!process.env.CONTAINERS_BLOCK_PEER && context.federation?.self)return context.federation.read(address,request);
       store.blocks.keep(address,await peerBlock(address,activePolicy,authenticatedGrant));
       block=store.blocks.get(address);
     }
