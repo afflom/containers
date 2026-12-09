@@ -1,0 +1,8 @@
+@startuml
+Caller -> ContainerEngine : run image by revision kappa
+ContainerEngine -> Registry : resolve closure within permitted scope
+Registry -> ObjectSpaceResolver : obtain verified blocks
+ContainerEngine -> Image : verify closure and resolve selected executable
+ContainerEngine -> Platform : bind declared startup capabilities
+ContainerEngine -> Image : start selected executable under effective grant
+@enduml

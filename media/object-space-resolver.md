@@ -46,6 +46,7 @@ Determine the next resolution action for an addressed representation under the h
 - Public block lookup uses local closure membership and effective disclosure. Unavailable and undisclosed blocks yield the same response.
 - When public resolution encounters a local miss, the resolver discovers providers of the root by CID and verifies every block from a permitted HTTPS gateway before admission. Resolution leaves the consumer revision head unchanged.
 - Resolving computes BLAKE3 over the canonical block wire bytes. During revision verification the serving Run Executable decides whether the digest matches the requested κ.
+- Pulling reuses verified resident blocks and resolves missing blocks only within the permitted scope. The image revision κ determines the closure.
 
 ## Block sequences
 

@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "5af2fd7689df5908f9cdbd7b2fab10be41b06a8afca0ea4fa272f7a52d6c12eb",
-  "root_model": "bd28656d327910e577da34deca7ce07e25414795b21eaf796e27344dc4ce46ab",
-  "client_model": "b24541ca580d28259afedc3f0d63dc05887f4182483ea826c1d32d4626b581b0",
+  "revision": "ca50b7e33db89f1079649c281039416c85559bd778bad316b007b61c4e990f51",
+  "root_model": "adfdb7e3224943f24314a6b74b624ce30760f9fb3cccb9fbf4d07c6acf8e7778",
+  "client_model": "145764e1b7452cf05ea7cad406327360c4e499d87e9e3cf7089eb370e9c02e67",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -770,7 +770,8 @@
       ],
       "requirements": [
         "CLIENT-01",
-        "CLIENT-02"
+        "CLIENT-02",
+        "CLIENT-03"
       ],
       "imports": [
         "mcp.http",
@@ -816,6 +817,26 @@
               "operator": true
             }
           ]
+        },
+        "CLIENT-03": {
+          "status": "partial",
+          "detail": "The client pin and offline clone projection exist. Delivery and offline execution of a downloadable release client remain open.",
+          "operations": [
+            {
+              "operation": "get_projection",
+              "owner": "uor-containers",
+              "route": "export",
+              "action": "projection",
+              "operator": false
+            },
+            {
+              "operation": "publish_release",
+              "owner": "distribution",
+              "route": "release",
+              "action": "publish",
+              "operator": true
+            }
+          ]
         }
       }
     },
@@ -847,7 +868,8 @@
         "DIST-11",
         "DIST-12",
         "DIST-13",
-        "DIST-14"
+        "DIST-14",
+        "DIST-15"
       ],
       "imports": [
         "pinning",
@@ -1200,6 +1222,26 @@
               "operator": false
             }
           ]
+        },
+        "DIST-15": {
+          "status": "partial",
+          "detail": "Scoped revision verification can resolve missing blocks. The common image pull and execution path remains to be demonstrated for the packaged API image and a separately acquired image.",
+          "operations": [
+            {
+              "operation": "verify_revision",
+              "owner": "uor-containers",
+              "route": "verifyrevision",
+              "action": "verifyrevision",
+              "operator": false
+            },
+            {
+              "operation": "discover_revision",
+              "owner": "distribution",
+              "route": "discover",
+              "action": "discover",
+              "operator": true
+            }
+          ]
         }
       }
     },
@@ -1504,7 +1546,8 @@
         "RUN-06",
         "RUN-07",
         "RUN-08",
-        "RUN-09"
+        "RUN-09",
+        "RUN-10"
       ],
       "imports": [
         "wasm.core",
@@ -1671,6 +1714,26 @@
               "operator": false
             }
           ]
+        },
+        "RUN-10": {
+          "status": "partial",
+          "detail": "Native startup and offline verification exist. The serving adapter still uses host storage, clocks and network facilities. Post-start host-call isolation remains open.",
+          "operations": [
+            {
+              "operation": "get_workspace",
+              "owner": "uor-containers",
+              "route": "workspace",
+              "action": "workspace",
+              "operator": false
+            },
+            {
+              "operation": "verify_revision",
+              "owner": "uor-containers",
+              "route": "verifyrevision",
+              "action": "verifyrevision",
+              "operator": false
+            }
+          ]
         }
       }
     },
@@ -1699,7 +1762,8 @@
         "UOR-12",
         "UOR-13",
         "UOR-14",
-        "UOR-15"
+        "UOR-15",
+        "UOR-16"
       ],
       "imports": [
         "mcp.tools",
@@ -1999,6 +2063,33 @@
               "route": "verifyrevision",
               "action": "verifyrevision",
               "operator": false
+            }
+          ]
+        },
+        "UOR-16": {
+          "status": "partial",
+          "detail": "Verification and executable-block dispatch exist. A common image-by-revision execution operation and platform compatibility check remain open.",
+          "operations": [
+            {
+              "operation": "verify_revision",
+              "owner": "uor-containers",
+              "route": "verifyrevision",
+              "action": "verifyrevision",
+              "operator": false
+            },
+            {
+              "operation": "get_executable",
+              "owner": "run",
+              "route": "executable",
+              "action": "wasm",
+              "operator": false
+            },
+            {
+              "operation": "execute_block_sequence",
+              "owner": "run",
+              "route": "executeblocks",
+              "action": "executeblocks",
+              "operator": true
             }
           ]
         }
@@ -3929,12 +4020,12 @@
   "otherwise": "stop",
   "members": {
     "access-control": "c0fbc21339095ca50fbb3b3e718c7fb06a5aeb2d0b4014f9916730977663ada5",
-    "client": "b24541ca580d28259afedc3f0d63dc05887f4182483ea826c1d32d4626b581b0",
-    "distribution": "ef7dfbfd443f1a10345289eab6c040f291ceb734ff5c80b7e7e1ca42534dcfe7",
+    "client": "145764e1b7452cf05ea7cad406327360c4e499d87e9e3cf7089eb370e9c02e67",
+    "distribution": "39ce90b52727c2335ba277c3e7a7ebccaf37b19a9147021776f08dfbd3e21b09",
     "guest-network-authority": "0d242bf82da6365c6bdfa3508f560fb38f4b44611c169fe94fa81d1ddb4d32b5",
-    "object-space-resolver": "67f2e3dff2b03bf88855cffd69adb06ffdd83eafac90fe3111093ae791eae497",
+    "object-space-resolver": "b9489777a4da678bbd8ffd43134b2522d19595efc8c9e7558c06776885875cf3",
     "otel": "843b4efb9f5c9fe1f3bf289ed245a6ed4807ff6a0f0641da4af30b7a80983747",
-    "run": "c3763a89109f7ffe6eea6755050cdff75152a09809e971489dc2aadc237d76aa",
-    "uor-containers": "bd28656d327910e577da34deca7ce07e25414795b21eaf796e27344dc4ce46ab"
+    "run": "f29506e8326f401218ab6eb93fbfdaec891565a163fef15f90687442baf6c799",
+    "uor-containers": "adfdb7e3224943f24314a6b74b624ce30760f9fb3cccb9fbf4d07c6acf8e7778"
   }
 }

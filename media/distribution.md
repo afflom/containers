@@ -30,6 +30,8 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 
 **DIST-14** Public advertisement MUST bind the signed provider identity, active disclosure and verified closure to the transfer protocol served by this API. The API MUST persist the head before announcing, enforce current destination policy on each attempt, retry pending submission and publish a removal when the enrolled disclosure ends. Ingest acknowledgment MUST NOT count as independent discoverability or retention evidence.
 
+**DIST-15** The Registry MUST resolve an image closure by revision κ within the permitted scope. A complete local closure MUST be usable offline. Pulling MUST preserve retention intent.
+
 ## Controller implementation
 
 - DIST-01 (partial) · `request_pin`, `verify_revision`, `advertise_revision`. Pin requests identify the revision closure and retention terms. Advertisement verifies the complete local closure and records matching routing acknowledgements. Finite retention terms remain open.
@@ -46,6 +48,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - DIST-12 (bound) · `set_public_revision`, `get_public_revision`, `read_block`. Public MCP, raw GET and HEAD recheck latest committed disclosure membership and deadline before handing the response to HTTP.
 - DIST-13 (bound) · `discover_revision`. The generated discover_revision operation queries the configured router over HTTPS, recognizes JSON peer records, and never follows provider-supplied addresses.
 - DIST-14 (bound) · `advertise_revision`, `get_public_revision`, `read_block`. The API signs an IPNI chain, submits its head, and serves raw DAG-CBOR blocks from the same disclosure checked by read_block.
+- DIST-15 (partial) · `verify_revision`, `discover_revision`. Scoped revision verification can resolve missing blocks. The common image pull and execution path remains to be demonstrated for the packaged API image and a separately acquired image.
 
 ## API operations
 
@@ -83,6 +86,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - Public Advertising requires an active Disclosure and Provider Identity. It produces a signed Advertisement for every block in the verified closure. Indexer acknowledgment yields submission evidence.
 - Expiry and withdrawal end origin reads and require a signed removal of the advertised context. Repair uses the durable head and the current destination policy.
 - Withdrawing ends one disclosure. A Block may belong to multiple disclosed revisions. Public Releasing requires at least one current covering disclosure when the API commits its response.
+- The Registry supplies verified image closures for Pulling through the Distribution and Object-Space Resolver Prisms. A release carries the Containers API image in its client binary. The Pages projection of the main branch root distributes the binary.
 
 ## Public distribution
 

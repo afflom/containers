@@ -1629,6 +1629,37 @@
           "revisionClosure.membership"
         ],
         "statement": "The descriptor, manifest and root declaration MUST agree on target membership independently of the serving revision."
+      },
+      {
+        "id": "UOR-16",
+        "implementation": {
+          "detail": "Verification and executable-block dispatch exist. A common image-by-revision execution operation and platform compatibility check remain open.",
+          "effects": {
+            "execute_block_sequence": {
+              "action": "executeblocks",
+              "owner": "run"
+            },
+            "get_executable": {
+              "action": "wasm",
+              "owner": "run"
+            },
+            "verify_revision": {
+              "action": "verifyrevision",
+              "owner": "uor-containers"
+            }
+          },
+          "operations": [
+            "verify_revision",
+            "get_executable",
+            "execute_block_sequence"
+          ],
+          "requirement": "c94eec59bb56576b9b013aae372480643420a4d8752a51bbb8a18369dd25ddec",
+          "status": "partial"
+        },
+        "model": [
+          "operationModel.image"
+        ],
+        "statement": "The Container Engine MUST accept the image revision κ as the execution input, verify its closure, select its declared executable and verify platform compatibility and authority before executing it. The release API image and a pulled image MUST follow the same execution contract."
       }
     ],
     "composition": {
@@ -1933,6 +1964,139 @@
             "admitted mutation refused after revocation"
           ]
         }
+      },
+      "image": {
+        "apiHostCallsAfterStartup": [],
+        "entrypoint": "run",
+        "executable": "executable",
+        "identity": "revisionClosure",
+        "release": {
+          "branch": "main",
+          "client": "client",
+          "directory": "/",
+          "page": "https://afflom.github.io/containers/"
+        },
+        "uml": {
+          "associations": [
+            [
+              "Image",
+              "identified by",
+              "RevisionKappa"
+            ],
+            [
+              "Image",
+              "selects",
+              "ExecutableKappa"
+            ],
+            [
+              "Registry",
+              "supplies",
+              "ImageClosure"
+            ],
+            [
+              "ContainerEngine",
+              "verifies",
+              "ImageClosure"
+            ],
+            [
+              "ContainerEngine",
+              "executes",
+              "Image"
+            ],
+            [
+              "Platform",
+              "starts",
+              "ContainerEngine"
+            ],
+            [
+              "ReleaseClient",
+              "carries",
+              "ImageClosure"
+            ]
+          ],
+          "initial": "requested",
+          "sequence": [
+            [
+              "Caller",
+              "ContainerEngine",
+              "run image by revision kappa"
+            ],
+            [
+              "ContainerEngine",
+              "Registry",
+              "resolve closure within permitted scope"
+            ],
+            [
+              "Registry",
+              "ObjectSpaceResolver",
+              "obtain verified blocks"
+            ],
+            [
+              "ContainerEngine",
+              "Image",
+              "verify closure and resolve selected executable"
+            ],
+            [
+              "ContainerEngine",
+              "Platform",
+              "bind declared startup capabilities"
+            ],
+            [
+              "ContainerEngine",
+              "Image",
+              "start selected executable under effective grant"
+            ]
+          ],
+          "terminal": [
+            "running",
+            "refused",
+            "unavailable"
+          ],
+          "transitions": [
+            {
+              "effect": "reuse resident blocks",
+              "event": "complete local closure",
+              "from": "requested",
+              "to": "available"
+            },
+            {
+              "effect": "resolve missing blocks",
+              "event": "authorized pull succeeds",
+              "from": "requested",
+              "to": "available"
+            },
+            {
+              "effect": "report unavailable",
+              "event": "closure incomplete within permitted scope",
+              "from": "requested",
+              "to": "unavailable"
+            },
+            {
+              "effect": "bind both identities",
+              "event": "closure and selected executable verify",
+              "from": "available",
+              "to": "verified"
+            },
+            {
+              "effect": "refuse execution",
+              "event": "image integrity fails",
+              "from": "available",
+              "to": "refused"
+            },
+            {
+              "effect": "execute selected image",
+              "event": "platform binding and grant satisfied",
+              "from": "verified",
+              "to": "running"
+            },
+            {
+              "effect": "refuse execution",
+              "event": "platform or authority mismatch",
+              "from": "verified",
+              "to": "refused"
+            }
+          ]
+        }
       }
     },
     "opl": [
@@ -1962,7 +2126,11 @@
       "Manifest Verifying consumes the target manifest, closure descriptor and root declaration. The admitted Run Executable decides exact membership, member naming, executable binding and equality of manifest digests.",
       "A public read retains its admitted implementation. Releasing bytes also requires the policy of the revision serving at response commit.",
       "Changing the Access Control Prism can change the Run Executable even when the Run Prism document is unchanged.",
-      "Change Authorization consumes the authenticated grant and the expected revision match. The admitted and serving Run programs authorize the transition before Object Storage advances the accepted root."
+      "Change Authorization consumes the authenticated grant and the expected revision match. The admitted and serving Run programs authorize the transition before Object Storage advances the accepted root.",
+      "An Image is identified by its revision κ. Its closure contains the selected executable and the platform binding needed to start it.",
+      "Pulling transforms a requested Image into an available Image by resolving its closure within the permitted scope. A complete local closure satisfies Pulling offline. Pinning records a separate retention intent.",
+      "Executing consumes an image revision κ, verifies its closure, and selects the executable declared by that image. The Container Engine starts the verified executable under its effective grant.",
+      "The Platform starts the Containers API image through run. After startup the API consumes inputs and produces outputs with zero calls from the API to its host."
     ],
     "revisionClosure": {
       "externalReferences": "The manifest records provenance. Ancestry, standards documents, DHT discovery and retention evidence are outside the verified revision snapshot.",
@@ -2109,7 +2277,8 @@
         "UOR-11": "UOR composition of local revision membership, the UOR-ADDR JSON binding, the object store integrity checks and the Run executable binding.",
         "UOR-12": "The resolver and Run bindings share one immutable block store and one block decoder.",
         "UOR-13": "DAG-CBOR canonical encoding and CID links, composed with the RES-06 sequence and UOR-11 snapshot.",
-        "UOR-14": "Composition of the OpenTelemetry Tracing API, the modeled Run executable and XACML access decisions."
+        "UOR-14": "Composition of the OpenTelemetry Tracing API, the modeled Run executable and XACML access decisions.",
+        "UOR-16": "Workspace image composition of the existing revision closure, WASM executable selection, and access-control bindings."
       },
       "open": "The API verifies the revision snapshot by κ and records authenticated private-federation acknowledgements. Ancestry closure, independently verifiable third-party evidence, and remaining platform and lifecycle facets are open.",
       "status": "partial"

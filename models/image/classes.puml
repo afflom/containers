@@ -1,0 +1,9 @@
+@startuml
+Image --> RevisionKappa : identified by
+Image --> ExecutableKappa : selects
+Registry --> ImageClosure : supplies
+ContainerEngine --> ImageClosure : verifies
+ContainerEngine --> Image : executes
+Platform --> ContainerEngine : starts
+ReleaseClient --> ImageClosure : carries
+@enduml

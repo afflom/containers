@@ -6,16 +6,20 @@ Submit one expected-revision mutation over HTTP MCP and read the generated speci
 
 **CLIENT-02** The external client MUST submit a change through the HTTP MCP interface and identify the expected workspace revision.
 
+**CLIENT-03** Each release MUST distribute a client binary carrying its revision-pinned API image and complete offline startup closure. The Pages projection from the root of main MUST provide the binary.
+
 ## Controller implementation
 
 - CLIENT-01 (bound) · `get_workspace`, `get_prism`. The external client checks member identities and the advertised contract before yielding a session.
 - CLIENT-02 (bound) · `apply_change`. The generated client submits the modeled expected revision and reads accepted members back.
+- CLIENT-03 (partial) · `get_projection`, `publish_release`. The client pin and offline clone projection exist. Delivery and offline execution of a downloadable release client remain open.
 
 ## Object–Process Model
 
 - Generating uses Client Prism and Root Specification and yields External Client.
 - Submitting uses External Client, Expected Revision and Proposed Documents and yields Change Request.
 - Submitting requires HTTP MCP Interface.
+- A release client carries the Containers API image identified by the release revision. Its local closure supplies the input for offline startup.
 
 # client Specification
 

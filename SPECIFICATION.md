@@ -32,6 +32,8 @@ Determine whether the complete suite specification is eligible for emission from
 
 **UOR-15** The descriptor, manifest and root declaration MUST agree on target membership independently of the serving revision.
 
+**UOR-16** The Container Engine MUST accept the image revision κ as the execution input, verify its closure, select its declared executable and verify platform compatibility and authority before executing it. The release API image and a pulled image MUST follow the same execution contract.
+
 ## Controller implementation
 
 - UOR-01 (bound) · `evaluate_guest_network_authority`, `evaluate_object_space_resolver`. Guest and resolver decisions consume independent model inputs.
@@ -49,6 +51,7 @@ Determine whether the complete suite specification is eligible for emission from
 - UOR-13 (bound) · `verify_revision`. Local and peer verification compare all snapshot objects against the same manifest and resolve each sequence by κ.
 - UOR-14 (bound) · `verify_revision`, `evaluate_otel`. The generated suite checks the tracing profile, and the server span records the active revision, dispatch executable κ and successfully verified revision κ.
 - UOR-15 (bound) · `verify_revision`. Run verifies the served or historical target. A manifest that predates the optional JSON κ uses its existing model identity.
+- UOR-16 (partial) · `verify_revision`, `get_executable`, `execute_block_sequence`. Verification and executable-block dispatch exist. A common image-by-revision execution operation and platform compatibility check remain open.
 
 ## API operations
 
@@ -88,6 +91,10 @@ Determine whether the complete suite specification is eligible for emission from
 - A public read retains its admitted implementation. Releasing bytes also requires the policy of the revision serving at response commit.
 - Changing the Access Control Prism can change the Run Executable even when the Run Prism document is unchanged.
 - Change Authorization consumes the authenticated grant and the expected revision match. The admitted and serving Run programs authorize the transition before Object Storage advances the accepted root.
+- An Image is identified by its revision κ. Its closure contains the selected executable and the platform binding needed to start it.
+- Pulling transforms a requested Image into an available Image by resolving its closure within the permitted scope. A complete local closure satisfies Pulling offline. Pinning records a separate retention intent.
+- Executing consumes an image revision κ, verifies its closure, and selects the executable declared by that image. The Container Engine starts the verified executable under its effective grant.
+- The Platform starts the Containers API image through run. After startup the API consumes inputs and produces outputs with zero calls from the API to its host.
 
 ## Changing an accepted revision
 
@@ -551,16 +558,20 @@ Submit one expected-revision mutation over HTTP MCP and read the generated speci
 
 **CLIENT-02** The external client MUST submit a change through the HTTP MCP interface and identify the expected workspace revision.
 
+**CLIENT-03** Each release MUST distribute a client binary carrying its revision-pinned API image and complete offline startup closure. The Pages projection from the root of main MUST provide the binary.
+
 ## Controller implementation
 
 - CLIENT-01 (bound) · `get_workspace`, `get_prism`. The external client checks member identities and the advertised contract before yielding a session.
 - CLIENT-02 (bound) · `apply_change`. The generated client submits the modeled expected revision and reads accepted members back.
+- CLIENT-03 (partial) · `get_projection`, `publish_release`. The client pin and offline clone projection exist. Delivery and offline execution of a downloadable release client remain open.
 
 ## Object–Process Model
 
 - Generating uses Client Prism and Root Specification and yields External Client.
 - Submitting uses External Client, Expected Revision and Proposed Documents and yields Change Request.
 - Submitting requires HTTP MCP Interface.
+- A release client carries the Containers API image identified by the release revision. Its local closure supplies the input for offline startup.
 
 # client Specification
 
@@ -778,6 +789,8 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 
 **DIST-14** Public advertisement MUST bind the signed provider identity, active disclosure and verified closure to the transfer protocol served by this API. The API MUST persist the head before announcing, enforce current destination policy on each attempt, retry pending submission and publish a removal when the enrolled disclosure ends. Ingest acknowledgment MUST NOT count as independent discoverability or retention evidence.
 
+**DIST-15** The Registry MUST resolve an image closure by revision κ within the permitted scope. A complete local closure MUST be usable offline. Pulling MUST preserve retention intent.
+
 ## Controller implementation
 
 - DIST-01 (partial) · `request_pin`, `verify_revision`, `advertise_revision`. Pin requests identify the revision closure and retention terms. Advertisement verifies the complete local closure and records matching routing acknowledgements. Finite retention terms remain open.
@@ -794,6 +807,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - DIST-12 (bound) · `set_public_revision`, `get_public_revision`, `read_block`. Public MCP, raw GET and HEAD recheck latest committed disclosure membership and deadline before handing the response to HTTP.
 - DIST-13 (bound) · `discover_revision`. The generated discover_revision operation queries the configured router over HTTPS, recognizes JSON peer records, and never follows provider-supplied addresses.
 - DIST-14 (bound) · `advertise_revision`, `get_public_revision`, `read_block`. The API signs an IPNI chain, submits its head, and serves raw DAG-CBOR blocks from the same disclosure checked by read_block.
+- DIST-15 (partial) · `verify_revision`, `discover_revision`. Scoped revision verification can resolve missing blocks. The common image pull and execution path remains to be demonstrated for the packaged API image and a separately acquired image.
 
 ## API operations
 
@@ -831,6 +845,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - Public Advertising requires an active Disclosure and Provider Identity. It produces a signed Advertisement for every block in the verified closure. Indexer acknowledgment yields submission evidence.
 - Expiry and withdrawal end origin reads and require a signed removal of the advertised context. Repair uses the durable head and the current destination policy.
 - Withdrawing ends one disclosure. A Block may belong to multiple disclosed revisions. Public Releasing requires at least one current covering disclosure when the API commits its response.
+- The Registry supplies verified image closures for Pulling through the Distribution and Object-Space Resolver Prisms. A release carries the Containers API image in its client binary. The Pages projection of the main branch root distributes the binary.
 
 ## Public distribution
 
@@ -1621,6 +1636,7 @@ Determine the next resolution action for an addressed representation under the h
 - Public block lookup uses local closure membership and effective disclosure. Unavailable and undisclosed blocks yield the same response.
 - When public resolution encounters a local miss, the resolver discovers providers of the root by CID and verifies every block from a permitted HTTPS gateway before admission. Resolution leaves the consumer revision head unchanged.
 - Resolving computes BLAKE3 over the canonical block wire bytes. During revision verification the serving Run Executable decides whether the digest matches the requested κ.
+- Pulling reuses verified resident blocks and resolves missing blocks only within the permitted scope. The image revision κ determines the closure.
 
 ## Block sequences
 
@@ -1938,6 +1954,8 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 
 **RUN-09** The serving Run WASM MUST decide exact target Prism membership, target executable binding, and equality of the target manifest digests used by closure verification.
 
+**RUN-10** The Platform MUST expose run as the sole native startup command for the Containers API image. After startup the API MUST make zero calls to its host.
+
 ## Controller implementation
 
 - RUN-01 (bound) · `get_executable`, `get_projection`. The projection includes the executable bytes rendered from the stored Run model.
@@ -1949,6 +1967,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - RUN-07 (bound) · `get_workspace`, `verify_revision`. The bootstrap verifies the engine block sequence. Run binds the verified WASM and its selected controller modules to each admitted request.
 - RUN-08 (bound) · `verify_revision`. The resolver hashes canonical wire bytes. The Run exports compare all 256 digest bits, allow a short initial block, and require a full payload in every continuation block. Only a single terminal block may be empty.
 - RUN-09 (bound) · `verify_revision`. The adapter decodes maps, validates name syntax, hashes and orders their existing text keys. Run compares the ordered inputs, rejects duplicate or missing members and checks the required root and executable component. Manifest SHA-256 retains its distinct identity domain.
+- RUN-10 (partial) · `get_workspace`, `verify_revision`. Native startup and offline verification exist. The serving adapter still uses host storage, clocks and network facilities. Post-start host-call isolation remains open.
 
 ## API operations
 
@@ -1973,6 +1992,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - Disclosure Checking uses the current time and the latest deadline among covering disclosures. The selected Run Executable permits release while any covering deadline is in the future.
 - Run Rendering consumes the selected Access Control policy and the public read binding. Its first applicable rule and permit obligations determine the public read program. Run Executing consumes current disclosure facts to decide release.
 - Change Authorization is rendered from the selected Access Control policy for the modeled mutation. A change grant and a current base are necessary to advance the root.
+- The native run command starts the release image. The image execution contract belongs to the root operation model. The current Run Prism supplies the existing executable, dispatch and activation bindings.
 
 # run Specification
 

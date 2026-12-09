@@ -1,0 +1,13 @@
+@startuml
+[*] --> requested
+requested --> available : complete local closure / reuse resident blocks
+requested --> available : authorized pull succeeds / resolve missing blocks
+requested --> unavailable : closure incomplete within permitted scope / report unavailable
+available --> verified : closure and selected executable verify / bind both identities
+available --> refused : image integrity fails / refuse execution
+verified --> running : platform binding and grant satisfied / execute selected image
+verified --> refused : platform or authority mismatch / refuse execution
+running --> [*]
+refused --> [*]
+unavailable --> [*]
+@enduml

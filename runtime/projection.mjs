@@ -38,6 +38,11 @@ export function projection(store,revision){
   const client=store.part(revision,'client','model');
   const access=store.part(revision,'access-control','model').specification;
   if(access.policyDocument) add('models/access-control/policy.xml',access.policyDocument);
+  const imageModel = root.specification.operationModel?.image;
+  if (imageModel) {
+    for (const [name, source] of Object.entries(umlFiles(imageModel.uml)))
+      add('models/image/' + name, source);
+  }
   const revisionModel=root.specification.revisionClosure?.uml;
   if(revisionModel){
     const diagrams=umlFiles(revisionModel);

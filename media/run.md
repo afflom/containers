@@ -20,6 +20,8 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 
 **RUN-09** The serving Run WASM MUST decide exact target Prism membership, target executable binding, and equality of the target manifest digests used by closure verification.
 
+**RUN-10** The Platform MUST expose run as the sole native startup command for the Containers API image. After startup the API MUST make zero calls to its host.
+
 ## Controller implementation
 
 - RUN-01 (bound) · `get_executable`, `get_projection`. The projection includes the executable bytes rendered from the stored Run model.
@@ -31,6 +33,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - RUN-07 (bound) · `get_workspace`, `verify_revision`. The bootstrap verifies the engine block sequence. Run binds the verified WASM and its selected controller modules to each admitted request.
 - RUN-08 (bound) · `verify_revision`. The resolver hashes canonical wire bytes. The Run exports compare all 256 digest bits, allow a short initial block, and require a full payload in every continuation block. Only a single terminal block may be empty.
 - RUN-09 (bound) · `verify_revision`. The adapter decodes maps, validates name syntax, hashes and orders their existing text keys. Run compares the ordered inputs, rejects duplicate or missing members and checks the required root and executable component. Manifest SHA-256 retains its distinct identity domain.
+- RUN-10 (partial) · `get_workspace`, `verify_revision`. Native startup and offline verification exist. The serving adapter still uses host storage, clocks and network facilities. Post-start host-call isolation remains open.
 
 ## API operations
 
@@ -55,6 +58,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - Disclosure Checking uses the current time and the latest deadline among covering disclosures. The selected Run Executable permits release while any covering deadline is in the future.
 - Run Rendering consumes the selected Access Control policy and the public read binding. Its first applicable rule and permit obligations determine the public read program. Run Executing consumes current disclosure facts to decide release.
 - Change Authorization is rendered from the selected Access Control policy for the modeled mutation. A change grant and a current base are necessary to advance the root.
+- The native run command starts the release image. The image execution contract belongs to the root operation model. The current Run Prism supplies the existing executable, dispatch and activation bindings.
 
 # run Specification
 

@@ -2486,6 +2486,32 @@
           "access-control"
         ],
         "statement": "Public advertisement MUST bind the signed provider identity, active disclosure and verified closure to the transfer protocol served by this API. The API MUST persist the head before announcing, enforce current destination policy on each attempt, retry pending submission and publish a removal when the enrolled disclosure ends. Ingest acknowledgment MUST NOT count as independent discoverability or retention evidence."
+      },
+      {
+        "id": "DIST-15",
+        "implementation": {
+          "detail": "Scoped revision verification can resolve missing blocks. The common image pull and execution path remains to be demonstrated for the packaged API image and a separately acquired image.",
+          "effects": {
+            "discover_revision": {
+              "action": "discover",
+              "owner": "distribution"
+            },
+            "verify_revision": {
+              "action": "verifyrevision",
+              "owner": "uor-containers"
+            }
+          },
+          "operations": [
+            "verify_revision",
+            "discover_revision"
+          ],
+          "requirement": "30478c0a1293fd007b0f0e8ef4ea91cdaae4f89d14d38c6412ee1b0ff70a299b",
+          "status": "partial"
+        },
+        "model": [
+          "uor-containers.operationModel.image"
+        ],
+        "statement": "The Registry MUST resolve an image closure by revision κ within the permitted scope. A complete local closure MUST be usable offline. Pulling MUST preserve retention intent."
       }
     ],
     "events": {
@@ -2628,7 +2654,8 @@
       "Public discovery derives the CID from the revision κ, uses an authorized HTTPS router, and yields provider observations. Observations grant neither pin evidence nor permission to contact a returned address.",
       "Public Advertising requires an active Disclosure and Provider Identity. It produces a signed Advertisement for every block in the verified closure. Indexer acknowledgment yields submission evidence.",
       "Expiry and withdrawal end origin reads and require a signed removal of the advertised context. Repair uses the durable head and the current destination policy.",
-      "Withdrawing ends one disclosure. A Block may belong to multiple disclosed revisions. Public Releasing requires at least one current covering disclosure when the API commits its response."
+      "Withdrawing ends one disclosure. A Block may belong to multiple disclosed revisions. Public Releasing requires at least one current covering disclosure when the API commits its response.",
+      "The Registry supplies verified image closures for Pulling through the Distribution and Object-Space Resolver Prisms. A release carries the Containers API image in its client binary. The Pages projection of the main branch root distributes the binary."
     ],
     "parent": "uor-containers",
     "publicDisclosure": {
@@ -3034,7 +3061,8 @@
         "DIST-11": "Workspace API boundary and imported IPFS Kademlia provider-record semantics, profiled for MCP.",
         "DIST-12": "Composition of the workspace revision closure, MCP HTTP transport and the selected XACML policy.",
         "DIST-13": "IPFS Delegated Routing V1 §§2, 4.1 and 12.1; GET provider observations in the JSON peer-record profile.",
-        "DIST-14": "IPNI advertisements, HTTP Provider signed head and HTTP announcement; IPFS trustless raw block response."
+        "DIST-14": "IPNI advertisements, HTTP Provider signed head and HTTP announcement; IPFS trustless raw block response.",
+        "DIST-15": "Workspace composition of existing resolver, distribution and revision closure clauses."
       },
       "open": "Private provider-record republication, finite retention leases, native Amino participation and independent retention evidence remain open.",
       "status": "partial"

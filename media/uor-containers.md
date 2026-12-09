@@ -32,6 +32,8 @@ Determine whether the complete suite specification is eligible for emission from
 
 **UOR-15** The descriptor, manifest and root declaration MUST agree on target membership independently of the serving revision.
 
+**UOR-16** The Container Engine MUST accept the image revision κ as the execution input, verify its closure, select its declared executable and verify platform compatibility and authority before executing it. The release API image and a pulled image MUST follow the same execution contract.
+
 ## Controller implementation
 
 - UOR-01 (bound) · `evaluate_guest_network_authority`, `evaluate_object_space_resolver`. Guest and resolver decisions consume independent model inputs.
@@ -49,6 +51,7 @@ Determine whether the complete suite specification is eligible for emission from
 - UOR-13 (bound) · `verify_revision`. Local and peer verification compare all snapshot objects against the same manifest and resolve each sequence by κ.
 - UOR-14 (bound) · `verify_revision`, `evaluate_otel`. The generated suite checks the tracing profile, and the server span records the active revision, dispatch executable κ and successfully verified revision κ.
 - UOR-15 (bound) · `verify_revision`. Run verifies the served or historical target. A manifest that predates the optional JSON κ uses its existing model identity.
+- UOR-16 (partial) · `verify_revision`, `get_executable`, `execute_block_sequence`. Verification and executable-block dispatch exist. A common image-by-revision execution operation and platform compatibility check remain open.
 
 ## API operations
 
@@ -88,6 +91,10 @@ Determine whether the complete suite specification is eligible for emission from
 - A public read retains its admitted implementation. Releasing bytes also requires the policy of the revision serving at response commit.
 - Changing the Access Control Prism can change the Run Executable even when the Run Prism document is unchanged.
 - Change Authorization consumes the authenticated grant and the expected revision match. The admitted and serving Run programs authorize the transition before Object Storage advances the accepted root.
+- An Image is identified by its revision κ. Its closure contains the selected executable and the platform binding needed to start it.
+- Pulling transforms a requested Image into an available Image by resolving its closure within the permitted scope. A complete local closure satisfies Pulling offline. Pinning records a separate retention intent.
+- Executing consumes an image revision κ, verifies its closure, and selects the executable declared by that image. The Container Engine starts the verified executable under its effective grant.
+- The Platform starts the Containers API image through run. After startup the API consumes inputs and produces outputs with zero calls from the API to its host.
 
 ## Changing an accepted revision
 
