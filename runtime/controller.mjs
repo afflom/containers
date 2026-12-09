@@ -77,7 +77,7 @@ const routes = Object.assign(Object.create(null), {
   pinrequest:operation('recordpin',['root','closure','scope','terms','intent'],({retention,args})=>retention.request(args),true),
   pinread:operation('readpin',['intent'],({retention,args})=>retention.get(args.intent),true),
   pinrelease:operation('withdrawpin',['intent'],({retention,args})=>retention.release(args.intent),true),
-  mirror:operation('mirror',['revision'],({store,revision})=>publishRepository(projection(store,revision)),true),
+  mirror:operation('mirror',['revision'],({store,revision,args})=>publishRepository(projection(store,revision),{review:args.review===true}),true),
   release:operation('publish',['revision','tag'],({store,revision,args})=>{
     const input={tag:args.tag,revision,wasm:store.readRevision(revision).members.run.wasm};
     if(!store.part(revision,'client','model').specification.binary)return publishRelease(input);

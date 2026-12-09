@@ -88,6 +88,8 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - Withdrawing ends one disclosure. A Block may belong to multiple disclosed revisions. Public Releasing requires at least one current covering disclosure when the API commits its response.
 - The Registry supplies verified image closures for Pulling through the Distribution and Object-Space Resolver Prisms. A release carries the Containers API image in its client binary. The Pages projection of the main branch root distributes the binary.
 - Publishing consumes the selected release tag and object-store projection. The client digest and revision bind the Pages download and release asset. Publication is confirmed when the tag resolves to the verified commit and the uploaded asset matches the client digest.
+- Public gateway retrieval resolves immutable proposal, approval and promotion objects. Their presence or arrival order supplies no authority to advance a channel.
+- Publishing a model for review creates an immutable revision-named mirror reference. This leaves the release, channel and Pages heads unchanged.
 
 ## Public distribution
 

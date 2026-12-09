@@ -1,0 +1,8 @@
+@startuml
+Proposer -> ObjectStore : submit proposal by kappa
+Maintainer -> ObjectStore : submit keyless approval of proposal kappa
+NamespaceSigner -> AccessControl : verify namespace policy and distinct approvals
+NamespaceSigner -> ObjectStore : submit signed promotion
+Client -> Distribution : retrieve content and evidence within permitted scope
+Client -> ReleaseAuthority : verify root continuity, both signatures and channel succession
+@enduml

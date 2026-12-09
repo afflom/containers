@@ -1,0 +1,9 @@
+@startuml
+RegistryNamespace --> TrustRoot : binds
+TrustRoot --> ReleasePolicy : authorizes
+Proposal --> ChannelPredecessor : binds
+MaintainerApproval --> Proposal : signs
+Promotion --> MaintainerApproval : includes
+NamespaceSigner --> Promotion : signs
+Channel --> Promotion : selects
+@enduml

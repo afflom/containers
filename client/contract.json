@@ -1,7 +1,7 @@
 {
   "root": "uor-containers",
-  "revision": "eb86a79b69a7d0d8e30068812efa220e529df7c35923a315c17f4bd531b9d863",
-  "root_model": "adfdb7e3224943f24314a6b74b624ce30760f9fb3cccb9fbf4d07c6acf8e7778",
+  "revision": "f037f49e2aef0c646a437fc16836442b684b1d29c3c25b8f74f837ca2c308a3e",
+  "root_model": "3c7f3c8831b9cff0088115e0a5c869149d5ab1f486e91393de3ef059ed143010",
   "client_model": "6fdda9e1c465de0f820886d8941cb4800ce23d7b27b1a2a72025f3c1a9ab38b1",
   "operations": {
     "evaluate_access_control": {
@@ -110,6 +110,10 @@
     "publish_repository": {
       "additionalProperties": false,
       "properties": {
+        "review": {
+          "description": "Publish an immutable Prism review identified by revision.",
+          "type": "boolean"
+        },
         "revision": {
           "minLength": 1,
           "type": "string"
@@ -449,6 +453,77 @@
       },
       "required": [
         "sampling"
+      ],
+      "additionalProperties": false
+    },
+    "evaluate_release_authority": {
+      "type": "object",
+      "properties": {
+        "namespace": {
+          "type": "string",
+          "enum": [
+            "bound",
+            "absent",
+            "other"
+          ]
+        },
+        "authority": {
+          "type": "string",
+          "enum": [
+            "trusted",
+            "unknown",
+            "candidate"
+          ]
+        },
+        "proposal": {
+          "type": "string",
+          "enum": [
+            "bound",
+            "mismatch"
+          ]
+        },
+        "approval": {
+          "type": "string",
+          "enum": [
+            "sufficient",
+            "insufficient",
+            "duplicate",
+            "invalid"
+          ]
+        },
+        "signer": {
+          "type": "string",
+          "enum": [
+            "authorized",
+            "other",
+            "invalid"
+          ]
+        },
+        "predecessor": {
+          "type": "string",
+          "enum": [
+            "current",
+            "stale",
+            "unknown"
+          ]
+        },
+        "successor": {
+          "type": "string",
+          "enum": [
+            "unique",
+            "competing",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "namespace",
+        "authority",
+        "proposal",
+        "approval",
+        "signer",
+        "predecessor",
+        "successor"
       ],
       "additionalProperties": false
     },
@@ -1525,6 +1600,72 @@
               "owner": "uor-containers",
               "route": "verifyrevision",
               "action": "verifyrevision",
+              "operator": false
+            }
+          ]
+        }
+      }
+    },
+    "release-authority": {
+      "operations": [
+        "evaluate_release_authority"
+      ],
+      "requirements": [
+        "AUTH-01",
+        "AUTH-02",
+        "AUTH-03"
+      ],
+      "imports": [
+        "tuf.root",
+        "sigstore.bundle",
+        "sigstore.fulcio",
+        "ipfs.gateway.raw",
+        "ipld.dag-cbor",
+        "xacml.core"
+      ],
+      "definition": {
+        "operation": "get_prism",
+        "arguments": {
+          "name": "release-authority"
+        }
+      },
+      "coverage": "partial",
+      "implementation": {
+        "AUTH-01": {
+          "status": "partial",
+          "detail": "The decision model refuses absent or mismatched namespaces. Enforcement on all existing mutation routes remains open.",
+          "operations": [
+            {
+              "operation": "evaluate_release_authority",
+              "owner": "release-authority",
+              "route": "decision",
+              "action": "evaluate",
+              "operator": false
+            }
+          ]
+        },
+        "AUTH-02": {
+          "status": "partial",
+          "detail": "The decision consumes evaluated approval and root evidence. Cryptographic verification, enrollment and root rotation remain open.",
+          "operations": [
+            {
+              "operation": "evaluate_release_authority",
+              "owner": "release-authority",
+              "route": "decision",
+              "action": "evaluate",
+              "operator": false
+            }
+          ]
+        },
+        "AUTH-03": {
+          "status": "partial",
+          "detail": "Model evaluation distinguishes conflict, refusal and eligibility. Finalization and durable channel transition remain open.",
+          "operations": [
+            {
+              "operation": "evaluate_release_authority",
+              "owner": "release-authority",
+              "route": "decision",
+              "action": "evaluate",
               "operator": false
             }
           ]
@@ -3376,6 +3517,30 @@
         }
       }
     },
+    "evaluate_release_authority": {
+      "type": "object",
+      "required": [
+        "component",
+        "outcome"
+      ],
+      "properties": {
+        "component": {
+          "type": "string",
+          "const": "release-authority"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "eligible",
+            "conflict",
+            "refuse"
+          ]
+        },
+        "rule": {
+          "type": "string"
+        }
+      }
+    },
     "evaluate_run": {
       "type": "object",
       "required": [
@@ -4033,13 +4198,14 @@
   },
   "otherwise": "stop",
   "members": {
-    "access-control": "c0fbc21339095ca50fbb3b3e718c7fb06a5aeb2d0b4014f9916730977663ada5",
+    "access-control": "db4b6e6e7cf883b26bd2c41f506b9b22c87a163cd66da6292e15399cf6a25241",
     "client": "6fdda9e1c465de0f820886d8941cb4800ce23d7b27b1a2a72025f3c1a9ab38b1",
-    "distribution": "e1e61bfb4ca616ab936b275790bd2972b8096718ca30a5a1af619e34db258280",
+    "distribution": "d46571de1258d790fdf99ee958dd93d523c689d841bbd1c4a836b382d707e5f5",
     "guest-network-authority": "0d242bf82da6365c6bdfa3508f560fb38f4b44611c169fe94fa81d1ddb4d32b5",
     "object-space-resolver": "b9489777a4da678bbd8ffd43134b2522d19595efc8c9e7558c06776885875cf3",
     "otel": "843b4efb9f5c9fe1f3bf289ed245a6ed4807ff6a0f0641da4af30b7a80983747",
-    "run": "14b3e6f90a73ed7c2e2f9af6a52e53bea32a633c483df44d7ce4254974cb66e5",
-    "uor-containers": "adfdb7e3224943f24314a6b74b624ce30760f9fb3cccb9fbf4d07c6acf8e7778"
+    "release-authority": "5a2de3658101d9cd0aa310c29fc2e2c72e2ab62dce4cab46a8f1422311097c9a",
+    "run": "e757b23b6832cc55746fe1b49141715a4366492d6ef495bc98f5f445de08ccac",
+    "uor-containers": "3c7f3c8831b9cff0088115e0a5c869149d5ab1f486e91393de3ef059ed143010"
   }
 }

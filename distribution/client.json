@@ -1,9 +1,9 @@
 {
-  "revision": "eb86a79b69a7d0d8e30068812efa220e529df7c35923a315c17f4bd531b9d863",
+  "revision": "f037f49e2aef0c646a437fc16836442b684b1d29c3c25b8f74f837ca2c308a3e",
   "name": "containers-client-linux-x86_64",
   "platform": "linux-x86_64",
-  "size": 40584443,
-  "sha256": "36884918035c9fe4479d72cd904e5543679b21219d92e13e993e04e673357b9f",
+  "size": 40592543,
+  "sha256": "4648f6723a73aac53e853d3f4313318ce860265d4a0ebeb23b3a03c1b1b26646",
   "parts": [
     "distribution/containers-client-linux-x86_64.elf",
     "blocks/d052ff2af124758a74c6564b76c98acb5d97a84c2c87639af76fb67d44a5a328",

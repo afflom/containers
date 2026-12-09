@@ -2,7 +2,7 @@ Download the [release client](https://afflom.github.io/containers/).
 
 # UOR Containers
 
-Draft workspace revision `eb86a79b69a7d0d8e30068812efa220e529df7c35923a315c17f4bd531b9d863`.
+Draft workspace revision `f037f49e2aef0c646a437fc16836442b684b1d29c3c25b8f74f837ca2c308a3e`.
 
 On Linux x86-64 with glibc, /proc, memfd execution and liblzma.so.5, run the checked-in native bootstrap. The verified engine and Run WASM ship in this clone. Startup works offline.
 

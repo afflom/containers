@@ -8,7 +8,7 @@ async function github(endpoint,method='GET',data,options={}){
   if(!r.ok)throw Error('GitHub '+method+' '+endpoint+' returned '+r.status);
   return r.json();
 }
-export async function publishRepository({revision,files}){
+export async function publishRepository({revision,files},{review=false}={}){
   const ref='/git/ref/heads/main';
   const parent=(await github(ref)).object.sha;
   const base=(await github('/git/commits/'+parent)).tree.sha;
@@ -20,6 +20,19 @@ export async function publishRepository({revision,files}){
     tree.push(item);
   }
   const target=(await github('/git/trees','POST',{tree})).sha;
+  if(review){
+    const name='prism/'+revision, ref='/git/ref/heads/'+name;
+    const existing=await github(ref,'GET',undefined,{optional:true});
+    if(existing){
+      const commit=existing.object.sha;
+      if((await github('/git/commits/'+commit)).tree.sha!==target)throw Error('Immutable Prism review differs');
+      return {revision,commit};
+    }
+    const commit=(await github('/git/commits','POST',{message:'Review Prism '+revision.slice(0,12),tree:target,parents:[parent]})).sha;
+    await github('/git/refs','POST',{ref:'refs/heads/'+name,sha:commit});
+    if((await github(ref)).object.sha!==commit)throw Error('Prism review readback differs');
+    return {revision,commit};
+  }
   if(target===base)return {revision,commit:parent};
   const commit=(await github('/git/commits','POST',{message:'Publish workspace '+revision.slice(0,12),tree:target,parents:[parent]})).sha;
   await github('/git/refs/heads/main','PATCH',{sha:commit,force:false});

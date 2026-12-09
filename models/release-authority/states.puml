@@ -1,0 +1,12 @@
+@startuml
+[*] --> proposed
+proposed --> approved : current policy threshold satisfied / bind approvals to proposal
+proposed --> refused : invalid approval or scope / preserve channel
+approved --> signed : authorized workload signs / bind evidence to promotion
+signed --> advanced : unique authorized successor / advance expected predecessor
+signed --> refused : stale predecessor or invalid signature / preserve channel
+signed --> conflict : competing eligible successors / preserve last trusted checkpoint
+advanced --> [*]
+refused --> [*]
+conflict --> [*]
+@enduml
