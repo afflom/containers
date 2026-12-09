@@ -1,4 +1,4 @@
-¡ddataYÃ{
+¡ddataY¡{
   "distribution": {
     "content": "same release closure verified by Îº using the declared CID representation",
     "independence": "distinct operators and origins",
@@ -7,16 +7,30 @@
     "primary": "public IPFS gateways"
   },
   "format": "namespace-release-policy/1",
+  "identities": {
+    "bootstrap": {
+      "issuer": "https://accounts.google.com",
+      "subject": "alexander.flom@gmail.com"
+    },
+    "genesis": {
+      "bootstrapGrant": "blake3:adc7072c95faef642a92906134ba686296730cba298983c9dade333d355c8393",
+      "id": "urn:uuid:59c228e3-501f-4311-80da-6b31e342fc89",
+      "namespace": "uor/containers",
+      "type": "uor.namespace.principal.v1"
+    },
+    "issuers": [
+      "https://accounts.google.com",
+      "https://github.com/login/oauth"
+    ]
+  },
   "namespace": "uor/containers",
   "releaseAuthority": {
     "approval": {
       "eligibleMaintainers": [
         {
-          "identityType": "verified-email",
-          "subject": "alexander.flom@gmail.com"
+          "principal": "blake3:f91b507ddf338cb9e2702200c6bbeb2edfc3a13a228b63731b2bc20cf9e7794b"
         }
       ],
-      "identityIssuer": null,
       "signedSubject": "exact proposal Îº",
       "threshold": 1
     },

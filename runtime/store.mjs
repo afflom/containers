@@ -359,5 +359,13 @@ export function openStore(folder,sources){
     acknowledge(cid,indexer){replaceRecord(path.join(adDir,'delivery'),id([cid,indexer]),{at:Date.now()});}
   };
   const blocks=blockStore(folder);
-  return {advertisements,blocks,seed,head,publicState,setPublicState,coveringDeadline,providerRecords,keepProvider,stageAdvertisement,confirmedAdvertisement,canConfirm,recordAdvertisement,canServe,currentAddress,matchesHead,readRevision,snapshot,part,executable,spec,apply,requestPin,pinRecord,withdrawPin,retentionIntents,confirmRetention,confirmedRetention};
+  const releaseDir=file('.uor','release-records');
+  const releaseRecords={
+    get(kind,key){
+      try{const value=fs.readFileSync(path.join(releaseDir,id([kind,key])),'utf8');if(!/^blake3:[0-9a-f]{64}$/.test(value))throw Error('Invalid release record');return value;}
+      catch(error){if(error.code==='ENOENT')return null;throw error;}
+    },
+    put(kind,key,address){if(!blocks.get(address))throw Error('Missing release record block');return writeOnce(releaseDir,id([kind,key]),address,true);}
+  };
+  return {releaseRecords,advertisements,blocks,seed,head,publicState,setPublicState,coveringDeadline,providerRecords,keepProvider,stageAdvertisement,confirmedAdvertisement,canConfirm,recordAdvertisement,canServe,currentAddress,matchesHead,readRevision,snapshot,part,executable,spec,apply,requestPin,pinRecord,withdrawPin,retentionIntents,confirmRetention,confirmedRetention};
 }

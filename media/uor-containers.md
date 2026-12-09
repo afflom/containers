@@ -136,6 +136,7 @@ The manifest records provenance. Ancestry, standards documents, DHT discovery an
 - logging and monitoring — OpenTelemetry is a member Prism. Operator verification traces bind Run dispatch, access decisions and verified revision identity to a κ-addressed OTLP/JSON document. Metrics, logs and network export remain open.
 - orchestration and lifecycle — Open: bind orchestration and lifecycle obligations to existing standards and owning Prisms.
 - security and threats — Partial: reconcile component threat models across the suite and bind mitigations to requirements.
+- identity and releases — The namespace principal κ persists across provider changes. Release candidates include a self-contained client, specification, namespace policy and management console. Publication requires a namespace workload credential, an independent namespace-policy pin, IPFS retention and two verified public gateways.
 
 ## Imported publications
 

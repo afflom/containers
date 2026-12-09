@@ -1777,6 +1777,7 @@
       "client": "client",
       "distribution": "distribution",
       "guest": "guest-network-authority",
+      "identity": "namespace-identity",
       "invariant": "Changing resolver scope alone preserves the guest decision; changing the guest grant alone preserves the resolver decision.",
       "releaseAuthority": "release-authority",
       "resolver": "object-space-resolver",
@@ -1788,6 +1789,7 @@
       "computation and platforms": "Partial: Run binds core WASM. Complete host ABI and platform conformance.",
       "distribution, transport and federation": "The API owns a private Kademlia provider-record federation over HTTP MCP. Local operation remains offline. Until-release retention, authorized peer repair, advertisement and lookup are implemented. Private routing renewal and finite leases remain open. The public HTTPS MCP binding serves explicitly disclosed closures without shared credentials. Public provider lookup implements IPFS Delegated Routing V1 over HTTPS. Public IPNI advertisement and raw HTTPS retrieval bind disclosed closures. Native Amino routing and independent retention evidence remain open.",
       "identity and object storage": "Revision and executable identities are κ roots. The API verifies the snapshot closure and records provider acknowledgements in its private federation. Ancestry closure and independently verifiable third-party retention evidence remain open.",
+      "identity and releases": "The namespace principal κ persists across provider changes. Release candidates include a self-contained client, specification, namespace policy and management console. Publication requires a namespace workload credential, an independent namespace-policy pin, IPFS retention and two verified public gateways.",
       "identity, policy and access control": "The selected local XACML policy governs modeled host operations. The enforcement point checks the authenticated grant, applicable decision and mandatory obligations before the effect. General XACML engine conformance is outside the implemented profile.",
       "logging and monitoring": "OpenTelemetry is a member Prism. Operator verification traces bind Run dispatch, access decisions and verified revision identity to a κ-addressed OTLP/JSON document. Metrics, logs and network export remain open.",
       "orchestration and lifecycle": "Open: bind orchestration and lifecycle obligations to existing standards and owning Prisms.",
@@ -1827,7 +1829,8 @@
       "run",
       "client",
       "otel",
-      "release-authority"
+      "release-authority",
+      "namespace-identity"
     ],
     "mutation": {
       "authority": "workspace API",
@@ -2216,6 +2219,7 @@
           "client": "client.opl",
           "distribution": "distribution.opl",
           "guest-network-authority": "guest-network-authority.opl",
+          "namespace-identity": "namespace-identity.opl",
           "object-space-resolver": "object-space-resolver.opl",
           "otel": "otel.opl",
           "release-authority": "release-authority.opl",
@@ -2237,7 +2241,9 @@
           "MaintainerApproval": [
             "same proposal κ",
             "approve purpose",
-            "keyless signature bundle κ"
+            "keyless signature bundle κ",
+            "namespace principal κ",
+            "identity binding head κ"
           ],
           "Promotion": [
             "namespace signer",
@@ -2264,7 +2270,8 @@
           "Release": [
             "immutable release κ",
             "workspace revision closure κ",
-            "artifact media types and IPFS file CIDs for the specification, policy, manifest and platform binaries"
+            "artifact media types and IPFS file CIDs for the specification, policy, manifest and platform binaries",
+            "Prism Container Platform Management console HTML with its own IPFS file CID"
           ]
         },
         "owner": "release-authority",
@@ -2483,7 +2490,9 @@
       "A Release binds a verified revision to immutable IPFS artifacts. A namespace declares its Channels. A Channel selects a Release through its accepted Promotion. Preparing or signing a Proposal preserves the current channel head."
     ],
     "releaseAuthority": {
-      "channels": [],
+      "channels": [
+        "stable"
+      ],
       "component": "release-authority",
       "defaultNamespace": null,
       "namespacePolicy": "release-authority.namespacePolicy"

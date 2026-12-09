@@ -885,7 +885,7 @@
     "api": {
       "operations": [
         {
-          "description": "Request publication under an explicit registry namespace. A verified maintainer approval, a namespace signature and independent public gateway evidence are required.",
+          "description": "Deploy the approved proposal under its governing namespace policy and expected channel predecessor.",
           "inputSchema": {
             "additionalProperties": false,
             "properties": {
@@ -893,6 +893,10 @@
                 "minLength": 1,
                 "type": "string"
               },
+              "proposal": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
               "revision": {
                 "minLength": 1,
                 "type": "string"
@@ -903,54 +907,13 @@
               }
             },
             "required": [
-              "revision",
-              "tag",
               "namespace"
             ],
             "type": "object"
           },
           "name": "publish_release",
           "outputSchema": {
-            "properties": {
-              "client_sha256": {
-                "pattern": "^[0-9a-f]{64}$",
-                "type": "string"
-              },
-              "client_url": {
-                "type": "string"
-              },
-              "commit": {
-                "type": "string"
-              },
-              "revision": {
-                "pattern": "^[0-9a-f]{64}$",
-                "type": "string"
-              },
-              "state": {
-                "enum": [
-                  "submitted",
-                  "published"
-                ],
-                "type": "string"
-              },
-              "tag": {
-                "type": "string"
-              },
-              "url": {
-                "type": "string"
-              },
-              "wasm_sha256": {
-                "pattern": "^[0-9a-f]{64}$",
-                "type": "string"
-              }
-            },
-            "required": [
-              "revision",
-              "commit",
-              "wasm_sha256",
-              "tag",
-              "url"
-            ],
+            "additionalProperties": true,
             "type": "object"
           },
           "route": "release"
@@ -2050,6 +2013,28 @@
             "type": "object"
           },
           "route": "publicstate"
+        },
+        {
+          "description": "Deploy approved release within the selected Containers workspace.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "proposal": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "proposal"
+            ],
+            "type": "object"
+          },
+          "name": "deploy_approved_release",
+          "outputSchema": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "route": "lifecycle"
         }
       ]
     },
@@ -2574,6 +2559,33 @@
           "uor-containers.releaseAuthority"
         ],
         "statement": "A public mirror MUST derive every release link and download target from the published namespace promotion and resolve the corresponding artifact through IPFS. Without a verified publication it MUST omit those links and download controls."
+      },
+      {
+        "id": "DIST-18",
+        "implementation": {
+          "detail": "Candidate construction and verified IPFS pin import and gateway readback are bound. Live publication requires provisioned namespace authority.",
+          "effects": {
+            "build_release_candidate": {
+              "action": "lifecycle",
+              "owner": "release-authority"
+            },
+            "deploy_approved_release": {
+              "action": "lifecycle",
+              "owner": "distribution"
+            }
+          },
+          "operations": [
+            "build_release_candidate",
+            "deploy_approved_release"
+          ],
+          "requirement": "537c1c715a66420f261b8e7e34c300e9922ced1df44971619b42f3d516a0cc24",
+          "status": "partial"
+        },
+        "model": [
+          "namespace-identity.uml",
+          "uor-containers.operationModel.release"
+        ],
+        "statement": "Each release MUST include the management console in the signed manifest and verify its bytes at independent public IPFS gateways before channel advancement."
       }
     ],
     "events": {
@@ -2732,7 +2744,8 @@
       "Public gateway retrieval resolves immutable proposal, approval and promotion objects. Their presence or arrival order supplies no authority to advance a channel.",
       "Distributing a namespace release requires its signed promotion and independently verified public IPFS gateway availability. Mirroring follows the canonical namespace object by κ.",
       "Mirror navigation resolves the artifacts selected by the published namespace promotion on IPFS. A mirror with no verified publication displays its status.",
-      "Publish the signed release closure on IPFS. Advance the selected channel from its expected predecessor after verifying independent gateway retrieval. Resolve mirror targets from that publication."
+      "Publish the signed release closure on IPFS. Advance the selected channel from its expected predecessor after verifying independent gateway retrieval. Resolve mirror targets from that publication.",
+      "Publishing pins the management console and release artifacts, signed promotion and binding evidence, then verifies their contents through independent public gateways before recording a channel successor."
     ],
     "parent": "uor-containers",
     "publicDisclosure": {
@@ -3141,7 +3154,8 @@
         "DIST-14": "IPNI advertisements, HTTP Provider signed head and HTTP announcement; IPFS trustless raw block response.",
         "DIST-15": "Workspace composition of existing resolver, distribution and revision closure clauses.",
         "DIST-16": "Namespace policy composition using release approval and verified gateway retrieval.",
-        "DIST-17": "Namespace promotion, gateway availability and mirror projection."
+        "DIST-17": "Namespace promotion, gateway availability and mirror projection.",
+        "DIST-18": "Each release MUST include the management console in the signed manifest and verify its bytes at independent public IPFS gateways before channel advancement."
       },
       "open": "Private provider-record republication, finite retention leases, native Amino participation and independent retention evidence remain open.",
       "status": "partial"

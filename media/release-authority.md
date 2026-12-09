@@ -17,12 +17,17 @@ Evaluate eligibility to promote a release from already verified observations in 
 - AUTH-01 (partial) · `evaluate_release_authority`. The decision model refuses absent or mismatched namespaces. Enforcement on all existing mutation routes remains open.
 - AUTH-02 (partial) · `evaluate_release_authority`. The decision consumes evaluated approval and root evidence. Cryptographic verification, enrollment and root rotation remain open.
 - AUTH-03 (partial) · `evaluate_release_authority`. Model evaluation distinguishes conflict, refusal and eligibility. Finalization and durable channel transition remain open.
-- AUTH-04 (partial) · `evaluate_release_authority`. The sole eligible subject and threshold are recorded. The model refuses unverified or unlisted subjects. Trusted issuer and workload verification remain open.
-- AUTH-05 (partial) · `prepare_release_proposal`, `evaluate_release_authority`. Preparation stores the immutable proposal with separate signing inputs. Verification of real signature bundles, namespace signing and IPFS publication are pending.
+- AUTH-04 (partial) · `evaluate_release_authority`. Namespace principal, bootstrap grant, keyless binding transitions and maintainer approval verification are implemented. Production enrollment requires the owner’s signature.
+- AUTH-05 (partial) · `prepare_release_proposal`, `evaluate_release_authority`. Distinct keyless signatures are verified over the exact role statements. Namespace promotion requires a separately bound workload and independent namespace policy pin.
 
 ## API operations
 
 - `prepare_release_proposal` · Store the candidate proposal by κ and return the exact base64-encoded proposer and maintainer signing statements. Preparation advances no channel.
+- `build_release_candidate` · Build release candidate within the selected Containers workspace.
+- `get_release_status` · Get release status within the selected Containers workspace.
+- `begin_release_signing` · Begin release signing within the selected Containers workspace.
+- `finish_release_signing` · Finish release signing within the selected Containers workspace.
+- `submit_release_signature` · Submit release signature within the selected Containers workspace.
 
 ## Object–Process Model
 
@@ -33,6 +38,7 @@ Evaluate eligibility to promote a release from already verified observations in 
 - An eligible Maintainer signs the exact Proposal. Its verified approval permits the Namespace Signer to sign the Promotion.
 - Publishing consumes the verified Promotion and independent public Gateway observations. Losing redundancy changes Distribution Status to degraded and initiates repair.
 - Verify a role-bound proposer signature, a separate maintainer approval and the namespace promotion under the governing policy.
+- A human approval resolves to a persistent namespace principal. The namespace promotion signature is verified against a separately enrolled workload authority.
 
 # release-authority Specification
 

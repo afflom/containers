@@ -1,0 +1,213 @@
+import {identityState,identityTask,acceptIdentity,resolveApprover,identityEvidence} from './identities.mjs';
+import {randomBytes,createHash} from 'node:crypto';
+import {sequenceRoot} from './blocks.mjs';
+import {projection} from './projection.mjs';
+import {prepareProposal} from './releases.mjs';
+import {addReleaseImage,releaseBytes} from './candidate-image.mjs';
+import sigstore from './vendor/release-sigstore.cjs';
+import unixfs from './vendor/release-ipfs.cjs';
+
+const digest=b=>createHash('sha256').update(b).digest('hex');
+const bytes=o=>Buffer.from(JSON.stringify(o));
+const address=b=>sequenceRoot(b);
+const asFile=f=>Buffer.from(f.content,f.encoding==='base64'?'base64':'utf8');
+const sessions=new Map();
+const locks=new Map();
+const oidc='https://oauth2.sigstore.dev/auth';
+function save(store,b){return sequenceRoot(b,store.blocks.keep);}
+function read(store,k,max=96*1024*1024) {
+  const chunks=[];let size=0;
+  while(k){const block=store.blocks.get(k);if(!block || (size+=block.data.length)>max)throw Error('Invalid release closure');chunks.push(block.data);k=block.next;}
+  return Buffer.concat(chunks);
+}
+function load(store,k){return JSON.parse(read(store,k,256*1024));}
+function record(store,kind,key){const k=store.releaseRecords.get(kind,key);return k?load(store,k):null;}
+function write(store,kind,key,data){const k=save(store,bytes(data));return store.releaseRecords.put(kind,key,k);}
+function policyAt(store,revision) {
+  const root=store.part(revision,'uor-containers','model').specification;
+  const policy=store.part(revision,root.releaseAuthority.component,'model').specification.namespacePolicy;
+  return {root,policy,policyBytes:Buffer.from(JSON.stringify(policy,null,2)+'\n')};
+}
+function requireCurrent(req) {if(req.store.head()!==req.current || req.revision!==req.current)throw Error('Select the active release policy');}
+function chain(store,namespace,channel){
+  const publications=[];const seen=new Set();let head=null;
+  for(;;){const p=record(store,'successor',[namespace,channel,head]);if(!p)return {head,publications};
+    if(seen.has(p.promotion))throw Error('Channel history cycle');seen.add(p.promotion);head=p.promotion;publications.push(p);}
+}
+export function publishedCatalog(store,catalog){
+  if(!store.releaseRecords)return catalog;
+  const unique=new Map();
+  for(const c of catalog.channels){
+    const {head,publications}=chain(store,catalog.namespace,c.name);c.head=head;
+    for(const p of publications)unique.set(p.promotion,{promotion:p.promotion,release:p.release,artifacts:p.artifacts.map(({name,cid})=>({name,cid})),gateways:p.gateways});
+  }
+  return {...catalog,releases:[...unique.values()]};
+}
+export async function buildCandidate(req){
+  requireCurrent(req);const {store,revision,args}=req;
+  const {root,policy,policyBytes}=policyAt(store,revision);
+  if(args.namespace!==policy.namespace||!root.releaseAuthority.channels.includes(args.channel))throw Error('Unknown namespace or channel');
+  const files=projection(store,revision).files;
+  const platform=store.part(revision,'run','model').specification.platform;
+  const client=store.part(revision,'client','model').specification.binary;
+  const boot=JSON.parse(files['distribution/client.json'].content);
+  const header=files[boot.parts[0]];
+  if(header.encoding!=='base64')throw Error('Missing verified native loader');
+  const image=addReleaseImage({...files},revision,store,platform,{...client,launcher:header.content});
+  const artifacts=[];
+  for(const [name,type,data] of [['SPECIFICATION.md','text/markdown',asFile(files['SPECIFICATION.md'])],['policy.json','application/json',policyBytes],['console.html','text/html',asFile(files['platform/console.html'])],[image.manifest.name,'application/octet-stream',image.binary]]){
+    const file=await unixfs.file(data);
+    artifacts.push({name,mediaType:type,size:data.length,sha256:digest(data),cid:file.root.toString(),address:save(store,data)});
+  }
+  const manifest={type:'uor.release.manifest.v1',namespace:policy.namespace,revision:store.currentAddress(revision),artifacts};
+  const release=save(store,bytes(manifest)),policyRoot=address(policyBytes);
+  const prepared=prepareProposal({...req,args:{...args,namespaceRoot:policyRoot,release,expectedPredecessor:chain(store,policy.namespace,args.channel).head}});
+  write(store,'candidate',prepared.proposal,{proposal:prepared.proposal,revision,release,namespace:policy.namespace,channel:args.channel});
+  return inspect(req,prepared.proposal);
+}
+function inspect(req,key){
+  const {store}=req,info=record(store,'candidate',key);if(!info)throw Error('Unknown release proposal');
+  const proposal=load(store,key),manifest=load(store,proposal.release);
+  const promotion=record(store,'promotion',key),approval=record(store,'approval',key),proposer=record(store,'proposer',key);
+  const publication=record(store,'successor',[proposal.namespace,proposal.channel,proposal.expectedPredecessor]);
+  const policy=policyAt(store,store.head());
+  const state=publication?.proposal===key?'published':publication?'conflict':address(policy.policyBytes)!==proposal.policy?'superseded':promotion?'signed':approval?'approved':proposer?'proposed':'prepared';
+  return {proposal:key,namespace:proposal.namespace,channel:proposal.channel,revision:info.revision,release:proposal.release,expectedPredecessor:proposal.expectedPredecessor,policy:proposal.policy,artifacts:manifest.artifacts.map(({name,sha256,size,cid})=>({name,sha256,size,cid})),state,proposer:proposer?.identity??null,approver:approval?.identity??null};
+}
+export function releaseStatus(req){return inspect(req,req.args.proposal);}
+function current(req,key) {
+  const info=inspect(req,key);
+  if(['conflict','superseded'].includes(info.state))throw Error('Proposal superseded or channel predecessor changed');
+  const {policy,policyBytes,root}=policyAt(req.store,req.store.head());
+  if(!root.releaseAuthority.channels.includes(info.channel)||info.namespace!==policy.namespace||address(policyBytes)!==info.policy||load(req.store,key).namespaceRoot!==info.policy)throw Error('Governing namespace policy changed');
+  return {info,policy};
+}
+const roleStatement=(proposal,role)=>bytes({proposal,type:role==='approval'?'uor.release.approve.v1':'uor.release.propose.v1'});
+function verifyRole(req,policy,key,role,bundle){
+  if(!['approval','proposer'].includes(role))throw Error('Unknown signature purpose');
+  const credential=sigstore.check(bundle,roleStatement(key,role),{});
+  return role==='approval'?resolveApprover(req,policy,credential):credential;
+}
+export async function acceptBundle(req,bundle=req.args.bundle) {
+  const {proposal,role}=req.args,{store}=req;
+  const {info,policy}=current(req,proposal);
+  if(role==='approval'&&!record(store,'proposer',proposal))throw Error('Proposer signature required');
+  const identity=verifyRole(req,policy,proposal,role,bundle);
+  const value={identity,bundle:save(store,bytes(bundle))};
+  write(store,role,proposal,value);
+  if(role==='approval' && info.state!=='published')return attemptDeployment(req);
+  return inspect(req,proposal);
+}
+async function form(endpoint,params) {
+  const res=await fetch(oidc+endpoint,{method:'POST',redirect:'error',signal:AbortSignal.timeout(15000),body:new URLSearchParams(params)});
+  const v=await res.json();
+  if(!res.ok && !v.error)throw Error('Identity issuer unavailable');
+  return v;
+}
+export async function beginSigning(req) {
+  const {role,change}=req.args,proposal=req.args.proposal;
+  if(change)identityTask(req,change,role);
+  const info=change?null:current(req,proposal).info;
+  if(info && (role==='approval' && info.state!=='proposed' || role==='proposer' && info.state!=='prepared'))throw Error('Signature unavailable in this proposal state');
+  for(const [key,s] of sessions)if(s.until<=Date.now())sessions.delete(key);
+  if(sessions.size>=64)throw Error('Too many active signing sessions');
+  const verifier=randomBytes(32).toString('base64url');
+  const challenge=createHash('sha256').update(verifier).digest('base64url');
+  const d=await form('/device/code',{client_id:'sigstore',scope:'openid email',code_challenge:challenge,code_challenge_method:'S256'});
+  if(d.error||!d.device_code||!d.user_code || new URL(d.verification_uri).origin!==new URL(oidc).origin)throw Error('Sigstore device authorization unavailable');
+  const id=randomBytes(32).toString('base64url'),interval=Math.max(5,Number(d.interval)||5);
+  sessions.set(id,{proposal,change,role,verifier,code:d.device_code,until:Date.now()+Math.min(900,Number(d.expires_in)||600)*1000,next:0,interval,busy:false});
+  return {session:id,userCode:d.user_code,verificationUri:d.verification_uri,interval};
+}
+export async function finishSigning(req){
+  const s=sessions.get(req.args.session);
+  if(!s||s.until<=Date.now())throw Error('Signing session expired');
+  if(s.busy||Date.now()<s.next)return {state:'waiting',interval:s.interval};
+  s.next=Date.now()+s.interval*1000;s.busy=true;
+  try{
+    const payload=s.change?identityTask(req,s.change,s.role).payload:roleStatement(s.proposal,s.role);
+    if(!s.change)current(req,s.proposal);
+    const v=await form('/token',{client_id:'sigstore',grant_type:'urn:ietf:params:oauth:grant-type:device_code',device_code:s.code,code_verifier:s.verifier});
+    if(v.error==='authorization_pending'||v.error==='slow_down'){if(v.error==='slow_down')s.interval+=5;return {state:'waiting',interval:s.interval};}
+    sessions.delete(req.args.session);
+    if(v.error||!v.id_token)throw Error('Identity authorization failed');
+    let bundle;try{bundle=await sigstore.sign(payload,v.id_token);}catch{throw Error('Keyless signature issuance failed');}
+    const result=s.change?acceptIdentity(req,s.change,s.role,bundle):await acceptBundle({...req,args:{proposal:s.proposal,role:s.role}},bundle);
+    return {state:'complete',result};
+  }finally{s.busy=false;}
+}
+function signerFor(policy){
+  const signer=policy.releaseAuthority.promotion.workloadIdentity;
+  if(!signer?.subject||!signer.issuer)throw Error('Namespace signing identity is not enrolled');
+  return {subjectAlternativeName:signer.subject,extensions:{issuer:signer.issuer}};
+}
+async function deploy(req) {
+  const {store}=req,key=req.args.proposal,{policy,info}=current(req,key);
+  if(info.state==='published')return info;
+  const a=record(store,'approval',key),p=record(store,'proposer',key);
+  if(!a||!p)throw Error('Verified proposer and maintainer signatures required');
+  // An independently provisioned policy pin prevents a workspace edit from authorizing a new signer.
+  if(process.env.CONTAINERS_RELEASE_POLICY!==info.policy)throw Error('Namespace policy requires an independently enrolled pin');
+  for(const [role,v] of [['approval',a],['proposer',p]])verifyRole(req,policy,key,role,load(store,v.bundle));
+  const signer=signerFor(policy);
+  const value={type:'uor.release.promote.v1',namespace:info.namespace,channel:info.channel,expectedPredecessor:info.expectedPredecessor,proposal:key,release:info.release,policy:info.policy,proposer:p.bundle,approval:a.bundle,approver:a.identity.principal,bindingHead:a.identity.bindingHead};
+  let sign=record(store,'promotion',key);
+  if(!sign){
+    const token=process.env.CONTAINERS_NAMESPACE_OIDC_TOKEN;
+    if(!token)throw Error('Namespace workload signing capability unavailable');
+    let bundle;try{bundle=await sigstore.sign(bytes(value),token);}catch{throw Error('Namespace keyless signature issuance failed');}
+    sigstore.check(bundle,bytes(value),signer);
+    current(req,key);
+    write(store,'promotion',key,{value,bundle:save(store,bytes(bundle))});
+    sign=record(store,'promotion',key);
+  }
+  const bundle=load(store,sign.bundle);
+  if(JSON.stringify(sign.value)!==JSON.stringify(value))throw Error('Promotion binding differs');
+  sigstore.check(bundle,bytes(value),signer);
+  const manifest=load(store,info.release),files=[];
+  async function add(name,data){
+    const f=await unixfs.file(data);files.push({...f,data,name});return f.root.toString();
+  }
+  for(const a of manifest.artifacts){
+    const data=read(store,a.address);
+    if(data.length!==a.size||digest(data)!==a.sha256||await add(a.name,data)!==a.cid)throw Error('Release artifact differs from proposal');
+  }
+  const manifestCID=await add('release.json',bytes(manifest));
+  const evidence={identity:identityEvidence(req,a.identity.bindingHead,read),proposal:load(store,key),proposer:load(store,p.bundle),approval:load(store,a.bundle),promotion:value,signature:bundle};
+  const promotionCID=await add('promotion.json',bytes(evidence));
+  const endpoints=policy.distribution.gateways??[];
+  if(new Set(endpoints.map(x=>x.origin)).size!==endpoints.length||new Set(endpoints.map(x=>x.operator)).size<2||endpoints.some(x=>!x.operator||new URL(x.origin).origin!==x.origin||!x.origin.startsWith('https://')))throw Error('Two independent public gateways must be enrolled');
+  const target=process.env.CONTAINERS_IPFS_IMPORT_URL;
+  if(!target)throw Error('IPFS publishing capability unavailable');
+  const url=new URL(target);
+  if(url.protocol!=='https:'&&!(url.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(url.hostname)))throw Error('Invalid IPFS publishing capability');
+  url.searchParams.set('pin-roots','true');
+  const form=new FormData();form.set('file',new Blob([await unixfs.archive(files)],{type:'application/vnd.ipld.car'}),'release.car');
+  const token=process.env.CONTAINERS_IPFS_IMPORT_TOKEN;
+  const sent=await fetch(url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(120000),headers:token?{Authorization:'Bearer '+token}:{},body:form});
+  if(!sent.ok)throw Error('IPFS pin import failed');
+  const receipts=(await sent.text()).trim().split('\n').map(line=>JSON.parse(line));
+  if(files.some(f=>!receipts.some(r=>r.Root?.Cid?.['/']===f.root.toString()&&!r.Root.PinErrorMsg)))throw Error('Missing IPFS pin receipt');
+  const working=[];
+  for(const gateway of endpoints){
+    try{for(const f of files){
+      const response=await fetch(gateway.origin+'/ipfs/'+f.root,{redirect:'error',signal:AbortSignal.timeout(60000)});
+      if(!response.ok)throw Error('Missing artifact');
+      const hash=createHash('sha256');let count=0;for await(const data of response.body){count+=data.length;if(count>f.data.length)throw Error('Size differs');hash.update(data);}
+      if(count!==f.data.length||hash.digest('hex')!==digest(f.data))throw Error('Release bytes differ');
+    }working.push(gateway);}catch{}
+    if(new Set(working.map(x=>x.operator)).size>=2)break;
+  }
+  if(new Set(working.map(x=>x.operator)).size<2)throw Error('Awaiting two independent gateways that serve the full release');
+  current(req,key);
+  verifyRole(req,policy,key,'approval',load(store,a.bundle));
+  const promotion=address(bytes(evidence));save(store,bytes(evidence));
+  const publication={proposal:key,promotion,release:info.release,gateways:working,artifacts:[...info.artifacts,{name:'release.json',cid:manifestCID},{name:'promotion.json',cid:promotionCID}]};
+  write(store,'successor',[info.namespace,info.channel,info.expectedPredecessor],publication);
+  const result=inspect(req,key);if(result.state!=='published')throw Error('Channel predecessor changed');return result;
+}
+export async function attemptDeployment(req){
+  const key=req.args.proposal;
+  if(!locks.has(key))locks.set(key,deploy(req).catch(error=>({...inspect(req,key),pendingReason:error.message})).finally(()=>locks.delete(key)));
+  return locks.get(key);
+}

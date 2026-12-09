@@ -1,3 +1,4 @@
+import {publishedCatalog} from './lifecycle.mjs';
 import {renderReleasePage,releaseCatalog} from './releases.mjs';
 import {renderBootstrapMirror} from './release-image.mjs';
 import {blockLink,sequenceRoot} from './blocks.mjs';
@@ -124,10 +125,15 @@ export function projection(store,revision){
     const registration=store.part(revision,'distribution','model').specification.mirrorRegistration;
     const authority=store.part(revision,root.specification.releaseAuthority.component,'model').specification;
     if(root.specification.operationModel.release) {
-      const catalog=releaseCatalog(root.specification,authority);
+      const catalog=publishedCatalog(store,releaseCatalog(root.specification,authority));
       add('distribution/releases.json',pretty(catalog));
       for(const [name,diagram] of Object.entries(umlFiles(root.specification.operationModel.release.uml)))
         add('models/release/'+name,diagram);
+    }
+    if(client.specification.managementConsole) {
+      add('platform/console.html',client.specification.managementConsole.document);
+      const identity=store.part(revision,'namespace-identity','model').specification;
+      for(const [name,diagram] of Object.entries(umlFiles(identity.uml)))add('models/identity/'+name,diagram);
     }
     const policy=pretty(authority.namespacePolicy);
     const address=sequenceRoot(Buffer.from(policy),(k,b)=>{
@@ -138,7 +144,7 @@ export function projection(store,revision){
     add(policyPath,policy);
     add('distribution/mirror.json',pretty({namespace:authority.namespacePolicy.namespace,policy:address,cid:blockLink(address).toString(),role:'mirror',bootstrapRevision:registration.bootstrapRevision}));
     renderBootstrapMirror(store,files,registration);
-    const landing=releaseCatalog(root.specification,authority);
+    const landing=publishedCatalog(store,releaseCatalog(root.specification,authority));
     add('index.html',renderReleasePage(landing));
     add('.nojekyll','');
 

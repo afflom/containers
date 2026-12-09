@@ -107,6 +107,12 @@ async function handle(req,res){
     };
     if(await publisher.media(req,res,{...request,readPublicBlock}))return;
   }
+  if(req.method==='GET' && req.url==='/management' && docs.client.specification.managementConsole) {
+    if(!local && !publicOrigin){json(res,403,'HTTPS or loopback required');return;}
+    res.setHeader('referrer-policy','no-referrer');res.setHeader('x-frame-options','DENY');
+    res.setHeader('x-content-type-options','nosniff');
+    json(res,200,docs.client.specification.managementConsole.document,'text/html; charset=utf-8');return;
+  }
   if(req.method==='GET'&&['/','/SPECIFICATION.md','/server.wasm'].includes(req.url)){
     const route=req.url==='/server.wasm'?'binary':'page';
     const act=decide(route,grant,run,dispatch);
@@ -154,7 +160,7 @@ async function handle(req,res){
   try{
     const inspect=['workspace','advanced','prism','specification','export','executable'].includes(route);
     const revision=a.revision??(inspect?store.head():current);
-    const value=await invoke(route,act,grant,{...request,observation,revision,args:a,owner:tool.owner});
+    const value=await invoke(route,act,grant,{...request,observation,revision,args:a,owner:tool.owner,operationName:q.params.name});
     if(tool.checkOutput) requireValid(tool.checkOutput,value);
     const result=data=>({structuredContent:data,content:[{type:'text',text:JSON.stringify(data)}]});
     const release=grant==='public' && route==='readblock' && value.outcome==='use' ? ()=>mayRelease(a.address) : undefined;

@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prism Container Platform Management</title>
+<style>body{font:1rem/1.55 system-ui;max-width:54rem;margin:3rem auto;padding:0 1.5rem;color:#18332a}button,input,select{font:inherit;padding:.45rem .7rem;margin:.3rem 0}label{display:block}button{cursor:pointer}article{border-top:1px solid #bbcfc2;padding:1rem 0}output,pre{display:block;white-space:pre-wrap;overflow-wrap:anywhere}button:disabled{cursor:default}#code{font-size:1.35rem}</style></head><body><main><h1>Prism Container Platform Management</h1>
+<section id="public" hidden><p>Open your Containers API to manage identities and sign releases.</p><label>Containers API origin <input id="origin" value="http://127.0.0.1:8765"></label><button id="connect">Open management console</button></section><div id="private" hidden><label>API credential <input id="credential" type="password" autocomplete="off"></label>
+<button id="open">Open releases</button><article id="workspace" hidden><h2 id="namespace"></h2>
+<section><h2>Namespace identity</h2><output id="identity"></output><label>Binding action <select id="action"><option value="enroll">Enroll first provider</option><option value="link">Add provider</option><option value="remove">Remove provider</option></select></label>
+<label>Provider issuer <input id="provider"></label><label>Provider certificate subject <input id="subject"></label>
+<button id="prepareBinding">Review binding change</button><pre id="binding"></pre><button hidden id="authorize">Authorize with a current provider</button> <button hidden id="possession">Prove the new provider</button></section>
+<label>Release channel <select id="channel"></select></label><button id="build">Prepare release</button>
+<label>Existing proposal κ <input id="key" size="64"></label><button id="review">Review proposal</button>
+<section id="details" hidden><h2>Release proposal</h2><pre id="summary"></pre><button id="sign" hidden></button> <button id="resume" hidden>Retry deployment</button></section>
+</article></div><output id="message" aria-live="polite"></output><p id="auth" hidden>Enter <strong id="code"></strong> at <a id="issuer" target="_blank" rel="noopener noreferrer">Sigstore</a> to authorize the signature shown above.</p>
+</main><script type="module">
+const el=id=>document.getElementById(id);let catalog,proposal,binding;
+const management=location.pathname==='/management' && (location.protocol==='https:' || ['localhost','127.0.0.1','[::1]'].includes(location.hostname));
+el('private').hidden=!management;el('public').hidden=management;
+el('connect').onclick=()=>{try{const u=new URL(el('origin').value);
+ if(u.username||u.password||u.href!==u.origin+'/'||!(u.protocol==='https:'||u.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(u.hostname)))throw Error('Use an HTTPS or loopback API origin');
+ location.assign(u.origin+'/management');}catch(e){el('message').textContent=e.message;}};
+async function identity(){const s=await call('get_namespace_identity');el('identity').textContent=[s.namespace,s.principal,...s.bindings.map(x=>x.issuer+' · '+x.subject)].join('\n');
+ if(!s.head){el('provider').value=s.bootstrap.issuer;el('subject').value=s.bootstrap.subject;}}
+
+async function call(name,args={}){
+ const r=await fetch('/mcp',{method:'POST',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/json','Authorization':'Bearer '+el('credential').value,'MCP-Protocol-Version':'2025-11-25'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}})});
+ if(!r.ok)throw Error('API returned HTTP '+r.status);
+ const v=await r.json();if(v.error||v.result?.isError)throw Error(v.error?.message||v.result.content[0].text);
+ return v.result.structuredContent;
+}
+function show(p){proposal=p;el('details').hidden=false;el('key').value=p.proposal;
+ el('summary').textContent=[p.namespace+' / '+p.channel,'State: '+p.state,'Proposal: '+p.proposal,'Release: '+p.release,'Revision: '+p.revision,'Predecessor: '+(p.expectedPredecessor??'channel genesis'),'Governing policy: '+p.policy,'Proposer: '+(p.proposer?.subject??'unsigned'),'Approver: '+(p.approver?.principal??'pending'),...p.artifacts.map(a=>a.name+' · '+a.cid+' · '+a.size+' bytes'),p.pendingReason??''].join('\n');
+ el('sign').hidden=!['prepared','proposed'].includes(p.state);el('sign').textContent=p.state==='prepared'?'Sign as proposer':'Approve and sign deployment';el('resume').hidden=!['approved','signed'].includes(p.state);
+}
+function action(id,fn){el(id).onclick=async()=>{const controls=[...document.querySelectorAll('button,input,select')];for(const c of controls)c.disabled=true;el('message').textContent='';try{await fn();}catch(e){el('message').textContent=e.message;}finally{for(const c of controls)c.disabled=false;el('auth').hidden=true;}};}
+action('open',async()=>{catalog=(await call('get_workspace')).releaseCatalog;el('channel').replaceChildren(...catalog.channels.map(c=>new Option(c.name,c.name)));el('namespace').textContent=catalog.namespace;el('workspace').hidden=false;await identity();});
+action('build',async()=>show(await call('build_release_candidate',{namespace:catalog.namespace,channel:el('channel').value})));
+action('review',async()=>show(await call('get_release_status',{proposal:el('key').value.trim()})));
+action('resume',async()=>show(await call('deploy_approved_release',{proposal:proposal.proposal})));
+async function sign(d){
+ el('auth').hidden=false;el('code').textContent=d.userCode;el('issuer').href=d.verificationUri;
+ let delay=d.interval;for(;;){await new Promise(r=>setTimeout(r,delay*1000));const v=await call('finish_release_signing',{session:d.session});if(v.state==='complete')return v.result;delay=v.interval;}
+}
+action('prepareBinding',async()=>{binding=await call('prepare_identity_change',{namespace:catalog.namespace,action:el('action').value,issuer:el('provider').value,subject:el('subject').value});
+ el('binding').textContent=JSON.stringify(binding,null,2);el('authorize').hidden=binding.action==='enroll';el('possession').hidden=binding.action==='remove';});
+for(const [id,role] of [['authorize','authorize'],['possession','possession']])action(id,async()=>{
+ const v=await sign(await call('begin_identity_signing',{change:binding.change,role}));el(id).hidden=true;el('message').textContent=v.state;await identity();});
+action('sign',async()=>show(await sign(await call('begin_release_signing',{proposal:proposal.proposal,role:proposal.state==='prepared'?'proposer':'approval'}))));
+</script></body></html>

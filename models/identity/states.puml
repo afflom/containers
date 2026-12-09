@@ -1,0 +1,6 @@
+@startuml
+[*] --> unenrolled
+unenrolled --> active : bootstrap provider signs enrollment / bind first credential
+active --> active : current and new providers sign same change / link credential at expected head
+active --> active : another remaining credential signs removal / revoke credential and preserve principal
+@enduml

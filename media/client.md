@@ -22,6 +22,7 @@ Submit one expected-revision mutation over HTTP MCP and read the generated speci
 - A release client carries the Containers API image identified by the release revision. Its local closure supplies the input for offline startup.
 - The release image contains the generated client contract, the API seed, the platform engine closure and a native launcher. Starting the binary materializes that revision locally. Connecting uses the pinned client over HTTP MCP.
 - Resolve a named channel within the explicit namespace and verify its promotion before following the artifact CIDs. A pinned release can be checked offline.
+- The Prism Container Platform Management console is a release artifact distributed by its IPFS CID through each qualifying public gateway. The gateway copy opens the verified engine origin for authenticated operations.
 
 # client Specification
 

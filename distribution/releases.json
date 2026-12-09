@@ -1,5 +1,10 @@
 {
   "namespace": "uor/containers",
   "releases": [],
-  "channels": []
+  "channels": [
+    {
+      "name": "stable",
+      "head": null
+    }
+  ]
 }

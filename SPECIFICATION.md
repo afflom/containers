@@ -136,6 +136,7 @@ The manifest records provenance. Ancestry, standards documents, DHT discovery an
 - logging and monitoring — OpenTelemetry is a member Prism. Operator verification traces bind Run dispatch, access decisions and verified revision identity to a κ-addressed OTLP/JSON document. Metrics, logs and network export remain open.
 - orchestration and lifecycle — Open: bind orchestration and lifecycle obligations to existing standards and owning Prisms.
 - security and threats — Partial: reconcile component threat models across the suite and bind mitigations to requirements.
+- identity and releases — The namespace principal κ persists across provider changes. Release candidates include a self-contained client, specification, namespace policy and management console. Publication requires a namespace workload credential, an independent namespace-policy pin, IPFS retention and two verified public gateways.
 
 ## Imported publications
 
@@ -409,8 +410,9 @@ The accepted revision selects [urn:uor:containers:workspace-access](models/acces
 - Selecting uses the public read operation and public grant against the ordered rules of the selected policy. An unfulfilled Permit ends selection. Rendering binds this decision to the revision executable.
 - Run Rendering consumes the selected mutation rule and the Access Control decision model. A matching Permit can authorize Changing only when its obligations can be fulfilled.
 - Release Authorization consumes the existing namespace policy. It checks the identities, roles and signing evidence of both maintainers and the namespace workload before channel promotion.
-- The current uor/containers approval threshold is one. Only the verified subject in its maintainer policy can approve a proposal. Namespace signing consumes the approved proposal and is a separate workload identity.
+- The current uor/containers approval threshold is one. Only the namespace principal in its maintainer policy can approve a proposal. Namespace signing consumes the approved proposal and is a separate workload identity.
 - An operator may prepare an unsigned proposal. A proposer identity confers no approval or namespace signing grant.
+- The namespace principal holds approval authority. Enrolling, linking and removing OIDC-derived credentials preserves that principal.
 
 # access-control Specification
 
@@ -582,6 +584,7 @@ Submit one expected-revision mutation over HTTP MCP and read the generated speci
 - A release client carries the Containers API image identified by the release revision. Its local closure supplies the input for offline startup.
 - The release image contains the generated client contract, the API seed, the platform engine closure and a native launcher. Starting the binary materializes that revision locally. Connecting uses the pinned client over HTTP MCP.
 - Resolve a named channel within the explicit namespace and verify its promotion before following the artifact CIDs. A pinned release can be checked offline.
+- The Prism Container Platform Management console is a release artifact distributed by its IPFS CID through each qualifying public gateway. The gateway copy opens the verified engine origin for authenticated operations.
 
 # client Specification
 
@@ -805,6 +808,8 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 
 **DIST-17** A public mirror MUST derive every release link and download target from the published namespace promotion and resolve the corresponding artifact through IPFS. Without a verified publication it MUST omit those links and download controls.
 
+**DIST-18** Each release MUST include the management console in the signed manifest and verify its bytes at independent public IPFS gateways before channel advancement.
+
 ## Controller implementation
 
 - DIST-01 (partial) · `request_pin`, `verify_revision`, `advertise_revision`. Pin requests identify the revision closure and retention terms. Advertisement verifies the complete local closure and records matching routing acknowledgements. Finite retention terms remain open.
@@ -824,10 +829,11 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - DIST-15 (partial) · `verify_revision`, `discover_revision`. Scoped revision verification can resolve missing blocks. The common image pull and execution path remains to be demonstrated for the packaged API image and a separately acquired image.
 - DIST-16 (partial) · `evaluate_release_authority`. The promotion model refuses single, unverified and same-operator coverage. Live checks, rechecks and repair remain open.
 - DIST-17 (partial) · `get_projection`. The generated landing page omits links and download controls while the API has no verified publication. Rendering the artifacts of a promoted release requires the namespace publication verifier.
+- DIST-18 (partial) · `build_release_candidate`, `deploy_approved_release`. Candidate construction and verified IPFS pin import and gateway readback are bound. Live publication requires provisioned namespace authority.
 
 ## API operations
 
-- `publish_release` · Request publication under an explicit registry namespace. A verified maintainer approval, a namespace signature and independent public gateway evidence are required.
+- `publish_release` · Deploy the approved proposal under its governing namespace policy and expected channel predecessor.
 - `publish_repository` · Publish a revision to the Git repository mirror.
 - `request_pin` · Record the intent and verify retention when it names a supported revision closure.
 - `get_pin` · Read the intent and recheck the participant’s complete local closure before reporting current retention.
@@ -837,6 +843,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - `dht_exchange` · Process a provider or routing message inside this workspace API.
 - `set_public_revision` · Authorize public reads of the verified local closure until a Unix millisecond deadline, or withdraw the disclosure at its observed version.
 - `get_public_revision` · Inspect the effective disclosure and its version for a revision κ.
+- `deploy_approved_release` · Deploy approved release within the selected Containers workspace.
 
 ## Object–Process Model
 
@@ -865,6 +872,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - Distributing a namespace release requires its signed promotion and independently verified public IPFS gateway availability. Mirroring follows the canonical namespace object by κ.
 - Mirror navigation resolves the artifacts selected by the published namespace promotion on IPFS. A mirror with no verified publication displays its status.
 - Publish the signed release closure on IPFS. Advance the selected channel from its expected predecessor after verifying independent gateway retrieval. Resolve mirror targets from that publication.
+- Publishing pins the management console and release artifacts, signed promotion and binding evidence, then verifies their contents through independent public gateways before recording a channel successor.
 
 ## Public distribution
 
@@ -1608,6 +1616,116 @@ Nothing here says the rules are the right rules. That is the part only you can j
 - `src/GuestNetworkAuthority.lex.tex` is the LexLean model generated from it. It is the single source of the app.
 
 
+# Namespace identity
+
+Resolve a credential within the selected namespace.
+
+**ID-01** A change of provider MUST preserve the namespace principal. A new binding MUST verify both possession and existing authority, except for the anchored genesis enrollment.
+
+## Controller implementation
+
+- ID-01 (partial) · `get_namespace_identity`, `prepare_identity_change`, `submit_identity_proof`, `export_identity_history`, `import_identity_history`. Verified keyless bundles and single-successor commits enforce linkage. Recovery after loss of all bindings remains open.
+
+## API operations
+
+- `export_identity_history` · Export identity history within the selected Containers workspace.
+- `import_identity_history` · Import identity history within the selected Containers workspace.
+- `get_namespace_identity` · Get namespace identity within the selected Containers workspace.
+- `prepare_identity_change` · Prepare identity change within the selected Containers workspace.
+- `begin_identity_signing` · Begin identity signing within the selected Containers workspace.
+- `submit_identity_proof` · Submit identity proof within the selected Containers workspace.
+
+## Object–Process Model
+
+- A Namespace Principal has an immutable genesis κ. A verified keyless certificate binds an issuer and certificate subject to that principal.
+- Enrolling consumes the anchored bootstrap grant. Linking consumes distinct purpose-bound proofs from an active and a candidate credential over the same predecessor-bound change. Removing consumes authorization from a remaining credential.
+- Identical email strings across issuers create no binding. Losing every active credential requires a separately governed recovery transition.
+- An approval records its namespace principal and binding head. Promotion checks the active credential and carries the original binding evidence.
+
+# namespace-identity Specification
+
+<!-- Generated by Prism from prism/spec.json. Change the app through your agent with /prism, not by editing this file. -->
+
+## Purpose
+
+Namespace identity: Resolve a credential within the selected namespace.
+
+## Requirements
+
+### Requirement: Always refuse when credential is revoked
+
+The app SHALL answer `refuse` when credential is revoked.
+
+Verified: to be proved by Lean for every request (INV-001, theorem `inv001Holds`).
+
+#### Scenario: INV-001 holds
+
+- **WHEN** the request is `revoked`
+- **THEN** the answer SHALL be `refuse`
+- **AND** the app answers `refuse`, decided by the fallback
+
+### Requirement: REQ-001 resolve when credential is bound
+
+The app SHALL answer `resolve` when credential is bound.
+
+Verified: tested by the acceptance vectors (`rule1`).
+
+#### Scenario: REQ-001 decides
+
+- **WHEN** the request is `bound` (an acceptance example)
+- **THEN** the answer SHALL be `resolve`, decided by REQ-001
+
+### Requirement: Otherwise refuse
+
+The app SHALL answer `refuse` when no rule matches.
+
+Verified: tested by the acceptance vectors.
+
+#### Scenario: No rule matches
+
+- **WHEN** the request is `unknown` (an acceptance example)
+- **THEN** the answer SHALL be `refuse`
+
+### Requirement: Request and answers
+
+The app SHALL read one request as one line of 1 field separated by single spaces, in this order, and SHALL answer exactly one of `resolve`, `refuse`, or `invalid` for anything else.
+
+| Field | Accepts | Means |
+| --- | --- | --- |
+| `credential` | `bound`, `unknown`, `revoked` |  |
+
+| Answer | Means |
+| --- | --- |
+| `resolve` |  |
+| `refuse` |  |
+| `invalid` | the request is malformed |
+
+Verified: reading a request is tested, not proved.
+
+#### Scenario: A malformed request is invalid
+
+- **WHEN** the request is not 1 field in this order
+- **THEN** the answer SHALL be `invalid`
+
+## Examples
+
+- `bound` gives `resolve`
+- `unknown` gives `refuse`
+
+## What is proved and what is tested
+
+Lean proves each property marked proved above, for every request that decodes, with no exceptions and no sampling. The proof is about `judge`, the function the WebAssembly guest runs, because both come from the same model.
+
+The parsing of requests is tested, not proved: the acceptance vectors in the app replay through the built guest, including malformed and oversized requests.
+
+Nothing here says the rules are the right rules. That is the part only you can judge.
+
+## Files
+
+- `prism/spec.json` is this spec as data.
+- `src/NamespaceIdentity.lex.tex` is the LexLean model generated from it. It is the single source of the app.
+
+
 # Object-space resolver
 
 Determine the next resolution action for an addressed representation under the host's permitted lookup scope.
@@ -1973,12 +2091,17 @@ Evaluate eligibility to promote a release from already verified observations in 
 - AUTH-01 (partial) · `evaluate_release_authority`. The decision model refuses absent or mismatched namespaces. Enforcement on all existing mutation routes remains open.
 - AUTH-02 (partial) · `evaluate_release_authority`. The decision consumes evaluated approval and root evidence. Cryptographic verification, enrollment and root rotation remain open.
 - AUTH-03 (partial) · `evaluate_release_authority`. Model evaluation distinguishes conflict, refusal and eligibility. Finalization and durable channel transition remain open.
-- AUTH-04 (partial) · `evaluate_release_authority`. The sole eligible subject and threshold are recorded. The model refuses unverified or unlisted subjects. Trusted issuer and workload verification remain open.
-- AUTH-05 (partial) · `prepare_release_proposal`, `evaluate_release_authority`. Preparation stores the immutable proposal with separate signing inputs. Verification of real signature bundles, namespace signing and IPFS publication are pending.
+- AUTH-04 (partial) · `evaluate_release_authority`. Namespace principal, bootstrap grant, keyless binding transitions and maintainer approval verification are implemented. Production enrollment requires the owner’s signature.
+- AUTH-05 (partial) · `prepare_release_proposal`, `evaluate_release_authority`. Distinct keyless signatures are verified over the exact role statements. Namespace promotion requires a separately bound workload and independent namespace policy pin.
 
 ## API operations
 
 - `prepare_release_proposal` · Store the candidate proposal by κ and return the exact base64-encoded proposer and maintainer signing statements. Preparation advances no channel.
+- `build_release_candidate` · Build release candidate within the selected Containers workspace.
+- `get_release_status` · Get release status within the selected Containers workspace.
+- `begin_release_signing` · Begin release signing within the selected Containers workspace.
+- `finish_release_signing` · Finish release signing within the selected Containers workspace.
+- `submit_release_signature` · Submit release signature within the selected Containers workspace.
 
 ## Object–Process Model
 
@@ -1989,6 +2112,7 @@ Evaluate eligibility to promote a release from already verified observations in 
 - An eligible Maintainer signs the exact Proposal. Its verified approval permits the Namespace Signer to sign the Promotion.
 - Publishing consumes the verified Promotion and independent public Gateway observations. Losing redundancy changes Distribution Status to degraded and initiates repair.
 - Verify a role-bound proposer signature, a separate maintainer approval and the namespace promotion under the governing policy.
+- A human approval resolves to a persistent namespace principal. The namespace promotion signature is verified against a separately enrolled workload authority.
 
 # release-authority Specification
 
@@ -2815,6 +2939,17 @@ Verified: tested by the acceptance vectors (`rule32`).
 - **WHEN** the request is `prepareproposal operator`
 - **THEN** the answer SHALL be `prepareproposal`, decided by REQ-032
 
+### Requirement: REQ-033 lifecycle when grant is operator and route is lifecycle
+
+The app SHALL answer `lifecycle` when grant is operator and route is lifecycle and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule33`).
+
+#### Scenario: REQ-033 decides
+
+- **WHEN** the request is `lifecycle operator`
+- **THEN** the answer SHALL be `lifecycle`, decided by REQ-033
+
 ### Requirement: Otherwise refuse
 
 The app SHALL answer `refuse` when no rule matches.
@@ -2828,7 +2963,7 @@ Verified: tested by the acceptance vectors.
 
 ### Requirement: The first matching rule decides
 
-The app SHALL try REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017, REQ-018, REQ-019, REQ-020, REQ-021, REQ-022, REQ-023, REQ-024, REQ-025, REQ-026, REQ-027, REQ-028, REQ-029, REQ-030, REQ-031, REQ-032 in that order, and the first rule that matches SHALL decide.
+The app SHALL try REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017, REQ-018, REQ-019, REQ-020, REQ-021, REQ-022, REQ-023, REQ-024, REQ-025, REQ-026, REQ-027, REQ-028, REQ-029, REQ-030, REQ-031, REQ-032, REQ-033 in that order, and the first rule that matches SHALL decide.
 
 Verified: tested by the acceptance vectors.
 
@@ -2839,11 +2974,11 @@ Verified: tested by the acceptance vectors.
 
 ### Requirement: Request and answers
 
-The app SHALL read one request as one line of 2 fields separated by single spaces, in this order, and SHALL answer exactly one of `spec`, `wasm`, `hello`, `pong`, `catalog`, `workspace`, `advanced`, `model`, `mutate`, `publish`, `projection`, `mirror`, `refuse`, `evaluate`, `recordpin`, `readpin`, `withdrawpin`, `prismaddress`, `resolveprism`, `verifyrevision`, `putblock`, `readblock`, `executeblocks`, `advertise`, `discover`, `exchange`, `disclosure`, `publicstate`, `prepareproposal`, or `invalid` for anything else.
+The app SHALL read one request as one line of 2 fields separated by single spaces, in this order, and SHALL answer exactly one of `spec`, `wasm`, `hello`, `pong`, `catalog`, `workspace`, `advanced`, `model`, `mutate`, `publish`, `projection`, `mirror`, `refuse`, `evaluate`, `recordpin`, `readpin`, `withdrawpin`, `prismaddress`, `resolveprism`, `verifyrevision`, `putblock`, `readblock`, `executeblocks`, `advertise`, `discover`, `exchange`, `disclosure`, `publicstate`, `prepareproposal`, `lifecycle`, or `invalid` for anything else.
 
 | Field | Accepts | Means |
 | --- | --- | --- |
-| `route` | `page`, `binary`, `initialize`, `ping`, `list`, `workspace`, `advanced`, `prism`, `specification`, `executable`, `change`, `release`, `export`, `mirror`, `unknown`, `decision`, `pinrequest`, `pinread`, `pinrelease`, `prismaddress`, `resolveprism`, `verifyrevision`, `putblock`, `readblock`, `executeblocks`, `advertise`, `discover`, `exchange`, `disclosure`, `publicstate`, `prepareproposal` |  |
+| `route` | `page`, `binary`, `initialize`, `ping`, `list`, `workspace`, `advanced`, `prism`, `specification`, `executable`, `change`, `release`, `export`, `mirror`, `unknown`, `decision`, `pinrequest`, `pinread`, `pinrelease`, `prismaddress`, `resolveprism`, `verifyrevision`, `putblock`, `readblock`, `executeblocks`, `advertise`, `discover`, `exchange`, `disclosure`, `publicstate`, `prepareproposal`, `lifecycle` |  |
 | `grant` | `operator`, `reader`, `none`, `federation`, `public` |  |
 
 | Answer | Means |
@@ -2877,6 +3012,7 @@ The app SHALL read one request as one line of 2 fields separated by single space
 | `disclosure` |  |
 | `publicstate` |  |
 | `prepareproposal` |  |
+| `lifecycle` |  |
 | `invalid` | the request is malformed |
 
 Verified: reading a request is tested, not proved.

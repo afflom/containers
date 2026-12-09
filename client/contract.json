@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "820ecfa4e6469ee4d5c8877890b37233793ecc4ff4d492c0d06485b02ace2a60",
-  "root_model": "9a154fb876cb4ee55da29a59b5b9c1f8afdaf6cde96c4e41ec67f494120be516",
-  "client_model": "59ece28618bb3f78142837f07d95c080150ce8ab71b4d39728790f257df3eefd",
+  "revision": "9369f08d34d96c71f64237b623ec295eee6763b6d3db277d11a2efba748e1e9b",
+  "root_model": "e526446abbafc13e02c6c07c6142fbec99f881ac4118d2851bf6ceebb1552ac4",
+  "client_model": "31902302efbf9143c2ecd258f010825bd3b9bb3e0a82bea4116adee829deb5e0",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -96,6 +96,10 @@
           "minLength": 1,
           "type": "string"
         },
+        "proposal": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        },
         "revision": {
           "minLength": 1,
           "type": "string"
@@ -106,8 +110,6 @@
         }
       },
       "required": [
-        "revision",
-        "tag",
         "namespace"
       ],
       "type": "object"
@@ -335,6 +337,19 @@
       ],
       "type": "object"
     },
+    "deploy_approved_release": {
+      "additionalProperties": false,
+      "properties": {
+        "proposal": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "proposal"
+      ],
+      "type": "object"
+    },
     "evaluate_guest_network_authority": {
       "type": "object",
       "properties": {
@@ -350,6 +365,128 @@
         "grant"
       ],
       "additionalProperties": false
+    },
+    "evaluate_namespace_identity": {
+      "type": "object",
+      "properties": {
+        "credential": {
+          "type": "string",
+          "enum": [
+            "bound",
+            "unknown",
+            "revoked"
+          ]
+        }
+      },
+      "required": [
+        "credential"
+      ],
+      "additionalProperties": false
+    },
+    "export_identity_history": {
+      "additionalProperties": false,
+      "properties": {},
+      "required": [],
+      "type": "object"
+    },
+    "import_identity_history": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "evidence"
+      ],
+      "type": "object"
+    },
+    "get_namespace_identity": {
+      "additionalProperties": false,
+      "properties": {},
+      "required": [],
+      "type": "object"
+    },
+    "prepare_identity_change": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "enroll",
+            "link",
+            "remove"
+          ],
+          "type": "string"
+        },
+        "issuer": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "type": "string"
+        },
+        "namespace": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "type": "string"
+        },
+        "subject": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "namespace",
+        "action",
+        "issuer",
+        "subject"
+      ],
+      "type": "object"
+    },
+    "begin_identity_signing": {
+      "additionalProperties": false,
+      "properties": {
+        "change": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "authorize",
+            "possession"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "change",
+        "role"
+      ],
+      "type": "object"
+    },
+    "submit_identity_proof": {
+      "additionalProperties": false,
+      "properties": {
+        "bundle": {
+          "type": "object"
+        },
+        "change": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "authorize",
+            "possession"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "change",
+        "role",
+        "bundle"
+      ],
+      "type": "object"
     },
     "evaluate_object_space_resolver": {
       "type": "object",
@@ -602,6 +739,99 @@
       ],
       "type": "object"
     },
+    "build_release_candidate": {
+      "additionalProperties": false,
+      "properties": {
+        "channel": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "type": "string"
+        },
+        "namespace": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "namespace",
+        "channel"
+      ],
+      "type": "object"
+    },
+    "get_release_status": {
+      "additionalProperties": false,
+      "properties": {
+        "proposal": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "proposal"
+      ],
+      "type": "object"
+    },
+    "begin_release_signing": {
+      "additionalProperties": false,
+      "properties": {
+        "proposal": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "proposer",
+            "approval"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "proposal",
+        "role"
+      ],
+      "type": "object"
+    },
+    "finish_release_signing": {
+      "additionalProperties": false,
+      "properties": {
+        "session": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "session"
+      ],
+      "type": "object"
+    },
+    "submit_release_signature": {
+      "additionalProperties": false,
+      "properties": {
+        "bundle": {
+          "type": "object"
+        },
+        "proposal": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "proposer",
+            "approval"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "proposal",
+        "role",
+        "bundle"
+      ],
+      "type": "object"
+    },
     "evaluate_run": {
       "type": "object",
       "properties": {
@@ -638,7 +868,8 @@
             "exchange",
             "disclosure",
             "publicstate",
-            "prepareproposal"
+            "prepareproposal",
+            "lifecycle"
           ]
         },
         "grant": {
@@ -1003,7 +1234,8 @@
         "discover_revision",
         "dht_exchange",
         "set_public_revision",
-        "get_public_revision"
+        "get_public_revision",
+        "deploy_approved_release"
       ],
       "requirements": [
         "DIST-01",
@@ -1022,7 +1254,8 @@
         "DIST-14",
         "DIST-15",
         "DIST-16",
-        "DIST-17"
+        "DIST-17",
+        "DIST-18"
       ],
       "imports": [
         "pinning",
@@ -1421,6 +1654,26 @@
               "operator": false
             }
           ]
+        },
+        "DIST-18": {
+          "status": "partial",
+          "detail": "Candidate construction and verified IPFS pin import and gateway readback are bound. Live publication requires provisioned namespace authority.",
+          "operations": [
+            {
+              "operation": "build_release_candidate",
+              "owner": "release-authority",
+              "route": "lifecycle",
+              "action": "lifecycle",
+              "operator": true
+            },
+            {
+              "operation": "deploy_approved_release",
+              "owner": "distribution",
+              "route": "lifecycle",
+              "action": "lifecycle",
+              "operator": true
+            }
+          ]
         }
       }
     },
@@ -1452,6 +1705,75 @@
               "route": "decision",
               "action": "evaluate",
               "operator": false
+            }
+          ]
+        }
+      }
+    },
+    "namespace-identity": {
+      "operations": [
+        "evaluate_namespace_identity",
+        "export_identity_history",
+        "import_identity_history",
+        "get_namespace_identity",
+        "prepare_identity_change",
+        "begin_identity_signing",
+        "submit_identity_proof"
+      ],
+      "requirements": [
+        "ID-01"
+      ],
+      "imports": [
+        "sigstore.bundle",
+        "sigstore.fulcio",
+        "ipld.dag-cbor"
+      ],
+      "definition": {
+        "operation": "get_prism",
+        "arguments": {
+          "name": "namespace-identity"
+        }
+      },
+      "coverage": "partial",
+      "implementation": {
+        "ID-01": {
+          "status": "partial",
+          "detail": "Verified keyless bundles and single-successor commits enforce linkage. Recovery after loss of all bindings remains open.",
+          "operations": [
+            {
+              "operation": "get_namespace_identity",
+              "owner": "namespace-identity",
+              "route": "lifecycle",
+              "action": "lifecycle",
+              "operator": true
+            },
+            {
+              "operation": "prepare_identity_change",
+              "owner": "namespace-identity",
+              "route": "lifecycle",
+              "action": "lifecycle",
+              "operator": true
+            },
+            {
+              "operation": "submit_identity_proof",
+              "owner": "namespace-identity",
+              "route": "lifecycle",
+              "action": "lifecycle",
+              "operator": true
+            },
+            {
+              "operation": "export_identity_history",
+              "owner": "namespace-identity",
+              "route": "lifecycle",
+              "action": "lifecycle",
+              "operator": true
+            },
+            {
+              "operation": "import_identity_history",
+              "owner": "namespace-identity",
+              "route": "lifecycle",
+              "action": "lifecycle",
+              "operator": true
             }
           ]
         }
@@ -1713,7 +2035,12 @@
     "release-authority": {
       "operations": [
         "evaluate_release_authority",
-        "prepare_release_proposal"
+        "prepare_release_proposal",
+        "build_release_candidate",
+        "get_release_status",
+        "begin_release_signing",
+        "finish_release_signing",
+        "submit_release_signature"
       ],
       "requirements": [
         "AUTH-01",
@@ -1779,7 +2106,7 @@
         },
         "AUTH-04": {
           "status": "partial",
-          "detail": "The sole eligible subject and threshold are recorded. The model refuses unverified or unlisted subjects. Trusted issuer and workload verification remain open.",
+          "detail": "Namespace principal, bootstrap grant, keyless binding transitions and maintainer approval verification are implemented. Production enrollment requires the owner’s signature.",
           "operations": [
             {
               "operation": "evaluate_release_authority",
@@ -1792,7 +2119,7 @@
         },
         "AUTH-05": {
           "status": "partial",
-          "detail": "Preparation stores the immutable proposal with separate signing inputs. Verification of real signature bundles, namespace signing and IPFS publication are pending.",
+          "detail": "Distinct keyless signatures are verified over the exact role statements. Namespace promotion requires a separately bound workload and independent namespace policy pin.",
           "operations": [
             {
               "operation": "prepare_release_proposal",
@@ -2505,46 +2832,7 @@
       }
     },
     "publish_release": {
-      "properties": {
-        "client_sha256": {
-          "pattern": "^[0-9a-f]{64}$",
-          "type": "string"
-        },
-        "client_url": {
-          "type": "string"
-        },
-        "commit": {
-          "type": "string"
-        },
-        "revision": {
-          "pattern": "^[0-9a-f]{64}$",
-          "type": "string"
-        },
-        "state": {
-          "enum": [
-            "submitted",
-            "published"
-          ],
-          "type": "string"
-        },
-        "tag": {
-          "type": "string"
-        },
-        "url": {
-          "type": "string"
-        },
-        "wasm_sha256": {
-          "pattern": "^[0-9a-f]{64}$",
-          "type": "string"
-        }
-      },
-      "required": [
-        "revision",
-        "commit",
-        "wasm_sha256",
-        "tag",
-        "url"
-      ],
+      "additionalProperties": true,
       "type": "object"
     },
     "publish_repository": {
@@ -3434,6 +3722,10 @@
       ],
       "type": "object"
     },
+    "deploy_approved_release": {
+      "additionalProperties": true,
+      "type": "object"
+    },
     "evaluate_guest_network_authority": {
       "type": "object",
       "required": [
@@ -3456,6 +3748,53 @@
           "type": "string"
         }
       }
+    },
+    "evaluate_namespace_identity": {
+      "type": "object",
+      "required": [
+        "component",
+        "outcome"
+      ],
+      "properties": {
+        "component": {
+          "type": "string",
+          "const": "namespace-identity"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "resolve",
+            "refuse"
+          ]
+        },
+        "rule": {
+          "type": "string"
+        }
+      }
+    },
+    "export_identity_history": {
+      "additionalProperties": true,
+      "type": "object"
+    },
+    "import_identity_history": {
+      "additionalProperties": true,
+      "type": "object"
+    },
+    "get_namespace_identity": {
+      "additionalProperties": true,
+      "type": "object"
+    },
+    "prepare_identity_change": {
+      "additionalProperties": true,
+      "type": "object"
+    },
+    "begin_identity_signing": {
+      "additionalProperties": true,
+      "type": "object"
+    },
+    "submit_identity_proof": {
+      "additionalProperties": true,
+      "type": "object"
     },
     "evaluate_object_space_resolver": {
       "type": "object",
@@ -3713,6 +4052,26 @@
       ],
       "type": "object"
     },
+    "build_release_candidate": {
+      "additionalProperties": true,
+      "type": "object"
+    },
+    "get_release_status": {
+      "additionalProperties": true,
+      "type": "object"
+    },
+    "begin_release_signing": {
+      "additionalProperties": true,
+      "type": "object"
+    },
+    "finish_release_signing": {
+      "additionalProperties": true,
+      "type": "object"
+    },
+    "submit_release_signature": {
+      "additionalProperties": true,
+      "type": "object"
+    },
     "evaluate_run": {
       "type": "object",
       "required": [
@@ -3755,7 +4114,8 @@
             "exchange",
             "disclosure",
             "publicstate",
-            "prepareproposal"
+            "prepareproposal",
+            "lifecycle"
           ]
         },
         "rule": {
@@ -4481,14 +4841,15 @@
   },
   "otherwise": "stop",
   "members": {
-    "access-control": "3acddd66c5be1901fe24dcc3997ffdcdb9e6a857304d9c8d1f6cac49f5828e17",
-    "client": "59ece28618bb3f78142837f07d95c080150ce8ab71b4d39728790f257df3eefd",
-    "distribution": "a05e3afb6962cc46055748301790aa40380f0df034cf39e699d119c38d31746b",
+    "access-control": "c33709f5312d36c6e67c25f00fa84900025b7bd55db69dc2c3d144a8a20ca7da",
+    "client": "31902302efbf9143c2ecd258f010825bd3b9bb3e0a82bea4116adee829deb5e0",
+    "distribution": "b4e2d389d135f029981d102e84fb324d73751cc3bfe1ed16aad2089152da6847",
     "guest-network-authority": "05a0d6e0e0e37a2a25eca744b356a847b153ee54c9e2d42fbab175cc7ffd74b5",
+    "namespace-identity": "51bf493210b0822f67ccd4db787ce493f1c88768359670a9eb6d3e8bb512655a",
     "object-space-resolver": "1d13c601931c15fe156f0484dee5e6fba82044090f6848e59c7d4452faf92a57",
     "otel": "96dca2d68367376b7579bffe126cc499167b2a2be18ba9ff6412d2fa44da1661",
-    "release-authority": "23298a4f20c79815c736962ba021cf3d537882939f91fbbae8ca16b81fd56b93",
-    "run": "a98c51de978df0ba3899c0533c5d29186b3979b57b53c10f292c39f938536260",
-    "uor-containers": "9a154fb876cb4ee55da29a59b5b9c1f8afdaf6cde96c4e41ec67f494120be516"
+    "release-authority": "e46da970f38d133ac9530560abbcaaa0b55772ec0c9e8231dbaed503c58b2fc0",
+    "run": "f8b5771e804d56e27eae79cc20561055fe0facf1ad00a4c2c29b0dbc1f260c72",
+    "uor-containers": "e526446abbafc13e02c6c07c6142fbec99f881ac4118d2851bf6ceebb1552ac4"
   }
 }

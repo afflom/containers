@@ -561,6 +561,144 @@
             "type": "object"
           },
           "route": "prepareproposal"
+        },
+        {
+          "description": "Build release candidate within the selected Containers workspace.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "channel": {
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              },
+              "namespace": {
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "namespace",
+              "channel"
+            ],
+            "type": "object"
+          },
+          "name": "build_release_candidate",
+          "outputSchema": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "route": "lifecycle"
+        },
+        {
+          "description": "Get release status within the selected Containers workspace.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "proposal": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "proposal"
+            ],
+            "type": "object"
+          },
+          "name": "get_release_status",
+          "outputSchema": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "route": "lifecycle"
+        },
+        {
+          "description": "Begin release signing within the selected Containers workspace.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "proposal": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "role": {
+                "enum": [
+                  "proposer",
+                  "approval"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "proposal",
+              "role"
+            ],
+            "type": "object"
+          },
+          "name": "begin_release_signing",
+          "outputSchema": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "route": "lifecycle"
+        },
+        {
+          "description": "Finish release signing within the selected Containers workspace.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "session": {
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "session"
+            ],
+            "type": "object"
+          },
+          "name": "finish_release_signing",
+          "outputSchema": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "route": "lifecycle"
+        },
+        {
+          "description": "Submit release signature within the selected Containers workspace.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "bundle": {
+                "type": "object"
+              },
+              "proposal": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "role": {
+                "enum": [
+                  "proposer",
+                  "approval"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "proposal",
+              "role",
+              "bundle"
+            ],
+            "type": "object"
+          },
+          "name": "submit_release_signature",
+          "outputSchema": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "route": "lifecycle"
         }
       ]
     },
@@ -643,7 +781,7 @@
       {
         "id": "AUTH-04",
         "implementation": {
-          "detail": "The sole eligible subject and threshold are recorded. The model refuses unverified or unlisted subjects. Trusted issuer and workload verification remain open.",
+          "detail": "Namespace principal, bootstrap grant, keyless binding transitions and maintainer approval verification are implemented. Production enrollment requires the owner’s signature.",
           "effects": {
             "evaluate_release_authority": {
               "action": "evaluate",
@@ -664,7 +802,7 @@
       {
         "id": "AUTH-05",
         "implementation": {
-          "detail": "Preparation stores the immutable proposal with separate signing inputs. Verification of real signature bundles, namespace signing and IPFS publication are pending.",
+          "detail": "Distinct keyless signatures are verified over the exact role statements. Namespace promotion requires a separately bound workload and independent namespace policy pin.",
           "effects": {
             "evaluate_release_authority": {
               "action": "evaluate",
@@ -690,7 +828,7 @@
       }
     ],
     "governance": {
-      "approval": "The trusted policy for the explicitly selected namespace supplies the eligible identities and threshold. Its current uor/containers maintainer policy requires the single listed verified email identity to sign the exact proposal κ using a trusted issuer. A local operator credential cannot satisfy this requirement.",
+      "approval": "The namespace policy grants approval to a persistent namespace principal κ. Verify the approval-purpose bundle and resolve its issuer and certificate subject through the principal’s active binding history. A channel promotion includes this history for independent verification.",
       "bootstrap": "independently authenticated binding of the namespace name to its root κ",
       "distribution": "The namespace distributes releases primarily through public IPFS gateways. Before publication, verify the same release closure through at least two independent public gateway operators and origins. Recheck after publication and report loss of redundancy. A mirror contributes no primary gateway evidence.",
       "namespace": "explicit operation argument or explicitly bound session",
@@ -734,16 +872,30 @@
         "primary": "public IPFS gateways"
       },
       "format": "namespace-release-policy/1",
+      "identities": {
+        "bootstrap": {
+          "issuer": "https://accounts.google.com",
+          "subject": "alexander.flom@gmail.com"
+        },
+        "genesis": {
+          "bootstrapGrant": "blake3:adc7072c95faef642a92906134ba686296730cba298983c9dade333d355c8393",
+          "id": "urn:uuid:59c228e3-501f-4311-80da-6b31e342fc89",
+          "namespace": "uor/containers",
+          "type": "uor.namespace.principal.v1"
+        },
+        "issuers": [
+          "https://accounts.google.com",
+          "https://github.com/login/oauth"
+        ]
+      },
       "namespace": "uor/containers",
       "releaseAuthority": {
         "approval": {
           "eligibleMaintainers": [
             {
-              "identityType": "verified-email",
-              "subject": "alexander.flom@gmail.com"
+              "principal": "blake3:f91b507ddf338cb9e2702200c6bbeb2edfc3a13a228b63731b2bc20cf9e7794b"
             }
           ],
-          "identityIssuer": null,
           "signedSubject": "exact proposal κ",
           "threshold": 1
         },
@@ -763,7 +915,8 @@
       "Distributing makes these objects retrievable. Verifying replays the decision from the trusted root and retained evidence.",
       "An eligible Maintainer signs the exact Proposal. Its verified approval permits the Namespace Signer to sign the Promotion.",
       "Publishing consumes the verified Promotion and independent public Gateway observations. Losing redundancy changes Distribution Status to degraded and initiates repair.",
-      "Verify a role-bound proposer signature, a separate maintainer approval and the namespace promotion under the governing policy."
+      "Verify a role-bound proposer signature, a separate maintainer approval and the namespace promotion under the governing policy.",
+      "A human approval resolves to a persistent namespace principal. The namespace promotion signature is verified against a separately enrolled workload authority."
     ],
     "parent": "uor-containers",
     "scope": "Namespace release governance for the Containers specification and API and for any other explicitly bound registry namespace.",

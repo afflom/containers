@@ -1,3 +1,5 @@
+import {publishedCatalog,buildCandidate,releaseStatus,beginSigning,finishSigning,acceptBundle,attemptDeployment} from './lifecycle.mjs';
+import {identityState,prepareIdentity,acceptIdentity,exportBindings,importBindings} from './identities.mjs';
 import {prepareProposal,releaseCatalog} from './releases.mjs';
 import {observedSync,observedAsync} from './otel.mjs';
 import {discoverPublic} from './public-routing.mjs';
@@ -19,7 +21,7 @@ function operation(action, parameters, execute, operator = false) {
 function workspace({store,revision,current,context,running,status}) {
   const {members}=store.readRevision(revision);
   const root=store.part(revision,ROOT,'model').specification;
-  const catalog=root.operationModel.release ? {releaseCatalog:releaseCatalog(root,store.part(revision,root.releaseAuthority.component,'model').specification)} : {};
+  const catalog=root.operationModel.release ? {releaseCatalog:publishedCatalog(store,releaseCatalog(root,store.part(revision,root.releaseAuthority.component,'model').specification))} : {};
   return {revision,address:store.currentAddress(revision),activation:status(),running,api:{revision:current,wasm_sha256:context.wasm_sha256,features:context.suite.features,implementation:context.suite.implementation},
     root:ROOT,components:Object.keys(members).filter(name=>name!==ROOT).sort(),members,...catalog,release:'pending'};
 }
@@ -29,7 +31,26 @@ const executable = operation('wasm',[],({store,revision})=>{
   const bytes=store.executable(revision);
   return {revision,address:executableRoot(bytes,store.blocks.keep),media_type:'application/wasm',sha256:sha(bytes),base64:bytes.toString('base64')};
 });
+const lifecycleOperations=new Map([
+  ['export_identity_history',exportBindings],
+  ['import_identity_history',importBindings],
+  ['get_namespace_identity',identityState],
+  ['prepare_identity_change',prepareIdentity],
+  ['begin_identity_signing',beginSigning],
+  ['submit_identity_proof',r=>acceptIdentity(r,r.args.change,r.args.role,r.args.bundle)],
+  ['build_release_candidate',buildCandidate],
+  ['get_release_status',releaseStatus],
+  ['begin_release_signing',beginSigning],
+  ['finish_release_signing',finishSigning],
+  ['submit_release_signature',acceptBundle],
+  ['deploy_approved_release',attemptDeployment],
+]);
 const routes = Object.assign(Object.create(null), {
+  lifecycle:operation('lifecycle',[],request=>{
+    const handle=lifecycleOperations.get(request.operationName);
+    if(!handle)throw Error('Unknown lifecycle operation');
+    return handle(request);
+  },true),
   prepareproposal:operation('prepareproposal',['namespace','channel','namespaceRoot','release'],prepareProposal,true),
   workspace:operation('workspace',[],workspace),
   advanced:operation('advanced',[],workspace),
@@ -82,13 +103,10 @@ const routes = Object.assign(Object.create(null), {
   pinread:operation('readpin',['intent'],({retention,args})=>retention.get(args.intent),true),
   pinrelease:operation('withdrawpin',['intent'],({retention,args})=>retention.release(args.intent),true),
   mirror:operation('mirror',['revision'],({store,revision})=>publishRepository(projection(store,revision),store.part(revision,'distribution','model').specification.mirrorRegistration),true),
-  release:operation('publish',['revision','tag','namespace'],({context,args})=>{
-    const authority=context.docs['release-authority'].specification.namespacePolicy;
-    if(args.namespace!==authority.namespace)throw Error('Unknown registry namespace');
-    if(!authority.releaseAuthority.trustedRoot || !authority.releaseAuthority.approval.identityIssuer ||
-       !authority.releaseAuthority.promotion.workloadIdentity)
-      throw Error('Namespace publication requires enrolled trust, verified maintainer approval and a namespace workload identity');
-    throw Error('Keyless promotion verifier and live public IPFS gateway evidence are required');
+  release:operation('publish',['namespace'],req=>{
+    if(!req.args.proposal)throw Error('Namespace publication requires a signed proposal and verified maintainer approval');
+    if(releaseStatus(req).namespace!==req.args.namespace)throw Error('Unknown registry namespace');
+    return attemptDeployment(req);
   },true),
 });
 

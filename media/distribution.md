@@ -36,6 +36,8 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 
 **DIST-17** A public mirror MUST derive every release link and download target from the published namespace promotion and resolve the corresponding artifact through IPFS. Without a verified publication it MUST omit those links and download controls.
 
+**DIST-18** Each release MUST include the management console in the signed manifest and verify its bytes at independent public IPFS gateways before channel advancement.
+
 ## Controller implementation
 
 - DIST-01 (partial) · `request_pin`, `verify_revision`, `advertise_revision`. Pin requests identify the revision closure and retention terms. Advertisement verifies the complete local closure and records matching routing acknowledgements. Finite retention terms remain open.
@@ -55,10 +57,11 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - DIST-15 (partial) · `verify_revision`, `discover_revision`. Scoped revision verification can resolve missing blocks. The common image pull and execution path remains to be demonstrated for the packaged API image and a separately acquired image.
 - DIST-16 (partial) · `evaluate_release_authority`. The promotion model refuses single, unverified and same-operator coverage. Live checks, rechecks and repair remain open.
 - DIST-17 (partial) · `get_projection`. The generated landing page omits links and download controls while the API has no verified publication. Rendering the artifacts of a promoted release requires the namespace publication verifier.
+- DIST-18 (partial) · `build_release_candidate`, `deploy_approved_release`. Candidate construction and verified IPFS pin import and gateway readback are bound. Live publication requires provisioned namespace authority.
 
 ## API operations
 
-- `publish_release` · Request publication under an explicit registry namespace. A verified maintainer approval, a namespace signature and independent public gateway evidence are required.
+- `publish_release` · Deploy the approved proposal under its governing namespace policy and expected channel predecessor.
 - `publish_repository` · Publish a revision to the Git repository mirror.
 - `request_pin` · Record the intent and verify retention when it names a supported revision closure.
 - `get_pin` · Read the intent and recheck the participant’s complete local closure before reporting current retention.
@@ -68,6 +71,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - `dht_exchange` · Process a provider or routing message inside this workspace API.
 - `set_public_revision` · Authorize public reads of the verified local closure until a Unix millisecond deadline, or withdraw the disclosure at its observed version.
 - `get_public_revision` · Inspect the effective disclosure and its version for a revision κ.
+- `deploy_approved_release` · Deploy approved release within the selected Containers workspace.
 
 ## Object–Process Model
 
@@ -96,6 +100,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - Distributing a namespace release requires its signed promotion and independently verified public IPFS gateway availability. Mirroring follows the canonical namespace object by κ.
 - Mirror navigation resolves the artifacts selected by the published namespace promotion on IPFS. A mirror with no verified publication displays its status.
 - Publish the signed release closure on IPFS. Advance the selected channel from its expected predecessor after verifying independent gateway retrieval. Resolve mirror targets from that publication.
+- Publishing pins the management console and release artifacts, signed promotion and binding evidence, then verifies their contents through independent public gateways before recording a channel successor.
 
 ## Public distribution
 

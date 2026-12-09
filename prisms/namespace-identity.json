@@ -1,0 +1,378 @@
+{
+  "app": {
+    "examples": [
+      {
+        "request": "bound",
+        "response": "resolve"
+      },
+      {
+        "request": "unknown",
+        "response": "refuse"
+      }
+    ],
+    "fields": [
+      {
+        "kind": "choice",
+        "name": "credential",
+        "values": [
+          "bound",
+          "unknown",
+          "revoked"
+        ]
+      }
+    ],
+    "name": "namespace-identity",
+    "otherwise": "refuse",
+    "outcomes": [
+      "resolve",
+      "refuse"
+    ],
+    "properties": [
+      {
+        "kind": "always",
+        "then": "refuse",
+        "when": [
+          {
+            "field": "credential",
+            "op": "is",
+            "value": "revoked"
+          }
+        ]
+      }
+    ],
+    "purpose": "Resolve a credential within the selected namespace.",
+    "rules": [
+      {
+        "then": "resolve",
+        "when": [
+          {
+            "field": "credential",
+            "op": "is",
+            "value": "bound"
+          }
+        ]
+      }
+    ],
+    "title": "Namespace identity"
+  },
+  "goal": "Resolve verified provider credentials to a persistent namespace principal.",
+  "pattern": "decisionTable",
+  "repository": "uor/containers",
+  "schema": "prism/prompt/1",
+  "specification": {
+    "api": {
+      "operations": [
+        {
+          "description": "Export identity history within the selected Containers workspace.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {},
+            "required": [],
+            "type": "object"
+          },
+          "name": "export_identity_history",
+          "outputSchema": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "route": "lifecycle"
+        },
+        {
+          "description": "Import identity history within the selected Containers workspace.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "evidence": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "evidence"
+            ],
+            "type": "object"
+          },
+          "name": "import_identity_history",
+          "outputSchema": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "route": "lifecycle"
+        },
+        {
+          "description": "Get namespace identity within the selected Containers workspace.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {},
+            "required": [],
+            "type": "object"
+          },
+          "name": "get_namespace_identity",
+          "outputSchema": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "route": "lifecycle"
+        },
+        {
+          "description": "Prepare identity change within the selected Containers workspace.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "enum": [
+                  "enroll",
+                  "link",
+                  "remove"
+                ],
+                "type": "string"
+              },
+              "issuer": {
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              },
+              "namespace": {
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              },
+              "subject": {
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "namespace",
+              "action",
+              "issuer",
+              "subject"
+            ],
+            "type": "object"
+          },
+          "name": "prepare_identity_change",
+          "outputSchema": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "route": "lifecycle"
+        },
+        {
+          "description": "Begin identity signing within the selected Containers workspace.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "change": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "role": {
+                "enum": [
+                  "authorize",
+                  "possession"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "change",
+              "role"
+            ],
+            "type": "object"
+          },
+          "name": "begin_identity_signing",
+          "outputSchema": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "route": "lifecycle"
+        },
+        {
+          "description": "Submit identity proof within the selected Containers workspace.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "bundle": {
+                "type": "object"
+              },
+              "change": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "role": {
+                "enum": [
+                  "authorize",
+                  "possession"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "change",
+              "role",
+              "bundle"
+            ],
+            "type": "object"
+          },
+          "name": "submit_identity_proof",
+          "outputSchema": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "route": "lifecycle"
+        }
+      ]
+    },
+    "authorization": {
+      "binding": "policyReference",
+      "consumingSites": [
+        "identity enrollment",
+        "provider linking",
+        "release approval"
+      ],
+      "owner": "access-control"
+    },
+    "clauses": [
+      {
+        "id": "ID-01",
+        "implementation": {
+          "detail": "Verified keyless bundles and single-successor commits enforce linkage. Recovery after loss of all bindings remains open.",
+          "effects": {
+            "export_identity_history": {
+              "action": "lifecycle",
+              "owner": "namespace-identity"
+            },
+            "get_namespace_identity": {
+              "action": "lifecycle",
+              "owner": "namespace-identity"
+            },
+            "import_identity_history": {
+              "action": "lifecycle",
+              "owner": "namespace-identity"
+            },
+            "prepare_identity_change": {
+              "action": "lifecycle",
+              "owner": "namespace-identity"
+            },
+            "submit_identity_proof": {
+              "action": "lifecycle",
+              "owner": "namespace-identity"
+            }
+          },
+          "operations": [
+            "get_namespace_identity",
+            "prepare_identity_change",
+            "submit_identity_proof",
+            "export_identity_history",
+            "import_identity_history"
+          ],
+          "requirement": "610668e631dee2a2f5e9440db2b8af16ff299443c50714a724ecced8ad99b5b7",
+          "status": "partial"
+        },
+        "model": [
+          "namespace-identity.uml",
+          "uor-containers.operationModel.release"
+        ],
+        "statement": "A change of provider MUST preserve the namespace principal. A new binding MUST verify both possession and existing authority, except for the anchored genesis enrollment."
+      }
+    ],
+    "imports": [
+      "sigstore.bundle",
+      "sigstore.fulcio",
+      "ipld.dag-cbor"
+    ],
+    "opl": [
+      "A Namespace Principal has an immutable genesis κ. A verified keyless certificate binds an issuer and certificate subject to that principal.",
+      "Enrolling consumes the anchored bootstrap grant. Linking consumes distinct purpose-bound proofs from an active and a candidate credential over the same predecessor-bound change. Removing consumes authorization from a remaining credential.",
+      "Identical email strings across issuers create no binding. Losing every active credential requires a separately governed recovery transition.",
+      "An approval records its namespace principal and binding head. Promotion checks the active credential and carries the original binding evidence."
+    ],
+    "parent": "uor-containers",
+    "scope": "Namespace-scoped identity, issuer bindings and continuity.",
+    "sourceCoverage": {
+      "clauses": {
+        "ID-01": "A change of provider MUST preserve the namespace principal. A new binding MUST verify both possession and existing authority, except for the anchored genesis enrollment."
+      },
+      "open": "Governed recovery after loss of all credentials and namespace trust-root rotation.",
+      "status": "partial"
+    },
+    "uml": {
+      "associations": [
+        [
+          "Namespace",
+          "governs",
+          "Principal"
+        ],
+        [
+          "Principal",
+          "identified by genesis",
+          "Kappa"
+        ],
+        [
+          "CredentialBinding",
+          "authenticates",
+          "Principal"
+        ],
+        [
+          "Approval",
+          "authorized by",
+          "Principal"
+        ],
+        [
+          "Release",
+          "contains",
+          "ManagementConsole"
+        ]
+      ],
+      "initial": "unenrolled",
+      "sequence": [
+        [
+          "Maintainer",
+          "Identity",
+          "prepare change against current head"
+        ],
+        [
+          "CurrentProvider",
+          "Identity",
+          "authorize binding change"
+        ],
+        [
+          "CandidateProvider",
+          "Identity",
+          "prove possession"
+        ],
+        [
+          "Identity",
+          "ObjectStore",
+          "commit verified successor"
+        ],
+        [
+          "ReleaseAuthority",
+          "Identity",
+          "resolve approval to principal"
+        ]
+      ],
+      "terminal": [],
+      "transitions": [
+        {
+          "effect": "bind first credential",
+          "event": "bootstrap provider signs enrollment",
+          "from": "unenrolled",
+          "to": "active"
+        },
+        {
+          "effect": "link credential at expected head",
+          "event": "current and new providers sign same change",
+          "from": "active",
+          "to": "active"
+        },
+        {
+          "effect": "revoke credential and preserve principal",
+          "event": "another remaining credential signs removal",
+          "from": "active",
+          "to": "active"
+        }
+      ]
+    }
+  }
+}

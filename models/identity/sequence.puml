@@ -1,0 +1,7 @@
+@startuml
+Maintainer -> Identity : prepare change against current head
+CurrentProvider -> Identity : authorize binding change
+CandidateProvider -> Identity : prove possession
+Identity -> ObjectStore : commit verified successor
+ReleaseAuthority -> Identity : resolve approval to principal
+@enduml

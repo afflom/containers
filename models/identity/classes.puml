@@ -1,0 +1,7 @@
+@startuml
+Namespace --> Principal : governs
+Principal --> Kappa : identified by genesis
+CredentialBinding --> Principal : authenticates
+Approval --> Principal : authorized by
+Release --> ManagementConsole : contains
+@enduml
