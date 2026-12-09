@@ -1,30 +1,8 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UOR Containers client</title>
-<style>body{font:18px/1.5 system-ui;max-width:42rem;margin:10vh auto;padding:0 1.2rem;color:#172924}h1{line-height:1.1}button{background:#165338;color:white;border:0;border-radius:.3rem;padding:.8rem 1.1rem;font:inherit;cursor:pointer}pre{overflow-x:auto;background:#edf2ef;padding:1rem}a{color:#165338}output{display:block;margin:1rem 0;overflow-wrap:anywhere}</style>
-<h1>Containers client mirror</h1>
-<p>This mirror serves the v0.1.0 bootstrap client. The namespace release policy specifies signed distribution through public IPFS gateways.</p>
-<p>Download the self-contained Linux x86-64 binary to start the pinned API offline. The platform requires glibc, liblzma.so.5 and executable memfd support.</p>
-<button id="download">Download Linux x86-64 client</button>
-<output id="status" aria-live="polite"></output>
-<pre>chmod +x containers-client-linux-x86_64
-./containers-client-linux-x86_64 run</pre>
-<p>The API listens on <code>http://127.0.0.1:8765/mcp</code>. To send MCP requests through the bundled client, use <code>run --connect http://127.0.0.1:8765/mcp</code>.</p>
-<p><a href="namespaces/uor/containers/policy.json">Namespace release policy</a> · <a href="distribution/client.json">Download manifest</a> · <a href="SPECIFICATION.md">Specification</a></p>
-<script type="module">
-const button=document.querySelector('#download'),status=document.querySelector('#status');
-async function get(path){const r=await fetch(path);if(!r.ok)throw Error('Download failed: '+r.status);return r;}
-button.onclick=async()=>{
-  button.disabled=true;
-  try{
-    const m=await(await get('distribution/client.json')).json(),parts=new Array(m.parts.length);
-    let i=0,done=0;
-    async function worker(){while(i<m.parts.length){const n=i++;parts[n]=await(await get(m.parts[n])).arrayBuffer();done+=parts[n].byteLength;status.textContent='Downloading '+Math.round(100*done/m.size)+'%';}}
-    await Promise.all(Array.from({length:8},worker));
-    const blob=new Blob(parts,{type:'application/octet-stream'});
-    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');
-    if(blob.size!==m.size||digest!==m.sha256)throw Error('Incomplete or changed release. Retry the download.');
-    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=m.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);status.textContent='Verified SHA-256 '+digest;
-  }catch(e){status.textContent=e.message;}finally{button.disabled=false;}
-};
-</script></html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uor/containers releases</title>
+<style>body{font:18px/1.5 system-ui;max-width:42rem;margin:10vh auto;padding:0 1.2rem;color:#172924}h1{line-height:1.1}</style>
+</head><body><main><h1>uor/containers releases</h1>
+<p>This mirror has no verified IPFS release to link to yet.</p>
+</main></body></html>

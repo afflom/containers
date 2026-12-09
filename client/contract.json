@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "ab4f067b4d6a9d868ab4a3c5be2f454dc25f902533cfbc38e26877825c04f5a9",
+  "revision": "d2542702d36e5fd9325f6689444009d075d0c3e14c9df14c39c71c0674e797b0",
   "root_model": "1290a8e44b2941c2569ddbce899ec56821ecfd7d60bce119641b84050d972134",
-  "client_model": "58540f7cb5d6b00de6543837a6b463dc969c57f9ef61de3bfeb4514444b33db7",
+  "client_model": "cff81724c0dc7b7e9f04ff9effae4ed2cfad91b1debcf66324cf73646f4d1d78",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -965,7 +965,8 @@
         "DIST-13",
         "DIST-14",
         "DIST-15",
-        "DIST-16"
+        "DIST-16",
+        "DIST-17"
       ],
       "imports": [
         "pinning",
@@ -1348,6 +1349,19 @@
               "owner": "release-authority",
               "route": "decision",
               "action": "evaluate",
+              "operator": false
+            }
+          ]
+        },
+        "DIST-17": {
+          "status": "partial",
+          "detail": "The generated landing page omits links and download controls while the API has no verified publication. Rendering the artifacts of a promoted release requires the namespace publication verifier.",
+          "operations": [
+            {
+              "operation": "get_projection",
+              "owner": "uor-containers",
+              "route": "export",
+              "action": "projection",
               "operator": false
             }
           ]
@@ -4247,13 +4261,13 @@
   "otherwise": "stop",
   "members": {
     "access-control": "3c0afa2a35987a88b3aabdcc932d8118b9a02fdb95363c8ee51df07b343771d9",
-    "client": "58540f7cb5d6b00de6543837a6b463dc969c57f9ef61de3bfeb4514444b33db7",
-    "distribution": "7301e9daa073ff25842d888b0b3749334759d7606c5bff6295dfe6fa3a89badf",
+    "client": "cff81724c0dc7b7e9f04ff9effae4ed2cfad91b1debcf66324cf73646f4d1d78",
+    "distribution": "7567ca81db4b82a0a9ff6e66cc31267c820f2884817e5ef0efdf0a1182695d89",
     "guest-network-authority": "3ec1a8d5d47447b4e3a1611331e606e8c0ca9de0b44a72dc7cc2c8e11cc88016",
     "object-space-resolver": "d7d290fd5bfce5ac2d399a3c7634d63357ef3432d635792b15a8338027135b24",
     "otel": "56863be389f093fa95f8e8f13925ecf4f9e413f6b14257342adecfaa4ba3b163",
     "release-authority": "982d6a836ef6aada5f2e88063c7ac18a9991b9c8b4cfb540dce2594a0b37ad73",
-    "run": "9e794afe6765608c186ad505a602d6f28fc61f2291bc2b06abb49721b6ba8f95",
+    "run": "da9e4e3f4f4531b4c1deb44f8d11e9ea644bf93a534f526684b3cd326b34bb24",
     "uor-containers": "1290a8e44b2941c2569ddbce899ec56821ecfd7d60bce119641b84050d972134"
   }
 }

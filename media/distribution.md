@@ -34,6 +34,8 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 
 **DIST-16** Publication MUST verify release availability through at least two independent public IPFS gateway operators. The namespace MUST report degraded availability and initiate repair if that minimum is lost.
 
+**DIST-17** A public mirror MUST derive every release link and download target from the published namespace promotion and resolve the corresponding artifact through IPFS. Without a verified publication it MUST omit those links and download controls.
+
 ## Controller implementation
 
 - DIST-01 (partial) · `request_pin`, `verify_revision`, `advertise_revision`. Pin requests identify the revision closure and retention terms. Advertisement verifies the complete local closure and records matching routing acknowledgements. Finite retention terms remain open.
@@ -52,6 +54,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - DIST-14 (bound) · `advertise_revision`, `get_public_revision`, `read_block`. The API signs an IPNI chain, submits its head, and serves raw DAG-CBOR blocks from the same disclosure checked by read_block.
 - DIST-15 (partial) · `verify_revision`, `discover_revision`. Scoped revision verification can resolve missing blocks. The common image pull and execution path remains to be demonstrated for the packaged API image and a separately acquired image.
 - DIST-16 (partial) · `evaluate_release_authority`. The promotion model refuses single, unverified and same-operator coverage. Live checks, rechecks and repair remain open.
+- DIST-17 (partial) · `get_projection`. The generated landing page omits links and download controls while the API has no verified publication. Rendering the artifacts of a promoted release requires the namespace publication verifier.
 
 ## API operations
 
@@ -91,6 +94,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - Withdrawing ends one disclosure. A Block may belong to multiple disclosed revisions. Public Releasing requires at least one current covering disclosure when the API commits its response.
 - Public gateway retrieval resolves immutable proposal, approval and promotion objects. Their presence or arrival order supplies no authority to advance a channel.
 - Distributing a namespace release requires its signed promotion and independently verified public IPFS gateway availability. Mirroring follows the canonical namespace object by κ.
+- Mirror navigation resolves the artifacts selected by the published namespace promotion on IPFS. A mirror with no verified publication displays its status.
 
 ## Public distribution
 

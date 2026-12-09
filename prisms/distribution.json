@@ -2552,6 +2552,28 @@
           "release-authority.namespacePolicy"
         ],
         "statement": "Publication MUST verify release availability through at least two independent public IPFS gateway operators. The namespace MUST report degraded availability and initiate repair if that minimum is lost."
+      },
+      {
+        "id": "DIST-17",
+        "implementation": {
+          "detail": "The generated landing page omits links and download controls while the API has no verified publication. Rendering the artifacts of a promoted release requires the namespace publication verifier.",
+          "effects": {
+            "get_projection": {
+              "action": "projection",
+              "owner": "uor-containers"
+            }
+          },
+          "operations": [
+            "get_projection"
+          ],
+          "requirement": "38c6f8cdadd135608df83e77d956e5746396eed2304a84db2d1ea9c16c25d9e3",
+          "status": "partial"
+        },
+        "model": [
+          "release-authority.namespacePolicy",
+          "uor-containers.releaseAuthority"
+        ],
+        "statement": "A public mirror MUST derive every release link and download target from the published namespace promotion and resolve the corresponding artifact through IPFS. Without a verified publication it MUST omit those links and download controls."
       }
     ],
     "events": {
@@ -2683,7 +2705,6 @@
       "bootstrapRevision": "eb86a79b69a7d0d8e30068812efa220e529df7c35923a315c17f4bd531b9d863",
       "bootstrapSha256": "36884918035c9fe4479d72cd904e5543679b21219d92e13e993e04e673357b9f",
       "branch": "main",
-      "page": "<!doctype html>\n<html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>UOR Containers client</title>\n<style>body{font:18px/1.5 system-ui;max-width:42rem;margin:10vh auto;padding:0 1.2rem;color:#172924}h1{line-height:1.1}button{background:#165338;color:white;border:0;border-radius:.3rem;padding:.8rem 1.1rem;font:inherit;cursor:pointer}pre{overflow-x:auto;background:#edf2ef;padding:1rem}a{color:#165338}output{display:block;margin:1rem 0;overflow-wrap:anywhere}</style>\n<h1>Containers client mirror</h1>\n<p>This mirror serves the v0.1.0 bootstrap client. The namespace release policy specifies signed distribution through public IPFS gateways.</p>\n<p>Download the self-contained Linux x86-64 binary to start the pinned API offline. The platform requires glibc, liblzma.so.5 and executable memfd support.</p>\n<button id=\"download\">Download Linux x86-64 client</button>\n<output id=\"status\" aria-live=\"polite\"></output>\n<pre>chmod +x containers-client-linux-x86_64\n./containers-client-linux-x86_64 run</pre>\n<p>The API listens on <code>http://127.0.0.1:8765/mcp</code>. To send MCP requests through the bundled client, use <code>run --connect http://127.0.0.1:8765/mcp</code>.</p>\n<p><a href=\"{{namespacePolicyPath}}\">Namespace release policy</a> · <a href=\"distribution/client.json\">Download manifest</a> · <a href=\"SPECIFICATION.md\">Specification</a></p>\n<script type=\"module\">\nconst button=document.querySelector('#download'),status=document.querySelector('#status');\nasync function get(path){const r=await fetch(path);if(!r.ok)throw Error('Download failed: '+r.status);return r;}\nbutton.onclick=async()=>{\n  button.disabled=true;\n  try{\n    const m=await(await get('distribution/client.json')).json(),parts=new Array(m.parts.length);\n    let i=0,done=0;\n    async function worker(){while(i<m.parts.length){const n=i++;parts[n]=await(await get(m.parts[n])).arrayBuffer();done+=parts[n].byteLength;status.textContent='Downloading '+Math.round(100*done/m.size)+'%';}}\n    await Promise.all(Array.from({length:8},worker));\n    const blob=new Blob(parts,{type:'application/octet-stream'});\n    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');\n    if(blob.size!==m.size||digest!==m.sha256)throw Error('Incomplete or changed release. Retry the download.');\n    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=m.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);status.textContent='Verified SHA-256 '+digest;\n  }catch(e){status.textContent=e.message;}finally{button.disabled=false;}\n};\n</script></html>\n",
       "repository": "afflom/containers"
     },
     "opl": [
@@ -2709,7 +2730,8 @@
       "Expiry and withdrawal end origin reads and require a signed removal of the advertised context. Repair uses the durable head and the current destination policy.",
       "Withdrawing ends one disclosure. A Block may belong to multiple disclosed revisions. Public Releasing requires at least one current covering disclosure when the API commits its response.",
       "Public gateway retrieval resolves immutable proposal, approval and promotion objects. Their presence or arrival order supplies no authority to advance a channel.",
-      "Distributing a namespace release requires its signed promotion and independently verified public IPFS gateway availability. Mirroring follows the canonical namespace object by κ."
+      "Distributing a namespace release requires its signed promotion and independently verified public IPFS gateway availability. Mirroring follows the canonical namespace object by κ.",
+      "Mirror navigation resolves the artifacts selected by the published namespace promotion on IPFS. A mirror with no verified publication displays its status."
     ],
     "parent": "uor-containers",
     "publicDisclosure": {
@@ -3117,7 +3139,8 @@
         "DIST-13": "IPFS Delegated Routing V1 §§2, 4.1 and 12.1; GET provider observations in the JSON peer-record profile.",
         "DIST-14": "IPNI advertisements, HTTP Provider signed head and HTTP announcement; IPFS trustless raw block response.",
         "DIST-15": "Workspace composition of existing resolver, distribution and revision closure clauses.",
-        "DIST-16": "Namespace policy composition using release approval and verified gateway retrieval."
+        "DIST-16": "Namespace policy composition using release approval and verified gateway retrieval.",
+        "DIST-17": "Namespace promotion, gateway availability and mirror projection."
       },
       "open": "Private provider-record republication, finite retention leases, native Amino participation and independent retention evidence remain open.",
       "status": "partial"

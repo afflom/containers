@@ -131,7 +131,18 @@ export function projection(store,revision){
     add(policyPath,policy);
     add('distribution/mirror.json',pretty({namespace:authority.namespacePolicy.namespace,policy:address,cid:blockLink(address).toString(),role:'mirror',bootstrapRevision:registration.bootstrapRevision}));
     renderBootstrapMirror(store,files,registration);
-    add('index.html',registration.page.replace('{{namespacePolicyPath}}', () => policyPath.split('/').map(encodeURIComponent).join('/')));
+    // The publication operation cannot currently produce a verified namespace promotion.
+    // A local revision or a policy CID is insufficient to generate release links.
+    const namespaceText=authority.namespacePolicy.namespace.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+    add('index.html',[
+      '<!doctype html>', '<html lang="en"><head><meta charset="utf-8">',
+      '<meta name="viewport" content="width=device-width, initial-scale=1">',
+      '<title>'+namespaceText+' releases</title>',
+      '<style>body{font:18px/1.5 system-ui;max-width:42rem;margin:10vh auto;padding:0 1.2rem;color:#172924}h1{line-height:1.1}</style>',
+      '</head><body><main><h1>'+namespaceText+' releases</h1>',
+      '<p>This mirror has no verified IPFS release to link to yet.</p>',
+      '</main></body></html>', ''
+    ].join('\n'));
     add('.nojekyll','');
 
   }
