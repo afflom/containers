@@ -36,7 +36,7 @@ function workerProgram(src){
   const codecProgram=codec.replace(exports[0],'return {'+fields.join(',')+'};');
   return ['const blockCodec=(()=>{'+codecProgram+'})();',src['runtime/vendor/browser-sigstore.mjs'],
     src['runtime/namespace-view.mjs'].replace('export async function namespaceView','async function namespaceView'),
-    src['runtime/proposal-evidence.mjs'].replace('export function checkedPacket','function checkedPacket'),
+    src['runtime/proposal-evidence.mjs'].replaceAll('export function ','function '),
     src['runtime/browser-runtime.mjs']].join('\n');
 }
 export function browserBinding(store,revision){
@@ -48,7 +48,7 @@ export function browserBinding(store,revision){
     if(!rule||rule.ids.length)throw Error('Unresolved browser access decision or obligation for '+name);
     return {name,route,action,grant,inputSchema:op.inputSchema,description:op.description};
   });
-  return {revision,blocks:packPrisms(store,revision),revisionKappa:store.currentAddress(revision),members:store.readRevision(revision).members,policy:docs['release-authority'].specification.namespacePolicy,
+  return {revision,revisionRequester:store.readRevision(revision).requester??null,blocks:packPrisms(store,revision),revisionKappa:store.currentAddress(revision),members:store.readRevision(revision).members,policy:docs['release-authority'].specification.namespacePolicy,
     app:{fields:run.app.fields,outcomes:run.app.outcomes},operations,specification:pack(store.spec(revision)),worker:pack(workerProgram(src)),
     executable:{revision,sha256:sha(bytes),address:sequenceRoot(bytes),base64:bytes.toString('base64'),media_type:'application/wasm'}};
 }

@@ -34,6 +34,7 @@ The accepted revision selects [urn:uor:containers:workspace-access](models/acces
 - A local participant may review and sign. Each identity or release operation enforces its own policy. Provisioning, importing state and requesting deployment retries require the operator grant. Keyless evidence authorizes the identity or release transition.
 - The MCP namespace target must agree with the active namespace for ordinary operations and with the explicit lookup namespace for inspection. Reading a pinned revision grants no mutation authority.
 - A public Manager transport may carry the enumerated participant operations from opaque and gateway origins without ambient credentials. The origin grants no identity or release permission. Requests must select the active namespace explicitly.
+- Only an authorized operator can initialize its requester binding or import change requests. A requester principal cannot authorize a maintainer approval or a channel promotion.
 
 # access-control Specification
 

@@ -102,7 +102,12 @@
           "description": "Get namespace identity within the selected Containers workspace.",
           "inputSchema": {
             "additionalProperties": false,
-            "properties": {},
+            "properties": {
+              "principal": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
             "required": [],
             "type": "object"
           },
@@ -220,6 +225,28 @@
             "type": "object"
           },
           "route": "lifecycle"
+        },
+        {
+          "description": "Resolve the authenticated local participant’s durable principal in the selected namespace.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "namespace": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "namespace"
+            ],
+            "type": "object"
+          },
+          "name": "get_participant_identity",
+          "outputSchema": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "route": "lifecycle"
         }
       ]
     },
@@ -246,6 +273,10 @@
               "action": "lifecycle",
               "owner": "namespace-identity"
             },
+            "get_participant_identity": {
+              "action": "lifecycle",
+              "owner": "namespace-identity"
+            },
             "import_identity_history": {
               "action": "lifecycle",
               "owner": "namespace-identity"
@@ -264,7 +295,8 @@
             "prepare_identity_change",
             "submit_identity_proof",
             "export_identity_history",
-            "import_identity_history"
+            "import_identity_history",
+            "get_participant_identity"
           ],
           "requirement": "610668e631dee2a2f5e9440db2b8af16ff299443c50714a724ecced8ad99b5b7",
           "status": "partial"
@@ -286,9 +318,26 @@
       "Enrolling consumes the anchored bootstrap grant. Linking consumes distinct purpose-bound proofs from an active and a candidate credential over the same predecessor-bound change. Removing consumes authorization from a remaining credential.",
       "Identical email strings across issuers create no binding. Losing every active credential requires a separately governed recovery transition.",
       "An approval records its namespace principal and binding head. Promotion checks the active credential and carries the original binding evidence.",
-      "The object store renders an immutable first-enrollment request. Static mirrors and IPFS distribute its signing bytes and review page. The API admits proofs against the current binding head."
+      "The object store renders an immutable first-enrollment request. Static mirrors and IPFS distribute its signing bytes and review page. The API admits proofs against the current binding head.",
+      "The authenticated operator of a Containers API installation has a persistent requester principal in each selected namespace. Its κ is computed from its public genesis. The namespace maintainer principal and its authorization are resolved independently."
     ],
     "parent": "uor-containers",
+    "participantRegistry": {
+      "localBinding": "Write-once object store binding for the authenticated operator in this installation and namespace. An independently initialized installation receives a distinct principal. A public genesis describes a participant and grants no approval or promotion rights.",
+      "principals": [
+        {
+          "genesis": {
+            "id": "urn:uuid:befb147e-8155-46a6-9cbc-e22860ff947a",
+            "namespace": "uor/containers",
+            "type": "uor.namespace.principal.v1"
+          },
+          "name": "Codex",
+          "principal": "blake3:6c8b3ab0f7c2d29ac489dcae5abfb0c84a8d32c4fadc903cfafa076c1585c796",
+          "role": "requester"
+        }
+      ],
+      "resolution": "get_namespace_identity resolves a registered principal by κ. This public record identifies its requester role. Keyless evidence authenticates proposal signatures and the authorized maintainer independently approves releases."
+    },
     "scope": "Namespace-scoped identity, issuer bindings and continuity.",
     "sourceCoverage": {
       "clauses": {
@@ -323,6 +372,21 @@
           "Release",
           "contains",
           "ManagementConsole"
+        ],
+        [
+          "Participant",
+          "attributed by",
+          "Principal"
+        ],
+        [
+          "LocalRevision",
+          "records",
+          "RequesterPrincipal"
+        ],
+        [
+          "NamespaceSubmission",
+          "references",
+          "LocalRevision"
         ]
       ],
       "initial": "unenrolled",

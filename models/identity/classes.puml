@@ -4,4 +4,7 @@ Principal --> Kappa : identified by genesis
 CredentialBinding --> Principal : authenticates
 Approval --> Principal : authorized by
 Release --> ManagementConsole : contains
+Participant --> Principal : attributed by
+LocalRevision --> RequesterPrincipal : records
+NamespaceSubmission --> LocalRevision : references
 @enduml

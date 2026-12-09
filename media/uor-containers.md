@@ -98,6 +98,7 @@ Determine whether the complete suite specification is eligible for emission from
 - The Containers specification and API are released in uor/containers. The namespace publishes through independently operated public IPFS gateways. Mirrors may reproduce a signed release from its κ.
 - A Release binds a verified revision to immutable IPFS artifacts. A namespace declares its Channels. A Channel selects a Release through its accepted Promotion. Preparing or signing a Proposal preserves the current channel head.
 - The agent and Manager instantiate the revision-selected Containers API. Namespace inspection consumes an explicit namespace and revision κ. A mirror can deliver the Manager bytes. The origin of those bytes confers no namespace authority.
+- The HTTP MCP controller delegates a mutation to the local Containers API. Accepting a local change binds its requester in the revision manifest. Submitting the resulting proposal records a namespace request independently of signing or publication.
 
 ## Changing an accepted revision
 

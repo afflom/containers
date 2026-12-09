@@ -1,3 +1,5 @@
+import {participantIdentity,publicParticipant} from './participant-identity.mjs';
+import {exportSubmission,receiveSubmission} from './lifecycle.mjs';
 import {resolveNamespace} from './namespace-native.mjs';
 import {submitProposal,discoverProposals,listProposals,publishEnrollment,publishedCatalog,buildCandidate,releaseStatus,beginSigning,finishSigning,acceptBundle,attemptDeployment} from './lifecycle.mjs';
 import {identityState,prepareIdentity,acceptIdentity,exportBindings,importBindings} from './identities.mjs';
@@ -23,7 +25,7 @@ function workspace({store,revision,current,context,running,status}) {
   const {members}=store.readRevision(revision);
   const root=store.part(revision,ROOT,'model').specification;
   const catalog=root.operationModel.release ? {releaseCatalog:publishedCatalog(store,releaseCatalog(root,store.part(revision,root.releaseAuthority.component,'model').specification))} : {};
-  return {revision,address:store.currentAddress(revision),activation:status(),running,api:{revision:current,wasm_sha256:context.wasm_sha256,features:context.suite.features,implementation:context.suite.implementation},
+  return {revision,revisionRequester:store.readRevision(revision).requester??null,address:store.currentAddress(revision),activation:status(),running,api:{revision:current,wasm_sha256:context.wasm_sha256,features:context.suite.features,implementation:context.suite.implementation},
     root:ROOT,components:Object.keys(members).filter(name=>name!==ROOT).sort(),members,...catalog,release:'pending'};
 }
 const specification = operation('spec',[],({store,revision})=>({
@@ -34,13 +36,16 @@ const executable = operation('wasm',[],({store,revision})=>{
 });
 const lifecycleOperations=new Map([
   ['resolve_namespace',resolveNamespace],
+  ['get_participant_identity',participantIdentity],
+  ['export_namespace_submission',exportSubmission],
+  ['receive_namespace_submission',receiveSubmission],
   ['submit_release_proposal',submitProposal],
   ['discover_release_proposals',discoverProposals],
   ['list_release_proposals',listProposals],
   ['publish_enrollment_request',publishEnrollment],
   ['export_identity_history',exportBindings],
   ['import_identity_history',importBindings],
-  ['get_namespace_identity',identityState],
+  ['get_namespace_identity',req=>{const maintainer=identityState(req);return !req.args.principal||req.args.principal===maintainer.principal?maintainer:publicParticipant(req,req.args.principal);}],
   ['prepare_identity_change',prepareIdentity],
   ['begin_identity_signing',beginSigning],
   ['submit_identity_proof',r=>acceptIdentity(r,r.args.change,r.args.role,r.args.bundle)],

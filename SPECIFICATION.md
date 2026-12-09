@@ -98,6 +98,7 @@ Determine whether the complete suite specification is eligible for emission from
 - The Containers specification and API are released in uor/containers. The namespace publishes through independently operated public IPFS gateways. Mirrors may reproduce a signed release from its κ.
 - A Release binds a verified revision to immutable IPFS artifacts. A namespace declares its Channels. A Channel selects a Release through its accepted Promotion. Preparing or signing a Proposal preserves the current channel head.
 - The agent and Manager instantiate the revision-selected Containers API. Namespace inspection consumes an explicit namespace and revision κ. A mirror can deliver the Manager bytes. The origin of those bytes confers no namespace authority.
+- The HTTP MCP controller delegates a mutation to the local Containers API. Accepting a local change binds its requester in the revision manifest. Submitting the resulting proposal records a namespace request independently of signing or publication.
 
 ## Changing an accepted revision
 
@@ -417,6 +418,7 @@ The accepted revision selects [urn:uor:containers:workspace-access](models/acces
 - A local participant may review and sign. Each identity or release operation enforces its own policy. Provisioning, importing state and requesting deployment retries require the operator grant. Keyless evidence authorizes the identity or release transition.
 - The MCP namespace target must agree with the active namespace for ordinary operations and with the explicit lookup namespace for inspection. Reading a pinned revision grants no mutation authority.
 - A public Manager transport may carry the enumerated participant operations from opaque and gateway origins without ambient credentials. The origin grants no identity or release permission. Requests must select the active namespace explicitly.
+- Only an authorized operator can initialize its requester binding or import change requests. A requester principal cannot authorize a maintainer approval or a channel promotion.
 
 # access-control Specification
 
@@ -594,6 +596,7 @@ Submit one expected-revision mutation over HTTP MCP and read the generated speci
 - Opening the Manager instantiates the selected Run WASM and starts the API inside the browser. Local MCP requests can inspect the revision and review models. The browser can resolve and verify signed proposal packets without delegating verification to a mirror.
 - The Manager carries the immutable κ blocks for its component Prisms. Browser and agent expose the same namespace inspection operation. Opening a projected Manager requires no connection to the delivery origin.
 - Browser signing requests pass through the browser MCP controller. It checks the verified review against the namespace participant, starts the issuer challenge and observes the recorded identity, approval and deployment.
+- The Manager presents the requester principal from the immutable proposal alongside the proposer and approver evidence. It distinguishes a received request from a signed proposal.
 
 # client Specification
 
@@ -841,7 +844,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - DIST-16 (partial) · `evaluate_release_authority`. The promotion model refuses single, unverified and same-operator coverage. Live checks, rechecks and repair remain open.
 - DIST-17 (partial) · `get_projection`. The generated landing page omits links and download controls while the API has no verified publication. Rendering the artifacts of a promoted release requires the namespace publication verifier.
 - DIST-18 (partial) · `build_release_candidate`, `deploy_approved_release`. Candidate construction and verified IPFS pin import and gateway readback are bound. Live publication requires provisioned namespace authority.
-- DIST-19 (bound) · `get_projection`, `publish_enrollment_request`, `submit_release_proposal`, `discover_release_proposals`. The projection emits the signing statement, portable review page and UnixFS directory CAR. The local API checks the change κ before interactive signing.
+- DIST-19 (bound) · `get_projection`, `publish_enrollment_request`, `submit_release_proposal`, `discover_release_proposals`, `export_namespace_submission`, `receive_namespace_submission`. The projection emits the signing statement, portable review page and UnixFS directory CAR. The local API checks the change κ before interactive signing.
 
 ## API operations
 
@@ -859,6 +862,8 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - `publish_enrollment_request` · Pin the public enrollment directory and verify its documents through two independently operated public gateways.
 - `submit_release_proposal` · Submit a signed proposal review directory to the namespace IPNS publication and verify independent gateway readback.
 - `discover_release_proposals` · Discover and verify signed proposal reviews from the configured namespace IPNS record.
+- `export_namespace_submission` · Export an accepted change request and its immutable review for a namespace participant.
+- `receive_namespace_submission` · Verify and record a change request for this namespace, before approval and deployment.
 
 ## Object–Process Model
 
@@ -894,6 +899,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - Inspection consumes local κ blocks first. On a miss, the agent may use its authorized federation or public provider routes. On explicit public lookup the browser can retrieve raw CID blocks from configured namespace gateways and verify κ before use.
 - Deploying produces a browsable UnixFS release directory including its Manager, HTTP worker, manifest and promotion evidence. The publisher binds the channel IPNS name to the directory. Independent gateway readback precedes local channel advancement.
 - A Manager opened independently of the publisher resolves the channel name at separate gateways, verifies the namespace signature and release manifest, and exposes the deployed artifacts after matching promotion readback.
+- Namespace intake verifies the immutable proposal, manifest, revision reference, requester and review before committing a κ-addressed receipt. Another authorized namespace API can receive the same envelope and return the same receipt. Received revisions still require closure resolution and release authorization.
 
 ## Public distribution
 
@@ -1645,7 +1651,7 @@ Resolve a credential within the selected namespace.
 
 ## Controller implementation
 
-- ID-01 (partial) · `get_namespace_identity`, `prepare_identity_change`, `submit_identity_proof`, `export_identity_history`, `import_identity_history`. Verified keyless bundles and single-successor commits enforce linkage. Recovery after loss of all bindings remains open.
+- ID-01 (partial) · `get_namespace_identity`, `prepare_identity_change`, `submit_identity_proof`, `export_identity_history`, `import_identity_history`, `get_participant_identity`. Verified keyless bundles and single-successor commits enforce linkage. Recovery after loss of all bindings remains open.
 
 ## API operations
 
@@ -1655,6 +1661,7 @@ Resolve a credential within the selected namespace.
 - `prepare_identity_change` · Prepare identity change within the selected Containers workspace.
 - `begin_identity_signing` · Begin identity signing within the selected Containers workspace.
 - `submit_identity_proof` · Submit identity proof within the selected Containers workspace.
+- `get_participant_identity` · Resolve the authenticated local participant’s durable principal in the selected namespace.
 
 ## Object–Process Model
 
@@ -1663,6 +1670,7 @@ Resolve a credential within the selected namespace.
 - Identical email strings across issuers create no binding. Losing every active credential requires a separately governed recovery transition.
 - An approval records its namespace principal and binding head. Promotion checks the active credential and carries the original binding evidence.
 - The object store renders an immutable first-enrollment request. Static mirrors and IPFS distribute its signing bytes and review page. The API admits proofs against the current binding head.
+- The authenticated operator of a Containers API installation has a persistent requester principal in each selected namespace. Its κ is computed from its public genesis. The namespace maintainer principal and its authorization are resolved independently.
 
 # namespace-identity Specification
 
@@ -2143,6 +2151,7 @@ Evaluate eligibility to promote a release from already verified observations in 
 - The proposal binds its requester statement and derived model changes through its release manifest. The verified proposer identity attests to the statement. Maintainer approval targets the same proposal κ.
 - Namespace gateway bindings supply read routes. Availability of the released bytes at each route is a separate observation. A configured gateway grants no release authority.
 - An authorized submit operation attests the selected prepared proposal using the proposer workload credential. Maintainer approval targets that proposal. A separate namespace workload signs the promotion.
+- A change requester is identified by principal κ in the release manifest and review. The keyless proposer credential, maintainer principal and namespace signer provide independent evidence. Receipt of a change request grants no release authority.
 
 # release-authority Specification
 

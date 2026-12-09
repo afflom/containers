@@ -6,7 +6,7 @@ Resolve a credential within the selected namespace.
 
 ## Controller implementation
 
-- ID-01 (partial) · `get_namespace_identity`, `prepare_identity_change`, `submit_identity_proof`, `export_identity_history`, `import_identity_history`. Verified keyless bundles and single-successor commits enforce linkage. Recovery after loss of all bindings remains open.
+- ID-01 (partial) · `get_namespace_identity`, `prepare_identity_change`, `submit_identity_proof`, `export_identity_history`, `import_identity_history`, `get_participant_identity`. Verified keyless bundles and single-successor commits enforce linkage. Recovery after loss of all bindings remains open.
 
 ## API operations
 
@@ -16,6 +16,7 @@ Resolve a credential within the selected namespace.
 - `prepare_identity_change` · Prepare identity change within the selected Containers workspace.
 - `begin_identity_signing` · Begin identity signing within the selected Containers workspace.
 - `submit_identity_proof` · Submit identity proof within the selected Containers workspace.
+- `get_participant_identity` · Resolve the authenticated local participant’s durable principal in the selected namespace.
 
 ## Object–Process Model
 
@@ -24,6 +25,7 @@ Resolve a credential within the selected namespace.
 - Identical email strings across issuers create no binding. Losing every active credential requires a separately governed recovery transition.
 - An approval records its namespace principal and binding head. Promotion checks the active credential and carries the original binding evidence.
 - The object store renders an immutable first-enrollment request. Static mirrors and IPFS distribute its signing bytes and review page. The API admits proofs against the current binding head.
+- The authenticated operator of a Containers API installation has a persistent requester principal in each selected namespace. Its κ is computed from its public genesis. The namespace maintainer principal and its authorization are resolved independently.
 
 # namespace-identity Specification
 

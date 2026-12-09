@@ -1,3 +1,5 @@
+import {principalAddress,localParticipant} from './participant-identity.mjs';
+import {checkReview} from './proposal-evidence.mjs';
 import {channelTarget,publishChannel} from './release-channel.mjs';
 import {browserBinding} from './browser-binding.mjs';
 import {checkedPacket as verifyPacket} from './proposal-evidence.mjs';
@@ -69,13 +71,16 @@ export async function buildCandidate(req){
     const file=await unixfs.file(data);
     artifacts.push({name,mediaType:type,size:data.length,sha256:digest(data),cid:file.root.toString(),address:save(store,data)});
   }
-  const manifest={type:'uor.release.manifest.v1',namespace:policy.namespace,revision:store.currentAddress(revision),artifacts};
+  const requester=localParticipant(store,policy.namespace);
+  const manifest={type:'uor.release.manifest.v1',requester,namespace:policy.namespace,revision:store.currentAddress(revision),artifacts};
   if(args.request){
     const history=chain(store,policy.namespace,args.channel);
     const previous=history.publications.at(-1);
     const baseline=previous?record(store,'candidate',previous.proposal)?.revision:null;
     if(previous&&!baseline)throw Error('Published predecessor revision unavailable for review');
     const review=reviewOf(store,revision,baseline,args.request,args.comparisonBase);
+    review.requesterPrincipal=requester.principal;
+    review.revisionRequester=store.readRevision(revision).requester??null;
     const reviewBytes=bytes(review);if(reviewBytes.length>4*1024*1024)throw Error('Review exceeds publication bound');
     manifest.review=save(store,reviewBytes);
     const file=await unixfs.file(reviewBytes);
@@ -94,9 +99,9 @@ function inspect(req,key){
   const publication=record(store,'successor',[proposal.namespace,proposal.channel,proposal.expectedPredecessor]);
   const policy=policyAt(store,store.head());
   const state=publication?.proposal===key?'published':publication?'conflict':address(policy.policyBytes)!==proposal.policy?'superseded':promotion?'signed':approval?'approved':proposer?'proposed':'prepared';
-  return {...(manifest.review?{reviewKappa:manifest.review,review:JSON.parse(read(store,manifest.review,4*1024*1024))}:{}),proposal:key,namespace:proposal.namespace,channel:proposal.channel,revision:info.revision,release:proposal.release,expectedPredecessor:proposal.expectedPredecessor,policy:proposal.policy,artifacts:manifest.artifacts.map(({name,sha256,size,cid})=>({name,sha256,size,cid})),state,pendingReason:['approved','signed'].includes(state)?deploymentStatus.get(key)??null:null,publication:publication?.proposal===key?publication.channelBinding:null,proposer:proposer?.identity??null,approver:approval?.identity??null};
+  return {...(manifest.review?{reviewKappa:manifest.review,review:JSON.parse(read(store,manifest.review,4*1024*1024))}:{}),proposal:key,namespace:proposal.namespace,channel:proposal.channel,revision:info.revision,release:proposal.release,expectedPredecessor:proposal.expectedPredecessor,policy:proposal.policy,artifacts:manifest.artifacts.map(({name,sha256,size,cid})=>({name,sha256,size,cid})),requester:manifest.requester??null,submission:store.releaseRecords.get('change-submission',key)??null,state,pendingReason:['approved','signed'].includes(state)?deploymentStatus.get(key)??null:null,publication:publication?.proposal===key?publication.channelBinding:null,proposer:proposer?.identity??null,approver:approval?.identity??null};
 }
-export function releaseStatus(req){return inspect(req,req.args.proposal);}
+export function releaseStatus(req){return req.store.releaseRecords.get('candidate',req.args.proposal)?inspect(req,req.args.proposal):incoming(req.store,req.args.proposal);}
 function current(req,key) {
   const info=inspect(req,key);
   if(['conflict','superseded'].includes(info.state))throw Error('Proposal superseded or channel predecessor changed');
@@ -288,6 +293,9 @@ export function releaseWorker(req){
         if(stopped||req.store.head()!==req.current)break;
         const status=inspect(req,proposal);
         const {policy}=policyAt(req.store,req.current);
+        if(status.state==='prepared' && process.env.CONTAINERS_PROPOSER_OIDC_TOKEN && req.store.releaseRecords.get('change-submission',proposal)){
+          try{await submitProposal({...req,args:{proposal}});}catch(e){console.error('Queued submission pending:',e.message);}
+        }
         if(status.state==='proposed' && status.reviewKappa && profileName(policy) && !record(req.store,'proposal-submission',[proposal,profileName(policy)])){
           try{await submitProposal({...req,args:{proposal}});}catch(e){console.error('Proposal publication pending:',e.message);}
         }
@@ -300,9 +308,9 @@ export function releaseWorker(req){
 }
 
 export function reviewQueue(store,namespace){
-  return store.releaseRecords.candidates()
-    .filter(key=>store.releaseRecords.get('proposer',key)||store.releaseRecords.get('shared-candidate',key))
-    .map(key=>inspect({store},key)).filter(p=>p.namespace===namespace);
+  const keys=new Set([...store.releaseRecords.candidates(),...store.releaseRecords.candidates('change-submission')]);
+  return [...keys].filter(k=>['proposer','shared-candidate','change-submission'].some(t=>store.releaseRecords.get(t,k)))
+    .map(k=>releaseStatus({store,args:{proposal:k}})).filter(p=>p.namespace===namespace);
 }
 export function managerReview(store,namespace,revision){
   const {principal,head,bootstrap,bindings}=identityState({store});
@@ -333,14 +341,22 @@ const directoryWrites=new Map();
 export async function submitProposal(req){
   requireCurrent(req);
   const {info,policy}=current(req,req.args.proposal),{root}=policyAt(req.store,req.current);
+  let intake;
+  if(info.requester){
+    intake=putSubmission(req,envelopeFor(req,info),info.proposal,'local');
+  }
   if(!info.proposer){
     if(!info.reviewKappa || info.state!=='prepared')throw Error('A current prepared proposal with a review is required');
     const credential=process.env.CONTAINERS_PROPOSER_OIDC_TOKEN;
-    if(!credential)throw Error('Proposer workload OIDC credential unavailable');
+    if(!credential){
+      if(!intake)throw Error('Proposer workload OIDC credential unavailable');
+      return {...intake,state:'received',attestation:'pending',distribution:'local',pendingReason:'Proposer workload OIDC credential unavailable'};
+    }
     const bundle=await sigstore.sign(roleStatement(info.proposal,'proposer'),credential);
     current(req,info.proposal);
     await acceptBundle({...req,args:{proposal:info.proposal,role:'proposer'},submitting:true},bundle);
   }
+  if(intake&&!profileName(policy))return {...intake,state:'received',attestation:'verified',distribution:'local',pendingReason:'Namespace IPNS name unavailable'};
   if(directoryWrites.has(policy.namespace))return directoryWrites.get(policy.namespace).then(()=>submitProposal(req));
   const job=(async()=>{
     const list=reviewQueue(req.store,policy.namespace).filter(p=>p.proposer&&p.reviewKappa&&!['conflict','superseded'].includes(p.state));
@@ -355,3 +371,49 @@ export async function submitProposal(req){
   directoryWrites.set(policy.namespace,job);return job;
 }
 function profileName(policy){return policy.distribution.proposalName??null;}
+
+function envelopeFor(req,info){
+  const proposal=load(req.store,info.proposal),manifest=load(req.store,info.release);
+  if(!manifest.requester||!info.reviewKappa)throw Error('An attributed release manifest and change review are required');
+  return {proposal,manifest,review:info.review};
+}
+function putSubmission(req,envelope,expectedKey,source){
+  const {store}=req,{root,policy,policyBytes}=policyAt(store,req.current);
+  const {proposal,manifest,review}=envelope;
+  const key=address(bytes(proposal)),release=address(bytes(manifest)),reviewKey=address(bytes(review));
+  const requester=manifest.requester;
+  if(!requester||principalAddress(requester.genesis)!==requester.principal||requester.genesis.namespace!==policy.namespace||
+     review.requesterPrincipal!==requester.principal)throw Error('Invalid submission requester');
+  if(source==='local'&&localParticipant(store,policy.namespace).principal!==requester.principal)throw Error('Proposal belongs to another requester');
+  checkReview(policy,root,{key,proposal,manifest,review},{address,bytes,policyAddress:address(policyBytes)});
+  if(key!==expectedKey||!/^([0-9a-f]{64})$/.test(review.revision)||!/^blake3:[0-9a-f]{64}$/.test(proposal.revision))throw Error('Invalid submission revision or proposal');
+  const prior=chain(store,policy.namespace,proposal.channel);
+  const recordKey=store.releaseRecords.get('change-submission',key);
+  if(!recordKey&&prior.head!==proposal.expectedPredecessor)throw Error('Submission channel predecessor changed');
+  const body={type:'uor.namespace.submission.v1',namespace:policy.namespace,proposal:key,requester:requester.principal,revision:proposal.revision,channel:proposal.channel,release,review:reviewKey};
+  const receipt=address(bytes(body));
+  if(recordKey && recordKey!==receipt)throw Error('A different submission already exists');
+  // References must exist before the write-once receipt becomes visible.
+  const g=requester.genesis;save(store,bytes({id:g.id,namespace:g.namespace,type:g.type}));
+  for(const value of [proposal,manifest,review,body])save(store,bytes(value));
+  store.releaseRecords.put('change-submission',key,receipt);
+  return {submission:receipt,...body};
+}
+export function receiveSubmission(req){
+  requireCurrent(req);if(req.args.namespace!==policyAt(req.store,req.current).policy.namespace)throw Error('Unknown submission namespace');
+  const accepted=putSubmission(req,req.args.envelope,req.args.proposal,'received');
+  return {...accepted,state:'received'};
+}
+export function exportSubmission(req){
+  const key=req.args.proposal,store=req.store,receipt=record(store,'change-submission',key);
+  if(!receipt||receipt.namespace!==req.args.namespace)throw Error('Unknown namespace submission');
+  return {namespace:receipt.namespace,proposal:key,envelope:{proposal:load(store,key),manifest:load(store,receipt.release),review:JSON.parse(read(store,receipt.review,4*1024*1024))}};
+}
+function incoming(store,key){
+  const receipt=record(store,'change-submission',key);if(!receipt)throw Error('Unknown release proposal');
+  const p=load(store,key),m=load(store,receipt.release);
+  return {proposal:key,namespace:receipt.namespace,channel:p.channel,expectedPredecessor:p.expectedPredecessor,policy:p.policy,
+    revision:JSON.parse(read(store,receipt.review,4*1024*1024)).revision,release:receipt.release,requester:m.requester,
+    reviewKappa:receipt.review,review:JSON.parse(read(store,receipt.review,4*1024*1024)),artifacts:m.artifacts,
+    submission:address(bytes(receipt)),state:'received',proposer:null,approver:null};
+}

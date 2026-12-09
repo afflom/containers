@@ -2132,6 +2132,81 @@
             "type": "object"
           },
           "route": "lifecycle"
+        },
+        {
+          "description": "Export an accepted change request and its immutable review for a namespace participant.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "namespace": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "proposal": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "namespace",
+              "proposal"
+            ],
+            "type": "object"
+          },
+          "name": "export_namespace_submission",
+          "outputSchema": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "route": "lifecycle"
+        },
+        {
+          "description": "Verify and record a change request for this namespace, before approval and deployment.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "envelope": {
+                "additionalProperties": false,
+                "properties": {
+                  "manifest": {
+                    "type": "object"
+                  },
+                  "proposal": {
+                    "type": "object"
+                  },
+                  "review": {
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "proposal",
+                  "manifest",
+                  "review"
+                ],
+                "type": "object"
+              },
+              "namespace": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "proposal": {
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "namespace",
+              "proposal",
+              "envelope"
+            ],
+            "type": "object"
+          },
+          "name": "receive_namespace_submission",
+          "outputSchema": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "route": "lifecycle"
         }
       ]
     },
@@ -2703,11 +2778,19 @@
               "action": "lifecycle",
               "owner": "distribution"
             },
+            "export_namespace_submission": {
+              "action": "lifecycle",
+              "owner": "distribution"
+            },
             "get_projection": {
               "action": "projection",
               "owner": "uor-containers"
             },
             "publish_enrollment_request": {
+              "action": "lifecycle",
+              "owner": "distribution"
+            },
+            "receive_namespace_submission": {
               "action": "lifecycle",
               "owner": "distribution"
             },
@@ -2720,7 +2803,9 @@
             "get_projection",
             "publish_enrollment_request",
             "submit_release_proposal",
-            "discover_release_proposals"
+            "discover_release_proposals",
+            "export_namespace_submission",
+            "receive_namespace_submission"
           ],
           "requirement": "200401f15915a57eff6ab53ccfed4ad3dbc18d1ad653d78dd8ec82baff167a26",
           "status": "bound"
@@ -2895,7 +2980,8 @@
       "Submitting distributes the proposer-signed review directory to IPFS and publishes its IPNS name. Discovering resolves the namespace name and verifies the immutable review and proposer signature. Mirroring reproduces a dated observation and grants no authority.",
       "Inspection consumes local κ blocks first. On a miss, the agent may use its authorized federation or public provider routes. On explicit public lookup the browser can retrieve raw CID blocks from configured namespace gateways and verify κ before use.",
       "Deploying produces a browsable UnixFS release directory including its Manager, HTTP worker, manifest and promotion evidence. The publisher binds the channel IPNS name to the directory. Independent gateway readback precedes local channel advancement.",
-      "A Manager opened independently of the publisher resolves the channel name at separate gateways, verifies the namespace signature and release manifest, and exposes the deployed artifacts after matching promotion readback."
+      "A Manager opened independently of the publisher resolves the channel name at separate gateways, verifies the namespace signature and release manifest, and exposes the deployed artifacts after matching promotion readback.",
+      "Namespace intake verifies the immutable proposal, manifest, revision reference, requester and review before committing a κ-addressed receipt. Another authorized namespace API can receive the same envelope and return the same receipt. Received revisions still require closure resolution and release authorization."
     ],
     "parent": "uor-containers",
     "proposalDiscovery": {
@@ -3316,6 +3402,12 @@
       },
       "open": "Private provider-record republication, finite retention leases, native Amino participation and independent retention evidence remain open.",
       "status": "partial"
+    },
+    "submission": {
+      "local": "submit_release_proposal records a local namespace submission before any keyless attestation or public distribution",
+      "remote": "export_namespace_submission and receive_namespace_submission transfer a reviewed request. The receiver verifies its target, hashes and predecessor. Receipt does not identify the transport caller as the author or install executable code.",
+      "schema": "uor.namespace.submission.v1",
+      "transport": "HTTP MCP"
     }
   },
   "stakeholders": [

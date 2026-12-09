@@ -198,7 +198,13 @@ async function boot(seed){
   resolve_namespace:args=>{if(args.scope==='federated')throw Error('Private federation transport is unavailable in this browser');return inspect(args);},
   get_executable:()=>b.executable,
   get_specification:()=>({revision:b.revision,content:spec,media_type:'text/markdown',release:'pending'}),
-  get_namespace_identity:identity,
+  get_namespace_identity:async args=>{
+   if(!args.principal||args.principal===seed.principal)return identity();
+   const model=(await inspect({...pinned,name:'namespace-identity'})).document;
+   const entry=model.specification.participantRegistry.principals.find(p=>p.principal===args.principal);
+   if(!entry||entry.role!=='requester'||entry.genesis?.namespace!==seed.namespace||address(data(sorted(entry.genesis)))!==entry.principal)throw Error('Unknown registered participant');
+   return {...entry,namespace:seed.namespace,source:'namespace-identity'};
+  },
   list_release_proposals:async()=>({proposals:[...state.values()],catalog:await channels(),discoveryConfigured:!!b.policy.distribution.proposalName,source:'browser-preview'}),
   get_release_status:liveStatus,
   discover_release_proposals:async()=>{
@@ -211,7 +217,7 @@ async function boot(seed){
    const {document}=await inspect({namespace:seed.namespace,address:b.revisionKappa,name:args.name});
    return {revision:b.revision,document};
   },
-  get_workspace:()=>({revision:b.revision,address:b.revisionKappa,root:'uor-containers',components:Object.keys(b.members).filter(n=>n!=='uor-containers'),members:b.members,release:'pending',releaseCatalog:seed.catalog,
+  get_workspace:()=>({revision:b.revision,revisionRequester:b.revisionRequester,address:b.revisionKappa,root:'uor-containers',components:Object.keys(b.members).filter(n=>n!=='uor-containers'),members:b.members,release:'pending',releaseCatalog:seed.catalog,
     running:{revision:b.revision,wasm_sha256:b.executable.sha256},activation:{state:'active',accepted:b.revision,serving:{revision:b.revision,executable:b.executable.address}},
     api:{revision:b.revision,wasm_sha256:b.executable.sha256,implementation:'browser',operations:[...tools.keys()]}})
  };

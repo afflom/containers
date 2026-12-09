@@ -60,7 +60,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - DIST-16 (partial) · `evaluate_release_authority`. The promotion model refuses single, unverified and same-operator coverage. Live checks, rechecks and repair remain open.
 - DIST-17 (partial) · `get_projection`. The generated landing page omits links and download controls while the API has no verified publication. Rendering the artifacts of a promoted release requires the namespace publication verifier.
 - DIST-18 (partial) · `build_release_candidate`, `deploy_approved_release`. Candidate construction and verified IPFS pin import and gateway readback are bound. Live publication requires provisioned namespace authority.
-- DIST-19 (bound) · `get_projection`, `publish_enrollment_request`, `submit_release_proposal`, `discover_release_proposals`. The projection emits the signing statement, portable review page and UnixFS directory CAR. The local API checks the change κ before interactive signing.
+- DIST-19 (bound) · `get_projection`, `publish_enrollment_request`, `submit_release_proposal`, `discover_release_proposals`, `export_namespace_submission`, `receive_namespace_submission`. The projection emits the signing statement, portable review page and UnixFS directory CAR. The local API checks the change κ before interactive signing.
 
 ## API operations
 
@@ -78,6 +78,8 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - `publish_enrollment_request` · Pin the public enrollment directory and verify its documents through two independently operated public gateways.
 - `submit_release_proposal` · Submit a signed proposal review directory to the namespace IPNS publication and verify independent gateway readback.
 - `discover_release_proposals` · Discover and verify signed proposal reviews from the configured namespace IPNS record.
+- `export_namespace_submission` · Export an accepted change request and its immutable review for a namespace participant.
+- `receive_namespace_submission` · Verify and record a change request for this namespace, before approval and deployment.
 
 ## Object–Process Model
 
@@ -113,6 +115,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - Inspection consumes local κ blocks first. On a miss, the agent may use its authorized federation or public provider routes. On explicit public lookup the browser can retrieve raw CID blocks from configured namespace gateways and verify κ before use.
 - Deploying produces a browsable UnixFS release directory including its Manager, HTTP worker, manifest and promotion evidence. The publisher binds the channel IPNS name to the directory. Independent gateway readback precedes local channel advancement.
 - A Manager opened independently of the publisher resolves the channel name at separate gateways, verifies the namespace signature and release manifest, and exposes the deployed artifacts after matching promotion readback.
+- Namespace intake verifies the immutable proposal, manifest, revision reference, requester and review before committing a κ-addressed receipt. Another authorized namespace API can receive the same envelope and return the same receipt. Received revisions still require closure resolution and release authorization.
 
 ## Public distribution
 

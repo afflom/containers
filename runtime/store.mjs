@@ -1,3 +1,4 @@
+import {localParticipant} from './participant-identity.mjs';
 import {describeRevision} from './revision-closure.mjs';
 import {blockStore} from './blocks.mjs';
 import {jsonAddress} from './resolver.mjs';
@@ -158,13 +159,16 @@ export function openStore(folder,sources){
         entries[name] = {...entry,kappa};
       }
     }
-    const manifest={base,members:entries};const revision=id(manifest);
+    const governing=part(base,ROOT,'model').specification.releaseAuthority;
+    const namespace=governing&&part(base,governing.component,'model').specification.namespacePolicy?.namespace;
+    const requester=namespace?localParticipant({releaseRecords,blocks},namespace):null;
+    const manifest={base,members:entries,...(requester?{requester}:{})};const revision=id(manifest);
     writeOnce(objDir,revision,JSON.stringify(sorted(manifest)));
     const next=describeRevision(snapshot(revision),blocks.keep,prior);
     authorize();
     check(writeOnce(nextDir,base,revision),'Stale base revision');
     accepted={revision,...next};
-    return {revision,base,address:next.address,base_address,members:entries,built,release:'pending'};
+    return {revision,base,requester,address:next.address,base_address,members:entries,built,release:'pending'};
   }
   // Intent records survive client disconnects and do not advance the specification root.
   const marker=(kind,intent)=>file('.uor','distribution',id([kind,intent]));
@@ -361,7 +365,8 @@ export function openStore(folder,sources){
   const blocks=blockStore(folder);
   const releaseDir=file('.uor','release-records');
   const releaseRecords={
-    candidates(){
+    candidates(kind='candidate'){
+      if(!['candidate','change-submission'].includes(kind))throw Error('Unknown release index');
       let names;try{names=fs.readdirSync(releaseDir);}catch(e){if(e.code==='ENOENT')return [];throw e;}
       const keys=[];
       for(const name of names){
@@ -370,7 +375,7 @@ export function openStore(folder,sources){
         const block=blocks.get(address);
         if(!block||block.next)continue;
         const row=JSON.parse(Buffer.from(block.data).toString('utf8'));
-        if(typeof row.proposal==='string' && name===id(['candidate',row.proposal]))keys.push(row.proposal);
+        if(typeof row.proposal==='string' && name===id([kind,row.proposal]))keys.push(row.proposal);
       }
       return keys.sort();
     },

@@ -1,3 +1,4 @@
+import {principalAddress} from './participant-identity.mjs';
 import {revisionRoot} from './revision-closure.mjs';
 import {executableRoot} from './blocks.mjs';
 import {jsonAddress} from './resolver.mjs';
@@ -31,6 +32,7 @@ export async function verifyRevision(store, revision, verification) {
 }
 
 export function inspectManifest(manifest,root,verification) {
+  if(manifest.requester)requireValue(principalAddress(manifest.requester.genesis)===manifest.requester.principal,'Invalid revision requester');
   const spec = root.specification;
   const names = Object.keys(manifest.members).sort();
   requireValue(Array.isArray(spec.members) && verification.members(names,[ROOT,...spec.members]),

@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "f1c13dc42c38f02b0827897e01bc7af9c8e545d7969a73eceb2f80a72f853db4",
-  "root_model": "3ebf0804e013f9d697f04102fc321d5e2cfe7eed0138e35077694e3be31aac3e",
-  "client_model": "31b5bb052a9ff6d71c0ca21744fe9e976f495b58fbc09e28efef4df4df33ff41",
+  "revision": "6445f50d060bdc63eb59086368fec9b68fe77c4f3ee22664341fc80c2b781626",
+  "root_model": "6489f2ab045f34ce959defe0f52515cbfe720b61b1612be40cd0977e2019820e",
+  "client_model": "856e295623c919ac6974ea34485b0fee9a7aeac4bfc964306a376494bbab2f27",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -389,6 +389,63 @@
       ],
       "type": "object"
     },
+    "export_namespace_submission": {
+      "additionalProperties": false,
+      "properties": {
+        "namespace": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "proposal": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "namespace",
+        "proposal"
+      ],
+      "type": "object"
+    },
+    "receive_namespace_submission": {
+      "additionalProperties": false,
+      "properties": {
+        "envelope": {
+          "additionalProperties": false,
+          "properties": {
+            "manifest": {
+              "type": "object"
+            },
+            "proposal": {
+              "type": "object"
+            },
+            "review": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "proposal",
+            "manifest",
+            "review"
+          ],
+          "type": "object"
+        },
+        "namespace": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "proposal": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "namespace",
+        "proposal",
+        "envelope"
+      ],
+      "type": "object"
+    },
     "evaluate_guest_network_authority": {
       "type": "object",
       "properties": {
@@ -442,7 +499,12 @@
     },
     "get_namespace_identity": {
       "additionalProperties": false,
-      "properties": {},
+      "properties": {
+        "principal": {
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
       "required": [],
       "type": "object"
     },
@@ -524,6 +586,19 @@
         "change",
         "role",
         "bundle"
+      ],
+      "type": "object"
+    },
+    "get_participant_identity": {
+      "additionalProperties": false,
+      "properties": {
+        "namespace": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "namespace"
       ],
       "type": "object"
     },
@@ -1357,7 +1432,9 @@
         "deploy_approved_release",
         "publish_enrollment_request",
         "submit_release_proposal",
-        "discover_release_proposals"
+        "discover_release_proposals",
+        "export_namespace_submission",
+        "receive_namespace_submission"
       ],
       "requirements": [
         "DIST-01",
@@ -1829,6 +1906,20 @@
               "route": "lifecycle",
               "action": "lifecycle",
               "operator": false
+            },
+            {
+              "operation": "export_namespace_submission",
+              "owner": "distribution",
+              "route": "lifecycle",
+              "action": "lifecycle",
+              "operator": false
+            },
+            {
+              "operation": "receive_namespace_submission",
+              "owner": "distribution",
+              "route": "lifecycle",
+              "action": "lifecycle",
+              "operator": false
             }
           ]
         }
@@ -1875,7 +1966,8 @@
         "get_namespace_identity",
         "prepare_identity_change",
         "begin_identity_signing",
-        "submit_identity_proof"
+        "submit_identity_proof",
+        "get_participant_identity"
       ],
       "requirements": [
         "ID-01"
@@ -1927,6 +2019,13 @@
             },
             {
               "operation": "import_identity_history",
+              "owner": "namespace-identity",
+              "route": "lifecycle",
+              "action": "lifecycle",
+              "operator": false
+            },
+            {
+              "operation": "get_participant_identity",
               "owner": "namespace-identity",
               "route": "lifecycle",
               "action": "lifecycle",
@@ -3942,6 +4041,14 @@
       "additionalProperties": true,
       "type": "object"
     },
+    "export_namespace_submission": {
+      "additionalProperties": true,
+      "type": "object"
+    },
+    "receive_namespace_submission": {
+      "additionalProperties": true,
+      "type": "object"
+    },
     "evaluate_guest_network_authority": {
       "type": "object",
       "required": [
@@ -4009,6 +4116,10 @@
       "type": "object"
     },
     "submit_identity_proof": {
+      "additionalProperties": true,
+      "type": "object"
+    },
+    "get_participant_identity": {
       "additionalProperties": true,
       "type": "object"
     },
@@ -5076,15 +5187,15 @@
   },
   "otherwise": "stop",
   "members": {
-    "access-control": "1db1702fc11bd5ef7640b037b897963241b5477ba975e84c11baf1dbf532c473",
-    "client": "31b5bb052a9ff6d71c0ca21744fe9e976f495b58fbc09e28efef4df4df33ff41",
-    "distribution": "df0023f7c21dc6a403631e5436acec83d20465b343bd065e051fba70c9a1556a",
+    "access-control": "e0b52e042390d5e7899f0ee9247f6b63413e82376ac85f4bfbc8099828e1c939",
+    "client": "856e295623c919ac6974ea34485b0fee9a7aeac4bfc964306a376494bbab2f27",
+    "distribution": "cc369b0b6e7d033530a997275e123fe13036ff258a5bf8f956931dde577a1bcc",
     "guest-network-authority": "05a0d6e0e0e37a2a25eca744b356a847b153ee54c9e2d42fbab175cc7ffd74b5",
-    "namespace-identity": "9cd5c66136d1919fa1ce2eb59e146b0ec3099905f24264bcfe1264dc988e38f3",
+    "namespace-identity": "bb6df821dded6ffe045159a3203c0a36b0c99bfc3ff1e4f645cfbb5db05092a8",
     "object-space-resolver": "a77ae8a8754edc53a26c697f46ff82068316055ec6441cbb6380de87d51b222d",
     "otel": "96dca2d68367376b7579bffe126cc499167b2a2be18ba9ff6412d2fa44da1661",
-    "release-authority": "abdc43fc6ff57df739135a77a4b1086f102fb7db278cc7d14f6863261774d9d7",
-    "run": "89500b3e65f5beeb85c9189a29078bfdad7bd0977f5a0713f7258175d91cc8df",
-    "uor-containers": "3ebf0804e013f9d697f04102fc321d5e2cfe7eed0138e35077694e3be31aac3e"
+    "release-authority": "3fbb93072e774aadfd5871bb919dbf55512bc16a932eb91174250f27705a8a0e",
+    "run": "1ebcefa6c6234a74e0ecd0e389fe3bd543387955e5a49045731296b1cb2bef56",
+    "uor-containers": "6489f2ab045f34ce959defe0f52515cbfe720b61b1612be40cd0977e2019820e"
   }
 }
