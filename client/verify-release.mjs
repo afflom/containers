@@ -20,6 +20,13 @@ assert.ok(page.includes('Prism Container Platform Manager'));
 assert.doesNotMatch(page,/127\.0\.0\.1|localhost|cosign sign-blob|type="file"/);
 const config=JSON.parse(page.match(/const config=(.*);/)[1]);
 assert.deepEqual(config.catalog,catalog);
+const inventory=JSON.parse(read('distribution/proposals.json'));
+assert.equal(inventory.namespace,config.namespace);
+assert.deepEqual(config.proposals,inventory.proposals);
+for(const p of inventory.proposals){
+  assert.ok(page.includes(p.proposal));
+  assert.ok(p.state!=='proposed'||p.proposer);
+}
 assert.equal(config.change,request.change);
 assert.equal(config.principal,request.principal);
 assert.equal(policy.distribution.primary,'public IPFS gateways');

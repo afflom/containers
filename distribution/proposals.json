@@ -1,0 +1,44 @@
+{
+  "namespace": "uor/containers",
+  "revision": "453408193461f0c9a8d6efa8439e2905980a4df59626961a625f9069c3453e74",
+  "proposals": [
+    {
+      "proposal": "blake3:1d3de0fdde385ff8a26b4c897d550c18066a4b04f1b8138a89be7daebb40614d",
+      "namespace": "uor/containers",
+      "channel": "stable",
+      "revision": "453408193461f0c9a8d6efa8439e2905980a4df59626961a625f9069c3453e74",
+      "release": "blake3:a7531b0e114a3fa9a697654bc2241325fc0e338b9504708c9e216f3f74169dfa",
+      "expectedPredecessor": null,
+      "policy": "blake3:36430bebfcafaccee8d5cfb70f9874422beed754adc715a8f2c8bfad467acb19",
+      "artifacts": [
+        {
+          "name": "SPECIFICATION.md",
+          "sha256": "6c57c455e756ed669e722f451125c181f7126e5ab1a713889a2c51b689635cda",
+          "size": 162341,
+          "cid": "bafkreidmk7cflz2w5vtj44rpiuislqmb64jg4wvru4jyrgrmkg3isy243i"
+        },
+        {
+          "name": "policy.json",
+          "sha256": "9127fd788c5cb3f79e697b3e79141d8eb575eb82c90b1749b74bbfef91484a15",
+          "size": 1441,
+          "cid": "bafkreiere76xrdc4wp3z42l3hz4rihmowv26xawjbmlutn2lx7xzcsckcu"
+        },
+        {
+          "name": "console.html",
+          "sha256": "211158f7579ce8dbdd4d01809b6f59e6c19889a6ba0396957bf27ffd61e248a8",
+          "size": 11682,
+          "cid": "bafkreibbcfmpov445dn52tibqcnw6wpgygmitjv2aoljk67sp76wdysiva"
+        },
+        {
+          "name": "containers-client-linux-x86_64",
+          "sha256": "6578cdb16560a821b0f76a2046a4c35b5653ba03ed8ceb44d876b87597ab21d0",
+          "size": 43003060,
+          "cid": "bafybeigxqai3ecknmoeys274qsxxlj2gevgihdszmput6jykkeiakr32jq"
+        }
+      ],
+      "state": "prepared",
+      "proposer": null,
+      "approver": null
+    }
+  ]
+}

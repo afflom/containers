@@ -576,6 +576,10 @@
                 "maxLength": 1024,
                 "minLength": 1,
                 "type": "string"
+              },
+              "sharePrepared": {
+                "description": "Publish this prepared proposal in the namespace review queue before receiving its proposer attestation.",
+                "type": "boolean"
               }
             },
             "required": [
@@ -701,7 +705,7 @@
           "route": "lifecycle"
         },
         {
-          "description": "Review submitted proposals and channel publications for the namespace.",
+          "description": "List submitted proposals and explicitly shared prepared candidates for review, with their actual signature and channel states.",
           "inputSchema": {
             "additionalProperties": false,
             "properties": {
@@ -954,7 +958,8 @@
       "Publishing consumes the verified Promotion and independent public Gateway observations. Losing redundancy changes Distribution Status to degraded and initiates repair.",
       "Verify a role-bound proposer signature, a separate maintainer approval and the namespace promotion under the governing policy.",
       "A human approval resolves to a persistent namespace principal. The namespace promotion signature is verified against a separately enrolled workload authority.",
-      "Persisting a verified maintainer approval authorizes automatic release processing. The API resumes approved or namespace-signed proposals from its store after restart. Channel advancement requires independent gateway retrieval."
+      "Persisting a verified maintainer approval authorizes automatic release processing. The API resumes approved or namespace-signed proposals from its store after restart. Channel advancement requires independent gateway retrieval.",
+      "An operator can share a prepared candidate for public review. Sharing preserves the prepared state. Only a verified proposer-purpose signature makes a proposal eligible for maintainer approval."
     ],
     "parent": "uor-containers",
     "scope": "Namespace release governance for the Containers specification and API and for any other explicitly bound registry namespace.",

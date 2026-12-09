@@ -28,7 +28,7 @@ Evaluate eligibility to promote a release from already verified observations in 
 - `begin_release_signing` · Begin release signing within the selected Containers workspace.
 - `finish_release_signing` · Finish release signing within the selected Containers workspace.
 - `submit_release_signature` · Submit release signature within the selected Containers workspace.
-- `list_release_proposals` · Review submitted proposals and channel publications for the namespace.
+- `list_release_proposals` · List submitted proposals and explicitly shared prepared candidates for review, with their actual signature and channel states.
 
 ## Object–Process Model
 
@@ -41,6 +41,7 @@ Evaluate eligibility to promote a release from already verified observations in 
 - Verify a role-bound proposer signature, a separate maintainer approval and the namespace promotion under the governing policy.
 - A human approval resolves to a persistent namespace principal. The namespace promotion signature is verified against a separately enrolled workload authority.
 - Persisting a verified maintainer approval authorizes automatic release processing. The API resumes approved or namespace-signed proposals from its store after restart. Channel advancement requires independent gateway retrieval.
+- An operator can share a prepared candidate for public review. Sharing preserves the prepared state. Only a verified proposer-purpose signature makes a proposal eligible for maintainer approval.
 
 # release-authority Specification
 

@@ -1,6 +1,6 @@
 # UOR Containers
 
-Draft workspace revision `4be68157dd10b360bb54abe1f983eeb57af19781f906307771b733f88d78e354`.
+Draft workspace revision `453408193461f0c9a8d6efa8439e2905980a4df59626961a625f9069c3453e74`.
 
 On Linux x86-64 with glibc, /proc, memfd execution and liblzma.so.5, run the checked-in native bootstrap. The verified engine and Run WASM ship in this clone. Startup works offline.
 

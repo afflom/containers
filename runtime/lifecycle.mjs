@@ -1,4 +1,4 @@
-import {enrollmentProjection} from './enrollment.mjs';
+import {enrollmentProjection,managerDocument} from './enrollment.mjs';
 import {identityState,identityTask,acceptIdentity,resolveApprover,identityEvidence} from './identities.mjs';
 import {randomBytes,createHash} from 'node:crypto';
 import {sequenceRoot} from './blocks.mjs';
@@ -49,6 +49,10 @@ export async function buildCandidate(req){
   const {root,policy,policyBytes}=policyAt(store,revision);
   if(args.namespace!==policy.namespace||!root.releaseAuthority.channels.includes(args.channel))throw Error('Unknown namespace or channel');
   const files=projection(store,revision).files;
+  // A release cannot contain its own future proposal. Render its immutable console from revision inputs.
+  const management=store.part(revision,'client','model').specification.managementConsole;
+  const authority=store.part(revision,root.releaseAuthority.component,'model').specification;
+  const releaseConsole=managerDocument(policy,management,releaseCatalog(root,authority));
   const platform=store.part(revision,'run','model').specification.platform;
   const client=store.part(revision,'client','model').specification.binary;
   const boot=JSON.parse(files['distribution/client.json'].content);
@@ -56,7 +60,7 @@ export async function buildCandidate(req){
   if(header.encoding!=='base64')throw Error('Missing verified native loader');
   const image=addReleaseImage({...files},revision,store,platform,{...client,launcher:header.content});
   const artifacts=[];
-  for(const [name,type,data] of [['SPECIFICATION.md','text/markdown',asFile(files['SPECIFICATION.md'])],['policy.json','application/json',policyBytes],['console.html','text/html',asFile(files['platform/console.html'])],[image.manifest.name,'application/octet-stream',image.binary]]){
+  for(const [name,type,data] of [['SPECIFICATION.md','text/markdown',asFile(files['SPECIFICATION.md'])],['policy.json','application/json',policyBytes],['console.html','text/html',Buffer.from(releaseConsole)],[image.manifest.name,'application/octet-stream',image.binary]]){
     const file=await unixfs.file(data);
     artifacts.push({name,mediaType:type,size:data.length,sha256:digest(data),cid:file.root.toString(),address:save(store,data)});
   }
@@ -64,6 +68,7 @@ export async function buildCandidate(req){
   const release=save(store,bytes(manifest)),policyRoot=address(policyBytes);
   const prepared=prepareProposal({...req,args:{...args,namespaceRoot:policyRoot,release,expectedPredecessor:chain(store,policy.namespace,args.channel).head}});
   write(store,'candidate',prepared.proposal,{proposal:prepared.proposal,revision,release,namespace:policy.namespace,channel:args.channel});
+  if(args.sharePrepared)write(store,'shared-candidate',prepared.proposal,{proposal:prepared.proposal});
   return inspect(req,prepared.proposal);
 }
 function inspect(req,key){
@@ -233,7 +238,7 @@ export async function publishEnrollment(req){
   if(req.args.namespace!==policy.namespace)throw Error('Unknown enrollment namespace');
   const docs=req.context.docs;
   const catalog=publishedCatalog(req.store,releaseCatalog(docs['uor-containers'].specification,docs['release-authority'].specification));
-  const pkg=enrollmentProjection(policy,docs.client.specification.managementConsole,catalog);
+  const pkg=enrollmentProjection(policy,docs.client.specification.managementConsole,catalog,managerReview(req.store,policy.namespace));
   const files=Object.entries(pkg.documents).map(([name,text])=>({path:pkg.cid+'/'+name,data:Buffer.from(text)}));
   const gateways=await pinAndVerify(policy,async()=>pkg.car,[pkg.cid],files);
   const result={namespace:policy.namespace,directory:pkg.cid,gateways};
@@ -243,7 +248,7 @@ export async function publishEnrollment(req){
 export function listProposals(req){
   const {root,policy}=policyAt(req.store,req.current);
   if(req.args.namespace!==policy.namespace)throw Error('Unknown namespace');
-  const proposals=req.store.releaseRecords.candidates().map(key=>inspect(req,key)).filter(p=>p.namespace===policy.namespace && p.proposer);
+  const proposals=reviewQueue(req.store,policy.namespace);
   const catalog=publishedCatalog(req.store,releaseCatalog(root,req.context.docs['release-authority'].specification));
   return {proposals,catalog};
 }
@@ -260,4 +265,14 @@ export function releaseWorker(req){
     finally{if(!stopped)timer=setTimeout(advance,60000);}
   }
   return {resume(){stopped=false;timer=setTimeout(advance,1000);},stop(){stopped=true;clearTimeout(timer);}};
+}
+
+export function reviewQueue(store,namespace){
+  return store.releaseRecords.candidates()
+    .filter(key=>store.releaseRecords.get('proposer',key)||store.releaseRecords.get('shared-candidate',key))
+    .map(key=>inspect({store},key)).filter(p=>p.namespace===namespace);
+}
+export function managerReview(store,namespace){
+  const {principal,head,bootstrap,bindings}=identityState({store});
+  return {proposals:reviewQueue(store,namespace),identity:{principal,head,bootstrap,bindings}};
 }

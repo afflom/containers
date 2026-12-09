@@ -1,5 +1,5 @@
 import {managerDocument} from './enrollment.mjs';
-import {releaseWorker,publishedCatalog} from './lifecycle.mjs';
+import {releaseWorker,publishedCatalog,managerReview} from './lifecycle.mjs';
 import {releaseCatalog} from './releases.mjs';
 import {renderServer} from './render.mjs';
 import {blockVerification} from './verification.mjs';
@@ -126,7 +126,7 @@ async function handle(req,res){
     if(!local && !publicOrigin){json(res,403,'HTTPS or loopback required');return;}
     res.setHeader('referrer-policy','no-referrer');res.setHeader('x-frame-options','DENY');
     res.setHeader('x-content-type-options','nosniff');
-    json(res,200,managerDocument(docs['release-authority'].specification.namespacePolicy,manager,publishedCatalog(store,releaseCatalog(docs['uor-containers'].specification,docs['release-authority'].specification))),'text/html; charset=utf-8');return;
+    json(res,200,managerDocument(docs['release-authority'].specification.namespacePolicy,manager,publishedCatalog(store,releaseCatalog(docs['uor-containers'].specification,docs['release-authority'].specification)),managerReview(store,docs['release-authority'].specification.namespacePolicy.namespace)),'text/html; charset=utf-8');return;
   }
   if(req.method==='GET'&&['/','/SPECIFICATION.md','/server.wasm'].includes(req.url)){
     const route=req.url==='/server.wasm'?'binary':'page';

@@ -23,6 +23,7 @@ Submit one expected-revision mutation over HTTP MCP and read the generated speci
 - The release image contains the generated client contract, the API seed, the platform engine closure and a native launcher. Starting the binary materializes that revision locally. Connecting uses the pinned client over HTTP MCP.
 - Resolve a named channel within the explicit namespace and verify its promotion before following the artifact CIDs. A pinned release can be checked offline.
 - The Prism Container Platform Manager is generated for the release, public IPFS gateways and mirrors. It resolves the modeled HTTPS API and reviews the submitted proposals of its namespace. Signing a proposal authorizes the API to advance its release lifecycle.
+- A published Manager renders the namespace proposal inventory from the object store. Reviewing proposals, inspecting artifacts and resolving channels are available on mirrors before connecting for signing.
 
 # client Specification
 

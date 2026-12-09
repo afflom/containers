@@ -586,6 +586,7 @@ Submit one expected-revision mutation over HTTP MCP and read the generated speci
 - The release image contains the generated client contract, the API seed, the platform engine closure and a native launcher. Starting the binary materializes that revision locally. Connecting uses the pinned client over HTTP MCP.
 - Resolve a named channel within the explicit namespace and verify its promotion before following the artifact CIDs. A pinned release can be checked offline.
 - The Prism Container Platform Manager is generated for the release, public IPFS gateways and mirrors. It resolves the modeled HTTPS API and reviews the submitted proposals of its namespace. Signing a proposal authorizes the API to advance its release lifecycle.
+- A published Manager renders the namespace proposal inventory from the object store. Reviewing proposals, inspecting artifacts and resolving channels are available on mirrors before connecting for signing.
 
 # client Specification
 
@@ -2110,7 +2111,7 @@ Evaluate eligibility to promote a release from already verified observations in 
 - `begin_release_signing` · Begin release signing within the selected Containers workspace.
 - `finish_release_signing` · Finish release signing within the selected Containers workspace.
 - `submit_release_signature` · Submit release signature within the selected Containers workspace.
-- `list_release_proposals` · Review submitted proposals and channel publications for the namespace.
+- `list_release_proposals` · List submitted proposals and explicitly shared prepared candidates for review, with their actual signature and channel states.
 
 ## Object–Process Model
 
@@ -2123,6 +2124,7 @@ Evaluate eligibility to promote a release from already verified observations in 
 - Verify a role-bound proposer signature, a separate maintainer approval and the namespace promotion under the governing policy.
 - A human approval resolves to a persistent namespace principal. The namespace promotion signature is verified against a separately enrolled workload authority.
 - Persisting a verified maintainer approval authorizes automatic release processing. The API resumes approved or namespace-signed proposals from its store after restart. Channel advancement requires independent gateway retrieval.
+- An operator can share a prepared candidate for public review. Sharing preserves the prepared state. Only a verified proposer-purpose signature makes a proposal eligible for maintainer approval.
 
 # release-authority Specification
 

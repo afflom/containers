@@ -1,5 +1,5 @@
 import {enrollmentProjection} from './enrollment.mjs';
-import {publishedCatalog} from './lifecycle.mjs';
+import {publishedCatalog,managerReview} from './lifecycle.mjs';
 import {renderReleasePage,releaseCatalog} from './releases.mjs';
 import {renderBootstrapMirror} from './release-image.mjs';
 import {blockLink,sequenceRoot} from './blocks.mjs';
@@ -148,7 +148,9 @@ export function projection(store,revision){
     const landing=publishedCatalog(store,releaseCatalog(root.specification,authority));
     let landingPage=renderReleasePage(landing);
     if(authority.namespacePolicy.identities && client.specification.managementConsole?.publicEnrollment) {
-      const enrollment=enrollmentProjection(authority.namespacePolicy,client.specification.managementConsole,landing);
+      const review=managerReview(store,landing.namespace);
+      add('distribution/proposals.json',pretty({namespace:landing.namespace,revision,proposals:review.proposals}));
+      const enrollment=enrollmentProjection(authority.namespacePolicy,client.specification.managementConsole,landing,review);
       for(const [name,body] of Object.entries(enrollment.documents)){
         add('enrollment/'+name,body);
         add('ipfs/'+enrollment.cid+'/'+name,body);
