@@ -3,14 +3,14 @@
 <title>UOR Containers client</title>
 <style>body{font:18px/1.5 system-ui;max-width:42rem;margin:10vh auto;padding:0 1.2rem;color:#172924}h1{line-height:1.1}button{background:#165338;color:white;border:0;border-radius:.3rem;padding:.8rem 1.1rem;font:inherit;cursor:pointer}pre{overflow-x:auto;background:#edf2ef;padding:1rem}a{color:#165338}output{display:block;margin:1rem 0;overflow-wrap:anywhere}</style>
 <h1>Containers client mirror</h1>
-<p>This mirror serves the v0.1.0 bootstrap client. Canonical uor/containers releases use the namespace’s signed IPFS distribution.</p>
+<p>This mirror serves the v0.1.0 bootstrap client. The namespace release policy specifies signed distribution through public IPFS gateways.</p>
 <p>Download the self-contained Linux x86-64 binary to start the pinned API offline. The platform requires glibc, liblzma.so.5 and executable memfd support.</p>
 <button id="download">Download Linux x86-64 client</button>
 <output id="status" aria-live="polite"></output>
 <pre>chmod +x containers-client-linux-x86_64
 ./containers-client-linux-x86_64 run</pre>
 <p>The API listens on <code>http://127.0.0.1:8765/mcp</code>. To send MCP requests through the bundled client, use <code>run --connect http://127.0.0.1:8765/mcp</code>.</p>
-<p><a href="https://github.com/afflom/containers/releases">Release assets</a> · <a href="distribution/client.json">Download manifest</a> · <a href="SPECIFICATION.md">Specification</a></p>
+<p><a href="namespaces/uor/containers/policy.json">Namespace release policy</a> · <a href="distribution/client.json">Download manifest</a> · <a href="SPECIFICATION.md">Specification</a></p>
 <script type="module">
 const button=document.querySelector('#download'),status=document.querySelector('#status');
 async function get(path){const r=await fetch(path);if(!r.ok)throw Error('Download failed: '+r.status);return r;}

@@ -3,7 +3,7 @@ export async function publishRepository({revision,files},registration){
   if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository)||branch!=='main')throw Error('Invalid mirror registration');
 async function github(endpoint,method='GET',data,options={}){
   if(!process.env.GITHUB_TOKEN)throw Error('GitHub publication requires a configured credential');
-  const r=await fetch('https://api.github.com/repos/'+repository+endpoint,{method,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+process.env.GITHUB_TOKEN,'Content-Type':'application/json','User-Agent':'afflom-containers'},body:data?JSON.stringify(data):undefined});
+  const r=await fetch('https://api.github.com/repos/'+repository+endpoint,{method,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+process.env.GITHUB_TOKEN,'Content-Type':'application/json','User-Agent':'uor-containers'},body:data?JSON.stringify(data):undefined});
   if(r.status===404 && options.optional)return null;
   if(!r.ok)throw Error('GitHub '+method+' '+endpoint+' returned '+r.status);
   return r.json();

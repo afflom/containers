@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "5c3f907287e7d6268bee41a1c8985e3eebe8967ec41594d3eac5d9298e548c78",
+  "revision": "ab4f067b4d6a9d868ab4a3c5be2f454dc25f902533cfbc38e26877825c04f5a9",
   "root_model": "1290a8e44b2941c2569ddbce899ec56821ecfd7d60bce119641b84050d972134",
-  "client_model": "85c82cd088af7f0ae30624bd4d44b107c7e26425e1afb367beff13047c2fa0af",
+  "client_model": "58540f7cb5d6b00de6543837a6b463dc969c57f9ef61de3bfeb4514444b33db7",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -4247,13 +4247,13 @@
   "otherwise": "stop",
   "members": {
     "access-control": "3c0afa2a35987a88b3aabdcc932d8118b9a02fdb95363c8ee51df07b343771d9",
-    "client": "85c82cd088af7f0ae30624bd4d44b107c7e26425e1afb367beff13047c2fa0af",
-    "distribution": "6dbec6d79531eb52fd44db2765295ea7103db739a725610222061b6eba96aee2",
+    "client": "58540f7cb5d6b00de6543837a6b463dc969c57f9ef61de3bfeb4514444b33db7",
+    "distribution": "7301e9daa073ff25842d888b0b3749334759d7606c5bff6295dfe6fa3a89badf",
     "guest-network-authority": "3ec1a8d5d47447b4e3a1611331e606e8c0ca9de0b44a72dc7cc2c8e11cc88016",
     "object-space-resolver": "d7d290fd5bfce5ac2d399a3c7634d63357ef3432d635792b15a8338027135b24",
     "otel": "56863be389f093fa95f8e8f13925ecf4f9e413f6b14257342adecfaa4ba3b163",
     "release-authority": "982d6a836ef6aada5f2e88063c7ac18a9991b9c8b4cfb540dce2594a0b37ad73",
-    "run": "5a53337cf1da0b9cdd18094ee159144815a4e48a65a08adc0f3e682cfabeb729",
+    "run": "9e794afe6765608c186ad505a602d6f28fc61f2291bc2b06abb49721b6ba8f95",
     "uor-containers": "1290a8e44b2941c2569ddbce899ec56821ecfd7d60bce119641b84050d972134"
   }
 }
