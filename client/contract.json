@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "adc7182142f5da6b86281b781a2c1975a0045df6851f8299e70a7c35608dca10",
+  "revision": "4be68157dd10b360bb54abe1f983eeb57af19781f906307771b733f88d78e354",
   "root_model": "e526446abbafc13e02c6c07c6142fbec99f881ac4118d2851bf6ceebb1552ac4",
-  "client_model": "d4cecdecc3218e9b011cce2c050810f3cb2e214ac4eee6f6dc5f4d95ab96f7ec",
+  "client_model": "b3a1a2203307f97b6f5e573f370fe535d87e327befa5750f209bb07f432651b2",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -845,6 +845,18 @@
       ],
       "type": "object"
     },
+    "list_release_proposals": {
+      "additionalProperties": false,
+      "properties": {
+        "namespace": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "namespace"
+      ],
+      "type": "object"
+    },
     "evaluate_run": {
       "type": "object",
       "properties": {
@@ -892,7 +904,8 @@
             "reader",
             "none",
             "federation",
-            "public"
+            "public",
+            "participant"
           ]
         }
       },
@@ -2075,7 +2088,8 @@
         "get_release_status",
         "begin_release_signing",
         "finish_release_signing",
-        "submit_release_signature"
+        "submit_release_signature",
+        "list_release_proposals"
       ],
       "requirements": [
         "AUTH-01",
@@ -2168,6 +2182,13 @@
               "owner": "release-authority",
               "route": "decision",
               "action": "evaluate",
+              "operator": false
+            },
+            {
+              "operation": "list_release_proposals",
+              "owner": "release-authority",
+              "route": "lifecycle",
+              "action": "lifecycle",
               "operator": false
             }
           ]
@@ -4142,6 +4163,21 @@
       "additionalProperties": true,
       "type": "object"
     },
+    "list_release_proposals": {
+      "properties": {
+        "catalog": {
+          "type": "object"
+        },
+        "proposals": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "proposals",
+        "catalog"
+      ],
+      "type": "object"
+    },
     "evaluate_run": {
       "type": "object",
       "required": [
@@ -4911,15 +4947,15 @@
   },
   "otherwise": "stop",
   "members": {
-    "access-control": "811e50681eb96ff3444978d1365f57689e90d0fe5f33bdae13e218d2c6750845",
-    "client": "d4cecdecc3218e9b011cce2c050810f3cb2e214ac4eee6f6dc5f4d95ab96f7ec",
+    "access-control": "3dc152da953d3cb4bbcbd32c15fd2c57da90093acd78313ac60464e34c184c40",
+    "client": "b3a1a2203307f97b6f5e573f370fe535d87e327befa5750f209bb07f432651b2",
     "distribution": "8c183d799b8c5a69589a74bdf645521ef80b07459d0bfb3bafec569089a1f93c",
     "guest-network-authority": "05a0d6e0e0e37a2a25eca744b356a847b153ee54c9e2d42fbab175cc7ffd74b5",
     "namespace-identity": "9cd5c66136d1919fa1ce2eb59e146b0ec3099905f24264bcfe1264dc988e38f3",
     "object-space-resolver": "1d13c601931c15fe156f0484dee5e6fba82044090f6848e59c7d4452faf92a57",
     "otel": "96dca2d68367376b7579bffe126cc499167b2a2be18ba9ff6412d2fa44da1661",
-    "release-authority": "e46da970f38d133ac9530560abbcaaa0b55772ec0c9e8231dbaed503c58b2fc0",
-    "run": "1805a996f60f90779d031430c446031c1f63585da49be7b36daa3290346cf856",
+    "release-authority": "28598b4e2de9546f5835e61cde41fe1d65a8e926ce57d35987e6c9826a3c2a49",
+    "run": "aa48b7e9e59465a721e2fbf9cee50bad81f0a835b6cd70a358c1e6face66e024",
     "uor-containers": "e526446abbafc13e02c6c07c6142fbec99f881ac4118d2851bf6ceebb1552ac4"
   }
 }

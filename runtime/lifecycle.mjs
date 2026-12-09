@@ -3,7 +3,7 @@ import {identityState,identityTask,acceptIdentity,resolveApprover,identityEviden
 import {randomBytes,createHash} from 'node:crypto';
 import {sequenceRoot} from './blocks.mjs';
 import {projection} from './projection.mjs';
-import {prepareProposal} from './releases.mjs';
+import {prepareProposal,releaseCatalog} from './releases.mjs';
 import {addReleaseImage,releaseBytes} from './candidate-image.mjs';
 import sigstore from './vendor/release-sigstore.cjs';
 import unixfs from './vendor/release-ipfs.cjs';
@@ -96,7 +96,7 @@ export async function acceptBundle(req,bundle=req.args.bundle) {
   const identity=verifyRole(req,policy,proposal,role,bundle);
   const value={identity,bundle:save(store,bytes(bundle))};
   write(store,role,proposal,value);
-  if(role==='approval' && info.state!=='published')return attemptDeployment(req);
+  if(role==='approval' && info.state!=='published')void attemptDeployment(req).catch(e=>console.error('Release reconciliation failed:',e.message));
   return inspect(req,proposal);
 }
 async function form(endpoint,params) {
@@ -118,11 +118,20 @@ export async function beginSigning(req) {
   if(d.error||!d.device_code||!d.user_code || new URL(d.verification_uri).origin!==new URL(oidc).origin)throw Error('Sigstore device authorization unavailable');
   const id=randomBytes(32).toString('base64url'),interval=Math.max(5,Number(d.interval)||5);
   sessions.set(id,{proposal,change,role,verifier,code:d.device_code,until:Date.now()+Math.min(900,Number(d.expires_in)||600)*1000,next:0,interval,busy:false});
+  const session=sessions.get(id);
+  async function poll(){
+    if(!sessions.has(id)||Date.now()>=session.until){sessions.delete(id);return;}
+    try{await finishSigning({...req,args:{session:id}});}catch{}
+    if(!session.result && !session.failure && sessions.has(id))setTimeout(poll,session.interval*1000).unref();
+  }
+  setTimeout(poll,interval*1000).unref();
   return {session:id,userCode:d.user_code,verificationUri:d.verification_uri,interval};
 }
 export async function finishSigning(req){
   const s=sessions.get(req.args.session);
   if(!s||s.until<=Date.now())throw Error('Signing session expired');
+  if(s.result)return s.result;
+  if(s.failure)throw Error(s.failure);
   if(s.busy||Date.now()<s.next)return {state:'waiting',interval:s.interval};
   s.next=Date.now()+s.interval*1000;s.busy=true;
   try{
@@ -130,12 +139,12 @@ export async function finishSigning(req){
     if(!s.change)current(req,s.proposal);
     const v=await form('/token',{client_id:'sigstore',grant_type:'urn:ietf:params:oauth:grant-type:device_code',device_code:s.code,code_verifier:s.verifier});
     if(v.error==='authorization_pending'||v.error==='slow_down'){if(v.error==='slow_down')s.interval+=5;return {state:'waiting',interval:s.interval};}
-    sessions.delete(req.args.session);
+
     if(v.error||!v.id_token)throw Error('Identity authorization failed');
     let bundle;try{bundle=await sigstore.sign(payload,v.id_token);}catch{throw Error('Keyless signature issuance failed');}
     const result=s.change?acceptIdentity(req,s.change,s.role,bundle):await acceptBundle({...req,args:{proposal:s.proposal,role:s.role}},bundle);
-    return {state:'complete',result};
-  }finally{s.busy=false;}
+    return s.result={state:'complete',result};
+  }catch(e){s.failure=e.message;throw e;}finally{s.busy=false;if(s.result||s.failure){delete s.verifier;delete s.code;}}
 }
 function signerFor(policy){
   const signer=policy.releaseAuthority.promotion.workloadIdentity;
@@ -222,9 +231,33 @@ export async function publishEnrollment(req){
   requireCurrent(req);
   const {policy}=policyAt(req.store,req.current);
   if(req.args.namespace!==policy.namespace)throw Error('Unknown enrollment namespace');
-  const pkg=enrollmentProjection(policy);
+  const docs=req.context.docs;
+  const catalog=publishedCatalog(req.store,releaseCatalog(docs['uor-containers'].specification,docs['release-authority'].specification));
+  const pkg=enrollmentProjection(policy,docs.client.specification.managementConsole,catalog);
   const files=Object.entries(pkg.documents).map(([name,text])=>({path:pkg.cid+'/'+name,data:Buffer.from(text)}));
   const gateways=await pinAndVerify(policy,async()=>pkg.car,[pkg.cid],files);
   const result={namespace:policy.namespace,directory:pkg.cid,gateways};
   return result;
+}
+
+export function listProposals(req){
+  const {root,policy}=policyAt(req.store,req.current);
+  if(req.args.namespace!==policy.namespace)throw Error('Unknown namespace');
+  const proposals=req.store.releaseRecords.candidates().map(key=>inspect(req,key)).filter(p=>p.namespace===policy.namespace && p.proposer);
+  const catalog=publishedCatalog(req.store,releaseCatalog(root,req.context.docs['release-authority'].specification));
+  return {proposals,catalog};
+}
+export function releaseWorker(req){
+  let stopped=true,timer;
+  async function advance(){
+    try{
+      for(const proposal of req.store.releaseRecords.candidates()){
+        if(stopped||req.store.head()!==req.current)break;
+        const status=inspect(req,proposal);
+        if(['approved','signed'].includes(status.state))await attemptDeployment({...req,args:{proposal}});
+      }
+    }catch(e){console.error('Release reconciliation failed:',e.message);}
+    finally{if(!stopped)timer=setTimeout(advance,60000);}
+  }
+  return {resume(){stopped=false;timer=setTimeout(advance,1000);},stop(){stopped=true;clearTimeout(timer);}};
 }

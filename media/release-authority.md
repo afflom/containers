@@ -18,7 +18,7 @@ Evaluate eligibility to promote a release from already verified observations in 
 - AUTH-02 (partial) · `evaluate_release_authority`. The decision consumes evaluated approval and root evidence. Cryptographic verification, enrollment and root rotation remain open.
 - AUTH-03 (partial) · `evaluate_release_authority`. Model evaluation distinguishes conflict, refusal and eligibility. Finalization and durable channel transition remain open.
 - AUTH-04 (partial) · `evaluate_release_authority`. Namespace principal, bootstrap grant, keyless binding transitions and maintainer approval verification are implemented. Production enrollment requires the owner’s signature.
-- AUTH-05 (partial) · `prepare_release_proposal`, `evaluate_release_authority`. Distinct keyless signatures are verified over the exact role statements. Namespace promotion requires a separately bound workload and independent namespace policy pin.
+- AUTH-05 (partial) · `prepare_release_proposal`, `evaluate_release_authority`, `list_release_proposals`. Distinct keyless signatures are verified over the exact role statements. Namespace promotion requires a separately bound workload and independent namespace policy pin.
 
 ## API operations
 
@@ -28,6 +28,7 @@ Evaluate eligibility to promote a release from already verified observations in 
 - `begin_release_signing` · Begin release signing within the selected Containers workspace.
 - `finish_release_signing` · Finish release signing within the selected Containers workspace.
 - `submit_release_signature` · Submit release signature within the selected Containers workspace.
+- `list_release_proposals` · Review submitted proposals and channel publications for the namespace.
 
 ## Object–Process Model
 
@@ -39,6 +40,7 @@ Evaluate eligibility to promote a release from already verified observations in 
 - Publishing consumes the verified Promotion and independent public Gateway observations. Losing redundancy changes Distribution Status to degraded and initiates repair.
 - Verify a role-bound proposer signature, a separate maintainer approval and the namespace promotion under the governing policy.
 - A human approval resolves to a persistent namespace principal. The namespace promotion signature is verified against a separately enrolled workload authority.
+- Persisting a verified maintainer approval authorizes automatic release processing. The API resumes approved or namespace-signed proposals from its store after restart. Channel advancement requires independent gateway retrieval.
 
 # release-authority Specification
 

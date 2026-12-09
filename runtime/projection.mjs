@@ -148,14 +148,15 @@ export function projection(store,revision){
     const landing=publishedCatalog(store,releaseCatalog(root.specification,authority));
     let landingPage=renderReleasePage(landing);
     if(authority.namespacePolicy.identities && client.specification.managementConsole?.publicEnrollment) {
-      const enrollment=enrollmentProjection(authority.namespacePolicy);
+      const enrollment=enrollmentProjection(authority.namespacePolicy,client.specification.managementConsole,landing);
       for(const [name,body] of Object.entries(enrollment.documents)){
         add('enrollment/'+name,body);
         add('ipfs/'+enrollment.cid+'/'+name,body);
       }
       add('enrollment/request.json',pretty(enrollment.request));
       files['enrollment/request.car']={mode:'100644',encoding:'base64',content:enrollment.car.toString('base64')};
-      landingPage=landingPage.replace('</main>',enrollment.section+'</main>');
+      landingPage=enrollment.documents['index.html'];
+      add('platform/console.html',landingPage);
     }
     add('index.html',landingPage);
     add('.nojekyll','');

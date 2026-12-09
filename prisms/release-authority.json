@@ -699,6 +699,38 @@
             "type": "object"
           },
           "route": "lifecycle"
+        },
+        {
+          "description": "Review submitted proposals and channel publications for the namespace.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "namespace": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "namespace"
+            ],
+            "type": "object"
+          },
+          "name": "list_release_proposals",
+          "outputSchema": {
+            "properties": {
+              "catalog": {
+                "type": "object"
+              },
+              "proposals": {
+                "type": "array"
+              }
+            },
+            "required": [
+              "proposals",
+              "catalog"
+            ],
+            "type": "object"
+          },
+          "route": "lifecycle"
         }
       ]
     },
@@ -808,6 +840,10 @@
               "action": "evaluate",
               "owner": "release-authority"
             },
+            "list_release_proposals": {
+              "action": "lifecycle",
+              "owner": "release-authority"
+            },
             "prepare_release_proposal": {
               "action": "prepareproposal",
               "owner": "release-authority"
@@ -815,7 +851,8 @@
           },
           "operations": [
             "prepare_release_proposal",
-            "evaluate_release_authority"
+            "evaluate_release_authority",
+            "list_release_proposals"
           ],
           "requirement": "8314b290679b7250ec97318f0857cb1c50c21ba397883eefdc887012966c4f0f",
           "status": "partial"
@@ -916,7 +953,8 @@
       "An eligible Maintainer signs the exact Proposal. Its verified approval permits the Namespace Signer to sign the Promotion.",
       "Publishing consumes the verified Promotion and independent public Gateway observations. Losing redundancy changes Distribution Status to degraded and initiates repair.",
       "Verify a role-bound proposer signature, a separate maintainer approval and the namespace promotion under the governing policy.",
-      "A human approval resolves to a persistent namespace principal. The namespace promotion signature is verified against a separately enrolled workload authority."
+      "A human approval resolves to a persistent namespace principal. The namespace promotion signature is verified against a separately enrolled workload authority.",
+      "Persisting a verified maintainer approval authorizes automatic release processing. The API resumes approved or namespace-signed proposals from its store after restart. Channel advancement requires independent gateway retrieval."
     ],
     "parent": "uor-containers",
     "scope": "Namespace release governance for the Containers specification and API and for any other explicitly bound registry namespace.",

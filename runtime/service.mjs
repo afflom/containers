@@ -1,3 +1,6 @@
+import {managerDocument} from './enrollment.mjs';
+import {releaseWorker,publishedCatalog} from './lifecycle.mjs';
+import {releaseCatalog} from './releases.mjs';
 import {renderServer} from './render.mjs';
 import {blockVerification} from './verification.mjs';
 import {beginTrace,observedSync} from './otel.mjs';
@@ -79,10 +82,22 @@ function json(res,code,body,type='application/json',release){
     return changeProgram(grants.indexOf(grant), Number(matches)) === 1;
   }
   const context={revision,docs,suite,dispatch,changeAllowed,publicBlockAllowed,verification:blockVerification(dispatch),publisher,federation,executableAddress:entry,wasm_sha256:sha(bytes)};
+  const manager=docs.client.specification.managementConsole;
+  const origins=manager?.hostedApi?.origins??[];
+  if(origins.some(o=>!o.startsWith('https://') || new URL(o).origin!==o))throw Error('Invalid Manager origin');
+  const operations=docs['access-control'].specification.managerOperations??[];
+  const worker=releaseWorker({store,current:revision,revision,context});
 async function handle(req,res){
   const expectedOrigin=publicOrigin??('http://'+allowedHost);
-  if(req.headers.host!==new URL(expectedOrigin).host || req.headers.origin && req.headers.origin!==expectedOrigin){json(res,403,'Origin refused');return;}
-  const grant=credential(req,token)?'operator':
+  const origin=req.headers.origin;
+  const mirror=publicOrigin && req.url==='/mcp' && origins.includes(origin);
+  if(req.headers.host!==new URL(expectedOrigin).host || origin && origin!==expectedOrigin && !mirror){json(res,403,'Origin refused');return;}
+  if(mirror){
+    res.setHeader('Vary','Origin');res.setHeader('Access-Control-Allow-Origin',origin);
+    if(req.headers.authorization){json(res,403,'Browser credentials refused');return;}
+    if(req.method==='OPTIONS'){res.writeHead(204,{'Access-Control-Allow-Methods':'POST','Access-Control-Allow-Headers':'Content-Type, MCP-Protocol-Version'});res.end();return;}
+  }
+  let grant=credential(req,token)?'operator':
     federation.self && credential(req,process.env.CONTAINERS_FEDERATION_TOKEN)?'federation':
     req.headers.authorization?'none':publicOrigin?'public':local?'reader':'none';
   if(grant==='none'){json(res,401,'Credential required');return;}
@@ -111,7 +126,7 @@ async function handle(req,res){
     if(!local && !publicOrigin){json(res,403,'HTTPS or loopback required');return;}
     res.setHeader('referrer-policy','no-referrer');res.setHeader('x-frame-options','DENY');
     res.setHeader('x-content-type-options','nosniff');
-    json(res,200,docs.client.specification.managementConsole.document,'text/html; charset=utf-8');return;
+    json(res,200,managerDocument(docs['release-authority'].specification.namespacePolicy,manager,publishedCatalog(store,releaseCatalog(docs['uor-containers'].specification,docs['release-authority'].specification))),'text/html; charset=utf-8');return;
   }
   if(req.method==='GET'&&['/','/SPECIFICATION.md','/server.wasm'].includes(req.url)){
     const route=req.url==='/server.wasm'?'binary':'page';
@@ -139,6 +154,7 @@ async function handle(req,res){
   const err=(code,message,data)=>json(res,200,{jsonrpc:'2.0',id:q.id,error:{code,message,...(data?{data}:{})}});
   let route=({'initialize':'initialize','ping':'ping','tools/list':'list'})[q.method]??(q.method==='tools/call'?suite.tools[q.params?.name]?.route:undefined);
   if(route==='workspace' && current!==running.revision)route='advanced';
+  if(grant==='public' && route==='lifecycle' && operations.includes(q.params?.name))grant='participant';
   const observation=q.method==='tools/call'?beginTrace(request,q.params?.name,grant,
     q.params?._meta?.traceparent??req.headers.traceparent):undefined;
   const act=observedSync(observation,'run.dispatch',()=>decide(route??'unknown',grant,run,dispatch));
@@ -149,7 +165,7 @@ async function handle(req,res){
   if(act==='hello'){const v=q.params?.protocolVersion;send({protocolVersion:versions.includes(v)?v:versions[0],serverInfo:{name:'uor/containers',version:'draft'},capabilities:{tools:{}}});return;}
   if(act==='pong'){send({});return;}
   if(act==='catalog'){
-    const tools=Object.entries(suite.tools).filter(([,tool])=>grant!=='public' || decide(tool.route,grant,run,dispatch)!=='refuse').map(([name,{description,inputSchema,outputSchema}])=>({
+    const tools=Object.entries(suite.tools).filter(([name,tool])=>grant!=='public' || (tool.route==='lifecycle' && operations.includes(name) || decide(tool.route,grant,run,dispatch)!=='refuse')).map(([name,{description,inputSchema,outputSchema}])=>({
       name,description,inputSchema,...(outputSchema && req.headers['mcp-protocol-version']!=='2025-03-26'?{outputSchema}:{})
     }));
     send({tools});return;
@@ -172,5 +188,5 @@ async function handle(req,res){
   return {context,async handle(req,res){
     try{await handle(req,res);}
     catch(error){if(!(error instanceof AccessRefused))throw error;json(res,403,'Operation refused');}
-  },resume(){retention.resume();publisher.resume();},stop(){retention.stop();publisher.stop();}};
+  },resume(){worker.resume();retention.resume();publisher.resume();},stop(){worker.stop();retention.stop();publisher.stop();}};
 }

@@ -585,7 +585,7 @@ Submit one expected-revision mutation over HTTP MCP and read the generated speci
 - A release client carries the Containers API image identified by the release revision. Its local closure supplies the input for offline startup.
 - The release image contains the generated client contract, the API seed, the platform engine closure and a native launcher. Starting the binary materializes that revision locally. Connecting uses the pinned client over HTTP MCP.
 - Resolve a named channel within the explicit namespace and verify its promotion before following the artifact CIDs. A pinned release can be checked offline.
-- The Prism Container Platform Management console is a release artifact distributed by its IPFS CID through each qualifying public gateway. The gateway copy opens the verified engine origin for authenticated operations.
+- The Prism Container Platform Manager is generated for the release, public IPFS gateways and mirrors. It resolves the modeled HTTPS API and reviews the submitted proposals of its namespace. Signing a proposal authorizes the API to advance its release lifecycle.
 
 # client Specification
 
@@ -2100,7 +2100,7 @@ Evaluate eligibility to promote a release from already verified observations in 
 - AUTH-02 (partial) · `evaluate_release_authority`. The decision consumes evaluated approval and root evidence. Cryptographic verification, enrollment and root rotation remain open.
 - AUTH-03 (partial) · `evaluate_release_authority`. Model evaluation distinguishes conflict, refusal and eligibility. Finalization and durable channel transition remain open.
 - AUTH-04 (partial) · `evaluate_release_authority`. Namespace principal, bootstrap grant, keyless binding transitions and maintainer approval verification are implemented. Production enrollment requires the owner’s signature.
-- AUTH-05 (partial) · `prepare_release_proposal`, `evaluate_release_authority`. Distinct keyless signatures are verified over the exact role statements. Namespace promotion requires a separately bound workload and independent namespace policy pin.
+- AUTH-05 (partial) · `prepare_release_proposal`, `evaluate_release_authority`, `list_release_proposals`. Distinct keyless signatures are verified over the exact role statements. Namespace promotion requires a separately bound workload and independent namespace policy pin.
 
 ## API operations
 
@@ -2110,6 +2110,7 @@ Evaluate eligibility to promote a release from already verified observations in 
 - `begin_release_signing` · Begin release signing within the selected Containers workspace.
 - `finish_release_signing` · Finish release signing within the selected Containers workspace.
 - `submit_release_signature` · Submit release signature within the selected Containers workspace.
+- `list_release_proposals` · Review submitted proposals and channel publications for the namespace.
 
 ## Object–Process Model
 
@@ -2121,6 +2122,7 @@ Evaluate eligibility to promote a release from already verified observations in 
 - Publishing consumes the verified Promotion and independent public Gateway observations. Losing redundancy changes Distribution Status to degraded and initiates repair.
 - Verify a role-bound proposer signature, a separate maintainer approval and the namespace promotion under the governing policy.
 - A human approval resolves to a persistent namespace principal. The namespace promotion signature is verified against a separately enrolled workload authority.
+- Persisting a verified maintainer approval authorizes automatic release processing. The API resumes approved or namespace-signed proposals from its store after restart. Channel advancement requires independent gateway retrieval.
 
 # release-authority Specification
 
@@ -2557,7 +2559,7 @@ Verified: to be proved by Lean for every request (INV-002, theorem `inv002Holds`
 
 - **WHEN** the request is `page reader`
 - **THEN** the answer SHALL NOT be `mutate`
-- **AND** the app answers `spec`, decided by REQ-007
+- **AND** the app answers `spec`, decided by REQ-009
 
 ### Requirement: Never publish when grant is reader
 
@@ -2569,7 +2571,7 @@ Verified: to be proved by Lean for every request (INV-003, theorem `inv003Holds`
 
 - **WHEN** the request is `page reader`
 - **THEN** the answer SHALL NOT be `publish`
-- **AND** the app answers `spec`, decided by REQ-007
+- **AND** the app answers `spec`, decided by REQ-009
 
 ### Requirement: Always advanced when route is advanced and grant is reader
 
@@ -2581,7 +2583,7 @@ Verified: to be proved by Lean for every request (INV-004, theorem `inv004Holds`
 
 - **WHEN** the request is `advanced reader`
 - **THEN** the answer SHALL be `advanced`
-- **AND** the app answers `advanced`, decided by REQ-010
+- **AND** the app answers `advanced`, decided by REQ-012
 
 ### Requirement: Always advanced when route is advanced and grant is operator
 
@@ -2593,7 +2595,7 @@ Verified: to be proved by Lean for every request (INV-005, theorem `inv005Holds`
 
 - **WHEN** the request is `advanced operator`
 - **THEN** the answer SHALL be `advanced`
-- **AND** the app answers `advanced`, decided by REQ-010
+- **AND** the app answers `advanced`, decided by REQ-012
 
 ### Requirement: REQ-001 refuse when grant is none
 
@@ -2606,357 +2608,379 @@ Verified: tested by the acceptance vectors (`rule1`).
 - **WHEN** the request is `page none`
 - **THEN** the answer SHALL be `refuse`, decided by REQ-001
 
-### Requirement: REQ-002 hello when route is initialize
+### Requirement: REQ-002 lifecycle when grant is participant and route is lifecycle
 
-The app SHALL answer `hello` when route is initialize and no earlier rule matches.
+The app SHALL answer `lifecycle` when grant is participant and route is lifecycle and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule2`).
 
 #### Scenario: REQ-002 decides
 
-- **WHEN** the request is `initialize operator`
-- **THEN** the answer SHALL be `hello`, decided by REQ-002
+- **WHEN** the request is `lifecycle participant`
+- **THEN** the answer SHALL be `lifecycle`, decided by REQ-002
 
-### Requirement: REQ-003 pong when route is ping
+### Requirement: REQ-003 refuse when grant is participant
 
-The app SHALL answer `pong` when route is ping and no earlier rule matches.
+The app SHALL answer `refuse` when grant is participant and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule3`).
 
 #### Scenario: REQ-003 decides
 
-- **WHEN** the request is `ping operator`
-- **THEN** the answer SHALL be `pong`, decided by REQ-003
+- **WHEN** the request is `page participant`
+- **THEN** the answer SHALL be `refuse`, decided by REQ-003
 
-### Requirement: REQ-004 catalog when route is list
+### Requirement: REQ-004 hello when route is initialize
 
-The app SHALL answer `catalog` when route is list and no earlier rule matches.
+The app SHALL answer `hello` when route is initialize and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule4`).
 
 #### Scenario: REQ-004 decides
 
-- **WHEN** the request is `list operator`
-- **THEN** the answer SHALL be `catalog`, decided by REQ-004
+- **WHEN** the request is `initialize operator`
+- **THEN** the answer SHALL be `hello`, decided by REQ-004
 
-### Requirement: REQ-005 readblock when route is readblock
+### Requirement: REQ-005 pong when route is ping
 
-The app SHALL answer `readblock` when route is readblock and no earlier rule matches.
+The app SHALL answer `pong` when route is ping and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule5`).
 
 #### Scenario: REQ-005 decides
 
-- **WHEN** the request is `readblock operator`
-- **THEN** the answer SHALL be `readblock`, decided by REQ-005
+- **WHEN** the request is `ping operator`
+- **THEN** the answer SHALL be `pong`, decided by REQ-005
 
-### Requirement: REQ-006 refuse when grant is public
+### Requirement: REQ-006 catalog when route is list
 
-The app SHALL answer `refuse` when grant is public and no earlier rule matches.
+The app SHALL answer `catalog` when route is list and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule6`).
 
 #### Scenario: REQ-006 decides
 
-- **WHEN** the request is `page public`
-- **THEN** the answer SHALL be `refuse`, decided by REQ-006
+- **WHEN** the request is `list operator`
+- **THEN** the answer SHALL be `catalog`, decided by REQ-006
 
-### Requirement: REQ-007 spec when route is page
+### Requirement: REQ-007 readblock when route is readblock
 
-The app SHALL answer `spec` when route is page and no earlier rule matches.
+The app SHALL answer `readblock` when route is readblock and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule7`).
 
 #### Scenario: REQ-007 decides
 
-- **WHEN** the request is `page operator`
-- **THEN** the answer SHALL be `spec`, decided by REQ-007
+- **WHEN** the request is `readblock operator`
+- **THEN** the answer SHALL be `readblock`, decided by REQ-007
 
-### Requirement: REQ-008 wasm when route is binary
+### Requirement: REQ-008 refuse when grant is public
 
-The app SHALL answer `wasm` when route is binary and no earlier rule matches.
+The app SHALL answer `refuse` when grant is public and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule8`).
 
 #### Scenario: REQ-008 decides
 
-- **WHEN** the request is `binary operator`
-- **THEN** the answer SHALL be `wasm`, decided by REQ-008
+- **WHEN** the request is `page public`
+- **THEN** the answer SHALL be `refuse`, decided by REQ-008
 
-### Requirement: REQ-009 workspace when route is workspace
+### Requirement: REQ-009 spec when route is page
 
-The app SHALL answer `workspace` when route is workspace and no earlier rule matches.
+The app SHALL answer `spec` when route is page and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule9`).
 
 #### Scenario: REQ-009 decides
 
-- **WHEN** the request is `workspace operator`
-- **THEN** the answer SHALL be `workspace`, decided by REQ-009
+- **WHEN** the request is `page operator`
+- **THEN** the answer SHALL be `spec`, decided by REQ-009
 
-### Requirement: REQ-010 advanced when route is advanced
+### Requirement: REQ-010 wasm when route is binary
 
-The app SHALL answer `advanced` when route is advanced and no earlier rule matches.
+The app SHALL answer `wasm` when route is binary and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule10`).
 
 #### Scenario: REQ-010 decides
 
-- **WHEN** the request is `advanced operator`
-- **THEN** the answer SHALL be `advanced`, decided by REQ-010
+- **WHEN** the request is `binary operator`
+- **THEN** the answer SHALL be `wasm`, decided by REQ-010
 
-### Requirement: REQ-011 model when route is prism
+### Requirement: REQ-011 workspace when route is workspace
 
-The app SHALL answer `model` when route is prism and no earlier rule matches.
+The app SHALL answer `workspace` when route is workspace and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule11`).
 
 #### Scenario: REQ-011 decides
 
-- **WHEN** the request is `prism operator`
-- **THEN** the answer SHALL be `model`, decided by REQ-011
+- **WHEN** the request is `workspace operator`
+- **THEN** the answer SHALL be `workspace`, decided by REQ-011
 
-### Requirement: REQ-012 spec when route is specification
+### Requirement: REQ-012 advanced when route is advanced
 
-The app SHALL answer `spec` when route is specification and no earlier rule matches.
+The app SHALL answer `advanced` when route is advanced and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule12`).
 
 #### Scenario: REQ-012 decides
 
-- **WHEN** the request is `specification operator`
-- **THEN** the answer SHALL be `spec`, decided by REQ-012
+- **WHEN** the request is `advanced operator`
+- **THEN** the answer SHALL be `advanced`, decided by REQ-012
 
-### Requirement: REQ-013 wasm when route is executable
+### Requirement: REQ-013 model when route is prism
 
-The app SHALL answer `wasm` when route is executable and no earlier rule matches.
+The app SHALL answer `model` when route is prism and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule13`).
 
 #### Scenario: REQ-013 decides
 
-- **WHEN** the request is `executable operator`
-- **THEN** the answer SHALL be `wasm`, decided by REQ-013
+- **WHEN** the request is `prism operator`
+- **THEN** the answer SHALL be `model`, decided by REQ-013
 
-### Requirement: REQ-014 mutate when route is change and grant is operator
+### Requirement: REQ-014 spec when route is specification
 
-The app SHALL answer `mutate` when route is change and grant is operator and no earlier rule matches.
+The app SHALL answer `spec` when route is specification and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule14`).
 
 #### Scenario: REQ-014 decides
 
-- **WHEN** the request is `change operator`
-- **THEN** the answer SHALL be `mutate`, decided by REQ-014
+- **WHEN** the request is `specification operator`
+- **THEN** the answer SHALL be `spec`, decided by REQ-014
 
-### Requirement: REQ-015 publish when route is release and grant is operator
+### Requirement: REQ-015 wasm when route is executable
 
-The app SHALL answer `publish` when route is release and grant is operator and no earlier rule matches.
+The app SHALL answer `wasm` when route is executable and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule15`).
 
 #### Scenario: REQ-015 decides
 
-- **WHEN** the request is `release operator`
-- **THEN** the answer SHALL be `publish`, decided by REQ-015
+- **WHEN** the request is `executable operator`
+- **THEN** the answer SHALL be `wasm`, decided by REQ-015
 
-### Requirement: REQ-016 projection when route is export
+### Requirement: REQ-016 mutate when route is change and grant is operator
 
-The app SHALL answer `projection` when route is export and no earlier rule matches.
+The app SHALL answer `mutate` when route is change and grant is operator and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule16`).
 
 #### Scenario: REQ-016 decides
 
-- **WHEN** the request is `export operator`
-- **THEN** the answer SHALL be `projection`, decided by REQ-016
+- **WHEN** the request is `change operator`
+- **THEN** the answer SHALL be `mutate`, decided by REQ-016
 
-### Requirement: REQ-017 mirror when route is mirror and grant is operator
+### Requirement: REQ-017 publish when route is release and grant is operator
 
-The app SHALL answer `mirror` when route is mirror and grant is operator and no earlier rule matches.
+The app SHALL answer `publish` when route is release and grant is operator and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule17`).
 
 #### Scenario: REQ-017 decides
 
-- **WHEN** the request is `mirror operator`
-- **THEN** the answer SHALL be `mirror`, decided by REQ-017
+- **WHEN** the request is `release operator`
+- **THEN** the answer SHALL be `publish`, decided by REQ-017
 
-### Requirement: REQ-018 evaluate when route is decision
+### Requirement: REQ-018 projection when route is export
 
-The app SHALL answer `evaluate` when route is decision and no earlier rule matches.
+The app SHALL answer `projection` when route is export and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule18`).
 
 #### Scenario: REQ-018 decides
 
-- **WHEN** the request is `decision operator`
-- **THEN** the answer SHALL be `evaluate`, decided by REQ-018
+- **WHEN** the request is `export operator`
+- **THEN** the answer SHALL be `projection`, decided by REQ-018
 
-### Requirement: REQ-019 recordpin when route is pinrequest and grant is operator
+### Requirement: REQ-019 mirror when route is mirror and grant is operator
 
-The app SHALL answer `recordpin` when route is pinrequest and grant is operator and no earlier rule matches.
+The app SHALL answer `mirror` when route is mirror and grant is operator and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule19`).
 
 #### Scenario: REQ-019 decides
 
-- **WHEN** the request is `pinrequest operator`
-- **THEN** the answer SHALL be `recordpin`, decided by REQ-019
+- **WHEN** the request is `mirror operator`
+- **THEN** the answer SHALL be `mirror`, decided by REQ-019
 
-### Requirement: REQ-020 readpin when route is pinread and grant is operator
+### Requirement: REQ-020 evaluate when route is decision
 
-The app SHALL answer `readpin` when route is pinread and grant is operator and no earlier rule matches.
+The app SHALL answer `evaluate` when route is decision and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule20`).
 
 #### Scenario: REQ-020 decides
 
-- **WHEN** the request is `pinread operator`
-- **THEN** the answer SHALL be `readpin`, decided by REQ-020
+- **WHEN** the request is `decision operator`
+- **THEN** the answer SHALL be `evaluate`, decided by REQ-020
 
-### Requirement: REQ-021 withdrawpin when route is pinrelease and grant is operator
+### Requirement: REQ-021 recordpin when route is pinrequest and grant is operator
 
-The app SHALL answer `withdrawpin` when route is pinrelease and grant is operator and no earlier rule matches.
+The app SHALL answer `recordpin` when route is pinrequest and grant is operator and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule21`).
 
 #### Scenario: REQ-021 decides
 
-- **WHEN** the request is `pinrelease operator`
-- **THEN** the answer SHALL be `withdrawpin`, decided by REQ-021
+- **WHEN** the request is `pinrequest operator`
+- **THEN** the answer SHALL be `recordpin`, decided by REQ-021
 
-### Requirement: REQ-022 prismaddress when route is prismaddress
+### Requirement: REQ-022 readpin when route is pinread and grant is operator
 
-The app SHALL answer `prismaddress` when route is prismaddress and no earlier rule matches.
+The app SHALL answer `readpin` when route is pinread and grant is operator and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule22`).
 
 #### Scenario: REQ-022 decides
 
-- **WHEN** the request is `prismaddress operator`
-- **THEN** the answer SHALL be `prismaddress`, decided by REQ-022
+- **WHEN** the request is `pinread operator`
+- **THEN** the answer SHALL be `readpin`, decided by REQ-022
 
-### Requirement: REQ-023 resolveprism when route is resolveprism
+### Requirement: REQ-023 withdrawpin when route is pinrelease and grant is operator
 
-The app SHALL answer `resolveprism` when route is resolveprism and no earlier rule matches.
+The app SHALL answer `withdrawpin` when route is pinrelease and grant is operator and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule23`).
 
 #### Scenario: REQ-023 decides
 
-- **WHEN** the request is `resolveprism operator`
-- **THEN** the answer SHALL be `resolveprism`, decided by REQ-023
+- **WHEN** the request is `pinrelease operator`
+- **THEN** the answer SHALL be `withdrawpin`, decided by REQ-023
 
-### Requirement: REQ-024 verifyrevision when route is verifyrevision
+### Requirement: REQ-024 prismaddress when route is prismaddress
 
-The app SHALL answer `verifyrevision` when route is verifyrevision and no earlier rule matches.
+The app SHALL answer `prismaddress` when route is prismaddress and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule24`).
 
 #### Scenario: REQ-024 decides
 
-- **WHEN** the request is `verifyrevision operator`
-- **THEN** the answer SHALL be `verifyrevision`, decided by REQ-024
+- **WHEN** the request is `prismaddress operator`
+- **THEN** the answer SHALL be `prismaddress`, decided by REQ-024
 
-### Requirement: REQ-025 putblock when route is putblock and grant is operator
+### Requirement: REQ-025 resolveprism when route is resolveprism
 
-The app SHALL answer `putblock` when route is putblock and grant is operator and no earlier rule matches.
+The app SHALL answer `resolveprism` when route is resolveprism and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule25`).
 
 #### Scenario: REQ-025 decides
 
-- **WHEN** the request is `putblock operator`
-- **THEN** the answer SHALL be `putblock`, decided by REQ-025
+- **WHEN** the request is `resolveprism operator`
+- **THEN** the answer SHALL be `resolveprism`, decided by REQ-025
 
-### Requirement: REQ-026 executeblocks when route is executeblocks and grant is operator
+### Requirement: REQ-026 verifyrevision when route is verifyrevision
 
-The app SHALL answer `executeblocks` when route is executeblocks and grant is operator and no earlier rule matches.
+The app SHALL answer `verifyrevision` when route is verifyrevision and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule26`).
 
 #### Scenario: REQ-026 decides
 
-- **WHEN** the request is `executeblocks operator`
-- **THEN** the answer SHALL be `executeblocks`, decided by REQ-026
+- **WHEN** the request is `verifyrevision operator`
+- **THEN** the answer SHALL be `verifyrevision`, decided by REQ-026
 
-### Requirement: REQ-027 advertise when route is advertise and grant is operator
+### Requirement: REQ-027 putblock when route is putblock and grant is operator
 
-The app SHALL answer `advertise` when route is advertise and grant is operator and no earlier rule matches.
+The app SHALL answer `putblock` when route is putblock and grant is operator and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule27`).
 
 #### Scenario: REQ-027 decides
 
-- **WHEN** the request is `advertise operator`
-- **THEN** the answer SHALL be `advertise`, decided by REQ-027
+- **WHEN** the request is `putblock operator`
+- **THEN** the answer SHALL be `putblock`, decided by REQ-027
 
-### Requirement: REQ-028 discover when route is discover and grant is operator
+### Requirement: REQ-028 executeblocks when route is executeblocks and grant is operator
 
-The app SHALL answer `discover` when route is discover and grant is operator and no earlier rule matches.
+The app SHALL answer `executeblocks` when route is executeblocks and grant is operator and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule28`).
 
 #### Scenario: REQ-028 decides
 
-- **WHEN** the request is `discover operator`
-- **THEN** the answer SHALL be `discover`, decided by REQ-028
+- **WHEN** the request is `executeblocks operator`
+- **THEN** the answer SHALL be `executeblocks`, decided by REQ-028
 
-### Requirement: REQ-029 exchange when route is exchange
+### Requirement: REQ-029 advertise when route is advertise and grant is operator
 
-The app SHALL answer `exchange` when route is exchange and no earlier rule matches.
+The app SHALL answer `advertise` when route is advertise and grant is operator and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule29`).
 
 #### Scenario: REQ-029 decides
 
-- **WHEN** the request is `exchange operator`
-- **THEN** the answer SHALL be `exchange`, decided by REQ-029
+- **WHEN** the request is `advertise operator`
+- **THEN** the answer SHALL be `advertise`, decided by REQ-029
 
-### Requirement: REQ-030 disclosure when route is disclosure and grant is operator
+### Requirement: REQ-030 discover when route is discover and grant is operator
 
-The app SHALL answer `disclosure` when route is disclosure and grant is operator and no earlier rule matches.
+The app SHALL answer `discover` when route is discover and grant is operator and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule30`).
 
 #### Scenario: REQ-030 decides
 
-- **WHEN** the request is `disclosure operator`
-- **THEN** the answer SHALL be `disclosure`, decided by REQ-030
+- **WHEN** the request is `discover operator`
+- **THEN** the answer SHALL be `discover`, decided by REQ-030
 
-### Requirement: REQ-031 publicstate when route is publicstate and grant is operator
+### Requirement: REQ-031 exchange when route is exchange
 
-The app SHALL answer `publicstate` when route is publicstate and grant is operator and no earlier rule matches.
+The app SHALL answer `exchange` when route is exchange and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule31`).
 
 #### Scenario: REQ-031 decides
 
-- **WHEN** the request is `publicstate operator`
-- **THEN** the answer SHALL be `publicstate`, decided by REQ-031
+- **WHEN** the request is `exchange operator`
+- **THEN** the answer SHALL be `exchange`, decided by REQ-031
 
-### Requirement: REQ-032 prepareproposal when route is prepareproposal and grant is operator
+### Requirement: REQ-032 disclosure when route is disclosure and grant is operator
 
-The app SHALL answer `prepareproposal` when route is prepareproposal and grant is operator and no earlier rule matches.
+The app SHALL answer `disclosure` when route is disclosure and grant is operator and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule32`).
 
 #### Scenario: REQ-032 decides
 
-- **WHEN** the request is `prepareproposal operator`
-- **THEN** the answer SHALL be `prepareproposal`, decided by REQ-032
+- **WHEN** the request is `disclosure operator`
+- **THEN** the answer SHALL be `disclosure`, decided by REQ-032
 
-### Requirement: REQ-033 lifecycle when route is lifecycle
+### Requirement: REQ-033 publicstate when route is publicstate and grant is operator
 
-The app SHALL answer `lifecycle` when route is lifecycle and no earlier rule matches.
+The app SHALL answer `publicstate` when route is publicstate and grant is operator and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule33`).
 
 #### Scenario: REQ-033 decides
 
+- **WHEN** the request is `publicstate operator`
+- **THEN** the answer SHALL be `publicstate`, decided by REQ-033
+
+### Requirement: REQ-034 prepareproposal when route is prepareproposal and grant is operator
+
+The app SHALL answer `prepareproposal` when route is prepareproposal and grant is operator and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule34`).
+
+#### Scenario: REQ-034 decides
+
+- **WHEN** the request is `prepareproposal operator`
+- **THEN** the answer SHALL be `prepareproposal`, decided by REQ-034
+
+### Requirement: REQ-035 lifecycle when route is lifecycle
+
+The app SHALL answer `lifecycle` when route is lifecycle and no earlier rule matches.
+
+Verified: tested by the acceptance vectors (`rule35`).
+
+#### Scenario: REQ-035 decides
+
 - **WHEN** the request is `lifecycle operator`
-- **THEN** the answer SHALL be `lifecycle`, decided by REQ-033
+- **THEN** the answer SHALL be `lifecycle`, decided by REQ-035
 
 ### Requirement: Otherwise refuse
 
@@ -2971,7 +2995,7 @@ Verified: tested by the acceptance vectors.
 
 ### Requirement: The first matching rule decides
 
-The app SHALL try REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017, REQ-018, REQ-019, REQ-020, REQ-021, REQ-022, REQ-023, REQ-024, REQ-025, REQ-026, REQ-027, REQ-028, REQ-029, REQ-030, REQ-031, REQ-032, REQ-033 in that order, and the first rule that matches SHALL decide.
+The app SHALL try REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017, REQ-018, REQ-019, REQ-020, REQ-021, REQ-022, REQ-023, REQ-024, REQ-025, REQ-026, REQ-027, REQ-028, REQ-029, REQ-030, REQ-031, REQ-032, REQ-033, REQ-034, REQ-035 in that order, and the first rule that matches SHALL decide.
 
 Verified: tested by the acceptance vectors.
 
@@ -2987,7 +3011,7 @@ The app SHALL read one request as one line of 2 fields separated by single space
 | Field | Accepts | Means |
 | --- | --- | --- |
 | `route` | `page`, `binary`, `initialize`, `ping`, `list`, `workspace`, `advanced`, `prism`, `specification`, `executable`, `change`, `release`, `export`, `mirror`, `unknown`, `decision`, `pinrequest`, `pinread`, `pinrelease`, `prismaddress`, `resolveprism`, `verifyrevision`, `putblock`, `readblock`, `executeblocks`, `advertise`, `discover`, `exchange`, `disclosure`, `publicstate`, `prepareproposal`, `lifecycle` |  |
-| `grant` | `operator`, `reader`, `none`, `federation`, `public` |  |
+| `grant` | `operator`, `reader`, `none`, `federation`, `public`, `participant` |  |
 
 | Answer | Means |
 | --- | --- |

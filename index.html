@@ -1,16 +1,82 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>uor/containers releases</title>
-<style>body{font:18px/1.5 system-ui;max-width:42rem;margin:10vh auto;padding:0 1.2rem;color:#172924}h1{line-height:1.1}</style>
-</head><body><main><h1>uor/containers releases</h1>
-<p>This mirror has no verified IPFS release to link to yet.</p>
-<section id="enrollment"><h2>Enroll your signing identity</h2>
-<p>Bind <strong>alexander.flom@gmail.com</strong> to the maintainer identity for <strong>uor/containers</strong>.</p>
-<p><a class="action" href="http://127.0.0.1:8765/management#enroll=blake3:7b6fc200ab0f8893789dd71b5284983d746119e25d804ddaca5f030c0d8a4d02">Review in your local Containers API</a></p>
-<p>The review opens the engine running on your device. Confirm the account there to start Google sign-in.</p>
-<details><summary>Sign the request without a running engine</summary>
-<p>Save the <a download="enrollment.json" href="data:application/json;base64,eyJjaGFuZ2UiOiJibGFrZTM6N2I2ZmMyMDBhYjBmODg5Mzc4OWRkNzFiNTI4NDk4M2Q3NDYxMTllMjVkODA0ZGRhY2E1ZjAzMGMwZDhhNGQwMiIsInR5cGUiOiJ1b3IuaWRlbnRpdHkucG9zc2Vzc2lvbi52MSJ9">enrollment statement</a> and sign its exact bytes with Cosign.</p>
-<pre>cosign sign-blob enrollment.json --bundle enrollment.sigstore.json</pre>
-<p>Select the Google account shown above. Return the resulting bundle to the Containers API or attach it in the conversation that requested enrollment.</p></details>
-<details><summary>Signing details</summary><dl><dt>Purpose</dt><dd>First provider enrollment</dd><dt>Identity issuer</dt><dd>https://accounts.google.com</dd><dt>Namespace principal κ</dt><dd>blake3:f91b507ddf338cb9e2702200c6bbeb2edfc3a13a228b63731b2bc20cf9e7794b</dd><dt>Binding change κ</dt><dd>blake3:7b6fc200ab0f8893789dd71b5284983d746119e25d804ddaca5f030c0d8a4d02</dd><dt>Statement SHA-256</dt><dd>5f7a8e5f6cab4bf3499cb2c99a83b8333f230abf982fc9a14d0af07ef2bdc4bb</dd></dl></details></section></main></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Prism Container Platform Manager</title>
+<style>
+:root{color-scheme:light dark;font:1rem/1.55 system-ui}body{max-width:52rem;margin:auto;padding:2rem 1rem}header,section,article{margin-bottom:1.5rem}h1{line-height:1.15}h2{font-size:1.35rem}button,select,input{font:inherit;padding:.45rem .65rem}button{cursor:pointer}button:disabled{cursor:default}dl{margin:.6rem 0}dt{font-weight:600}dd{margin:0 0 .5rem;overflow-wrap:anywhere}article{border-inline-start:3px solid #578b77;padding-inline-start:1rem}output{display:block}[hidden]{display:none}
+</style></head><body><main><header><h1>Prism Container Platform Manager</h1><strong id="namespace"></strong></header>
+<p id="status" role="status">Connecting to the Containers API…</p>
+<section id="identity" hidden><h2>Signing identity</h2><div id="account"></div><button id="enroll" hidden>Sign in and enroll</button></section>
+<section id="auth" hidden><h2>Authorize signature</h2><p>Confirm code <strong id="code"></strong> at <a id="provider" rel="noopener noreferrer" target="_blank">Sigstore sign-in</a>.</p></section>
+<section id="releases" hidden><h2>Release proposals</h2><div id="proposals"></div></section>
+<section id="channels"><h2>Release channels</h2><div id="catalog"></div></section></main>
+<script type="module">
+const config={"endpoint":null,"namespace":"uor/containers","principal":"blake3:f91b507ddf338cb9e2702200c6bbeb2edfc3a13a228b63731b2bc20cf9e7794b","change":"blake3:7b6fc200ab0f8893789dd71b5284983d746119e25d804ddaca5f030c0d8a4d02","catalog":{"namespace":"uor/containers","releases":[],"channels":[{"name":"stable","head":null}]}};
+const by=id=>document.getElementById(id);
+const node=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
+by('namespace').textContent=config.namespace;
+function channels(catalog){
+ by('catalog').replaceChildren();
+ for(const channel of catalog.channels){
+  const row=node('p',channel.name+' · '+(channel.head?'Published':'Awaiting first release'));
+  const release=catalog.releases.find(r=>r.promotion===channel.head);
+  if(release)for(const file of release.artifacts)for(const gateway of release.gateways){
+   const link=node('a',file.name+' via '+gateway.operator);link.href=gateway.origin+'/ipfs/'+file.cid;
+   row.append(document.createElement('br'),link);
+  }
+  by('catalog').append(row);
+ }
+}
+channels(config.catalog);
+const endpoint=location.pathname==='/management'&&location.protocol==='https:'?location.origin+'/mcp':config.endpoint;
+async function call(name,args={}){
+ const r=await fetch(endpoint,{method:'POST',credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(30000),
+  headers:{'Content-Type':'application/json','MCP-Protocol-Version':'2025-11-25'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}})});
+ if(!r.ok)throw Error('The Containers API returned HTTP '+r.status+'.');
+ const v=await r.json();if(v.error||v.result?.isError)throw Error(v.error?.message||v.result.content[0].text);
+ return v.result.structuredContent;
+}
+let busy=false,loading=false;
+function renderProposals(proposals,enrolled){
+ const list=by('proposals');list.replaceChildren();
+ if(!proposals.length)list.append(node('p','No submitted proposals.'));
+ for(const p of proposals){
+  const item=node('article','');item.append(node('h3',p.channel+' · '+p.state));
+  const facts=node('dl','');
+  for(const [label,value] of [['Proposal κ',p.proposal],['Release κ',p.release],['Revision',p.revision],['Previous promotion',p.expectedPredecessor??'First release'],['Submitted by',p.proposer?.subject],['Approved by',p.approver?.principal],['Artifacts',p.artifacts.map(a=>a.name).join(', ')]]){
+   if(value)facts.append(node('dt',label),node('dd',value));
+  }
+  item.append(facts);
+  if(enrolled&&p.state==='proposed'){const button=node('button','Approve and sign release');button.onclick=()=>sign('begin_release_signing',{proposal:p.proposal,role:'approval'});item.append(button);}
+  list.append(item);
+ }
+}
+async function refresh(){
+ if(busy||loading)return;loading=true;
+ try{
+  const state=await call('get_namespace_identity');
+  if(state.namespace!==config.namespace||state.principal!==config.principal)throw Error('The API identity differs from this Manager.');
+  const data=await call('list_release_proposals',{namespace:config.namespace});
+  by('account').textContent=state.head?state.bindings.map(b=>b.subject).join(', '):state.bootstrap.subject;
+  by('identity').hidden=false;by('enroll').hidden=!!state.head;
+  by('enroll').onclick=async()=>{try{
+   const p=await call('prepare_identity_change',{namespace:state.namespace,action:'enroll',...state.bootstrap});
+   if(p.change!==config.change)throw Error('Enrollment statement differs.');
+   await sign('begin_identity_signing',{change:p.change,role:'possession'});
+  }catch(e){by('status').textContent=e.message;}};
+  renderProposals(data.proposals,!!state.head);channels(data.catalog);by('releases').hidden=false;by('status').textContent='';
+ }catch(e){by('enroll').hidden=true;by('releases').hidden=true;by('status').textContent=e.message;}
+ finally{loading=false;}
+}
+async function sign(method,args){
+ if(busy)return;busy=true;
+ for(const b of document.querySelectorAll('button'))b.disabled=true;
+ let message='';
+ try{
+  const r=await call(method,args);
+  const url=new URL(r.verificationUri);if(url.origin!=='https://oauth2.sigstore.dev')throw Error('Unexpected sign-in provider.');
+  by('provider').href=url.href;by('code').textContent=r.userCode;by('auth').hidden=false;
+  let delay=r.interval;for(;;){await new Promise(ok=>setTimeout(ok,delay*1000));
+   const v=await call('finish_release_signing',{session:r.session});if(v.state==='complete'){message=args.change?'Signing identity enrolled.':'Release approval recorded.';break;}delay=v.interval;
+  }
+ }catch(e){message=e.message;}finally{busy=false;by('auth').hidden=true;await refresh();for(const b of document.querySelectorAll('button'))b.disabled=false;by('status').textContent=message;}
+}
+if(endpoint){await refresh();setInterval(refresh,30000);}else by('status').textContent='Release signing is unavailable. This distribution has no hosted Containers API configured.';
+</script></body></html>

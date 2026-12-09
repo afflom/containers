@@ -1,4 +1,4 @@
-import {publishEnrollment,publishedCatalog,buildCandidate,releaseStatus,beginSigning,finishSigning,acceptBundle,attemptDeployment} from './lifecycle.mjs';
+import {listProposals,publishEnrollment,publishedCatalog,buildCandidate,releaseStatus,beginSigning,finishSigning,acceptBundle,attemptDeployment} from './lifecycle.mjs';
 import {identityState,prepareIdentity,acceptIdentity,exportBindings,importBindings} from './identities.mjs';
 import {prepareProposal,releaseCatalog} from './releases.mjs';
 import {observedSync,observedAsync} from './otel.mjs';
@@ -32,6 +32,7 @@ const executable = operation('wasm',[],({store,revision})=>{
   return {revision,address:executableRoot(bytes,store.blocks.keep),media_type:'application/wasm',sha256:sha(bytes),base64:bytes.toString('base64')};
 });
 const lifecycleOperations=new Map([
+  ['list_release_proposals',listProposals],
   ['publish_enrollment_request',publishEnrollment],
   ['export_identity_history',exportBindings],
   ['import_identity_history',importBindings],
@@ -48,7 +49,7 @@ const lifecycleOperations=new Map([
 ]);
 const routes = Object.assign(Object.create(null), {
   lifecycle:operation('lifecycle',[],request=>{
-    if(!['reader','operator'].includes(request.authenticatedGrant))throw Error('Interactive or operator session required');
+    if(!['participant','reader','operator'].includes(request.authenticatedGrant))throw Error('Interactive or operator session required');
     const handle=lifecycleOperations.get(request.operationName);
     if(!handle)throw Error('Unknown lifecycle operation');
     return handle(request);

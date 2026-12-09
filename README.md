@@ -1,6 +1,6 @@
 # UOR Containers
 
-Draft workspace revision `adc7182142f5da6b86281b781a2c1975a0045df6851f8299e70a7c35608dca10`.
+Draft workspace revision `4be68157dd10b360bb54abe1f983eeb57af19781f906307771b733f88d78e354`.
 
 On Linux x86-64 with glibc, /proc, memfd execution and liblzma.so.5, run the checked-in native bootstrap. The verified engine and Run WASM ship in this clone. Startup works offline.
 
@@ -10,7 +10,7 @@ On Linux x86-64 with glibc, /proc, memfd execution and liblzma.so.5, run the che
 
 Open http://127.0.0.1:8765/ for the specification. Connect an MCP client using Streamable HTTP at http://127.0.0.1:8765/mcp. The clone starts offline. Set CONTAINERS_API_TOKEN before startup to enable authenticated workspace mutations. A non-loopback listener requires a token.
 
-To reproduce the binary offline, pipe prisms/run.json into node runtime/compile-cli.mjs and compare the output with the tracked WASM file. The root selects the Run Prism. Its stored rules render the [executable WASM](objects/2bf2fa72f9b83e79cb031bc0881d817f76547121043e9d84c28e36d24d04e44a.wasm). Instantiation starts the listener through the host socket capability. WASM selects the operation for each request. The host supplies HTTP framing and object I/O.
+To reproduce the binary offline, pipe prisms/run.json into node runtime/compile-cli.mjs and compare the output with the tracked WASM file. The root selects the Run Prism. Its stored rules render the [executable WASM](objects/270617b60a66766e960212ad6634c110f3aad9e98a3ecc82a9fb7a971be6b775.wasm). Instantiation starts the listener through the host socket capability. WASM selects the operation for each request. The host supplies HTTP framing and object I/O.
 
 [Specification](SPECIFICATION.md) · [Root Prism](prisms/uor-containers.json) · [Run Prism](prisms/run.json)
 

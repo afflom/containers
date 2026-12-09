@@ -361,6 +361,19 @@ export function openStore(folder,sources){
   const blocks=blockStore(folder);
   const releaseDir=file('.uor','release-records');
   const releaseRecords={
+    candidates(){
+      let names;try{names=fs.readdirSync(releaseDir);}catch(e){if(e.code==='ENOENT')return [];throw e;}
+      const keys=[];
+      for(const name of names){
+        if(!/^[0-9a-f]{64}$/.test(name))continue;
+        const address=fs.readFileSync(path.join(releaseDir,name),'utf8');
+        const block=blocks.get(address);
+        if(!block||block.next)continue;
+        const row=JSON.parse(Buffer.from(block.data).toString('utf8'));
+        if(typeof row.proposal==='string' && name===id(['candidate',row.proposal]))keys.push(row.proposal);
+      }
+      return keys.sort();
+    },
     get(kind,key){
       try{const value=fs.readFileSync(path.join(releaseDir,id([kind,key])),'utf8');if(!/^blake3:[0-9a-f]{64}$/.test(value))throw Error('Invalid release record');return value;}
       catch(error){if(error.code==='ENOENT')return null;throw error;}

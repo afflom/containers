@@ -249,7 +249,7 @@ export function validateSpec(input) {
   if (!Array.isArray(spec.rules) || spec.rules.length === 0) refuse('Give at least one rule.', 'rules');
   // Run supplies one dispatch decision per declared route plus its grant guard.
   const route = spec.name === 'run' && fields.find(field => field.name === 'route' && field.kind === 'choice');
-  const ruleLimit = route ? Math.max(24,route.values.length + 1) : 24;
+  const ruleLimit = route ? Math.max(24,route.values.length + (spec.fields.find(f=>f.name==="grant")?.values.length??1)) : 24;
   if (spec.rules.length > ruleLimit) refuse(`Keep to at most ${ruleLimit} rules.`, 'rules');
   spec.rules = spec.rules.map((r, i) => {
     checkConds(r.when, 'rule');
