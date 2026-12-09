@@ -29,6 +29,17 @@ export function resolveApprover(req,policy,credential){
   if(policy.releaseAuthority.approval.threshold!==1 || !policy.releaseAuthority.approval.eligibleMaintainers.some(x=>x.principal===state.principal) || !state.bindings.some(x=>equal(x,credential)))throw Error('Signing credential is not bound to an authorized namespace principal');
   return {principal:state.principal,bindingHead:state.head,credential};
 }
+function bindingChange(state,action,credential) {
+  return {type:'uor.identity.binding.v1',namespace:state.namespace,principal:state.principal,previous:state.head,action,credential};
+}
+const bindingStatement=(change,role)=>bytes({change,type:'uor.identity.'+role+'.v1'});
+export function bootstrapEnrollment(policy) {
+  const principal=keyOf(policy.identities.genesis),grant=policy.identities.bootstrap;
+  if(policy.identities.genesis.namespace!==policy.namespace || keyOf(grant)!==policy.identities.genesis.bootstrapGrant)throw Error('Invalid enrollment policy');
+  const value=bindingChange({namespace:policy.namespace,principal,head:null},'enroll',{issuer:grant.issuer,subject:grant.subject});
+  const change=sequenceRoot(bytes(value));
+  return {principal,change,statement:bindingStatement(change,'possession')};
+}
 export function prepareIdentity(req){
   const {store,args}=req,s=identityState(req),p=cfg(req);
   const credential={issuer:args.issuer,subject:args.subject};
@@ -37,7 +48,7 @@ export function prepareIdentity(req){
   if(args.action==='enroll' ? s.head!==null || !equal(credential,s.bootstrap) :
      args.action==='link' ? !s.head||present :
      args.action==='remove' ? !present||s.bindings.length<=1 : true)throw Error('Invalid identity transition');
-  const val={type:'uor.identity.binding.v1',namespace:s.namespace,principal:s.principal,previous:s.head,action:args.action,credential};
+  const val=bindingChange(s,args.action,credential);
   const change=sequenceRoot(bytes(val),store.blocks.keep);
   return {...val,change};
 }
@@ -47,7 +58,7 @@ export function identityTask(req,change,role){
   const v=prepareIdentity({...req,args:{...r,...r.credential}});if(v.change!==change)throw Error('Identity statement mismatch');
   const valid=r.action==='enroll'?['possession']:r.action==='remove'?['authorize']:['authorize','possession'];
   if(!valid.includes(role))throw Error('Wrong identity signing purpose');
-  return {r,s,valid,payload:bytes({change,type:'uor.identity.'+role+'.v1'})};
+  return {r,s,valid,payload:bindingStatement(change,role)};
 }
 export function acceptIdentity(req,change,role,bundle){
   const {store}=req,{r,s,valid,payload}=identityTask(req,change,role);

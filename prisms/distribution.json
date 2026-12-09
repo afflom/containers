@@ -2586,6 +2586,28 @@
           "uor-containers.operationModel.release"
         ],
         "statement": "Each release MUST include the management console in the signed manifest and verify its bytes at independent public IPFS gateways before channel advancement."
+      },
+      {
+        "id": "DIST-19",
+        "implementation": {
+          "detail": "The projection emits the signing statement, portable review page and UnixFS directory CAR. The local API checks the change κ before interactive signing.",
+          "effects": {
+            "get_projection": {
+              "action": "projection",
+              "owner": "uor-containers"
+            }
+          },
+          "operations": [
+            "get_projection"
+          ],
+          "requirement": "200401f15915a57eff6ab53ccfed4ad3dbc18d1ad653d78dd8ec82baff167a26",
+          "status": "bound"
+        },
+        "model": [
+          "namespace-identity.uml",
+          "client.managementConsole.publicEnrollment"
+        ],
+        "statement": "The API MUST render identical enrollment signing bytes for the console, static mirrors and the IPFS directory. Enrollment media MUST exclude device sessions, private keys and bearer credentials."
       }
     ],
     "events": {
@@ -2745,7 +2767,8 @@
       "Distributing a namespace release requires its signed promotion and independently verified public IPFS gateway availability. Mirroring follows the canonical namespace object by κ.",
       "Mirror navigation resolves the artifacts selected by the published namespace promotion on IPFS. A mirror with no verified publication displays its status.",
       "Publish the signed release closure on IPFS. Advance the selected channel from its expected predecessor after verifying independent gateway retrieval. Resolve mirror targets from that publication.",
-      "Publishing pins the management console and release artifacts, signed promotion and binding evidence, then verifies their contents through independent public gateways before recording a channel successor."
+      "Publishing pins the management console and release artifacts, signed promotion and binding evidence, then verifies their contents through independent public gateways before recording a channel successor.",
+      "Public enrollment media are distributable before the first namespace release. Their CAR contains the review page and the byte-exact enrollment statement. Mirroring these public objects preserves release channel state."
     ],
     "parent": "uor-containers",
     "publicDisclosure": {
@@ -3155,7 +3178,8 @@
         "DIST-15": "Workspace composition of existing resolver, distribution and revision closure clauses.",
         "DIST-16": "Namespace policy composition using release approval and verified gateway retrieval.",
         "DIST-17": "Namespace promotion, gateway availability and mirror projection.",
-        "DIST-18": "Each release MUST include the management console in the signed manifest and verify its bytes at independent public IPFS gateways before channel advancement."
+        "DIST-18": "Each release MUST include the management console in the signed manifest and verify its bytes at independent public IPFS gateways before channel advancement.",
+        "DIST-19": "Static and IPFS projections of the namespace enrollment operation."
       },
       "open": "Private provider-record republication, finite retention leases, native Amino participation and independent retention evidence remain open.",
       "status": "partial"

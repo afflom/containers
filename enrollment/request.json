@@ -1,0 +1,9 @@
+{
+  "namespace": "uor/containers",
+  "principal": "blake3:f91b507ddf338cb9e2702200c6bbeb2edfc3a13a228b63731b2bc20cf9e7794b",
+  "issuer": "https://accounts.google.com",
+  "subject": "alexander.flom@gmail.com",
+  "change": "blake3:7b6fc200ab0f8893789dd71b5284983d746119e25d804ddaca5f030c0d8a4d02",
+  "sha256": "5f7a8e5f6cab4bf3499cb2c99a83b8333f230abf982fc9a14d0af07ef2bdc4bb",
+  "directory": "bafybeihfj4me42c66hb64rvrbi6t3h7ohutjtlukt5srjph33s2nfsyjti"
+}

@@ -1,3 +1,4 @@
+import {enrollmentProjection} from './enrollment.mjs';
 import {publishedCatalog} from './lifecycle.mjs';
 import {renderReleasePage,releaseCatalog} from './releases.mjs';
 import {renderBootstrapMirror} from './release-image.mjs';
@@ -145,7 +146,18 @@ export function projection(store,revision){
     add('distribution/mirror.json',pretty({namespace:authority.namespacePolicy.namespace,policy:address,cid:blockLink(address).toString(),role:'mirror',bootstrapRevision:registration.bootstrapRevision}));
     renderBootstrapMirror(store,files,registration);
     const landing=publishedCatalog(store,releaseCatalog(root.specification,authority));
-    add('index.html',renderReleasePage(landing));
+    let landingPage=renderReleasePage(landing);
+    if(authority.namespacePolicy.identities && client.specification.managementConsole?.publicEnrollment) {
+      const enrollment=enrollmentProjection(authority.namespacePolicy);
+      for(const [name,body] of Object.entries(enrollment.documents)){
+        add('enrollment/'+name,body);
+        add('ipfs/'+enrollment.cid+'/'+name,body);
+      }
+      add('enrollment/request.json',pretty(enrollment.request));
+      files['enrollment/request.car']={mode:'100644',encoding:'base64',content:enrollment.car.toString('base64')};
+      landingPage=landingPage.replace('</main>',enrollment.section+'</main>');
+    }
+    add('index.html',landingPage);
     add('.nojekyll','');
 
   }

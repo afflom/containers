@@ -23,6 +23,7 @@ Resolve a credential within the selected namespace.
 - Enrolling consumes the anchored bootstrap grant. Linking consumes distinct purpose-bound proofs from an active and a candidate credential over the same predecessor-bound change. Removing consumes authorization from a remaining credential.
 - Identical email strings across issuers create no binding. Losing every active credential requires a separately governed recovery transition.
 - An approval records its namespace principal and binding head. Promotion checks the active credential and carries the original binding evidence.
+- The object store renders an immutable first-enrollment request. Static mirrors and IPFS distribute its signing bytes and review page. The API admits proofs against the current binding head.
 
 # namespace-identity Specification
 

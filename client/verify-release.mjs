@@ -10,7 +10,14 @@ assert.equal(policy.namespace,mirror.namespace);
 const catalog=JSON.parse(read('distribution/releases.json'));
 assert.equal(catalog.namespace,mirror.namespace);
 const page=read('index.html').toString();
-const links=Array.from(page.matchAll(/<a\s+href="([^"]+)"/g),match=>match[1]);
+const request=JSON.parse(read('enrollment/request.json'));
+const statement=read('enrollment/enrollment.json');
+assert.equal(createHash('sha256').update(statement).digest('hex'),request.sha256);
+assert.deepEqual(JSON.parse(statement),{change:request.change,type:'uor.identity.possession.v1'});
+const section=page.match(/<section id="enrollment">[\s\S]*?<\/section>/)?.[0];assert.ok(section);
+assert.ok(section.includes('data:application/json;base64,'+statement.toString('base64')));
+assert.ok(section.includes('/management#enroll='+request.change));
+const links=Array.from(page.replace(section,'').matchAll(/<a\s+href="([^"]+)"/g),match=>match[1]);
 const expected=[];
 for(const channel of catalog.channels) {
   if(channel.head===null)continue;

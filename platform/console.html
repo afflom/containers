@@ -4,7 +4,7 @@
 <button id="open">Open releases</button><article id="workspace" hidden><h2 id="namespace"></h2>
 <section><h2>Namespace identity</h2><output id="identity"></output><label>Binding action <select id="action"><option value="enroll">Enroll first provider</option><option value="link">Add provider</option><option value="remove">Remove provider</option></select></label>
 <label>Provider issuer <input id="provider"></label><label>Provider certificate subject <input id="subject"></label>
-<button id="prepareBinding">Review binding change</button><pre id="binding"></pre><button hidden id="authorize">Authorize with a current provider</button> <button hidden id="possession">Prove the new provider</button></section>
+<button id="prepareBinding">Review binding change</button><pre id="binding"></pre><button hidden id="authorize">Authorize with a current provider</button> <button hidden id="possession">Prove the new provider</button><label id="proofImport" hidden>Import a signed enrollment bundle <input type="file" id="bundle" accept=".json,application/json"></label><button id="submitProof" hidden>Verify and record enrollment</button></section>
 <label>Release channel <select id="channel"></select></label><button id="build">Prepare release</button>
 <label>Existing proposal κ <input id="key" size="64"></label><button id="review">Review proposal</button>
 <section id="details" hidden><h2>Release proposal</h2><pre id="summary"></pre><button id="sign" hidden></button> <button id="resume" hidden>Retry deployment</button></section>
@@ -38,9 +38,28 @@ async function sign(d){
  el('auth').hidden=false;el('code').textContent=d.userCode;el('issuer').href=d.verificationUri;
  let delay=d.interval;for(;;){await new Promise(r=>setTimeout(r,delay*1000));const v=await call('finish_release_signing',{session:d.session});if(v.state==='complete')return v.result;delay=v.interval;}
 }
-action('prepareBinding',async()=>{binding=await call('prepare_identity_change',{namespace:catalog.namespace,action:el('action').value,issuer:el('provider').value,subject:el('subject').value});
- el('binding').textContent=JSON.stringify(binding,null,2);el('authorize').hidden=binding.action==='enroll';el('possession').hidden=binding.action==='remove';});
+async function prepareBinding(){binding=await call('prepare_identity_change',{namespace:catalog.namespace,action:el('action').value,issuer:el('provider').value,subject:el('subject').value});
+ el('binding').textContent=JSON.stringify(binding,null,2);el('authorize').hidden=binding.action==='enroll';el('possession').hidden=binding.action==='remove';el('proofImport').hidden=el('submitProof').hidden=binding.action!=='enroll';}
+action('prepareBinding',prepareBinding);
+action('submitProof',async()=>{
+ const file=el('bundle').files[0];if(!file || file.size>262144)throw Error('Select the Sigstore bundle for this enrollment.');
+ const result=await call('submit_identity_proof',{change:binding.change,role:'possession',bundle:JSON.parse(await file.text())});
+ el('message').textContent=result.state;await identity();el('possession').hidden=el('proofImport').hidden=el('submitProof').hidden=true;
+});
 for(const [id,role] of [['authorize','authorize'],['possession','possession']])action(id,async()=>{
  const v=await sign(await call('begin_identity_signing',{change:binding.change,role}));el(id).hidden=true;el('message').textContent=v.state;await identity();});
 action('sign',async()=>show(await sign(await call('begin_release_signing',{proposal:proposal.proposal,role:proposal.state==='prepared'?'proposer':'approval'}))));
+async function reviewEnrollment(change){
+ const s=await call('get_namespace_identity');
+ if(s.head)throw Error('This engine already has a bound identity. Enrollment is closed.');
+ const request=await call('prepare_identity_change',{namespace:s.namespace,action:'enroll',...s.bootstrap});
+ if(request.change!==change)throw Error('This engine returned a different enrollment request.');
+ catalog=(await call('get_workspace')).releaseCatalog;
+ el('namespace').textContent=catalog.namespace;el('workspace').hidden=false;await identity();await prepareBinding();
+ el('message').textContent='Review the enrollment above, then select Prove the new provider to sign.';
+}
+if(management && location.hash.startsWith('#enroll=')){
+ const change=location.hash.slice(8);
+ if(/^blake3:[0-9a-f]{64}$/.test(change))reviewEnrollment(change).catch(e=>{el('workspace').hidden=true;el('message').textContent=e.message;});
+}
 </script></body></html>

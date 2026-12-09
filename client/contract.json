@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "ffd59498095bd2bb4106b7ed3032f1f2ccc47e5cae43c105f1b4396c8120a144",
+  "revision": "6f117e1ae2d8b663c400339e1c5f6ac59d264b6ff4007f17470c49849a55c98f",
   "root_model": "e526446abbafc13e02c6c07c6142fbec99f881ac4118d2851bf6ceebb1552ac4",
-  "client_model": "99b017089dc1719b6a971aed94c8d11a61aafe4e02826ea5597a34361108ca86",
+  "client_model": "d4cecdecc3218e9b011cce2c050810f3cb2e214ac4eee6f6dc5f4d95ab96f7ec",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -1255,7 +1255,8 @@
         "DIST-15",
         "DIST-16",
         "DIST-17",
-        "DIST-18"
+        "DIST-18",
+        "DIST-19"
       ],
       "imports": [
         "pinning",
@@ -1671,6 +1672,19 @@
               "owner": "distribution",
               "route": "lifecycle",
               "action": "lifecycle",
+              "operator": false
+            }
+          ]
+        },
+        "DIST-19": {
+          "status": "bound",
+          "detail": "The projection emits the signing statement, portable review page and UnixFS directory CAR. The local API checks the change κ before interactive signing.",
+          "operations": [
+            {
+              "operation": "get_projection",
+              "owner": "uor-containers",
+              "route": "export",
+              "action": "projection",
               "operator": false
             }
           ]
@@ -4842,14 +4856,14 @@
   "otherwise": "stop",
   "members": {
     "access-control": "6ca955cb92c44e0e137757cf65e8626c624bdfbf17c83f2d72031f1c06b31395",
-    "client": "99b017089dc1719b6a971aed94c8d11a61aafe4e02826ea5597a34361108ca86",
-    "distribution": "b4e2d389d135f029981d102e84fb324d73751cc3bfe1ed16aad2089152da6847",
+    "client": "d4cecdecc3218e9b011cce2c050810f3cb2e214ac4eee6f6dc5f4d95ab96f7ec",
+    "distribution": "cf57ceb03686394bcd672cc3ab7567fa1262e6d39845d1d984435420cb5c2017",
     "guest-network-authority": "05a0d6e0e0e37a2a25eca744b356a847b153ee54c9e2d42fbab175cc7ffd74b5",
-    "namespace-identity": "51bf493210b0822f67ccd4db787ce493f1c88768359670a9eb6d3e8bb512655a",
+    "namespace-identity": "9cd5c66136d1919fa1ce2eb59e146b0ec3099905f24264bcfe1264dc988e38f3",
     "object-space-resolver": "1d13c601931c15fe156f0484dee5e6fba82044090f6848e59c7d4452faf92a57",
     "otel": "96dca2d68367376b7579bffe126cc499167b2a2be18ba9ff6412d2fa44da1661",
     "release-authority": "e46da970f38d133ac9530560abbcaaa0b55772ec0c9e8231dbaed503c58b2fc0",
-    "run": "771841ef6e0b28d72b603cc787ece520acbe5ce84d2b4faf55bd175944aa04d3",
+    "run": "54556150a8a048daefd06601ac5b1c778abe35dcde2c3eab594f82fab881973d",
     "uor-containers": "e526446abbafc13e02c6c07c6142fbec99f881ac4118d2851bf6ceebb1552ac4"
   }
 }
