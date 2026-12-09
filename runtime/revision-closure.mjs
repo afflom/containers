@@ -54,24 +54,29 @@ function readBudget(){
   return maximum;
 }
 export async function verifyClosure(request,observeBlock){
-  request={...request,providerHints:new Set()};
+  request={...request,verification:request.context.verification,providerHints:new Set()};
   const {args}=request;
   let remaining=readBudget();
-  async function read(entry){
-    const chunks=[];
-    let next=entry;
+  async function walk(entry,consume){
+    let next=entry,first=true,size=0;
     while(next){
       requireValue(remaining>0,'Closure verification budget exceeded');
       const block=await resolveBlock(request,next,args.scope??'local');
       remaining-=block.bytes.length;
       requireValue(remaining>=0,'Closure verification budget exceeded');
+      request.verification.part(first,block);
+      first=false;
       observeBlock?.(next);
-      chunks.push(block.data);
+      size+=block.data.byteLength;
+      consume?.(block.data);
       next=block.next;
     }
-    const data=Buffer.concat(chunks);
-    requireValue(sequenceRoot(data)===entry,'Noncanonical revision sequence');
-    return data;
+    return size;
+  }
+  async function read(entry){
+    const chunks=[];
+    const size=await walk(entry,data=>chunks.push(data));
+    return Buffer.concat(chunks,size);
   }
   const root=canonical(await read(args.address));
   requireValue(root?.kind===kind && sameKeys(root,{kind:0,manifest:0,members:0,executable:0}),'Invalid revision descriptor');
@@ -91,8 +96,8 @@ export async function verifyClosure(request,observeBlock){
   }
   const platform=parts.run.model.specification.platform;
   if(platform){
-    const image=await read(platform.engine.entry);
-    requireValue(image.length===platform.engine.bytes,'Invalid platform closure size');
+    const size=await walk(platform.engine.entry);
+    requireValue(size===platform.engine.bytes,'Invalid platform closure size');
   }
   const bytes=await read(address(root.executable));
   requireValue(sha(bytes)===manifest.members.run.wasm,'Executable differs from revision manifest');

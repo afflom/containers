@@ -6,4 +6,5 @@ Member --> BlockSequence : rendered Markdown κ
 RevisionDescriptor --> BlockSequence : executable κ
 BlockSequence --> Block : entry κ
 Block --> Block : optional next κ
+ServingRun --> TargetBlockSequence : verifies
 @enduml

@@ -80,6 +80,7 @@ Determine whether the complete suite specification is eligible for emission from
 - Mutation compares the expected base with the current accepted revision. A change derives the next revision κ while retaining the κ links of unchanged member representations.
 - The root contains the OpenTelemetry Prism. Recording observes an operation under its applicable access decision and yields a trace block without advancing the root revision.
 - Acceptance creates the revision. Run activation determines which accepted revision serves requests.
+- Revision Verifying consumes a Target Block Sequence. The Resolver supplies verified wire bytes. The admitted Run Executable decides κ equality and canonical sequence layout as each block arrives.
 
 ## Changing an accepted revision
 
@@ -1608,6 +1609,7 @@ Determine the next resolution action for an addressed representation under the h
 - Resolving verifies the canonical block bytes against the requested κ. Executing consumes verified payloads in sequence.
 - Public block lookup uses local closure membership and effective disclosure. Unavailable and undisclosed blocks yield the same response.
 - When public resolution encounters a local miss, the resolver discovers providers of the root by CID and verifies every block from a permitted HTTPS gateway before admission. Resolution leaves the consumer revision head unchanged.
+- Resolving computes BLAKE3 over the canonical block wire bytes. During revision verification the serving Run Executable decides whether the digest matches the requested κ.
 
 ## Block sequences
 
@@ -1921,6 +1923,8 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 
 **RUN-07** Acceptance records a revision in the object store. Run MUST verify its selected implementation before serving it. A failed activation MUST retain the serving generation. Each request MUST use the generation that admitted it through completion.
 
+**RUN-08** During revision verification the serving Run WASM MUST compare the complete requested and observed block κ values and MUST reject invalid sequence boundaries.
+
 ## Controller implementation
 
 - RUN-01 (bound) · `get_executable`, `get_projection`. The projection includes the executable bytes rendered from the stored Run model.
@@ -1930,6 +1934,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - RUN-05 (bound) · `publish_release`. The publisher checks the manifest and executable at the selected commit, reconciles the release and verifies the tag target.
 - RUN-06 (bound) · `execute_block_sequence`. The streaming compiler verifies payload length and BLAKE3 against the revision-selected executable before instantiation.
 - RUN-07 (bound) · `get_workspace`, `verify_revision`. The bootstrap verifies the engine block sequence. Run binds the verified WASM and its selected controller modules to each admitted request.
+- RUN-08 (bound) · `verify_revision`. The resolver hashes canonical wire bytes. The Run exports compare all 256 digest bits, allow a short initial block, and require a full payload in every continuation block. Only a single terminal block may be empty.
 
 ## API operations
 
@@ -1949,6 +1954,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - Executing follows continuation κ values until a terminal block and evaluates the selected Run dispatch with the supplied route and grant.
 - Bootstrapping consumes the locally projected engine blocks and starts Run. Resolving uses the accepted revision and yields the verified implementation. Activating changes the serving revision.
 - Admitting binds a request to one serving implementation. Failure preserves the previous serving implementation.
+- Block Verifying consumes the requested κ, the BLAKE3 digest of the wire bytes, the payload length, its position and continuation presence. The serving Run Executable yields acceptance or refusal.
 
 # run Specification
 

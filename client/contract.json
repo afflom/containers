@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "18a32595c13e4365ab5dc6f5ee6ef74ed6ef900914e4e960d102d3d836535fc7",
-  "root_model": "0f74c0b1635e157341ca2fa42cf654cf381be84ec2d19f5c8efebc4a41ef060c",
-  "client_model": "89cca676aa399a0f866feb9b7144eee0cfd7dc5ccbed583c51b8ee5ec91f8213",
+  "revision": "d40d8a33115bf2260480d7a3fa40237801a0bde2614527438db6021364276775",
+  "root_model": "439f27e9c2535fac2e3015b8e28a4d36335899990e9acb4cd6abbabaabd400a8",
+  "client_model": "1b90ee05e3b893364801c0b27075bd4f305eaa93761700d1a70427b47cb095ec",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -1502,7 +1502,8 @@
         "RUN-04",
         "RUN-05",
         "RUN-06",
-        "RUN-07"
+        "RUN-07",
+        "RUN-08"
       ],
       "imports": [
         "wasm.core",
@@ -1635,6 +1636,19 @@
               "action": "workspace",
               "operator": false
             },
+            {
+              "operation": "verify_revision",
+              "owner": "uor-containers",
+              "route": "verifyrevision",
+              "action": "verifyrevision",
+              "operator": false
+            }
+          ]
+        },
+        "RUN-08": {
+          "status": "bound",
+          "detail": "The resolver hashes canonical wire bytes. The Run exports compare all 256 digest bits, allow a short initial block, and require a full payload in every continuation block. Only a single terminal block may be empty.",
+          "operations": [
             {
               "operation": "verify_revision",
               "owner": "uor-containers",
@@ -3880,12 +3894,12 @@
   "otherwise": "stop",
   "members": {
     "access-control": "17ac19935c60da4b9fb88177400786a4f7f924580f85da873486e14c80689a16",
-    "client": "89cca676aa399a0f866feb9b7144eee0cfd7dc5ccbed583c51b8ee5ec91f8213",
+    "client": "1b90ee05e3b893364801c0b27075bd4f305eaa93761700d1a70427b47cb095ec",
     "distribution": "22bafa0bcb2be9fef204f51d05e4345437311bce9700f89028bb756782492562",
     "guest-network-authority": "0d242bf82da6365c6bdfa3508f560fb38f4b44611c169fe94fa81d1ddb4d32b5",
-    "object-space-resolver": "04ae90e287ce22e7d84e6efaa7c53fa6d17642089d4af88a650589eb98fd0044",
+    "object-space-resolver": "67f2e3dff2b03bf88855cffd69adb06ffdd83eafac90fe3111093ae791eae497",
     "otel": "843b4efb9f5c9fe1f3bf289ed245a6ed4807ff6a0f0641da4af30b7a80983747",
-    "run": "5fbded6a25e56a4411ec22da47227f0ca7fd2bbc6d491e69e15bb02feb0af8d0",
-    "uor-containers": "0f74c0b1635e157341ca2fa42cf654cf381be84ec2d19f5c8efebc4a41ef060c"
+    "run": "a061fb8d9052087d45e636edbb8744bc0c41fd05b6e16dee85116f229107f11a",
+    "uor-containers": "439f27e9c2535fac2e3015b8e28a4d36335899990e9acb4cd6abbabaabd400a8"
   }
 }

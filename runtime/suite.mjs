@@ -28,6 +28,11 @@ export function suiteApi(docs){
   if(run.specification.api.validation?.dialect !== 'https://json-schema.org/draft/2020-12/schema')
     bindingError('Unsupported controller schema dialect');
   const block=docs['object-space-resolver'].specification.blockSequence;
+  const verification=docs.run.specification.wasm.verification;
+  if(!verification || verification.algorithm!=='blake3' || verification.digestBytes!==32 ||
+     verification.payloadLimit!==block?.payloadLimit || verification.source!=='object-space-resolver.blockSequence' ||
+     JSON.stringify(verification.exports)!=='["verify_kappa","verify_sequence_part"]')
+    bindingError('Run verification must bind the resolver block profile');
   if (block && (block.codec!=='DAG-CBOR' || block.hash!=='blake3-256' ||
       block.link!=='CIDv1 dag-cbor blake3-256' || block.payloadLimit!==262144 ||
       !docs['object-space-resolver'].specification.imports.includes('ipld.dag-cbor')))

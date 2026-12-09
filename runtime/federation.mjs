@@ -151,7 +151,7 @@ export function createFederation(store,currentContext){
           const reply=await rpc(endpoint,'read_block',{address},grant,'routing.lookup',check);
           if(reply.outcome==='use' && reply.address===address){
             store.blocks.keep(address,fromEnvelope(reply.bytes));hints.add(endpoint);
-            return store.blocks.get(address);
+            return store.blocks.get(address,request.verification?.matches);
           }
         }catch(e){if(e.constructor.name==='AccessRefused')throw e;}
       }

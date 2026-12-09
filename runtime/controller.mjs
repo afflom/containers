@@ -59,7 +59,7 @@ const routes = Object.assign(Object.create(null), {
   }),
   executeblocks:operation('executeblocks',['address','scope','route','grant'],executeSequence,true),
   export:operation('projection',[],({store,revision})=>projection(store,revision)),
-  verifyrevision:operation('verifyrevision',[],request=>request.args.address ? verifyClosure(request) : verifyRevision(request.store,request.revision)),
+  verifyrevision:operation('verifyrevision',[],request=>request.args.address ? verifyClosure(request) : verifyRevision(request.store,request.revision,request.context.verification)),
   prismaddress:operation('prismaddress',['name'],async({resolver,revision,args})=>{
     const {name,address,media_type}=await resolver.verify(revision,args.name);
     return {revision,name,address,media_type};

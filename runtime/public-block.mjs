@@ -75,7 +75,7 @@ export async function publicBlock(request,address){
     try{
       const bytes=await gatewayBlock(origin,address,request);
       request.store.blocks.keep(address,bytes);
-      return request.store.blocks.get(address);
+      return request.store.blocks.get(address,request.verification?.matches);
     }catch(error){if(error instanceof AccessRefused)throw error;}
   }
   throw Error('No authorized public provider supplied a verified block');

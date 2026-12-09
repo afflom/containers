@@ -7,18 +7,25 @@ function requireValue(condition, message) {
   if (!condition) throw Error(message);
 }
 
-export async function verifyRevision(store, revision) {
+export async function verifyRevision(store, revision, verification) {
   const snapshot=store.snapshot(revision);
   const report=await inspectSnapshot(snapshot,revision);
-  const bytes=snapshot.executable();
-  const projected = revision===store.seed.revision && store.seed.executable_block;
-  const address=executableRoot(bytes,(label,canonical)=>{
-    if (projected && !store.blocks.get(label)?.bytes.equals(canonical))
-      throw Error('Projected executable block is missing or corrupt');
-  });
-  if (projected && projected!==address) throw Error('Incorrect projected executable κ');
+  const seed=revision===store.seed.revision;
+  const entry=report.executable.address;
+  if(seed && store.seed.executable_block && !verification.matches(store.seed.executable_block,entry))
+    throw Error('Incorrect projected executable κ');
+  let next=entry,remaining=report.executable.bytes,first=true;
+  while(next){
+    const block=store.blocks.get(next,verification.matches);
+    if(!block)throw Error('Projected executable block is missing or corrupt');
+    verification.part(first,block);
+    remaining-=block.data.byteLength;
+    if(remaining<0)throw Error('Executable exceeds selected length');
+    first=false;next=block.next;
+  }
+  if(remaining!==0)throw Error('Incomplete executable sequence');
   const root=revisionRoot(snapshot,store.blocks.keep);
-  if(revision===store.seed.revision && store.seed.revision_block && root!==store.seed.revision_block)
+  if(revision===store.seed.revision && store.seed.revision_block && !verification.matches(store.seed.revision_block,root))
     throw Error('Incorrect projected revision κ');
   return {...report,address:root};
 }

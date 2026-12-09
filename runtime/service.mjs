@@ -1,3 +1,4 @@
+import {blockVerification} from './verification.mjs';
 import {beginTrace,observedSync} from './otel.mjs';
 import {createPublisher} from './ipni.mjs';
 import {createFederation} from './federation.mjs';
@@ -50,7 +51,7 @@ function json(res,code,body,type='application/json'){
     enforce(suite.policy,'http.listen','host');listens++;
   }}});
   if(listens!==1 || typeof dispatch.exports.dispatch!=='function')throw Error('Invalid Run ABI');
-  const context={revision,docs,suite,dispatch,publisher,federation,executableAddress:entry,wasm_sha256:sha(bytes)};
+  const context={revision,docs,suite,dispatch,verification:blockVerification(dispatch),publisher,federation,executableAddress:entry,wasm_sha256:sha(bytes)};
 async function handle(req,res){
   const expectedOrigin=publicOrigin??('http://'+allowedHost);
   if(req.headers.host!==new URL(expectedOrigin).host || req.headers.origin && req.headers.origin!==expectedOrigin){json(res,403,'Origin refused');return;}

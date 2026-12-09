@@ -28,8 +28,10 @@ export function blockBytes(data, next) {
   if (data.length > maxPayload || (next && !data.length)) throw Error('Invalid block payload length');
   return Buffer.from(encode(next ? {data,next:blockLink(next)} : {data}));
 }
-function verified(address, bytes) {
-  if (bytes.length > maxWire || addressOf(bytes) !== address) throw Error('Block κ mismatch');
+function verified(address, bytes, matches) {
+  if (bytes.length > maxWire) throw Error('Block exceeds limit');
+  const actual=addressOf(bytes);
+  if (!(matches ? matches(address,actual) : address===actual)) throw Error('Block κ mismatch');
   const record = decode(bytes);
   if (!record || !(record.data instanceof Uint8Array)) throw Error('Invalid block data');
   let next;
@@ -71,10 +73,10 @@ export function blockStore(folder) {
     keep(address,bytes);
     return address;
   }
-  function get(address) {
+  function get(address,matches) {
     const bytes = read(address);
     if (!bytes) return null;
-    return {bytes,...verified(address,bytes)};
+    return {bytes,...verified(address,bytes,matches)};
   }
   return {get,keep,put};
 }

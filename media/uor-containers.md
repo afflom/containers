@@ -80,6 +80,7 @@ Determine whether the complete suite specification is eligible for emission from
 - Mutation compares the expected base with the current accepted revision. A change derives the next revision κ while retaining the κ links of unchanged member representations.
 - The root contains the OpenTelemetry Prism. Recording observes an operation under its applicable access decision and yields a trace block without advancing the root revision.
 - Acceptance creates the revision. Run activation determines which accepted revision serves requests.
+- Revision Verifying consumes a Target Block Sequence. The Resolver supplies verified wire bytes. The admitted Run Executable decides κ equality and canonical sequence layout as each block arrives.
 
 ## Changing an accepted revision
 

@@ -3,7 +3,9 @@ Client -> Controller : verify_revision(address, scope)
 Controller -> AccessControl : enforce operation grant
 Controller -> Resolver : resolve descriptor and referenced blocks
 Resolver -> AccessControl : authorize peer calls on federated misses
-Resolver -> Controller : supply κ-verified blocks
+Resolver -> RunWasm : compare requested κ with BLAKE3 of canonical wire bytes
+Resolver -> Controller : return matching block data and continuation
+Controller -> RunWasm : check payload length and continuation position
 Controller -> Controller : check membership and manifest identities
 Controller -> Client : return verified revision and executable κ
 @enduml

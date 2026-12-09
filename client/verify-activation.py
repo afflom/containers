@@ -48,14 +48,40 @@ async def proof(repo):
         url=f'http://127.0.0.1:{port}/mcp'
         async with connect(url,'test') as c, connect(url,'test') as other:
             initial=await c.call('get_workspace'); target=initial['revision']
+            # Two valid κ blocks may still be an invalid representation of a sequence.
+            import base64
+            import cbor2
+            wire=(await c.call('read_block',address=initial['address']))['bytes']
+            descriptor=cbor2.loads(base64.b64decode(wire))['data']
+            async def put(data,continuation=None):
+                args={'data':base64.b64encode(data).decode()}
+                if continuation:args['next']=continuation
+                return (await c.call('put_block',**args))['address']
+            tail=await put(descriptor[1:])
+            alternate=await put(descriptor[:1],tail)
+            canonical,_=await c.verify_with_trace(address=initial['address'],scope='local')
+            assert canonical['revision']==target
+            try:await c.verify_with_trace(address=alternate,scope='local')
+            except ValueError as error:
+                assert 'Noncanonical revision sequence' in str(error) and error.trace_receipt
+            else:raise AssertionError('Noncanonical segmentation was accepted')
             original=(await c.call('get_prism',name='run'))['document']
             a=copy.deepcopy(original)
             sources=a['specification']['hostSources']
-            marker='export async function verifyRevision(store, revision) {'
+            marker='export async function verifyRevision(store, revision, verification) {'
             assert sources['runtime/verify-revision.mjs'].count(marker)==1
             # A modeled fixture pauses inside the real verifier, after dispatch and authorization.
+            # Exercise the bound WASM under revision A before allowing the verifier to proceed.
+            checks="""
+  const zero='blake3:'+'0'.repeat(64);
+  if(!verification.matches(zero,zero))throw Error('Equal κ values differ');
+  for(let bit=0n;bit<256n;bit++){
+    const other='blake3:'+(1n<<bit).toString(16).padStart(64,'0');
+    if(verification.matches(zero,other))throw Error('Different κ values match');
+  }
+"""
             sources['runtime/verify-revision.mjs']=sources['runtime/verify-revision.mjs'].replace(marker,
-                marker+"\n  console.log('verification entered'); await new Promise(resolve=>process.stdin.once('data',resolve));")
+                marker+checks+"\n  console.log('verification entered'); await new Promise(resolve=>process.stdin.once('data',resolve));")
             ra=await c.apply_change(target,{'run':a})
             sa=(await c.call('get_workspace'))['activation']['serving']
             assert sa['revision']==ra['revision']

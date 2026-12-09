@@ -1,6 +1,28 @@
 import {compile} from './vendor/watr.mjs';
 import {buildApp} from './prism/builder/build.mjs';
 
+// The resolver computes BLAKE3 over the canonical wire bytes. Run compares the
+// full identities and checks the tail-aligned layout specified by sequenceRoot.
+function verificationExports(profile) {
+  if(!profile)return '';
+  const limit=profile.payloadLimit;
+  if(!Number.isSafeInteger(limit) || limit<1 || limit>0x7fffffff ||
+     profile.algorithm!=='blake3' || profile.digestBytes!==32)
+    throw Error('Invalid Run block verification profile');
+  return `
+  (func (export "verify_kappa")
+    (param $a0 i64) (param $a1 i64) (param $a2 i64) (param $a3 i64)
+    (param $b0 i64) (param $b1 i64) (param $b2 i64) (param $b3 i64) (result i32)
+    (i64.eqz (i64.or
+      (i64.or (i64.xor (local.get $a0) (local.get $b0)) (i64.xor (local.get $a1) (local.get $b1)))
+      (i64.or (i64.xor (local.get $a2) (local.get $b2)) (i64.xor (local.get $a3) (local.get $b3))))))
+  (func (export "verify_sequence_part") (param $first i32) (param $length i32) (param $more i32) (result i32)
+    (if (result i32) (local.get $first)
+      (then (i32.and (i32.le_u (local.get $length) (i32.const ${limit}))
+                     (i32.or (i32.gt_u (local.get $length) (i32.const 0)) (i32.eqz (local.get $more)))))
+      (else (i32.eq (local.get $length) (i32.const ${limit})))))`;
+}
+
 export function renderServer(doc) {
   const {app, specification: {wasm}}=doc;
   const index=(field,value)=>app.fields.find(f=>f.name===field).values.indexOf(value);
@@ -13,7 +35,7 @@ export function renderServer(doc) {
     return '(if '+match+' (then (return (i32.const '+app.outcomes.indexOf(rule.then)+'))))';
   });
   const fields=app.fields.map(f=>'(param $'+f.name+' i32)').join(' ');
-  const source='(module (import "http" "listen" (func $listen)) (start $listen) (func (export "dispatch") '+fields+' (result i32) '+rules.join(' ')+' (i32.const '+app.outcomes.indexOf(app.otherwise)+')))'; 
+  const source='(module (import "http" "listen" (func $listen)) (start $listen) (func (export "dispatch") '+fields+' (result i32) '+rules.join(' ')+' (i32.const '+app.outcomes.indexOf(app.otherwise)+'))'+verificationExports(wasm.verification)+')'; 
   if(wasm.mediaType!=='application/wasm')throw Error('Invalid executable representation');
   return Buffer.from(compile(source));
 }

@@ -63,13 +63,14 @@ export async function compileSequence(entry, expected, resolve) {
 export async function resolveBlock(request,address,scope){
   const {store,context,activePolicy,authenticatedGrant}=request;
   const resolver=context.docs['object-space-resolver'].app;
-    let block=store.blocks.get(address);
+    const matches=request.verification?.matches;
+    let block=store.blocks.get(address,matches);
     if (!block) {
       if (judge(resolver,{local:'absent',scope}).outcome!=='querypeer') throw Error('Local block unavailable');
       if(scope==='public')return publicBlock(request,address);
       if(!process.env.CONTAINERS_BLOCK_PEER && context.federation?.self)return context.federation.read(address,request);
       store.blocks.keep(address,await peerBlock(address,activePolicy,authenticatedGrant));
-      block=store.blocks.get(address);
+      block=store.blocks.get(address,matches);
     }
     return block;
 }
