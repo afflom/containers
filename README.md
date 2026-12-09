@@ -1,6 +1,6 @@
 # UOR Containers
 
-Draft workspace revision `7068783a788c632226acdaf9e9329e34c21d949d5897962183fa1d0788279517`.
+Draft workspace revision `0dabf1cd3ccac5849de21ac6b672f5d963a5a76e265a2c40b4f8b02c2f5ba95b`.
 
 With Node.js 22 or newer on PATH, start the checked-in executable from this clone.
 
@@ -28,6 +28,6 @@ The object-space resolver defines κ-addressed block sequences. Use put_block an
 
 ## Public distribution
 
-Set CONTAINERS_PUBLIC_ORIGIN to the canonical HTTPS origin and provide CONTAINERS_TLS_CERT, CONTAINERS_TLS_KEY and CONTAINERS_API_TOKEN to run. The same listener serves HTTP MCP over TLS. Public callers can initialize, ping, list the public catalog and read a block by κ. To look up public IPFS providers, set CONTAINERS_PUBLIC_ROUTER to an HTTPS origin and call discover_revision with scope public. The workspace sends the CIDv1 representation of the requested κ to that origin. Responses are routing observations, independent of disclosure and retention. The adapter implements the JSON peer-record profile.
+Set CONTAINERS_PUBLIC_ORIGIN to the canonical HTTPS origin and provide CONTAINERS_TLS_CERT, CONTAINERS_TLS_KEY and CONTAINERS_API_TOKEN to run. The same listener serves HTTP MCP over TLS. Public callers can initialize, ping, list the public catalog and read a block by κ. To look up public IPFS providers, set CONTAINERS_PUBLIC_ROUTER to an HTTPS origin and call discover_revision with scope public. The workspace sends the CIDv1 representation of the requested κ to that origin. Responses are routing observations, independent of disclosure and retention. The adapter implements the JSON peer-record profile. For public advertisement configure CONTAINERS_IPNI_INDEXER as an HTTPS ingest origin and CONTAINERS_IPNI_KEY as the path to a stable Ed25519 PEM private key. On the same HTTPS listener, GET /ipni/v1/ad/head and /ipni/v1/ad/{cid} render signed chain metadata. GET or HEAD /ipfs/{cid}?format=raw serves disclosed block bytes. All mutations use HTTP MCP.
 
-An operator reads the version with get_public_revision and submits set_public_revision with that version. Publication requires the complete local revision and a future expires value in Unix milliseconds. Withdrawal or expiry ends future reads from this origin. Copies already received can still be verified offline.
+An operator reads the version with get_public_revision and submits set_public_revision with that version. Publication requires the complete local revision and a future expires value in Unix milliseconds. Withdrawal or expiry ends future reads from this origin. Copies already received can still be verified offline. advertise_revision with public scope enrolls the active disclosure version. The API persists a signed advertisement before attempting PUT /announce. Submitted means the ingest server returned HTTP 200 or 204. Index visibility and retention are separate observations. The workspace retries pending heads and reannounces after 22 hours. Withdrawal, expiry or disclosure replacement schedules a signed context removal. Previously public metadata may persist at indexers.

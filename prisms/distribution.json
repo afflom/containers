@@ -1475,12 +1475,19 @@
           "route": "pinrelease"
         },
         {
-          "description": "Verify a complete local revision and publish its κ to the federation through HTTP MCP.",
+          "description": "Advertise a revision in a private federation or, with explicit public scope and active disclosure, through a signed IPNI provider chain.",
           "inputSchema": {
             "additionalProperties": false,
             "properties": {
               "address": {
                 "pattern": "^blake3:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "scope": {
+                "enum": [
+                  "public",
+                  "federation"
+                ],
                 "type": "string"
               }
             },
@@ -1491,45 +1498,90 @@
           },
           "name": "advertise_revision",
           "outputSchema": {
-            "additionalProperties": false,
-            "properties": {
-              "acknowledged": {
-                "items": {
-                  "maxLength": 2048,
-                  "minLength": 1,
-                  "type": "string"
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "acknowledged": {
+                    "items": {
+                      "maxLength": 2048,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array",
+                    "uniqueItems": true
+                  },
+                  "address": {
+                    "pattern": "^blake3:[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "blocks": {
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "expires": {
+                    "type": "integer"
+                  },
+                  "provider": {
+                    "maxLength": 2048,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "revision": {
+                    "type": "string"
+                  }
                 },
-                "minItems": 1,
-                "type": "array",
-                "uniqueItems": true
+                "required": [
+                  "address",
+                  "provider",
+                  "revision",
+                  "blocks",
+                  "acknowledged",
+                  "expires"
+                ],
+                "type": "object"
               },
-              "address": {
-                "pattern": "^blake3:[0-9a-f]{64}$",
-                "type": "string"
-              },
-              "blocks": {
-                "minimum": 1,
-                "type": "integer"
-              },
-              "expires": {
-                "type": "integer"
-              },
-              "provider": {
-                "maxLength": 2048,
-                "minLength": 1,
-                "type": "string"
-              },
-              "revision": {
-                "type": "string"
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "address": {
+                    "pattern": "^blake3:[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "advertisement": {
+                    "type": "string"
+                  },
+                  "head": {
+                    "type": "string"
+                  },
+                  "indexer": {
+                    "type": "string"
+                  },
+                  "provider": {
+                    "type": "string"
+                  },
+                  "scope": {
+                    "const": "public"
+                  },
+                  "status": {
+                    "enum": [
+                      "pending",
+                      "submitted"
+                    ]
+                  }
+                },
+                "required": [
+                  "indexer",
+                  "advertisement",
+                  "head",
+                  "provider",
+                  "address",
+                  "scope",
+                  "status"
+                ],
+                "type": "object"
               }
-            },
-            "required": [
-              "address",
-              "provider",
-              "revision",
-              "blocks",
-              "acknowledged",
-              "expires"
             ],
             "type": "object"
           },
@@ -2351,6 +2403,41 @@
           "access-control"
         ],
         "statement": "Public provider lookup MUST require an explicit public scope and current authority for the configured HTTPS router. The API MUST preserve the revision block identity in the CID query, omit workspace credentials, and keep returned observations separate from disclosure and retention evidence."
+      },
+      {
+        "id": "DIST-14",
+        "implementation": {
+          "detail": "The API signs an IPNI chain, submits its head, and serves raw DAG-CBOR blocks from the same disclosure checked by read_block.",
+          "effects": {
+            "advertise_revision": {
+              "action": "advertise",
+              "owner": "distribution"
+            },
+            "get_public_revision": {
+              "action": "publicstate",
+              "owner": "distribution"
+            },
+            "read_block": {
+              "action": "readblock",
+              "owner": "object-space-resolver"
+            }
+          },
+          "operations": [
+            "advertise_revision",
+            "get_public_revision",
+            "read_block"
+          ],
+          "requirement": "fb2c04707678dc3320686b189b5bc72211fc7e095f8c1534aa2344d6c829b3c0",
+          "status": "bound"
+        },
+        "model": [
+          "publicDisclosure",
+          "ipni.advertisement",
+          "ipni.http-provider",
+          "ipfs.gateway.raw",
+          "access-control"
+        ],
+        "statement": "Public advertisement MUST bind the signed provider identity, active disclosure and verified closure to the transfer protocol served by this API. The API MUST persist the head before announcing, enforce current destination policy on each attempt, retry pending submission and publish a removal when the enrolled disclosure ends. Ingest acknowledgment MUST NOT count as independent discoverability or retention evidence."
       }
     ],
     "events": {
@@ -2467,7 +2554,10 @@
     "imports": [
       "pinning",
       "dht.routing",
-      "ipfs.http-routing"
+      "ipfs.http-routing",
+      "ipni.advertisement",
+      "ipni.http-provider",
+      "ipfs.gateway.raw"
     ],
     "opl": [
       "Container Graph consists of a root object and the dependency closure selected for distribution.",
@@ -2487,11 +2577,13 @@
       "Resolving a federated miss may discover a provider via the same HTTP MCP API. Supplied bytes must verify before use.",
       "A pending advertisement answers the provider challenge only during publication. At least one matching acknowledgement commits the local advertisement and enables federation reads of its verified closure. Discovery returns the unexpired local receipt when present. Expired and interrupted attempts do not grant access. An unreachable routing table and an answered lookup with no providers are distinct outcomes.",
       "Verifying a local Revision Closure precedes public disclosure. Serving uses the current Disclosure, Clock and requested Block. A block shared by closures remains readable while any applicable Disclosure is active.",
-      "Public discovery derives the CID from the revision κ, uses an authorized HTTPS router, and yields provider observations. Observations grant neither pin evidence nor permission to contact a returned address."
+      "Public discovery derives the CID from the revision κ, uses an authorized HTTPS router, and yields provider observations. Observations grant neither pin evidence nor permission to contact a returned address.",
+      "Public Advertising requires an active Disclosure and Provider Identity. It produces a signed Advertisement for every block in the verified closure. Indexer acknowledgment yields submission evidence.",
+      "Expiry and withdrawal end origin reads and require a signed removal of the advertised context. Repair uses the durable head and the current destination policy."
     ],
     "parent": "uor-containers",
     "publicDisclosure": {
-      "binding": "Set CONTAINERS_PUBLIC_ORIGIN to the canonical HTTPS origin and provide CONTAINERS_TLS_CERT, CONTAINERS_TLS_KEY and CONTAINERS_API_TOKEN to run. The same listener serves HTTP MCP over TLS. Public callers can initialize, ping, list the public catalog and read a block by κ. To look up public IPFS providers, set CONTAINERS_PUBLIC_ROUTER to an HTTPS origin and call discover_revision with scope public. The workspace sends the CIDv1 representation of the requested κ to that origin. Responses are routing observations, independent of disclosure and retention. The adapter implements the JSON peer-record profile.",
+      "binding": "Set CONTAINERS_PUBLIC_ORIGIN to the canonical HTTPS origin and provide CONTAINERS_TLS_CERT, CONTAINERS_TLS_KEY and CONTAINERS_API_TOKEN to run. The same listener serves HTTP MCP over TLS. Public callers can initialize, ping, list the public catalog and read a block by κ. To look up public IPFS providers, set CONTAINERS_PUBLIC_ROUTER to an HTTPS origin and call discover_revision with scope public. The workspace sends the CIDv1 representation of the requested κ to that origin. Responses are routing observations, independent of disclosure and retention. The adapter implements the JSON peer-record profile. For public advertisement configure CONTAINERS_IPNI_INDEXER as an HTTPS ingest origin and CONTAINERS_IPNI_KEY as the path to a stable Ed25519 PEM private key. On the same HTTPS listener, GET /ipni/v1/ad/head and /ipni/v1/ad/{cid} render signed chain metadata. GET or HEAD /ipfs/{cid}?format=raw serves disclosed block bytes. All mutations use HTTP MCP.",
       "grant": "public",
       "routes": {
         "initialize": "hello",
@@ -2499,7 +2591,7 @@
         "ping": "pong",
         "readblock": "readblock"
       },
-      "terms": "An operator reads the version with get_public_revision and submits set_public_revision with that version. Publication requires the complete local revision and a future expires value in Unix milliseconds. Withdrawal or expiry ends future reads from this origin. Copies already received can still be verified offline.",
+      "terms": "An operator reads the version with get_public_revision and submits set_public_revision with that version. Publication requires the complete local revision and a future expires value in Unix milliseconds. Withdrawal or expiry ends future reads from this origin. Copies already received can still be verified offline. advertise_revision with public scope enrolls the active disclosure version. The API persists a signed advertisement before attempting PUT /announce. Submitted means the ingest server returned HTTP 200 or 204. Index visibility and retention are separate observations. The workspace retries pending heads and reannounces after 22 hours. Withdrawal, expiry or disclosure replacement schedules a signed context removal. Previously public metadata may persist at indexers.",
       "uml": {
         "associations": [
           [
@@ -2554,6 +2646,31 @@
             "PublicRouter",
             "WorkspaceAPI",
             "return provider observations"
+          ],
+          [
+            "Operator",
+            "WorkspaceAPI",
+            "advertise public revision"
+          ],
+          [
+            "WorkspaceAPI",
+            "ObjectStore",
+            "commit signed CID chain"
+          ],
+          [
+            "WorkspaceAPI",
+            "Indexer",
+            "announce head"
+          ],
+          [
+            "Indexer",
+            "WorkspaceAPI",
+            "read signed head and entry chunks"
+          ],
+          [
+            "Consumer",
+            "WorkspaceAPI",
+            "retrieve disclosed raw block"
           ]
         ],
         "terminal": [],
@@ -2801,7 +2918,8 @@
         "DIST-10": "MCP HTTP carries the block response. The resolver verifies the imported block identity and enforces the destination policy for the selected lookup mode.",
         "DIST-11": "Workspace API boundary and imported IPFS Kademlia provider-record semantics, profiled for MCP.",
         "DIST-12": "Composition of the workspace revision closure, MCP HTTP transport and the selected XACML policy.",
-        "DIST-13": "IPFS Delegated Routing V1 §§2, 4.1 and 12.1; GET provider observations in the JSON peer-record profile."
+        "DIST-13": "IPFS Delegated Routing V1 §§2, 4.1 and 12.1; GET provider observations in the JSON peer-record profile.",
+        "DIST-14": "IPNI advertisements, HTTP Provider signed head and HTTP announcement; IPFS trustless raw block response."
       },
       "open": "Automatic provider republication, finite retention leases and external-service evidence remain open.",
       "status": "partial"

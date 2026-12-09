@@ -6,4 +6,9 @@ WorkspaceAPI -> ObjectStore : check current membership and verify bytes
 Operator -> WorkspaceAPI : discover revision in public scope
 WorkspaceAPI -> PublicRouter : lookup CIDv1 providers
 PublicRouter -> WorkspaceAPI : return provider observations
+Operator -> WorkspaceAPI : advertise public revision
+WorkspaceAPI -> ObjectStore : commit signed CID chain
+WorkspaceAPI -> Indexer : announce head
+Indexer -> WorkspaceAPI : read signed head and entry chunks
+Consumer -> WorkspaceAPI : retrieve disclosed raw block
 @enduml

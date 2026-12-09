@@ -1521,7 +1521,7 @@
     "coverage": {
       "client and API": "Every member contributes its decision model, operation bindings and traceable requirements to the API. apply_change is typed by its operation model. Cross-standard conformance evidence is partial.",
       "computation and platforms": "Partial: Run binds core WASM. Complete host ABI and platform conformance.",
-      "distribution, transport and federation": "The API owns a private Kademlia provider-record federation over HTTP MCP. Local operation remains offline. Until-release retention, authorized peer repair, advertisement and lookup are implemented. Automatic republication and finite leases remain open. The public HTTPS MCP binding serves explicitly disclosed closures without shared credentials. Public provider lookup implements IPFS Delegated Routing V1 over HTTPS. Native Amino routing, public provider advertisement and independent retention evidence remain open.",
+      "distribution, transport and federation": "The API owns a private Kademlia provider-record federation over HTTP MCP. Local operation remains offline. Until-release retention, authorized peer repair, advertisement and lookup are implemented. Automatic republication and finite leases remain open. The public HTTPS MCP binding serves explicitly disclosed closures without shared credentials. Public provider lookup implements IPFS Delegated Routing V1 over HTTPS. Public IPNI advertisement and raw HTTPS retrieval bind disclosed closures. Native Amino routing and independent retention evidence remain open.",
       "identity and object storage": "Revision and executable identities are κ roots. The API verifies the snapshot closure and records provider acknowledgements in its private federation. Ancestry closure and independently verifiable third-party retention evidence remain open.",
       "identity, policy and access control": "The selected local XACML policy governs modeled host operations. The enforcement point checks the authenticated grant, applicable decision and mandatory obligations before the effect. General XACML engine conformance is outside the implemented profile.",
       "logging and monitoring": "Open: bind observable events, evidence and their imported information models.",
@@ -1970,6 +1970,15 @@
         "sha256": "882e68511fddf99c5fec179e89626877c62545d579094fa00f4d64fa7c14fe6d",
         "source": "https://specs.ipfs.tech/routing/kad-dht/"
       },
+      "ipfs.gateway.raw": {
+        "edition": "Trustless Gateway, 2026-03-05, raw block profile",
+        "parts": [
+          "#block-responses-application-vnd-ipld-raw",
+          "#dedicated-probe-paths"
+        ],
+        "sha256": "86fc82fd912efebd98b87e037d79c15896c433561197e64e85d5b108edf94488",
+        "source": "https://specs.ipfs.tech/http-gateways/trustless-gateway/"
+      },
       "ipfs.http-routing": {
         "edition": "Delegated Routing V1 HTTP API, 2026-07-29",
         "parts": [
@@ -1987,6 +1996,24 @@
         ],
         "sha256": "6be0a64dd62e1a3f193bc0d6f05e00d8e1386dee371da707a9160b671b207144",
         "source": "https://ipld.io/specs/codecs/dag-cbor/spec/"
+      },
+      "ipni.advertisement": {
+        "edition": "IPNI advertisement and direct announce specification",
+        "parts": [
+          "#advertisements",
+          "#http"
+        ],
+        "sha256": "13253453c671d7ea98beaaa21f6ad77f8f6a3ede0039438971a4055c4a4f18b6",
+        "source": "https://github.com/ipni/specs/blob/main/IPNI.md"
+      },
+      "ipni.http-provider": {
+        "edition": "IPNI HTTP Provider, work in progress",
+        "parts": [
+          "#get-ipniv1adhead",
+          "#get-ipniv1adcid"
+        ],
+        "sha256": "9467e136b7a643227e9b7a445c9f32ff57c60ab2cfbe22a797559ad7b07b3f43",
+        "source": "https://github.com/ipni/specs/blob/main/IPNI_HTTP_PROVIDER.md"
       },
       "json.jcs": {
         "edition": "RFC 8785",

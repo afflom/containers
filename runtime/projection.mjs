@@ -41,6 +41,7 @@ export function projection(store,revision){
   const disclosure=store.part(revision,'distribution','model').specification.publicDisclosure;
   if(disclosure){
     add('client/verify-public.py',client.specification.publicVerification);
+    if(client.specification.advertisementVerification)add('client/verify-advertisement.py',client.specification.advertisementVerification);
     const diagrams=umlFiles(disclosure.uml);
     for(const name of ['classes.puml','sequence.puml','states.puml'])add('models/public-distribution/'+name,diagrams[name]);
   }

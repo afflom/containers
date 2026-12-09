@@ -316,6 +316,39 @@ export function openStore(folder){
     }
     return false;
   }
+  // Only blocks referenced by a committed chain entry are public IPNI representations.
+  const adDir=file('.uor','distribution','ipni');
+  const contexts=new Map(), committed=new Set();
+  let lastAd=null;
+  function advertisementChain(){
+    for(;;){
+      const seq=(lastAd?.seq??0)+1;
+      let item;
+      try{item=readJSON(path.join(adDir,'chain',String(seq)));}
+      catch(e){if(e.code==='ENOENT')break;throw e;}
+      if(item.seq!==seq || item.previous!==(lastAd?.cid??null))throw Error('Broken IPNI chain');
+      for(const cid of item.links)committed.add(cid);
+      contexts.set(item.address,item);
+      lastAd=item;
+    }
+    return {head:lastAd,contexts};
+  }
+  const advertisements={
+    chain:advertisementChain,
+    append(record,parts){
+      for(const {cid,bytes} of parts)writeOnce(path.join(adDir,'blocks'),cid,bytes,true);
+      return writeOnce(path.join(adDir,'chain'),String(record.seq),JSON.stringify(record),true);
+    },
+    block(cid){
+      advertisementChain();
+      return committed.has(cid)?fs.readFileSync(path.join(adDir,'blocks',cid)):null;
+    },
+    delivered(cid,indexer){
+      try{return readJSON(path.join(adDir,'delivery',id([cid,indexer]))).at;}
+      catch(e){if(e.code==='ENOENT')return 0;throw e;}
+    },
+    acknowledge(cid,indexer){replaceRecord(path.join(adDir,'delivery'),id([cid,indexer]),{at:Date.now()});}
+  };
   const blocks=blockStore(folder);
-  return {blocks,seed,head,publicState,setPublicState,publiclyReadable,providerRecords,keepProvider,stageAdvertisement,confirmedAdvertisement,canConfirm,recordAdvertisement,canServe,currentAddress,matchesHead,readRevision,snapshot,part,executable,spec,apply,requestPin,pinRecord,withdrawPin,retentionIntents,confirmRetention,confirmedRetention};
+  return {advertisements,blocks,seed,head,publicState,setPublicState,publiclyReadable,providerRecords,keepProvider,stageAdvertisement,confirmedAdvertisement,canConfirm,recordAdvertisement,canServe,currentAddress,matchesHead,readRevision,snapshot,part,executable,spec,apply,requestPin,pinRecord,withdrawPin,retentionIntents,confirmRetention,confirmedRetention};
 }

@@ -44,7 +44,7 @@ const routes = Object.assign(Object.create(null), {
     return store.setPublicState(address,version,args.expires??0,members);
   },true),
 
-  advertise:operation('advertise',['address'],request=>request.context.federation.publish(request),true),
+  advertise:operation('advertise',['address'],request=>request.args.scope==='public'?request.context.publisher.advertise(request):request.context.federation.publish(request),true),
   discover:operation('discover',['address'],request=>request.args.scope==='public'?discoverPublic(request):request.context.federation.discover(request),true),
   exchange:operation('exchange',['address','method'],request=>request.context.federation.exchange(request)),
   putblock:operation('putblock',['data'],({store,args})=>({address:store.blocks.put(fromEnvelope(args.data),args.next)}),true),

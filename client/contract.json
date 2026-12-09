@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "7068783a788c632226acdaf9e9329e34c21d949d5897962183fa1d0788279517",
-  "root_model": "fe7f68bab7b74def13b3521645848f72fb55cdf6c2cc9d35862a991bb7fc7a28",
-  "client_model": "6946f7704a559e070c6e6a67db4451b58ebd962dcd2997bd59cd6416f0e4fd19",
+  "revision": "0dabf1cd3ccac5849de21ac6b672f5d963a5a76e265a2c40b4f8b02c2f5ba95b",
+  "root_model": "48188175b94891bcf2cf82162f980f45391224801d8edf47ac163c4d6962698b",
+  "client_model": "a0e4aa7f2aaeda0a6af33a116305a860facba9c9696d5b9ffd0ee78c97f24622",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -184,6 +184,13 @@
       "properties": {
         "address": {
           "pattern": "^blake3:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "public",
+            "federation"
+          ],
           "type": "string"
         }
       },
@@ -821,12 +828,16 @@
         "DIST-10",
         "DIST-11",
         "DIST-12",
-        "DIST-13"
+        "DIST-13",
+        "DIST-14"
       ],
       "imports": [
         "pinning",
         "dht.routing",
-        "ipfs.http-routing"
+        "ipfs.http-routing",
+        "ipni.advertisement",
+        "ipni.http-provider",
+        "ipfs.gateway.raw"
       ],
       "definition": {
         "operation": "get_prism",
@@ -1135,6 +1146,33 @@
               "route": "discover",
               "action": "discover",
               "operator": true
+            }
+          ]
+        },
+        "DIST-14": {
+          "status": "bound",
+          "detail": "The API signs an IPNI chain, submits its head, and serves raw DAG-CBOR blocks from the same disclosure checked by read_block.",
+          "operations": [
+            {
+              "operation": "advertise_revision",
+              "owner": "distribution",
+              "route": "advertise",
+              "action": "advertise",
+              "operator": true
+            },
+            {
+              "operation": "get_public_revision",
+              "owner": "distribution",
+              "route": "publicstate",
+              "action": "publicstate",
+              "operator": true
+            },
+            {
+              "operation": "read_block",
+              "owner": "object-space-resolver",
+              "route": "readblock",
+              "action": "readblock",
+              "operator": false
             }
           ]
         }
@@ -2398,45 +2436,90 @@
       "type": "object"
     },
     "advertise_revision": {
-      "additionalProperties": false,
-      "properties": {
-        "acknowledged": {
-          "items": {
-            "maxLength": 2048,
-            "minLength": 1,
-            "type": "string"
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "acknowledged": {
+              "items": {
+                "maxLength": 2048,
+                "minLength": 1,
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array",
+              "uniqueItems": true
+            },
+            "address": {
+              "pattern": "^blake3:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "blocks": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "expires": {
+              "type": "integer"
+            },
+            "provider": {
+              "maxLength": 2048,
+              "minLength": 1,
+              "type": "string"
+            },
+            "revision": {
+              "type": "string"
+            }
           },
-          "minItems": 1,
-          "type": "array",
-          "uniqueItems": true
+          "required": [
+            "address",
+            "provider",
+            "revision",
+            "blocks",
+            "acknowledged",
+            "expires"
+          ],
+          "type": "object"
         },
-        "address": {
-          "pattern": "^blake3:[0-9a-f]{64}$",
-          "type": "string"
-        },
-        "blocks": {
-          "minimum": 1,
-          "type": "integer"
-        },
-        "expires": {
-          "type": "integer"
-        },
-        "provider": {
-          "maxLength": 2048,
-          "minLength": 1,
-          "type": "string"
-        },
-        "revision": {
-          "type": "string"
+        {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "pattern": "^blake3:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "advertisement": {
+              "type": "string"
+            },
+            "head": {
+              "type": "string"
+            },
+            "indexer": {
+              "type": "string"
+            },
+            "provider": {
+              "type": "string"
+            },
+            "scope": {
+              "const": "public"
+            },
+            "status": {
+              "enum": [
+                "pending",
+                "submitted"
+              ]
+            }
+          },
+          "required": [
+            "indexer",
+            "advertisement",
+            "head",
+            "provider",
+            "address",
+            "scope",
+            "status"
+          ],
+          "type": "object"
         }
-      },
-      "required": [
-        "address",
-        "provider",
-        "revision",
-        "blocks",
-        "acknowledged",
-        "expires"
       ],
       "type": "object"
     },
@@ -3482,12 +3565,12 @@
   },
   "otherwise": "stop",
   "members": {
-    "access-control": "c329484a10746f62229c6e4ed0c2be3c5f698056e1c422c3b38bb50bf613e4da",
-    "client": "6946f7704a559e070c6e6a67db4451b58ebd962dcd2997bd59cd6416f0e4fd19",
-    "distribution": "7bb5865cde1d4730c5ac2cba14b4dc4bf11c6d885908973a6b1582ad092d4159",
+    "access-control": "b6fc06d6ad2ad51f72a8f809bd47999607113c98aa610f61514c120e57a59372",
+    "client": "a0e4aa7f2aaeda0a6af33a116305a860facba9c9696d5b9ffd0ee78c97f24622",
+    "distribution": "b3d5cc495f759fab40044998fc915ad1ca5c6b50ca5d8038a75e6c7f4ef8a983",
     "guest-network-authority": "0d242bf82da6365c6bdfa3508f560fb38f4b44611c169fe94fa81d1ddb4d32b5",
     "object-space-resolver": "a6cd5a5b76a0ecd46948485217f251cac8121bd4219a8c27f1c0c8ef9894e1c6",
-    "run": "92c6645fcb5db2121b196f6d3c7701b47bc49e5ac4e88fe8953c3a8d9e88230b",
-    "uor-containers": "fe7f68bab7b74def13b3521645848f72fb55cdf6c2cc9d35862a991bb7fc7a28"
+    "run": "22aa5d7dde1b9ac474b69adacc86d09a551b8687c4f2d9270ff60830589d1792",
+    "uor-containers": "48188175b94891bcf2cf82162f980f45391224801d8edf47ac163c4d6962698b"
   }
 }

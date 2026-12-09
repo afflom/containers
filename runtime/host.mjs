@@ -1,3 +1,4 @@
+import {createPublisher} from './ipni.mjs';
 import https from 'node:https';
 import {readFileSync} from 'node:fs';
 import {createFederation} from './federation.mjs';
@@ -61,6 +62,7 @@ function json(res,code,body,type='application/json'){
   res.end(type==='application/json'?JSON.stringify(body):body);
 }
 let active;
+const publisher=createPublisher(store,()=>contractAt(store.head()));
 const federation=createFederation(store,()=>contractAt(store.head()));
 const retention=createRetention(store,()=>contractAt(store.head()));
 function contractAt(revision){
@@ -68,7 +70,7 @@ function contractAt(revision){
   const docs=documentsAt(store,revision), suite=suiteApi(docs);
   const bytes=store.executable(revision);
   const dispatch=revision===boot?instance:new WebAssembly.Instance(new WebAssembly.Module(bytes),{http:{listen(){}}});
-  active={revision,docs,suite,dispatch,federation,wasm_sha256:sha(bytes)};
+  active={revision,docs,suite,dispatch,publisher,federation,wasm_sha256:sha(bytes)};
   return active;
 }
 async function handle(req,res){
@@ -83,6 +85,13 @@ async function handle(req,res){
   const {suite,docs,dispatch}=context;
   const run=docs.run;
   const request={store,resolver,retention,current,revision:current,running,context,activePolicy:()=>contractAt(store.head()).suite.policy};
+  if(publicOrigin && (req.url.startsWith('/ipfs/') || req.url.startsWith('/ipni/v1/ad/'))){
+    const readPublicBlock=address=>{
+      const act=decide('readblock','public',run,dispatch);
+      return invoke('readblock',act,'public',{...request,owner:'object-space-resolver',args:{address}});
+    };
+    if(await publisher.media(req,res,{...request,readPublicBlock}))return;
+  }
   if(req.method==='GET'&&['/','/SPECIFICATION.md','/server.wasm'].includes(req.url)){
     const route=req.url==='/server.wasm'?'binary':'page';
     const act=decide(route,grant,run,dispatch);
@@ -150,3 +159,4 @@ instance=await open(module,{http:{listen(){
 }}});
 if(!server)throw Error('The rendered server did not start a listener');
 retention.resume();
+publisher.resume();
