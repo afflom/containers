@@ -24,6 +24,7 @@ export function projection(store,revision){
   add('client/contract.json',pretty(contract));
   add('client/client.py',client.specification.adapter);
   add('client/verify.py',client.specification.verificationAdapter);
+  add('client/verify-release.mjs',client.specification.releaseVerificationAdapter);
   add('client/requirements.txt','mcp>=1.12,<2\nhttpx>=0.27,<1\njsonschema>=4,<5\n');
   for(const [file,source] of Object.entries(umlFiles(op))) add('models/apply_change/'+file,source);
   const bin=store.executable(revision),name='objects/'+sha(bin)+'.wasm';

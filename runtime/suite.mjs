@@ -1,3 +1,4 @@
+import {compileSchema} from './schema.mjs';
 import {id} from './store.mjs';
 import {checkIdentityProfile} from './resolver.mjs';
 import {changeContract} from './contract.mjs';
@@ -22,12 +23,20 @@ function decisionSchema(app){
 export function suiteApi(docs){
   const root=docs['uor-containers'], run=docs.run, change=changeContract(root,run);
   checkIdentityProfile(docs['object-space-resolver'].specification,root.specification.standardImports);
+  if(run.specification.api.validation?.dialect !== 'https://json-schema.org/draft/2020-12/schema')
+    bindingError('Unsupported controller schema dialect');
   const tools=Object.create(null), features=Object.create(null);
   function add(name,tool){
     if(!/^[a-z][a-z0-9_]{0,127}$/.test(name)||own(tools,name))bindingError('Duplicate or invalid tool '+name);
     if(!run.app.fields.find(f=>f.name==='route').values.includes(tool.route))bindingError('Missing Run route '+tool.route);
     if(!tool.description||!tool.inputSchema)bindingError('Incomplete tool '+name);
     tool.controller=bindOperation(tool,run,change);
+    try {
+      tool.checkInput=compileSchema(tool.inputSchema);
+      if(tool.outputSchema)tool.checkOutput=compileSchema(tool.outputSchema);
+    } catch(error) {
+      bindingError('Invalid schema for '+name+': '+error.message);
+    }
     tools[name]=tool;
   }
   for(const [name,doc] of Object.entries(docs)){
@@ -39,7 +48,7 @@ export function suiteApi(docs){
     for(const binding of api.operations){
       const {name:operation,route,description}=binding;
       const schema=operation==='apply_change'?change.schema:binding.inputSchema ?? spec.http_mcp_operations?.[operation];
-      add(operation,{owner:name,route,description,inputSchema:schema,...(operation==='apply_change'?{outputSchema:change.output}:{})});
+      add(operation,{owner:name,route,description,inputSchema:schema,...(operation==='apply_change'?{outputSchema:change.output}:binding.outputSchema?{outputSchema:binding.outputSchema}:{})});
       exposed.push(operation);
     }
     for(const declared of Object.keys(spec.http_mcp_operations??{})){
@@ -75,5 +84,9 @@ export function suiteApi(docs){
     }
     features[name].implementation=bindings;
   }
-  return {tools,features,inputs:Object.fromEntries(Object.entries(tools).map(([name,t])=>[name,t.inputSchema])),change};
+  const implementation={bound:0,partial:0,open:0};
+  for(const member of Object.values(features)){
+    for(const requirement of Object.values(member.implementation))implementation[requirement.status]++;
+  }
+  return {tools,features,implementation,inputs:Object.fromEntries(Object.entries(tools).map(([name,t])=>[name,t.inputSchema])),change};
 }

@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "2e8e642e6a8839296252dd5bcbfc099740138e24a4a87448451f497824b75524",
-  "root_model": "7cf7b0884bad852d0ad47ecd5bac4d3b06c1105a0227c240c5fee68ead0ad2c5",
-  "client_model": "623871d10468c3f7617fe1ea63c9d07f398e6adc3af81175afad3278ee1673df",
+  "revision": "3bb9778c5e00317d8ff325c33b111b1d3780bd6d742e3913a9d1b3673d3c5227",
+  "root_model": "49cc1718427d1f8334879440d91e41dd03cca72f7c71ec6a895c06ab4008d725",
+  "client_model": "322f51ce74ccc39c3e135fb3c3e66a22ef26c47eab8012eb8decface7d504b40",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -875,7 +875,8 @@
       "imports": [
         "wasm.core",
         "mcp.http",
-        "mcp.tools"
+        "mcp.tools",
+        "json.schema"
       ],
       "definition": {
         "operation": "get_prism",
@@ -1309,11 +1310,11 @@
   "otherwise": "stop",
   "members": {
     "access-control": "34b25eaa6de78e9d4fb1eebbfe73bcdc4286caaaade63d7b529eb41b5b049e0b",
-    "client": "623871d10468c3f7617fe1ea63c9d07f398e6adc3af81175afad3278ee1673df",
+    "client": "322f51ce74ccc39c3e135fb3c3e66a22ef26c47eab8012eb8decface7d504b40",
     "distribution": "cfc5050569e14979f51ae1287f7697a3d15fbff8bb97c089a964449828adad3c",
     "guest-network-authority": "0d242bf82da6365c6bdfa3508f560fb38f4b44611c169fe94fa81d1ddb4d32b5",
     "object-space-resolver": "a95fb199bad7d1f423fa006d5a924910434618f527d8e7457095e2cac34f1cb2",
-    "run": "3f01c0d548df94725155690805e2352a8a7c346a3fb717e0caac6c87b1157b78",
-    "uor-containers": "7cf7b0884bad852d0ad47ecd5bac4d3b06c1105a0227c240c5fee68ead0ad2c5"
+    "run": "129c4d9546b812f003903b815692227e2c72f5bcc7288fa996a9c760713e4804",
+    "uor-containers": "49cc1718427d1f8334879440d91e41dd03cca72f7c71ec6a895c06ab4008d725"
   }
 }

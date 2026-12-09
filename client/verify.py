@@ -64,6 +64,7 @@ async def main(tmp):
         seed = await source.call('get_projection', revision=status['api']['revision'])
     repo = tmp / 'snapshot-a'
     materialize(seed, repo)
+    subprocess.run(['node',str(repo/'client'/'verify-release.mjs'),str(repo)],check=True)
     external = tmp / 'external-a'
     shutil.copytree(repo / 'client', external)
     a = sdk(external)
@@ -125,6 +126,14 @@ async def main(tmp):
             assert miss['outcome'] == 'unavailable' and 'document' not in miss
             await expect_error(c.call('resolve_prism', address='invalid'), 'Invalid UOR-ADDR')
             features = state['api']['features']
+            counts={'bound':0,'partial':0,'open':0}
+            for member in features.values():
+                for binding in member['implementation'].values():counts[binding['status']]+=1
+            assert state['api']['implementation']==counts
+            async with httpx.AsyncClient(trust_env=False) as browser:
+                assert (await browser.get(url.removesuffix('/mcp')+'/SPECIFICATION.md')).text==(await c.call('get_specification'))['content']
+                binary=(await browser.get(url.removesuffix('/mcp')+'/server.wasm')).content
+                assert hashlib.sha256(binary).hexdigest()==(await c.call('get_executable'))['sha256']
             for owner, feature in features.items():
                 assert set(feature['implementation']) == set(feature['requirements'])
                 for requirement in feature['implementation'].values():
@@ -178,12 +187,20 @@ async def main(tmp):
                 extra=copy.deepcopy(next(op for op in distribution['specification']['api']['operations'] if op['name']=='get_pin'))
                 extra['name']='read_retention_intent'
                 extra['inputSchema']=distribution['specification']['http_mcp_operations']['get_pin']
+                extra['inputSchema']=copy.deepcopy(extra['inputSchema'])
+                extra['inputSchema']['properties']['intent']['maxLength']=12
                 distribution['specification']['api']['operations'].append(extra)
                 receipt = await updated_client.apply_change(nextrev,{'object-space-resolver':changed,'distribution':distribution})
                 live = await updated_client.call('get_workspace')
                 assert live['api']['revision']==receipt['revision'] and live['running']==state['running']
                 advertised={t.name:t.inputSchema for t in (await updated_client.session.list_tools()).tools}
                 assert 'read_retention_intent' in advertised
+                try:
+                    rejected=await updated_client.session.call_tool('read_retention_intent',{'intent':'x'*13})
+                except Exception as exc:
+                    assert 'Schema validation failed' in str(exc),exc
+                else:
+                    assert rejected.isError and 'Schema validation failed' in str(rejected.content)
                 answer=await updated_client.session.call_tool('read_retention_intent',{'intent':'verification'})
                 assert answer.structuredContent['withdrawn']
                 latest = await updated_client.call('get_prism_address', name='object-space-resolver', revision=receipt['revision'])

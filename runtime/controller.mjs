@@ -11,7 +11,7 @@ function operation(action, parameters, execute, operator = false) {
 }
 function workspace({store,revision,current,context,running}) {
   const {members}=store.readRevision(revision);
-  return {revision,running,api:{revision:current,wasm_sha256:context.wasm_sha256,features:context.suite.features},
+  return {revision,running,api:{revision:current,wasm_sha256:context.wasm_sha256,features:context.suite.features,implementation:context.suite.implementation},
     root:ROOT,components:Object.keys(members).filter(name=>name!==ROOT).sort(),members,release:'pending'};
 }
 const specification = operation('spec',[],({store,revision})=>({

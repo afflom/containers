@@ -1,3 +1,4 @@
+import {requireValid} from './schema.mjs';
 import {invoke} from './controller.mjs';
 import {localResolver} from './resolver.mjs';
 import {documentsAt,suiteApi} from './suite.mjs';
@@ -44,20 +45,6 @@ function json(res,code,body,type='application/json'){
   res.writeHead(code,{'content-type':type,'cache-control':'no-store'});
   res.end(type==='application/json'?JSON.stringify(body):body);
 }
-function params(schema,args){
-  if(!args||typeof args!=='object'||Array.isArray(args))throw Error('Invalid arguments');
-  for(const k of schema.required??[])if(!Object.hasOwn(args,k))throw Error('Missing '+k);
-  for(const [k,v] of Object.entries(args)){
-    const f=schema.properties[k];if(!f)throw Error('Unknown argument '+k);
-    if(f.type==='string'&&(typeof v!=='string'||!v.length||(f.enum && !f.enum.includes(v))))throw Error('Invalid '+k);
-    if(f.type==='object'){
-      if(!v || typeof v!=='object' || Array.isArray(v) || Object.keys(v).length<(f.minProperties??0))
-        throw Error('Invalid '+k);
-      if(f.additionalProperties?.type==='object' && Object.values(v).some(x=>!x||typeof x!=='object'||Array.isArray(x)))
-        throw Error('Invalid member of '+k);
-    }
-  }
-}
 let active;
 function contractAt(revision){
   if(active?.revision===revision)return active;
@@ -73,7 +60,7 @@ async function handle(req,res){
   if(grant==='none'){json(res,401,'Credential required');return;}
   const current=store.head();
   const context=contractAt(current);
-  const {suite,docs,dispatch}=context, api=suite.inputs;
+  const {suite,docs,dispatch}=context;
   const run=docs.run;
   const request={store,resolver,current,revision:current,running,context};
   if(req.method==='GET'&&['/','/SPECIFICATION.md','/server.wasm'].includes(req.url)){
@@ -112,12 +99,13 @@ async function handle(req,res){
     }));
     send({tools});return;
   }
-  const a=q.params?.arguments??{};
-  try{params(api[q.params.name],a);}catch(e){err(-32602,e.message);return;}
+  const tool=suite.tools[q.params.name];
+  const a=Object.hasOwn(q.params,'arguments')?q.params.arguments:{};
+  try{requireValid(tool.checkInput,a);}catch(e){err(-32602,e.message);return;}
   try{
-    const tool=suite.tools[q.params.name];
     const revision=a.revision??current;
     const value=await invoke(route,act,grant,{...request,revision,args:a,owner:tool.owner});
+    if(tool.checkOutput) requireValid(tool.checkOutput,value);
     send({structuredContent:value,content:[{type:'text',text:JSON.stringify(value)}]});
   }catch(e){send({isError:true,content:[{type:'text',text:e.message}]});}
 }
