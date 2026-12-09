@@ -6,12 +6,14 @@ Expose the decision returned by the imported policy contract to the consuming Pr
 
 ## Controller implementation
 
-- AC-01 (partial) · `evaluate_access_control`. Imported decisions can be evaluated. The applicable policy reference and its obligations are unresolved.
+- AC-01 (bound) · `apply_change`, `execute_block_sequence`, `publish_release`. Current policy ID and version resolve locally. The deny-biased enforcement point checks the applicable decision and fulfills required obligations before invoking the protected effect.
 
 ## Object–Process Model
 
 - Deciding uses the applicable Policy or Policy Set and yields Policy Decision.
 - Enforcing uses Policy Decision and its applicable Obligations.
+- Policy selection resolves the exact policy ID and version within the accepted Access Control Prism.
+- The enforcement point evaluates the current policy using the component action and the authenticated grant. A Permit releases the effect only after all its obligations succeed.
 
 # access-control Specification
 

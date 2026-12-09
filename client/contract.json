@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "6fd410836cd58cd9024b4ea177d8feefe8d27ef973405e8a536f955e19e3db14",
-  "root_model": "8dbab1a780a2b3208bd08f10b4e8b4f35a97f98580fda971e96ff8b48ddf1849",
-  "client_model": "2cb9db7026e14775a4d2c46522cf570d995ed80db2f8ad65a2a9e8b7faaa4ace",
+  "revision": "c6eafba2f05fed24af01fe341e42a3d7e846a99765b68156ddcaa75e9bed0c81",
+  "root_model": "b0a8ee9f14e37711d860a4a1a5ec85a592485b0f5ac15db75d85e22dc8b84ee6",
+  "client_model": "3005ee20d0002ff8174a94eaa8f877ac699137b1213997f0bed4f6ce9e67fbae",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -530,15 +530,29 @@
       "coverage": "partial",
       "implementation": {
         "AC-01": {
-          "status": "partial",
-          "detail": "Imported decisions can be evaluated. The applicable policy reference and its obligations are unresolved.",
+          "status": "bound",
+          "detail": "Current policy ID and version resolve locally. The deny-biased enforcement point checks the applicable decision and fulfills required obligations before invoking the protected effect.",
           "operations": [
             {
-              "operation": "evaluate_access_control",
-              "owner": "access-control",
-              "route": "decision",
-              "action": "evaluate",
-              "operator": false
+              "operation": "apply_change",
+              "owner": "uor-containers",
+              "route": "change",
+              "action": "mutate",
+              "operator": true
+            },
+            {
+              "operation": "execute_block_sequence",
+              "owner": "run",
+              "route": "executeblocks",
+              "action": "executeblocks",
+              "operator": true
+            },
+            {
+              "operation": "publish_release",
+              "owner": "distribution",
+              "route": "release",
+              "action": "publish",
+              "operator": true
             }
           ]
         }
@@ -1265,8 +1279,8 @@
           ]
         },
         "UOR-08": {
-          "status": "partial",
-          "detail": "Controller dispatch enforces host grants. The imported policy selection and obligation enforcement remain unresolved.",
+          "status": "bound",
+          "detail": "Current policy ID and version resolve locally. The deny-biased enforcement point checks the applicable decision and fulfills required obligations before invoking the protected effect.",
           "operations": [
             {
               "operation": "apply_change",
@@ -1276,18 +1290,18 @@
               "operator": true
             },
             {
+              "operation": "execute_block_sequence",
+              "owner": "run",
+              "route": "executeblocks",
+              "action": "executeblocks",
+              "operator": true
+            },
+            {
               "operation": "publish_release",
               "owner": "distribution",
               "route": "release",
               "action": "publish",
               "operator": true
-            },
-            {
-              "operation": "evaluate_access_control",
-              "owner": "access-control",
-              "route": "decision",
-              "action": "evaluate",
-              "operator": false
             }
           ]
         },
@@ -2433,12 +2447,12 @@
   },
   "otherwise": "stop",
   "members": {
-    "access-control": "34b25eaa6de78e9d4fb1eebbfe73bcdc4286caaaade63d7b529eb41b5b049e0b",
-    "client": "2cb9db7026e14775a4d2c46522cf570d995ed80db2f8ad65a2a9e8b7faaa4ace",
+    "access-control": "8b625fbce3430b7849170cf4f9309a1f44e77f93af5d564f09a094f4535524f9",
+    "client": "3005ee20d0002ff8174a94eaa8f877ac699137b1213997f0bed4f6ce9e67fbae",
     "distribution": "30360a82ccf5d8a88355b34c8bc9c60642e63df614a8d15429fad15bf2fc754d",
     "guest-network-authority": "0d242bf82da6365c6bdfa3508f560fb38f4b44611c169fe94fa81d1ddb4d32b5",
-    "object-space-resolver": "9b4dfaaa0d085163d2410900e7a679e79696181e69eb59bc154aa480835bc9d2",
-    "run": "021a9205bfc7e35db99078aecef48ec3b0a54c248c765b30fc155a2c516cb5bf",
-    "uor-containers": "8dbab1a780a2b3208bd08f10b4e8b4f35a97f98580fda971e96ff8b48ddf1849"
+    "object-space-resolver": "235f9ae23a3b383b72079c9ec79b1d1873e076fc3dad15ec088fafc1df93fc06",
+    "run": "1759c57423525eb8caaccae2c1d8647ddd16f76fd4af2164b76a0280c10b0ae4",
+    "uor-containers": "b0a8ee9f14e37711d860a4a1a5ec85a592485b0f5ac15db75d85e22dc8b84ee6"
   }
 }

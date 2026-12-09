@@ -1,3 +1,4 @@
+import {compilePolicy} from './policy.mjs';
 import {compileSchema} from './schema.mjs';
 import {id} from './store.mjs';
 import {checkIdentityProfile} from './resolver.mjs';
@@ -96,5 +97,7 @@ export function suiteApi(docs){
   for(const member of Object.values(features)){
     for(const requirement of Object.values(member.implementation))implementation[requirement.status]++;
   }
-  return {tools,features,implementation,inputs:Object.fromEntries(Object.entries(tools).map(([name,t])=>[name,t.inputSchema])),change};
+  const policySpec=docs['access-control'].specification;
+  const policy=policySpec.policyDocument===undefined && policySpec.policyReference?.status==='unresolved' ? null : compilePolicy(policySpec);
+  return {policy,tools,features,implementation,inputs:Object.fromEntries(Object.entries(tools).map(([name,t])=>[name,t.inputSchema])),change};
 }

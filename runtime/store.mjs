@@ -78,6 +78,7 @@ export function openStore(folder){
     const root=docs[ROOT].specification;
     check(JSON.stringify([ROOT,...root.members].sort())===JSON.stringify(Object.keys(docs).sort()),'Incomplete suite');
     const candidateApi=suiteApi(docs);
+    if(!candidateApi.policy) throw Error('Missing selected workspace access policy');
     renderClient(docs[ROOT],docs.run,docs.client,base,candidateApi);
     check(root.executable?.component==='run'&&root.executable?.mediaType==='application/wasm','Invalid executable binding');
     const ids=Object.fromEntries(Object.entries(docs).map(([n,d])=>[n,id(d)]));

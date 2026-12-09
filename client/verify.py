@@ -58,10 +58,54 @@ async def expect_error(action, fragment):
     else:
         raise AssertionError('Expected refusal ' + fragment)
 
+async def verify_access_policy(seed,tmp):
+    import xml.etree.ElementTree as ET
+    ns='{urn:oasis:names:tc:xacml:3.0:core:schema:wd-17}'
+    target=tmp/'policy-snapshot'
+    materialize(seed,target)
+    async with serving(target) as url, connect(url,'acceptance-operator') as api:
+        old=seed['revision']
+        state=await api.call('verify_revision')
+        executable=await api.call('get_executable')
+        assert state['executable']['address']==executable['address']
+        assert (await api.call('read_block',address=executable['address']))['outcome']=='use'
+        model=(await api.call('get_prism',name='access-control'))['document']
+        mismatch=copy.deepcopy(model)
+        mismatch['specification']['policyReference']['selected']['version']='999'
+        await expect_error(api.apply_change(old,{'access-control':mismatch}),'unresolved workspace XACML policy')
+        assert (await api.call('get_workspace'))['revision']==old
+        document=ET.fromstring(model['specification']['policyDocument'])
+        rules={r.get('RuleId'):r for r in document.findall(ns+'Rule')}
+        # Refuse a write with a valid operator credential and a historical read through both interfaces.
+        rules['distribution/pinrequest'].set('Effect','Deny')
+        rules['run/executable'].set('Effect','Deny')
+        # Withhold authority from a nested peer effect independently of the outer execution tool.
+        rules['peer.lookup'].set('Effect','Deny')
+        rules['peer.lookup'].remove(rules['peer.lookup'].find(ns+'ObligationExpressions'))
+        # Absence of a matching rule and unfulfilled obligations both refuse an otherwise permitted operation.
+        document.remove(rules['distribution/pinrelease'])
+        obligations=ET.SubElement(rules['object-space-resolver/putblock'],ns+'ObligationExpressions')
+        ET.SubElement(obligations,ns+'ObligationExpression',{'FulfillOn':'Permit','ObligationId':'urn:test:unavailable'})
+        model['specification']['policyDocument']=ET.tostring(document,encoding='unicode')
+        changed=await api.apply_change(old,{'access-control':model})
+        cur=changed['revision']
+        assert cur!=old
+        await expect_error(api.call('put_block',data='YWJj'),'unfulfilled policy obligation')
+        assert (await api.call('read_block',address='blake3:7185648956a1a98ca6e20bafe13ef6733880347cb22be31f107ec662ba1af553'))['outcome']=='unavailable'
+        await expect_error(api.call('get_executable',revision=old),'refused by selected policy')
+        async with httpx.AsyncClient(trust_env=False) as browser:
+            assert (await browser.get(url.removesuffix('/mcp')+'/server.wasm')).status_code==403
+        await expect_error(api.call('release_pin',intent='test-policy-absent'),'refused by selected policy')
+        args={'root':'r','closure':'c','intent':'test-policy-no-write','scope':'local','terms':'t'}
+        await expect_error(api.call('request_pin',**args),'refused by selected policy')
+        await expect_error(api.call('get_pin',intent=args['intent']),'ENOENT')
+        assert (await api.call('get_workspace'))['revision']==cur
+
 async def main(tmp):
     async with connect(sys.argv[1], os.environ.get('CONTAINERS_API_TOKEN')) as source:
         status = await source.call('get_workspace')
         seed = await source.call('get_projection', revision=status['api']['revision'])
+    await verify_access_policy(seed,tmp)
     repo = tmp / 'snapshot-a'
     materialize(seed, repo)
     subprocess.run(['node',str(repo/'client'/'verify-release.mjs'),str(repo)],check=True)

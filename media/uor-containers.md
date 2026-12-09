@@ -35,7 +35,7 @@ Determine whether the complete suite specification is eligible for emission from
 - UOR-05 (bound) · `request_pin`, `get_pin`. The workspace owns accepted intent independently of the client session.
 - UOR-06 (bound) · `apply_change`, `get_projection`, `verify_revision`. A candidate includes every member at one revision with checked import references and generated representations.
 - UOR-07 (bound) · `apply_change`. Commit checks the base revision, bindings and component invariants. Cached renders bind the model, its imported sources, declared component dependencies and the running renderer and builder.
-- UOR-08 (partial) · `apply_change`, `publish_release`, `evaluate_access_control`. Controller dispatch enforces host grants. The imported policy selection and obligation enforcement remain unresolved.
+- UOR-08 (bound) · `apply_change`, `execute_block_sequence`, `publish_release`. Current policy ID and version resolve locally. The deny-biased enforcement point checks the applicable decision and fulfills required obligations before invoking the protected effect.
 - UOR-09 (bound) · `get_projection`, `get_executable`. Offline startup uses the launcher, host inputs and exact executable in the repository projection.
 - UOR-10 (bound) · `get_workspace`, `get_prism`. The controller composes the tool catalog and per-requirement bindings from the complete suite.
 - UOR-11 (bound) · `verify_revision`. The local verification operation checks exact membership and each declared stored representation.
@@ -88,8 +88,8 @@ Determine whether the complete suite specification is eligible for emission from
 - client and API — Every member contributes its decision model, operation bindings and traceable requirements to the API. apply_change is typed by its operation model. Cross-standard conformance evidence is partial.
 - computation and platforms — Partial: Run binds core WASM. Complete host ABI and platform conformance.
 - distribution, transport and federation — Partial: bind remote response verification, retention evidence and optional peer transport.
-- identity and object storage — Local revision closure covers exact membership, model and Markdown objects, JSON κ labels and selected WASM bytes. Executable κ, distributed closures and authenticated peer evidence remain open.
-- identity, policy and access control — Partial: select the applicable policy, enforcement and authority bindings.
+- identity and object storage — Run and revision verification expose the selected executable block κ. Local verification covers member JSON κ, model and Markdown integrity, and WASM bytes. Workspace revision κ and distributed closure verification remain open.
+- identity, policy and access control — The selected local XACML policy governs modeled host operations. The enforcement point checks the authenticated grant, applicable decision and mandatory obligations before the effect. General XACML engine conformance is outside the implemented profile.
 - logging and monitoring — Open: bind observable events, evidence and their imported information models.
 - orchestration and lifecycle — Open: bind orchestration and lifecycle obligations to existing standards and owning Prisms.
 - security and threats — Partial: reconcile component threat models across the suite and bind mitigations to requirements.

@@ -1,3 +1,4 @@
+import {enforce} from './policy.mjs';
 import {executableRoot,fromEnvelope} from './blocks.mjs';
 import {executeSequence} from './block-run.mjs';
 import {judge} from './prism/builder/vendor/prism-code/src/journey/spec.mjs';
@@ -80,5 +81,7 @@ export function invoke(route, action, grant, request) {
   const handler=routes[route];
   if(!handler || action!==handler.action || grant==='none' || (handler.operator && grant!=='operator'))
     throw Error('Run refused controller binding for '+route);
-  return handler.execute(request);
+  const operation=request.owner+'/'+(route==='advanced'?'workspace':route);
+  enforce(request.context.suite.policy,operation,grant,request);
+  return handler.execute({...request,authenticatedGrant:grant});
 }

@@ -1,3 +1,4 @@
+import {AccessRefused,compilePolicy,enforce} from './policy.mjs';
 import {executableRoot} from './blocks.mjs';
 import {compileSequence} from './block-run.mjs';
 import {requireValid} from './schema.mjs';
@@ -64,16 +65,16 @@ async function handle(req,res){
   const context=contractAt(current);
   const {suite,docs,dispatch}=context;
   const run=docs.run;
-  const request={store,resolver,current,revision:current,running,context};
+  const request={store,resolver,current,revision:current,running,context,activePolicy:()=>contractAt(store.head()).suite.policy};
   if(req.method==='GET'&&['/','/SPECIFICATION.md','/server.wasm'].includes(req.url)){
     const route=req.url==='/server.wasm'?'binary':'page';
     const act=decide(route,grant,run,dispatch);
     if(route==='binary' && act==='wasm'){
-      const value=await invoke('executable',act,grant,request);
+      const value=await invoke('executable',act,grant,{...request,owner:suite.tools.get_executable.owner});
       json(res,200,Buffer.from(value.base64,'base64'),value.media_type);return;
     }
     if(route==='page' && act==='spec'){
-      const value=await invoke('specification',act,grant,request);
+      const value=await invoke('specification',act,grant,{...request,owner:suite.tools.get_specification.owner});
       json(res,200,value.content,'text/markdown; charset=utf-8');return;
     }
     json(res,403,'Refused');return;
@@ -93,6 +94,9 @@ async function handle(req,res){
   if(route==='workspace' && current!==boot)route='advanced';
   const act=decide(route??'unknown',grant,run,dispatch);
   if(act==='refuse'){err(route?-32003:-32601,route?'Operation refused':'Unknown method or tool');return;}
+  if(['hello','pong','catalog'].includes(act)){
+    try{enforce(suite.policy,q.method,grant);}catch(e){if(!(e instanceof AccessRefused))throw e;err(-32003,e.message);return;}
+  }
   if(act==='hello'){const v=q.params?.protocolVersion;send({protocolVersion:versions.includes(v)?v:versions[0],serverInfo:{name:'afflom/containers',version:'draft'},capabilities:{tools:{}}});return;}
   if(act==='pong'){send({});return;}
   if(act==='catalog'){
@@ -118,7 +122,8 @@ const entry=executableRoot(bytes,projected?undefined:store.blocks.keep);
 if(projected && entry!==projected) throw Error('Projected executable block κ mismatch');
 const module=await compileSequence(entry,bytes,address=>store.blocks.get(address));
 instance=await open(module,{http:{listen(){
-  server=http.createServer((req,res)=>handle(req,res).catch(e=>{if(!res.headersSent)json(res,500,'Workspace request failed');else res.destroy();console.error(e.message);}));
+  enforce(compilePolicy(store.part(boot,'access-control','model').specification),'http.listen','host');
+  server=http.createServer((req,res)=>handle(req,res).catch(e=>{if(!res.headersSent)json(res,e instanceof AccessRefused?403:500,e instanceof AccessRefused?'Operation refused':'Workspace request failed');else res.destroy();console.error(e.message);}));
   server.listen(port,address,()=>console.log('Serving '+boot+' at http://'+allowedHost+'/mcp'));
 }}});
 if(!server)throw Error('The rendered server did not start a listener');

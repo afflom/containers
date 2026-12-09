@@ -1312,15 +1312,15 @@
       {
         "id": "UOR-08",
         "implementation": {
-          "detail": "Controller dispatch enforces host grants. The imported policy selection and obligation enforcement remain unresolved.",
+          "detail": "Current policy ID and version resolve locally. The deny-biased enforcement point checks the applicable decision and fulfills required obligations before invoking the protected effect.",
           "effects": {
             "apply_change": {
               "action": "mutate",
               "owner": "uor-containers"
             },
-            "evaluate_access_control": {
-              "action": "evaluate",
-              "owner": "access-control"
+            "execute_block_sequence": {
+              "action": "executeblocks",
+              "owner": "run"
             },
             "publish_release": {
               "action": "publish",
@@ -1329,11 +1329,11 @@
           },
           "operations": [
             "apply_change",
-            "publish_release",
-            "evaluate_access_control"
+            "execute_block_sequence",
+            "publish_release"
           ],
           "requirement": "b3504c10c35832d0b7a5b5a8753adb018cb09a49a4f9a9de076009ce759f6849",
-          "status": "partial"
+          "status": "bound"
         },
         "model": [
           "access-control",
@@ -1467,8 +1467,8 @@
       "client and API": "Every member contributes its decision model, operation bindings and traceable requirements to the API. apply_change is typed by its operation model. Cross-standard conformance evidence is partial.",
       "computation and platforms": "Partial: Run binds core WASM. Complete host ABI and platform conformance.",
       "distribution, transport and federation": "Partial: bind remote response verification, retention evidence and optional peer transport.",
-      "identity and object storage": "Local revision closure covers exact membership, model and Markdown objects, JSON κ labels and selected WASM bytes. Executable κ, distributed closures and authenticated peer evidence remain open.",
-      "identity, policy and access control": "Partial: select the applicable policy, enforcement and authority bindings.",
+      "identity and object storage": "Run and revision verification expose the selected executable block κ. Local verification covers member JSON κ, model and Markdown integrity, and WASM bytes. Workspace revision κ and distributed closure verification remain open.",
+      "identity, policy and access control": "The selected local XACML policy governs modeled host operations. The enforcement point checks the authenticated grant, applicable decision and mandatory obligations before the effect. General XACML engine conformance is outside the implemented profile.",
       "logging and monitoring": "Open: bind observable events, evidence and their imported information models.",
       "orchestration and lifecycle": "Open: bind orchestration and lifecycle obligations to existing standards and owning Prisms.",
       "security and threats": "Partial: reconcile component threat models across the suite and bind mitigations to requirements."
@@ -1777,7 +1777,7 @@
         "UOR-05": "composition requirement; complete clause-level import trace pending",
         "UOR-06": "composition requirement; complete clause-level import trace pending",
         "UOR-07": "composition requirement; complete clause-level import trace pending",
-        "UOR-08": "composition requirement; complete clause-level import trace pending",
+        "UOR-08": "XACML 3.0 Core §§7.2.2 and 7.18, first-applicable rule combining. The selected local policy binds the existing mutation precondition and authorized resolver destination.",
         "UOR-09": "UOR composition of the Run Prism, root executable selection and offline repository projection.",
         "UOR-10": "UOR composition requirement. HTTP MCP tool discovery and invocation are bound to mcp.tools and mcp.http.",
         "UOR-11": "UOR composition of local revision membership, the UOR-ADDR JSON binding, the object store integrity checks and the Run executable binding.",

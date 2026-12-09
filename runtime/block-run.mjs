@@ -1,3 +1,4 @@
+import {enforce} from './policy.mjs';
 import {judge} from './prism/builder/vendor/prism-code/src/journey/spec.mjs';
 import {blake3} from './vendor/block-codecs.mjs';
 import {fromEnvelope,addressOf} from './blocks.mjs';
@@ -13,12 +14,13 @@ function peerEndpoint() {
     throw Error('Invalid configured block peer');
   return url;
 }
-async function peerBlock(address, policy) {
+async function peerBlock(address, activePolicy, grant) {
   const url = peerEndpoint();
-  if (judge(policy,{decision:'xacml-permit'}).outcome !== 'permit') throw Error('Peer lookup refused');
+  const destination=process.env.CONTAINERS_BLOCK_PEER;
   const headers = {'content-type':'application/json',accept:'application/json, text/event-stream'};
   if (process.env.CONTAINERS_BLOCK_PEER_TOKEN) headers.authorization = 'Bearer '+process.env.CONTAINERS_BLOCK_PEER_TOKEN;
   async function post(message) {
+    enforce(activePolicy(),'peer.lookup',grant,{destination});
     const reply = await fetch(url,{method:'POST',headers,redirect:'error',signal:AbortSignal.timeout(10000),
       body:JSON.stringify({jsonrpc:'2.0',...message})});
     if (!reply.ok) throw Error('Block peer HTTP '+reply.status);
@@ -45,18 +47,18 @@ async function peerBlock(address, policy) {
   if (reply.isError || record?.address!==address || record.outcome!=='use') throw Error('Requested block unavailable from peer');
   return fromEnvelope(record.bytes);
 }
-export async function executeSequence({store,revision,args,context}) {
+export async function executeSequence({store,revision,args,context,activePolicy,authenticatedGrant}) {
   const expected=store.executable(revision);
   const run=store.part(revision,'run','model');
   const request={route:args.route,grant:args.grant};
   const inputs=run.app.fields.map(field=>field.values.indexOf(request[field.name]));
   if (inputs.includes(-1)) throw Error('Unknown Run dispatch input');
-  const resolver=context.docs['object-space-resolver'].app, policy=context.docs['access-control'].app;
+  const resolver=context.docs['object-space-resolver'].app;
   const module=await compileSequence(args.address,expected,async address=>{
     let block=store.blocks.get(address);
     if (!block) {
       if (judge(resolver,{local:'absent',scope:args.scope}).outcome!=='querypeer') throw Error('Local block unavailable');
-      store.blocks.keep(address,await peerBlock(address,policy));
+      store.blocks.keep(address,await peerBlock(address,activePolicy,authenticatedGrant));
       block=store.blocks.get(address);
     }
     return block;
