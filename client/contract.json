@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "1b52b9c45ca978225f8683a686b473e3d625e410acefe48393c1bb1045735bf9",
-  "root_model": "5bd2fd72d86097cc8859d59bf3032a2e536ba698b27290d1d142ec4007b82432",
-  "client_model": "8383028131f5c4e201f89e0b3d1bdfa13125e0b69a45fff296b315618381f127",
+  "revision": "d65acddd756b4384f6fbdf7aef79c144dae1d77977d0bc891310774774ff90fb",
+  "root_model": "5f3f1ac81dd7623f2e01effc6be485dace42d07f4c6c423dac29e050537267f9",
+  "client_model": "a49a0f4bc6409fb978c26e50ca219143f27218466a63cb97740ecefddd049fb8",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -1397,7 +1397,8 @@
       "requirements": [
         "OTEL-01",
         "OTEL-02",
-        "OTEL-03"
+        "OTEL-03",
+        "OTEL-04"
       ],
       "imports": [
         "otel.trace",
@@ -1472,6 +1473,19 @@
               "operator": false
             }
           ]
+        },
+        "OTEL-04": {
+          "status": "bound",
+          "detail": "The root span receives the implementation and host κ from the admitted generation and the verified target κ from the result.",
+          "operations": [
+            {
+              "operation": "verify_revision",
+              "owner": "uor-containers",
+              "route": "verifyrevision",
+              "action": "verifyrevision",
+              "operator": false
+            }
+          ]
         }
       }
     },
@@ -1487,7 +1501,8 @@
         "RUN-03",
         "RUN-04",
         "RUN-05",
-        "RUN-06"
+        "RUN-06",
+        "RUN-07"
       ],
       "imports": [
         "wasm.core",
@@ -1606,6 +1621,26 @@
               "route": "executeblocks",
               "action": "executeblocks",
               "operator": true
+            }
+          ]
+        },
+        "RUN-07": {
+          "status": "bound",
+          "detail": "The bootstrap verifies the engine block sequence. Run binds the verified WASM and its selected controller modules to each admitted request.",
+          "operations": [
+            {
+              "operation": "get_workspace",
+              "owner": "uor-containers",
+              "route": "workspace",
+              "action": "workspace",
+              "operator": false
+            },
+            {
+              "operation": "verify_revision",
+              "owner": "uor-containers",
+              "route": "verifyrevision",
+              "action": "verifyrevision",
+              "operator": false
             }
           ]
         }
@@ -3439,6 +3474,61 @@
     },
     "get_workspace": {
       "properties": {
+        "activation": {
+          "properties": {
+            "accepted": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "failed": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "serving": {
+              "properties": {
+                "executable": {
+                  "pattern": "^blake3:[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "host": {
+                  "pattern": "^blake3:[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "implementation": {
+                  "pattern": "^blake3:[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "revision": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "revision",
+                "executable",
+                "implementation",
+                "host"
+              ],
+              "type": "object"
+            },
+            "state": {
+              "enum": [
+                "active",
+                "activating",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "accepted",
+            "serving",
+            "state"
+          ],
+          "type": "object"
+        },
         "address": {
           "pattern": "^blake3:[0-9a-f]{64}$",
           "type": "string"
@@ -3675,7 +3765,8 @@
         "components",
         "members",
         "release",
-        "address"
+        "address",
+        "activation"
       ],
       "type": "object"
     },
@@ -3779,12 +3870,12 @@
   "otherwise": "stop",
   "members": {
     "access-control": "17ac19935c60da4b9fb88177400786a4f7f924580f85da873486e14c80689a16",
-    "client": "8383028131f5c4e201f89e0b3d1bdfa13125e0b69a45fff296b315618381f127",
+    "client": "a49a0f4bc6409fb978c26e50ca219143f27218466a63cb97740ecefddd049fb8",
     "distribution": "22bafa0bcb2be9fef204f51d05e4345437311bce9700f89028bb756782492562",
     "guest-network-authority": "0d242bf82da6365c6bdfa3508f560fb38f4b44611c169fe94fa81d1ddb4d32b5",
     "object-space-resolver": "04ae90e287ce22e7d84e6efaa7c53fa6d17642089d4af88a650589eb98fd0044",
-    "otel": "2161542fa499d95f6ab5d475ed10a3e29fca0031abbc383ac07a7e0015b74175",
-    "run": "74e83b5ab44e7949bfeeb3a9c58aa0f90e9df24b60c904cc44e15a64ee6f14ba",
-    "uor-containers": "5bd2fd72d86097cc8859d59bf3032a2e536ba698b27290d1d142ec4007b82432"
+    "otel": "843b4efb9f5c9fe1f3bf289ed245a6ed4807ff6a0f0641da4af30b7a80983747",
+    "run": "fc62934d48bc5cd1e7e553131c183ff455eb85cecf76c5d4f861f5be7c5ed3fe",
+    "uor-containers": "5f3f1ac81dd7623f2e01effc6be485dace42d07f4c6c423dac29e050537267f9"
   }
 }

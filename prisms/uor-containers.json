@@ -782,6 +782,61 @@
           "name": "get_workspace",
           "outputSchema": {
             "properties": {
+              "activation": {
+                "properties": {
+                  "accepted": {
+                    "pattern": "^[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "failed": {
+                    "pattern": "^[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "serving": {
+                    "properties": {
+                      "executable": {
+                        "pattern": "^blake3:[0-9a-f]{64}$",
+                        "type": "string"
+                      },
+                      "host": {
+                        "pattern": "^blake3:[0-9a-f]{64}$",
+                        "type": "string"
+                      },
+                      "implementation": {
+                        "pattern": "^blake3:[0-9a-f]{64}$",
+                        "type": "string"
+                      },
+                      "revision": {
+                        "pattern": "^[0-9a-f]{64}$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "revision",
+                      "executable",
+                      "implementation",
+                      "host"
+                    ],
+                    "type": "object"
+                  },
+                  "state": {
+                    "enum": [
+                      "active",
+                      "activating",
+                      "failed"
+                    ]
+                  }
+                },
+                "required": [
+                  "accepted",
+                  "serving",
+                  "state"
+                ],
+                "type": "object"
+              },
               "address": {
                 "pattern": "^blake3:[0-9a-f]{64}$",
                 "type": "string"
@@ -1018,7 +1073,8 @@
               "components",
               "members",
               "release",
-              "address"
+              "address",
+              "activation"
             ],
             "type": "object"
           },
@@ -1560,6 +1616,7 @@
       "security and threats": "Partial: reconcile component threat models across the suite and bind mitigations to requirements."
     },
     "executable": {
+      "activation": "run.activation",
       "component": "run",
       "mediaType": "application/wasm"
     },
@@ -1850,7 +1907,8 @@
       "Verifying a Local Revision uses its Manifest, Member Models, Specification Media and Selected Executable. Verifying yields the identities of the checked objects.",
       "Revision verification starts at the revision κ and consumes the manifest, each declared model and rendering, and the selected executable. Verification leaves the accepted revision unchanged.",
       "Mutation compares the expected base with the current accepted revision. A change derives the next revision κ while retaining the κ links of unchanged member representations.",
-      "The root contains the OpenTelemetry Prism. Recording observes an operation under its applicable access decision and yields a trace block without advancing the root revision."
+      "The root contains the OpenTelemetry Prism. Recording observes an operation under its applicable access decision and yields a trace block without advancing the root revision.",
+      "Acceptance creates the revision. Run activation determines which accepted revision serves requests."
     ],
     "revisionClosure": {
       "externalReferences": "The manifest records provenance. Ancestry, standards documents, DHT discovery and retention evidence are outside the verified revision snapshot.",

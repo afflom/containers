@@ -117,13 +117,14 @@ export function createPublisher(store,current){
       await deliver();
     }finally{busy=false;}
   }
+  let retry;
   function resume(){
     if(!indexer)return;
     const tick=()=>reconcile().catch(e=>console.error('IPNI maintenance:',e.message));
     tick();
     const schedule=()=>{
       const interval=current().docs.distribution.specification.publicDisclosure?.publisher?.retryIntervalMs??60000;
-      setTimeout(()=>{tick();schedule();},interval).unref();
+      retry=setTimeout(()=>{tick();schedule();},interval);retry.unref();
     };
     schedule();
   }
@@ -174,5 +175,5 @@ export function createPublisher(store,current){
     const submittedAt=indexer?db.delivered(head.cid,indexer):0;
     return {advertisement:item.cid,head:head.cid,version:item.version,removed:item.remove,indexer:indexer??null,submittedAt};
   }
-  return {advertise,reconcile,resume,media,status};
+  return {advertise,reconcile,resume,stop(){clearTimeout(retry);},media,status};
 }

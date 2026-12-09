@@ -164,6 +164,27 @@
           "access-control"
         ],
         "statement": "The workspace MUST accept valid W3C traceparent in MCP request metadata. Trace context MUST NOT grant authority. Request arguments, credentials, baggage, raw errors and response payloads MUST be excluded from recorded attributes."
+      },
+      {
+        "id": "OTEL-04",
+        "implementation": {
+          "detail": "The root span receives the implementation and host κ from the admitted generation and the verified target κ from the result.",
+          "effects": {
+            "verify_revision": {
+              "action": "verifyrevision",
+              "owner": "uor-containers"
+            }
+          },
+          "operations": [
+            "verify_revision"
+          ],
+          "requirement": "efbff4aa932543429b8bed2357bfa77cd6f43c36cc496547e1d6d69f492d6746",
+          "status": "bound"
+        },
+        "model": [
+          "tracing.implementationAttributes"
+        ],
+        "statement": "A recorded verification MUST identify the serving implementation and dispatch executable by κ independently of the revision verified."
       }
     ],
     "imports": [
@@ -175,7 +196,8 @@
     "opl": [
       "Verifying uses the selected Workspace Revision and Run Executable. Observing uses the permitted sampling decision.",
       "Observing records dispatch, authorization and verification as child spans when each occurs. Encoding produces a trace block. The receipt identifies its trace ID, server span ID and block κ.",
-      "A trace records an observation. The result and the workspace revision remain independent of telemetry availability."
+      "A trace records an observation. The result and the workspace revision remain independent of telemetry availability.",
+      "Verification observes the implementation that admitted the request. Its target revision is independently resolved."
     ],
     "parent": "uor-containers",
     "scope": "The OpenTelemetry Prism records authorized verify_revision traces locally and returns the trace ID, server span ID and block κ through HTTP MCP.",
@@ -196,6 +218,10 @@
       ],
       "binding": "An authorized verify_revision request returns its usual result. A recorded request also returns trace_id, span_id and address in result._meta[\"afflom.github.io/otel\"]. The generated client exposes verify_with_trace() and read_trace(receipt). The address identifies a local block containing an OTLP/JSON ExportTraceServiceRequest. Reading that block uses the existing read_block policy. Evidence belongs to the observing workspace and survives restart.",
       "encoding": "OTLP/HTTP JSON",
+      "implementationAttributes": [
+        "containers.run.implementation.kappa",
+        "containers.run.host.kappa"
+      ],
       "operations": [
         "verify_revision"
       ],

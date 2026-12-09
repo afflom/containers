@@ -25,7 +25,9 @@ export function beginTrace(request,operation,grant,traceparent){
     if(judge(component.app,{sampling}).outcome!=='record')return;
     const spans=[];
     const root=tracer.startSpan(operation,{kind:SpanKind.SERVER,attributes:{
-      'containers.workspace.revision':request.current,'containers.dispatch.executable.kappa':request.context.executableAddress
+      'containers.workspace.revision':request.current,
+      'containers.run.implementation.kappa':request.context.implementationAddress,
+      'containers.run.host.kappa':request.context.hostAddress,'containers.dispatch.executable.kappa':request.context.executableAddress
     }},parent);
     if(!root.isRecording()){root.end();return;}
     owners.set(root,spans);

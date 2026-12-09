@@ -1,8 +1,8 @@
 # UOR Containers
 
-Draft workspace revision `1b52b9c45ca978225f8683a686b473e3d625e410acefe48393c1bb1045735bf9`.
+Draft workspace revision `d65acddd756b4384f6fbdf7aef79c144dae1d77977d0bc891310774774ff90fb`.
 
-With Node.js 22 or newer on PATH, start the checked-in executable from this clone.
+On Linux x86-64 with glibc, /proc, memfd execution and liblzma.so.5, run the checked-in native bootstrap. The verified engine and Run WASM ship in this clone. Startup works offline.
 
 ```sh
 ./run --address 127.0.0.1 --port 8765
@@ -35,3 +35,5 @@ An operator reads the version with get_public_revision and submits set_public_re
 ## OpenTelemetry
 
 The OpenTelemetry Prism records authorized verify_revision traces locally and returns the trace ID, server span ID and block κ through HTTP MCP. Use the generated client’s verify_with_trace and read_trace methods to retrieve the verified OTLP/JSON document.
+
+Acceptance records a revision in the object store. Run MUST verify its selected implementation before serving it. A failed activation MUST retain the serving generation. Each request MUST use the generation that admitted it through completion. See [Run states](models/run/states.puml) and [startup and activation](models/run/sequence.puml).

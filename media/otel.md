@@ -8,17 +8,29 @@ Record an authorized sampled verification as a local OpenTelemetry trace.
 
 **OTEL-03** The workspace MUST accept valid W3C traceparent in MCP request metadata. Trace context MUST NOT grant authority. Request arguments, credentials, baggage, raw errors and response payloads MUST be excluded from recorded attributes.
 
+**OTEL-04** A recorded verification MUST identify the serving implementation and dispatch executable by κ independently of the revision verified.
+
 ## Controller implementation
 
 - OTEL-01 (bound) · `verify_revision`, `evaluate_otel`. The official trace SDK records only the stages executed. Parent sampling and the component decision govern recording.
 - OTEL-02 (bound) · `verify_revision`, `read_block`. The official OTLP serializer writes an immutable block. A generated client checks the block digest and the trace and server-span identities.
 - OTEL-03 (bound) · `verify_revision`, `evaluate_otel`. The W3C propagator extracts traceparent, the local policy controls recording, and a fixed set of attributes identifies the active workspace and verified revision.
+- OTEL-04 (bound) · `verify_revision`. The root span receives the implementation and host κ from the admitted generation and the verified target κ from the result.
 
 ## Object–Process Model
 
 - Verifying uses the selected Workspace Revision and Run Executable. Observing uses the permitted sampling decision.
 - Observing records dispatch, authorization and verification as child spans when each occurs. Encoding produces a trace block. The receipt identifies its trace ID, server span ID and block κ.
 - A trace records an observation. The result and the workspace revision remain independent of telemetry availability.
+- Verification observes the implementation that admitted the request. Its target revision is independently resolved.
+
+## Verification traces
+
+An authorized verify_revision request returns its usual result. A recorded request also returns trace_id, span_id and address in result._meta["afflom.github.io/otel"]. The generated client exposes verify_with_trace() and read_trace(receipt). The address identifies a local block containing an OTLP/JSON ExportTraceServiceRequest. Reading that block uses the existing read_block policy. Evidence belongs to the observing workspace and survives restart.
+
+MCP _meta.traceparent takes precedence over the HTTP traceparent header. An invalid parent starts a new trace. An unsampled parent suppresses recording.
+
+[Class model](../models/otel/classes.puml) · [State model](../models/otel/states.puml) · [Sequence model](../models/otel/sequence.puml)
 
 # otel Specification
 

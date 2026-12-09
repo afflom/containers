@@ -79,6 +79,7 @@ Determine whether the complete suite specification is eligible for emission from
 - Revision verification starts at the revision κ and consumes the manifest, each declared model and rendering, and the selected executable. Verification leaves the accepted revision unchanged.
 - Mutation compares the expected base with the current accepted revision. A change derives the next revision κ while retaining the κ links of unchanged member representations.
 - The root contains the OpenTelemetry Prism. Recording observes an operation under its applicable access decision and yields a trace block without advancing the root revision.
+- Acceptance creates the revision. Run activation determines which accepted revision serves requests.
 
 ## Changing an accepted revision
 
@@ -1790,17 +1791,29 @@ Record an authorized sampled verification as a local OpenTelemetry trace.
 
 **OTEL-03** The workspace MUST accept valid W3C traceparent in MCP request metadata. Trace context MUST NOT grant authority. Request arguments, credentials, baggage, raw errors and response payloads MUST be excluded from recorded attributes.
 
+**OTEL-04** A recorded verification MUST identify the serving implementation and dispatch executable by κ independently of the revision verified.
+
 ## Controller implementation
 
 - OTEL-01 (bound) · `verify_revision`, `evaluate_otel`. The official trace SDK records only the stages executed. Parent sampling and the component decision govern recording.
 - OTEL-02 (bound) · `verify_revision`, `read_block`. The official OTLP serializer writes an immutable block. A generated client checks the block digest and the trace and server-span identities.
 - OTEL-03 (bound) · `verify_revision`, `evaluate_otel`. The W3C propagator extracts traceparent, the local policy controls recording, and a fixed set of attributes identifies the active workspace and verified revision.
+- OTEL-04 (bound) · `verify_revision`. The root span receives the implementation and host κ from the admitted generation and the verified target κ from the result.
 
 ## Object–Process Model
 
 - Verifying uses the selected Workspace Revision and Run Executable. Observing uses the permitted sampling decision.
 - Observing records dispatch, authorization and verification as child spans when each occurs. Encoding produces a trace block. The receipt identifies its trace ID, server span ID and block κ.
 - A trace records an observation. The result and the workspace revision remain independent of telemetry availability.
+- Verification observes the implementation that admitted the request. Its target revision is independently resolved.
+
+## Verification traces
+
+An authorized verify_revision request returns its usual result. A recorded request also returns trace_id, span_id and address in result._meta["afflom.github.io/otel"]. The generated client exposes verify_with_trace() and read_trace(receipt). The address identifies a local block containing an OTLP/JSON ExportTraceServiceRequest. Reading that block uses the existing read_block policy. Evidence belongs to the observing workspace and survives restart.
+
+MCP _meta.traceparent takes precedence over the HTTP traceparent header. An invalid parent starts a new trace. An unsampled parent suppresses recording.
+
+[Class model](../models/otel/classes.puml) · [State model](../models/otel/states.puml) · [Sequence model](../models/otel/sequence.puml)
 
 # otel Specification
 
@@ -1906,6 +1919,8 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 
 **RUN-06** Run MUST consume the verified payloads in continuation order. For the selected executable and equal dispatch inputs it MUST produce the same decision independent of transfer framing, host placement and peer availability when all required blocks are local.
 
+**RUN-07** Acceptance records a revision in the object store. Run MUST verify its selected implementation before serving it. A failed activation MUST retain the serving generation. Each request MUST use the generation that admitted it through completion.
+
 ## Controller implementation
 
 - RUN-01 (bound) · `get_executable`, `get_projection`. The projection includes the executable bytes rendered from the stored Run model.
@@ -1914,6 +1929,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - RUN-04 (bound) · `get_workspace`, `apply_change`. The controller distinguishes startup and accepted revisions after a change.
 - RUN-05 (bound) · `publish_release`. The publisher checks the manifest and executable at the selected commit, reconciles the release and verifies the tag target.
 - RUN-06 (bound) · `execute_block_sequence`. The streaming compiler verifies payload length and BLAKE3 against the revision-selected executable before instantiation.
+- RUN-07 (bound) · `get_workspace`, `verify_revision`. The bootstrap verifies the engine block sequence. Run binds the verified WASM and its selected controller modules to each admitted request.
 
 ## API operations
 
@@ -1931,6 +1947,8 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - Mirroring uses exactly the files of the selected projection. The Git commit retains its predecessor as history.
 - Binding uses an operation declared by its owning Prism and a host implementation. Dispatching invokes that implementation when the Run decision and effective grant allow it.
 - Executing follows continuation κ values until a terminal block and evaluates the selected Run dispatch with the supplied route and grant.
+- Bootstrapping consumes the locally projected engine blocks and starts Run. Resolving uses the accepted revision and yields the verified implementation. Activating changes the serving revision.
+- Admitting binds a request to one serving implementation. Failure preserves the previous serving implementation.
 
 # run Specification
 

@@ -15,9 +15,9 @@ import {ROOT,sha} from './store.mjs';
 function operation(action, parameters, execute, operator = false) {
   return {action, parameters, execute, operator};
 }
-function workspace({store,revision,current,context,running}) {
+function workspace({store,revision,current,context,running,status}) {
   const {members}=store.readRevision(revision);
-  return {revision,address:store.currentAddress(current),running,api:{revision:current,wasm_sha256:context.wasm_sha256,features:context.suite.features,implementation:context.suite.implementation},
+  return {revision,address:store.currentAddress(revision),activation:status(),running,api:{revision:current,wasm_sha256:context.wasm_sha256,features:context.suite.features,implementation:context.suite.implementation},
     root:ROOT,components:Object.keys(members).filter(name=>name!==ROOT).sort(),members,release:'pending'};
 }
 const specification = operation('spec',[],({store,revision})=>({

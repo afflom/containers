@@ -1,0 +1,6 @@
+@startuml
+[*] --> Accepted
+Accepted --> Resolving : select / resolve implementation
+Resolving --> Serving : verified / replace serving generation
+Resolving --> Failed : resolution failed / retain serving generation
+@enduml

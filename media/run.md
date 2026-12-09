@@ -14,6 +14,8 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 
 **RUN-06** Run MUST consume the verified payloads in continuation order. For the selected executable and equal dispatch inputs it MUST produce the same decision independent of transfer framing, host placement and peer availability when all required blocks are local.
 
+**RUN-07** Acceptance records a revision in the object store. Run MUST verify its selected implementation before serving it. A failed activation MUST retain the serving generation. Each request MUST use the generation that admitted it through completion.
+
 ## Controller implementation
 
 - RUN-01 (bound) · `get_executable`, `get_projection`. The projection includes the executable bytes rendered from the stored Run model.
@@ -22,6 +24,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - RUN-04 (bound) · `get_workspace`, `apply_change`. The controller distinguishes startup and accepted revisions after a change.
 - RUN-05 (bound) · `publish_release`. The publisher checks the manifest and executable at the selected commit, reconciles the release and verifies the tag target.
 - RUN-06 (bound) · `execute_block_sequence`. The streaming compiler verifies payload length and BLAKE3 against the revision-selected executable before instantiation.
+- RUN-07 (bound) · `get_workspace`, `verify_revision`. The bootstrap verifies the engine block sequence. Run binds the verified WASM and its selected controller modules to each admitted request.
 
 ## API operations
 
@@ -39,6 +42,8 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - Mirroring uses exactly the files of the selected projection. The Git commit retains its predecessor as history.
 - Binding uses an operation declared by its owning Prism and a host implementation. Dispatching invokes that implementation when the Run decision and effective grant allow it.
 - Executing follows continuation κ values until a terminal block and evaluates the selected Run dispatch with the supplied route and grant.
+- Bootstrapping consumes the locally projected engine blocks and starts Run. Resolving uses the accepted revision and yields the verified implementation. Activating changes the serving revision.
+- Admitting binds a request to one serving implementation. Failure preserves the previous serving implementation.
 
 # run Specification
 

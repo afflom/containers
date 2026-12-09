@@ -15,14 +15,14 @@ export const ROOT='uor-containers';
 function check(condition,msg){if(!condition)throw Error(msg);}
 function safeHash(x){check(typeof x==='string'&&/^[a-f0-9]{64}$/.test(x),'Invalid object reference');return x;}
 function readJSON(file){return JSON.parse(fs.readFileSync(file));}
-export function openStore(folder){
+export function openStore(folder,sources){
   const file=(...s)=>path.join(folder,...s);
   const seed=readJSON(file('workspace.json'));
   const objDir=file('.uor','objects'), nextDir=file('.uor','successors');
   const generatorFiles=['runtime/render.mjs','runtime/vendor/watr.mjs',
-    ...fs.readdirSync(file('runtime','prism'),{recursive:true})
+    ...(sources?Object.keys(sources).filter(n=>n.startsWith('runtime/prism/')).map(n=>n.slice(14)):fs.readdirSync(file('runtime','prism'),{recursive:true}))
       .filter(name=>name.endsWith('.mjs')).sort().map(name=>'runtime/prism/'+name)];
-  const renderer=id(generatorFiles.map(name=>[name,sha(fs.readFileSync(file(name)))]));
+  const renderer=id(generatorFiles.map(name=>[name,sha(sources?sources[name]:fs.readFileSync(file(name)))]));
   const validName=n=>/^[a-z][a-z0-9-]*$/.test(n);
   function readRevision(rev){
     safeHash(rev);

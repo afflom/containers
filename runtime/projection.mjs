@@ -13,6 +13,23 @@ export function projection(store,revision){
     if(!(p==='run'||/^runtime\/(?:[a-zA-Z0-9_.-]+\/)*[a-zA-Z0-9_.-]+$/.test(p))||p.split('/').includes('..'))throw Error('Invalid host source path');
     add(p,text,p==='run'?'100755':'100644');
   }
+  const platform=run.specification.platform;
+  if(platform){
+    files.run={mode:'100755',encoding:'base64',content:platform.bootstrap};
+    for(const [name,source] of Object.entries(platform.sources)){
+      if(!/^[a-zA-Z0-9_.-]+$/.test(name)||name==='..')throw Error('Invalid bootstrap source');
+      add('platform/'+name,source);
+    }
+    let next=platform.engine.entry,total=0,count=0;
+    while(next){
+      const block=store.blocks.get(next);
+      if(!block || ++count>platform.engine.blocks)throw Error('Missing platform closure');
+      files['blocks/'+next.slice(7)]={mode:'100644',encoding:'base64',content:block.bytes.toString('base64')};
+      total+=block.data.length;next=block.next;
+    }
+    if(count!==platform.engine.blocks||total!==platform.engine.bytes)throw Error('Incomplete platform closure');
+    for(const [file,source] of Object.entries(umlFiles(run.specification.activation.uml)))add('models/run/'+file,source);
+  }
   for(const n of Object.keys(manifest.members)){
     add('prisms/'+n+'.json',pretty(store.part(revision,n,'model')));
     add('media/'+n+'.md',store.part(revision,n,'markdown'));
@@ -83,6 +100,11 @@ export function projection(store,revision){
   if(otel){
     files['client/requirements.txt'].content=files['client/requirements.txt'].content.replace('mcp>=1.12','mcp>=1.29')+'blake3>=1,<2\ncbor2>=5,<7\n';
     files['README.md'].content+='\n## OpenTelemetry\n\n'+otel.scope+' Use the generated client’s verify_with_trace and read_trace methods to retrieve the verified OTLP/JSON document.\n';
+  }
+  if(platform) {
+    files['README.md'].content=files['README.md'].content.replace('With Node.js 22 or newer on PATH, start the checked-in executable from this clone.','On Linux x86-64 with glibc, /proc, memfd execution and liblzma.so.5, run the checked-in native bootstrap. The verified engine and Run WASM ship in this clone. Startup works offline.').replace(/To reproduce the binary offline,[^.]+\. /,'');
+    files['README.md'].content+='\n'+run.specification.activation.contract+' See [Run states](models/run/states.puml) and [startup and activation](models/run/sequence.puml).\n';
+    if(client.specification.activationVerification)add('client/verify-activation.py',client.specification.activationVerification);
   }
   add('.gitignore','.uor/\n');
   return {revision,files};

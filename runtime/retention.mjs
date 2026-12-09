@@ -103,6 +103,7 @@ export function createRetention(store,currentContext){
       cancel(intent);
       return record.retentionProfile===profile?released(record):record;
     },
+    stop(){for(const intent of jobs.keys())cancel(intent);},
     resume(){
       for(const intent of store.retentionIntents())schedule(intent);
     }

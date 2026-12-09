@@ -89,6 +89,11 @@ export async function verifyClosure(request,observeBlock){
     requireValue(id(model)===entry.model && id(markdown)===entry.markdown,'Member differs from revision manifest');
     parts[name]={model,markdown};
   }
+  const platform=parts.run.model.specification.platform;
+  if(platform){
+    const image=await read(platform.engine.entry);
+    requireValue(image.length===platform.engine.bytes,'Invalid platform closure size');
+  }
   const bytes=await read(address(root.executable));
   requireValue(sha(bytes)===manifest.members.run.wasm,'Executable differs from revision manifest');
   const report=await inspectSnapshot({manifest,part:(name,field)=>parts[name][field],executable:()=>bytes},revision);

@@ -1,0 +1,6 @@
+@startuml
+Revision --> Implementation : selects
+Implementation --> RunWasm : contains
+Implementation --> Platform : requires
+Request --> ServingRevision : uses
+@enduml

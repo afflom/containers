@@ -1,0 +1,10 @@
+@startuml
+Client -> Run : start clone
+Run -> ObjectStore : resolve revision and implementation
+Run -> Platform : verify and instantiate
+Client -> API : begin verification under A
+API -> ObjectStore : accept revision B
+Run -> API : activate verified B
+Client -> API : begin verification under B
+API -> ObjectStore : record traces under original handlers
+@enduml
