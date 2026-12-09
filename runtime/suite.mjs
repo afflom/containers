@@ -1,6 +1,6 @@
 import {checkIdentityProfile} from './resolver.mjs';
 import {changeContract} from './contract.mjs';
-import {judge} from './prism/builder/vendor/prism-code/src/journey/spec.mjs';
+import {bindOperation} from './controller.mjs';
 
 const own=(object,key)=>Object.hasOwn(object,key);
 const bindingError=message=>{throw Error(message);};
@@ -26,17 +26,7 @@ export function suiteApi(docs){
     if(!/^[a-z][a-z0-9_]{0,127}$/.test(name)||own(tools,name))bindingError('Duplicate or invalid tool '+name);
     if(!run.app.fields.find(f=>f.name==='route').values.includes(tool.route))bindingError('Missing Run route '+tool.route);
     if(!tool.description||!tool.inputSchema)bindingError('Incomplete tool '+name);
-    const argumentsByRoute={
-      workspace:[],prism:['name'],change:[change.roles.base,change.roles.changes],export:[],specification:[],
-      executable:[],mirror:['revision'],release:['revision','tag'],decision:[],pinrequest:['root','closure','scope','terms','intent'],
-      pinread:['intent'],pinrelease:['intent'],prismaddress:['name'],resolveprism:['address'],verifyrevision:[]
-    };
-    if(!own(argumentsByRoute,tool.route))bindingError('Unsupported workspace primitive '+tool.route);
-    for(const field of argumentsByRoute[tool.route]){
-      const type=tool.route==='change' && field===change.roles.changes?'object':'string';
-      if(!tool.inputSchema.required?.includes(field) || tool.inputSchema.properties?.[field]?.type!==type)
-        bindingError('Missing host argument '+name+'.'+field);
-    }
+    tool.controller=bindOperation(tool,run,change);
     tools[name]=tool;
   }
   for(const [name,doc] of Object.entries(docs)){
@@ -64,9 +54,4 @@ export function suiteApi(docs){
     if(!own(tools,name))bindingError('Missing required workspace capability '+name);
   }
   return {tools,features,inputs:Object.fromEntries(Object.entries(tools).map(([name,t])=>[name,t.inputSchema])),change};
-}
-
-export function evaluateModel(doc, args){
-  const decision=judge(doc.app,args);
-  return {component:doc.app.name,outcome:decision.outcome,...(decision.rule?{rule:decision.rule}:{})};
 }

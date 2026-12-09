@@ -1,9 +1,7 @@
-import {verifyRevision} from './verify-revision.mjs';
+import {invoke} from './controller.mjs';
 import {localResolver} from './resolver.mjs';
-import {documentsAt,evaluateModel,suiteApi} from './suite.mjs';
+import {documentsAt,suiteApi} from './suite.mjs';
 import http from 'node:http';
-import {publishRepository,publishRelease} from './github.mjs';
-import {projection} from './projection.mjs';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {timingSafeEqual} from 'node:crypto';
@@ -75,13 +73,20 @@ async function handle(req,res){
   if(grant==='none'){json(res,401,'Credential required');return;}
   const current=store.head();
   const context=contractAt(current);
-  const {suite,docs,dispatch}=context, api=suite.inputs, change=suite.change;
+  const {suite,docs,dispatch}=context, api=suite.inputs;
   const run=docs.run;
+  const request={store,resolver,current,revision:current,running,context};
   if(req.method==='GET'&&['/','/SPECIFICATION.md','/server.wasm'].includes(req.url)){
     const route=req.url==='/server.wasm'?'binary':'page';
     const act=decide(route,grant,run,dispatch);
-    if(act==='wasm'){json(res,200,store.executable(current),'application/wasm');return;}
-    if(act==='spec'){json(res,200,store.spec(current),'text/markdown; charset=utf-8');return;}
+    if(route==='binary' && act==='wasm'){
+      const value=await invoke('executable',act,grant,request);
+      json(res,200,Buffer.from(value.base64,'base64'),value.media_type);return;
+    }
+    if(route==='page' && act==='spec'){
+      const value=await invoke('specification',act,grant,request);
+      json(res,200,value.content,'text/markdown; charset=utf-8');return;
+    }
     json(res,403,'Refused');return;
   }
   if(req.url!=='/mcp'){json(res,404,'Unknown resource');return;}
@@ -110,29 +115,9 @@ async function handle(req,res){
   const a=q.params?.arguments??{};
   try{params(api[q.params.name],a);}catch(e){err(-32602,e.message);return;}
   try{
-    const revision=a.revision??current;const m=store.readRevision(revision);let value;
-    switch(act){
-      case 'projection':value=projection(store,revision);break;
-      case 'prismaddress':{
-        const {name,address,media_type}=await resolver.verify(revision,a.name);
-        value={revision,name,address,media_type};break;
-      }
-      case 'verifyrevision':value=await verifyRevision(store,revision);break;
-      case 'resolveprism':value=await resolver.resolve(revision,a.address,docs['object-space-resolver'].app);break;
-      case 'evaluate':value=evaluateModel(docs[suite.tools[q.params.name].owner],a);break;
-      case 'recordpin':value=store.requestPin(a);break;
-      case 'readpin':value=store.pinRecord(a.intent);break;
-      case 'withdrawpin':value=store.withdrawPin(a.intent);break;
-      case 'workspace':
-      case 'advanced':value={revision,running,api:{revision:current,wasm_sha256:context.wasm_sha256,features:suite.features},root:ROOT,components:Object.keys(m.members).filter(n=>n!==ROOT).sort(),members:m.members,release:'pending'};break;
-      case 'model':value={revision,document:store.part(revision,a.name,'model')};break;
-      case 'spec':value={revision,media_type:'text/markdown',content:store.spec(revision),release:'pending'};break;
-      case 'wasm':{const b=store.executable(revision);value={revision,media_type:'application/wasm',sha256:sha(b),base64:b.toString('base64')};break;}
-      case 'mutate':value=await store.apply(a[change.roles.base],a[change.roles.changes]);break;
-      case 'mirror':value=await publishRepository(projection(store,revision));break;
-      case 'publish':value=await publishRelease({tag:a.tag,revision,wasm:m.members.run.wasm});break;
-      default:throw Error('Unsupported run action');
-    }
+    const tool=suite.tools[q.params.name];
+    const revision=a.revision??current;
+    const value=await invoke(route,act,grant,{...request,revision,args:a,owner:tool.owner});
     send({structuredContent:value,content:[{type:'text',text:JSON.stringify(value)}]});
   }catch(e){send({isError:true,content:[{type:'text',text:e.message}]});}
 }

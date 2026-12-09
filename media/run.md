@@ -21,6 +21,7 @@ Start the HTTP listener from the rendered core WebAssembly module and dispatch w
 - Publishing uses Current Revision or a selected prior revision and yields a release bound to the verified Git commit.
 - Activating resolves the accepted suite and instantiates its rendered dispatch module for the existing listener.
 - Mirroring uses exactly the files of the selected projection. The Git commit retains its predecessor as history.
+- Binding uses an operation declared by its owning Prism and a host implementation. Dispatching invokes that implementation when the Run decision and effective grant allow it.
 
 # run Specification
 

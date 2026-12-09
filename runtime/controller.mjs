@@ -1,0 +1,75 @@
+import {judge} from './prism/builder/vendor/prism-code/src/journey/spec.mjs';
+import {publishRepository,publishRelease} from './github.mjs';
+import {projection} from './projection.mjs';
+import {verifyRevision} from './verify-revision.mjs';
+import {ROOT,sha} from './store.mjs';
+
+// These are the host effects available to a generated Run program.
+// Public names and schemas are contributed by their owning component Prisms.
+function operation(action, parameters, execute, operator = false) {
+  return {action, parameters, execute, operator};
+}
+function workspace({store,revision,current,context,running}) {
+  const {members}=store.readRevision(revision);
+  return {revision,running,api:{revision:current,wasm_sha256:context.wasm_sha256,features:context.suite.features},
+    root:ROOT,components:Object.keys(members).filter(name=>name!==ROOT).sort(),members,release:'pending'};
+}
+const specification = operation('spec',[],({store,revision})=>({
+  revision,media_type:'text/markdown',content:store.spec(revision),release:'pending'}));
+const executable = operation('wasm',[],({store,revision})=>{
+  const bytes=store.executable(revision);
+  return {revision,media_type:'application/wasm',sha256:sha(bytes),base64:bytes.toString('base64')};
+});
+const routes = Object.assign(Object.create(null), {
+  workspace:operation('workspace',[],workspace),
+  advanced:operation('advanced',[],workspace),
+  prism:operation('model',['name'],({store,revision,args})=>({revision,document:store.part(revision,args.name,'model')})),
+  specification, executable,
+  export:operation('projection',[],({store,revision})=>projection(store,revision)),
+  verifyrevision:operation('verifyrevision',[],({store,revision})=>verifyRevision(store,revision)),
+  prismaddress:operation('prismaddress',['name'],async({resolver,revision,args})=>{
+    const {name,address,media_type}=await resolver.verify(revision,args.name);
+    return {revision,name,address,media_type};
+  }),
+  resolveprism:operation('resolveprism',['address'],({resolver,revision,args,context})=>
+    resolver.resolve(revision,args.address,context.docs['object-space-resolver'].app)),
+  decision:operation('evaluate',[],({context,owner,args})=>{
+    const result=judge(context.docs[owner].app,args);
+    return {component:owner,outcome:result.outcome,...(result.rule?{rule:result.rule}:{})};
+  }),
+  change:operation('mutate',change=>[change.roles.base,change.roles.changes],({context,store,args})=>{
+    const roles=context.suite.change.roles;
+    return store.apply(args[roles.base],args[roles.changes]);
+  },true),
+  pinrequest:operation('recordpin',['root','closure','scope','terms','intent'],({store,args})=>store.requestPin(args),true),
+  pinread:operation('readpin',['intent'],({store,args})=>store.pinRecord(args.intent),true),
+  pinrelease:operation('withdrawpin',['intent'],({store,args})=>store.withdrawPin(args.intent),true),
+  mirror:operation('mirror',['revision'],({store,revision})=>publishRepository(projection(store,revision)),true),
+  release:operation('publish',['revision','tag'],({store,revision,args})=>
+    publishRelease({tag:args.tag,revision,wasm:store.readRevision(revision).members.run.wasm}),true),
+});
+
+export function bindOperation(tool, run, change) {
+  const route=routes[tool.route];
+  if(!route || tool.route==='advanced')throw Error('Unsupported workspace primitive '+tool.route);
+  const required=typeof route.parameters==='function'?route.parameters(change):route.parameters;
+  for(const field of required){
+    const type=tool.route==='change' && field===change.roles.changes?'object':'string';
+    if(!tool.inputSchema.required?.includes(field) || tool.inputSchema.properties?.[field]?.type!==type)
+      throw Error('Missing host argument '+tool.route+'.'+field);
+  }
+  for(const grant of ['none','reader','operator']){
+    const {outcome}=judge(run.app,{route:tool.route,grant});
+    if(outcome==='refuse' && grant!=='operator')continue;
+    if(outcome!==route.action || grant==='none' || (route.operator && grant!=='operator'))
+      throw Error('Run decision disagrees with controller binding for '+tool.route);
+  }
+  return {action:route.action,operator:route.operator};
+}
+
+export function invoke(route, action, grant, request) {
+  const handler=routes[route];
+  if(!handler || action!==handler.action || grant==='none' || (handler.operator && grant!=='operator'))
+    throw Error('Run refused controller binding for '+route);
+  return handler.execute(request);
+}
