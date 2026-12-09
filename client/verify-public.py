@@ -14,7 +14,7 @@ import httpx
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from client import Client, connect
-from verify import expect_error, materialize
+from verify import fixture_clock, expect_error, materialize
 
 
 def free_port():
@@ -175,7 +175,7 @@ async def main():
         async with serving(source,sp,settings), session(endpoint,trust) as (_,guest):
             assert (await read(guest,base))['outcome']=='use'
             assert (await read(guest,root))['outcome']=='unavailable'
-        clock={'NODE_OPTIONS':'--import=data:text/javascript,const%20now%3DDate.now.bind(Date)%3BDate.now%3D()%3D%3Enow()%2B7200000'}
+        clock=fixture_clock(tmp,7200000)
         async with serving(source,sp,{**settings,**clock}), session(endpoint,trust) as (_,guest), session(endpoint,trust,'publisher') as (_,owner):
             assert (await owner.call('get_public_revision',address=base))['state']=='expired'
             assert (await read(guest,base))['outcome']=='unavailable'

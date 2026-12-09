@@ -346,3 +346,10 @@ if __name__ == '__main__':
         raise SystemExit('Usage: python client/verify.py HTTP_MCP_URL')
     with tempfile.TemporaryDirectory() as d:
         asyncio.run(main(Path(d)))
+
+
+def fixture_clock(directory, offset_ms):
+    """Advance only a disposable platform process clock for lease and record expiry tests."""
+    path=Path(directory).resolve()/('clock-'+str(int(offset_ms))+'.mjs')
+    path.write_text('const now=Date.now.bind(Date);Date.now=()=>now()+'+str(int(offset_ms))+';')
+    return {'BUN_OPTIONS':'--preload '+path.as_uri()}

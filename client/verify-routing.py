@@ -3,7 +3,7 @@ import asyncio, base64, json, os, socket, subprocess, sys, tempfile
 from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
 import httpx
-from verify import connect, expect_error, materialize, sdk
+from verify import fixture_clock, connect, expect_error, materialize, sdk
 from urllib.parse import urlsplit
 
 @asynccontextmanager
@@ -18,9 +18,7 @@ async def participant(repo,seeds,port=None,connector=connect,clock_ms=0):
                CONTAINERS_FEDERATION_BOOTSTRAP=json.dumps(seeds))
     if clock_ms:
         # Advance only this disposable participant's clock while using its saved records.
-        from urllib.parse import quote
-        clock=f'const now=Date.now.bind(Date);Date.now=()=>now()+{clock_ms};'
-        env['NODE_OPTIONS']='--import=data:text/javascript,'+quote(clock,safe='')
+        env.update(fixture_clock(repo.parent,clock_ms))
     p=subprocess.Popen([repo/'run','--port',str(port)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
     try:
         async with httpx.AsyncClient(trust_env=False) as h:

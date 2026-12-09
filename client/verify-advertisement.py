@@ -21,7 +21,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 import httpx
 from multiaddr import Multiaddr
 from client import connect
-from verify import materialize, expect_error
+from verify import fixture_clock, materialize, expect_error
 
 module=importlib.util.spec_from_file_location('public_transport',Path(__file__).with_name('verify-public.py'))
 transport=importlib.util.module_from_spec(module)
@@ -182,7 +182,7 @@ async def main():
                     again=await owner.call('advertise_revision',address=root,scope='public')
                     assert again['status']=='submitted'
                 def ahead(hours):
-                    return {'NODE_OPTIONS':'--import=data:text/javascript,const%20now%3DDate.now.bind(Date)%3BDate.now%3D()%3D%3Enow()%2B'+str(hours*3600000)}
+                    return fixture_clock(work,hours*3600000)
                 for hours,removed_expected in [(23,False),(49,True)]:
                     before=len(notices)
                     async with transport.serving(source,port,{**settings,**ahead(hours)}),transport.session(origin+'/mcp',trust,'publisher') as (_,owner):
