@@ -230,6 +230,14 @@
     "clauses": [
       {
         "id": "RES-01",
+        "implementation": {
+          "detail": "Local lookup is scoped to a revision and uses only the local store.",
+          "operations": [
+            "resolve_prism"
+          ],
+          "requirement": "981aaf529083e3000dbcd37537bb5dfc81708fda9783e213483d0f73b5734345",
+          "status": "bound"
+        },
         "model": [
           "INV-001",
           "INV-004"
@@ -238,6 +246,14 @@
       },
       {
         "id": "RES-02",
+        "implementation": {
+          "detail": "Stored-object integrity and recomputation of the JSON label precede disclosure.",
+          "operations": [
+            "resolve_prism"
+          ],
+          "requirement": "75ad50466870f5b7fb328bf6e4042b6823b28f8bb80971218c71096fb65afa12",
+          "status": "bound"
+        },
         "model": [
           "INV-002"
         ],
@@ -245,6 +261,14 @@
       },
       {
         "id": "RES-03",
+        "implementation": {
+          "detail": "The decision models peer eligibility. Federated queries and peer authorization enforcement remain open.",
+          "operations": [
+            "evaluate_object_space_resolver"
+          ],
+          "requirement": "15068ae6a3c35b85e8b76e4d0c9287a821c05d5b4b655a1ba233f2390eec1196",
+          "status": "partial"
+        },
         "model": [
           "REQ-003"
         ],
@@ -252,6 +276,14 @@
       },
       {
         "id": "RES-04",
+        "implementation": {
+          "detail": "The resolver uses the pinned UOR-ADDR implementation and checks its module identity.",
+          "operations": [
+            "get_prism_address"
+          ],
+          "requirement": "d1f7c1944f7ad39f51ff04cca7600b42f41cf273a975e54d1b150efd3811e18d",
+          "status": "bound"
+        },
         "model": [
           "identity",
           "uor.addr.json"
@@ -260,6 +292,14 @@
       },
       {
         "id": "RES-05",
+        "implementation": {
+          "detail": "Resolution checks the selected manifest and member identity and leaves the workspace unchanged.",
+          "operations": [
+            "resolve_prism"
+          ],
+          "requirement": "b2f58d0fe1a4b422eaec33e9fc8545a478826265875a6c6eb581a8db243f93a9",
+          "status": "bound"
+        },
         "model": [
           "identity",
           "RES-01",

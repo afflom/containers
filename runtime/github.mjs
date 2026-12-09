@@ -1,4 +1,4 @@
-import {id} from './store.mjs';
+import {id,sha} from './store.mjs';
 const repository='afflom/containers';
 async function github(endpoint,method='GET',data,options={}){
   if(!process.env.GITHUB_TOKEN)throw Error('GitHub publication requires a configured credential');
@@ -33,6 +33,12 @@ async function projectionAt(request,ref,revision,wasm){
   const snapshot=JSON.parse(Buffer.from(file.content,'base64'));
   if(snapshot.revision!==revision||id(snapshot.manifest)!==revision||snapshot.manifest.members?.run?.wasm!==wasm)
     throw Error('GitHub projection does not match the requested revision and executable');
+  let artifact=await request('/contents/objects/'+wasm+'.wasm?ref='+encodeURIComponent(ref));
+  if(artifact.encoding!=='base64' && artifact.type==='file' && /^[a-f0-9]{40}$/.test(artifact.sha))
+    artifact=await request('/git/blobs/'+artifact.sha);
+  if(artifact.encoding!=='base64' || typeof artifact.content!=='string' ||
+     sha(Buffer.from(artifact.content,'base64'))!==wasm)
+    throw Error('GitHub executable bytes differ from the requested artifact');
 }
 
 // Resolve an existing tag to a commit, including annotated tags.

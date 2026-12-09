@@ -83,6 +83,14 @@
     "clauses": [
       {
         "id": "NET-01",
+        "implementation": {
+          "detail": "The guest decision model refuses uncovered requests. A networked guest host enforcing this decision for actual destinations remains open.",
+          "operations": [
+            "evaluate_guest_network_authority"
+          ],
+          "requirement": "bd4eb8e4b0fade0b72e48508cfc90117bec57dfecf080acc2b634000b90b4fb4",
+          "status": "partial"
+        },
         "model": [
           "INV-001"
         ],

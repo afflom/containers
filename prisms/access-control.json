@@ -130,6 +130,14 @@
     "clauses": [
       {
         "id": "AC-01",
+        "implementation": {
+          "detail": "Imported decisions can be evaluated. The applicable policy reference and its obligations are unresolved.",
+          "operations": [
+            "evaluate_access_control"
+          ],
+          "requirement": "371dea6d3160316172290354c3acafd55670b2d14ddc33bdde6e0e9ec23fc2ac",
+          "status": "partial"
+        },
         "model": [
           "imports",
           "policyReference"

@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "473dc84644061ba06b70c87cd6d3c645277c44bb4f2eb981f21d96c99d697078",
-  "root_model": "e8e3169be0269c3ab2a09a198f2885da26eaf5d1eb96ef1b5c7a0946e6eee4f2",
-  "client_model": "d238247a4773e221ca7c7a21c85c117a3cceeef3e61bba2489cfc09f9564e9e8",
+  "revision": "25433bf19a3753d9a04a6293a754098e527808b4f00666f0e3e7dcd213ce9a31",
+  "root_model": "f54b6fc9fca9be1abeee8a449e01fc1557ee753be0b33168528216d4746b4ce5",
+  "client_model": "80bb64432b92d157a3edd84db096de23d975e443e7b2d2f4e5293dd52f3d022f",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -462,7 +462,22 @@
           "name": "access-control"
         }
       },
-      "coverage": "partial"
+      "coverage": "partial",
+      "implementation": {
+        "AC-01": {
+          "status": "partial",
+          "detail": "Imported decisions can be evaluated. The applicable policy reference and its obligations are unresolved.",
+          "operations": [
+            {
+              "operation": "evaluate_access_control",
+              "owner": "access-control",
+              "route": "decision",
+              "action": "evaluate",
+              "operator": false
+            }
+          ]
+        }
+      }
     },
     "client": {
       "operations": [
@@ -482,7 +497,42 @@
           "name": "client"
         }
       },
-      "coverage": "partial"
+      "coverage": "partial",
+      "implementation": {
+        "CLIENT-01": {
+          "status": "bound",
+          "detail": "The external client checks member identities and the advertised contract before yielding a session.",
+          "operations": [
+            {
+              "operation": "get_workspace",
+              "owner": "uor-containers",
+              "route": "workspace",
+              "action": "workspace",
+              "operator": false
+            },
+            {
+              "operation": "get_prism",
+              "owner": "uor-containers",
+              "route": "prism",
+              "action": "model",
+              "operator": false
+            }
+          ]
+        },
+        "CLIENT-02": {
+          "status": "bound",
+          "detail": "The generated client submits the modeled expected revision and reads accepted members back.",
+          "operations": [
+            {
+              "operation": "apply_change",
+              "owner": "uor-containers",
+              "route": "change",
+              "action": "mutate",
+              "operator": true
+            }
+          ]
+        }
+      }
     },
     "distribution": {
       "operations": [
@@ -514,7 +564,175 @@
           "name": "distribution"
         }
       },
-      "coverage": "partial"
+      "coverage": "partial",
+      "implementation": {
+        "DIST-01": {
+          "status": "partial",
+          "detail": "Local object identity can be checked. Distribution has no admission evidence receiver for a submitted closure.",
+          "operations": [
+            {
+              "operation": "request_pin",
+              "owner": "distribution",
+              "route": "pinrequest",
+              "action": "recordpin",
+              "operator": true
+            },
+            {
+              "operation": "verify_revision",
+              "owner": "uor-containers",
+              "route": "verifyrevision",
+              "action": "verifyrevision",
+              "operator": false
+            }
+          ]
+        },
+        "DIST-02": {
+          "status": "partial",
+          "detail": "Recording an offline intent leaves the suite root and guest grant unchanged. Outbound distribution has no configured participant binding.",
+          "operations": [
+            {
+              "operation": "request_pin",
+              "owner": "distribution",
+              "route": "pinrequest",
+              "action": "recordpin",
+              "operator": true
+            },
+            {
+              "operation": "evaluate_distribution",
+              "owner": "distribution",
+              "route": "decision",
+              "action": "evaluate",
+              "operator": false
+            }
+          ]
+        },
+        "DIST-03": {
+          "status": "open",
+          "detail": "Peer transfer, routing publication and correlated admission acknowledgement remain unimplemented.",
+          "operations": [
+            {
+              "operation": "request_pin",
+              "owner": "distribution",
+              "route": "pinrequest",
+              "action": "recordpin",
+              "operator": true
+            }
+          ]
+        },
+        "DIST-04": {
+          "status": "partial",
+          "detail": "The durable intent binds the target and terms. Retention acknowledgement verification remains open.",
+          "operations": [
+            {
+              "operation": "request_pin",
+              "owner": "distribution",
+              "route": "pinrequest",
+              "action": "recordpin",
+              "operator": true
+            },
+            {
+              "operation": "get_pin",
+              "owner": "distribution",
+              "route": "pinread",
+              "action": "readpin",
+              "operator": true
+            }
+          ]
+        },
+        "DIST-05": {
+          "status": "open",
+          "detail": "Renewal and republication transitions are modeled. A scheduler with retention and discovery deadlines remains open.",
+          "operations": [
+            {
+              "operation": "get_pin",
+              "owner": "distribution",
+              "route": "pinread",
+              "action": "readpin",
+              "operator": true
+            }
+          ]
+        },
+        "DIST-06": {
+          "status": "open",
+          "detail": "There is no evidence-backed current pin claim. Expiry, repair and fresh confirmation remain open.",
+          "operations": [
+            {
+              "operation": "get_pin",
+              "owner": "distribution",
+              "route": "pinread",
+              "action": "readpin",
+              "operator": true
+            }
+          ]
+        },
+        "DIST-07": {
+          "status": "partial",
+          "detail": "Repeating the same local intent is idempotent across restart. Reconciliation of remote requests remains open.",
+          "operations": [
+            {
+              "operation": "request_pin",
+              "owner": "distribution",
+              "route": "pinrequest",
+              "action": "recordpin",
+              "operator": true
+            },
+            {
+              "operation": "get_pin",
+              "owner": "distribution",
+              "route": "pinread",
+              "action": "readpin",
+              "operator": true
+            },
+            {
+              "operation": "release_pin",
+              "owner": "distribution",
+              "route": "pinrelease",
+              "action": "withdrawpin",
+              "operator": true
+            }
+          ]
+        },
+        "DIST-08": {
+          "status": "partial",
+          "detail": "Withdrawal affects only the named local intent. Remote confirmation of release remains open.",
+          "operations": [
+            {
+              "operation": "release_pin",
+              "owner": "distribution",
+              "route": "pinrelease",
+              "action": "withdrawpin",
+              "operator": true
+            },
+            {
+              "operation": "get_pin",
+              "owner": "distribution",
+              "route": "pinread",
+              "action": "readpin",
+              "operator": true
+            }
+          ]
+        },
+        "DIST-09": {
+          "status": "partial",
+          "detail": "Intent is recorded before acknowledgement and survives disconnect. Background reconciliation remains open.",
+          "operations": [
+            {
+              "operation": "request_pin",
+              "owner": "distribution",
+              "route": "pinrequest",
+              "action": "recordpin",
+              "operator": true
+            },
+            {
+              "operation": "get_pin",
+              "owner": "distribution",
+              "route": "pinread",
+              "action": "readpin",
+              "operator": true
+            }
+          ]
+        }
+      }
     },
     "guest-network-authority": {
       "operations": [
@@ -532,7 +750,22 @@
           "name": "guest-network-authority"
         }
       },
-      "coverage": "partial"
+      "coverage": "partial",
+      "implementation": {
+        "NET-01": {
+          "status": "partial",
+          "detail": "The guest decision model refuses uncovered requests. A networked guest host enforcing this decision for actual destinations remains open.",
+          "operations": [
+            {
+              "operation": "evaluate_guest_network_authority",
+              "owner": "guest-network-authority",
+              "route": "decision",
+              "action": "evaluate",
+              "operator": false
+            }
+          ]
+        }
+      }
     },
     "object-space-resolver": {
       "operations": [
@@ -558,7 +791,74 @@
           "name": "object-space-resolver"
         }
       },
-      "coverage": "partial"
+      "coverage": "partial",
+      "implementation": {
+        "RES-01": {
+          "status": "bound",
+          "detail": "Local lookup is scoped to a revision and uses only the local store.",
+          "operations": [
+            {
+              "operation": "resolve_prism",
+              "owner": "object-space-resolver",
+              "route": "resolveprism",
+              "action": "resolveprism",
+              "operator": false
+            }
+          ]
+        },
+        "RES-02": {
+          "status": "bound",
+          "detail": "Stored-object integrity and recomputation of the JSON label precede disclosure.",
+          "operations": [
+            {
+              "operation": "resolve_prism",
+              "owner": "object-space-resolver",
+              "route": "resolveprism",
+              "action": "resolveprism",
+              "operator": false
+            }
+          ]
+        },
+        "RES-03": {
+          "status": "partial",
+          "detail": "The decision models peer eligibility. Federated queries and peer authorization enforcement remain open.",
+          "operations": [
+            {
+              "operation": "evaluate_object_space_resolver",
+              "owner": "object-space-resolver",
+              "route": "decision",
+              "action": "evaluate",
+              "operator": false
+            }
+          ]
+        },
+        "RES-04": {
+          "status": "bound",
+          "detail": "The resolver uses the pinned UOR-ADDR implementation and checks its module identity.",
+          "operations": [
+            {
+              "operation": "get_prism_address",
+              "owner": "object-space-resolver",
+              "route": "prismaddress",
+              "action": "prismaddress",
+              "operator": false
+            }
+          ]
+        },
+        "RES-05": {
+          "status": "bound",
+          "detail": "Resolution checks the selected manifest and member identity and leaves the workspace unchanged.",
+          "operations": [
+            {
+              "operation": "resolve_prism",
+              "owner": "object-space-resolver",
+              "route": "resolveprism",
+              "action": "resolveprism",
+              "operator": false
+            }
+          ]
+        }
+      }
     },
     "run": {
       "operations": [
@@ -583,7 +883,102 @@
           "name": "run"
         }
       },
-      "coverage": "partial"
+      "coverage": "partial",
+      "implementation": {
+        "RUN-01": {
+          "status": "bound",
+          "detail": "The projection includes the executable bytes rendered from the stored Run model.",
+          "operations": [
+            {
+              "operation": "get_executable",
+              "owner": "run",
+              "route": "executable",
+              "action": "wasm",
+              "operator": false
+            },
+            {
+              "operation": "get_projection",
+              "owner": "uor-containers",
+              "route": "export",
+              "action": "projection",
+              "operator": false
+            }
+          ]
+        },
+        "RUN-02": {
+          "status": "bound",
+          "detail": "Native run verifies the selected bytes and instantiates the module with the listener capability.",
+          "operations": [
+            {
+              "operation": "get_workspace",
+              "owner": "uor-containers",
+              "route": "workspace",
+              "action": "workspace",
+              "operator": false
+            },
+            {
+              "operation": "get_executable",
+              "owner": "run",
+              "route": "executable",
+              "action": "wasm",
+              "operator": false
+            }
+          ]
+        },
+        "RUN-03": {
+          "status": "bound",
+          "detail": "The controller checks the rendered Run decision and the publisher binds the selected revision to the tag target.",
+          "operations": [
+            {
+              "operation": "publish_release",
+              "owner": "distribution",
+              "route": "release",
+              "action": "publish",
+              "operator": true
+            },
+            {
+              "operation": "get_workspace",
+              "owner": "uor-containers",
+              "route": "workspace",
+              "action": "workspace",
+              "operator": false
+            }
+          ]
+        },
+        "RUN-04": {
+          "status": "bound",
+          "detail": "The controller distinguishes startup and accepted revisions after a change.",
+          "operations": [
+            {
+              "operation": "get_workspace",
+              "owner": "uor-containers",
+              "route": "workspace",
+              "action": "workspace",
+              "operator": false
+            },
+            {
+              "operation": "apply_change",
+              "owner": "uor-containers",
+              "route": "change",
+              "action": "mutate",
+              "operator": true
+            }
+          ]
+        },
+        "RUN-05": {
+          "status": "bound",
+          "detail": "The publisher checks the manifest and executable at the selected commit, reconciles the release and verifies the tag target.",
+          "operations": [
+            {
+              "operation": "publish_release",
+              "owner": "distribution",
+              "route": "release",
+              "action": "publish",
+              "operator": true
+            }
+          ]
+        }
+      }
     },
     "uor-containers": {
       "operations": [
@@ -620,7 +1015,215 @@
           "name": "uor-containers"
         }
       },
-      "coverage": "partial"
+      "coverage": "partial",
+      "implementation": {
+        "UOR-01": {
+          "status": "bound",
+          "detail": "Guest and resolver decisions consume independent model inputs.",
+          "operations": [
+            {
+              "operation": "evaluate_guest_network_authority",
+              "owner": "guest-network-authority",
+              "route": "decision",
+              "action": "evaluate",
+              "operator": false
+            },
+            {
+              "operation": "evaluate_object_space_resolver",
+              "owner": "object-space-resolver",
+              "route": "decision",
+              "action": "evaluate",
+              "operator": false
+            }
+          ]
+        },
+        "UOR-02": {
+          "status": "bound",
+          "detail": "The native run launcher supplies address and port to the server started by WASM.",
+          "operations": [
+            {
+              "operation": "get_workspace",
+              "owner": "uor-containers",
+              "route": "workspace",
+              "action": "workspace",
+              "operator": false
+            }
+          ]
+        },
+        "UOR-03": {
+          "status": "bound",
+          "detail": "Browser reads and MCP calls use the shared controller under the effective grant.",
+          "operations": [
+            {
+              "operation": "get_specification",
+              "owner": "uor-containers",
+              "route": "specification",
+              "action": "spec",
+              "operator": false
+            },
+            {
+              "operation": "get_executable",
+              "owner": "run",
+              "route": "executable",
+              "action": "wasm",
+              "operator": false
+            }
+          ]
+        },
+        "UOR-04": {
+          "status": "bound",
+          "detail": "The external client submits changes through HTTP MCP. The workspace store commits the accepted revision.",
+          "operations": [
+            {
+              "operation": "apply_change",
+              "owner": "uor-containers",
+              "route": "change",
+              "action": "mutate",
+              "operator": true
+            }
+          ]
+        },
+        "UOR-05": {
+          "status": "bound",
+          "detail": "The workspace owns accepted intent independently of the client session.",
+          "operations": [
+            {
+              "operation": "request_pin",
+              "owner": "distribution",
+              "route": "pinrequest",
+              "action": "recordpin",
+              "operator": true
+            },
+            {
+              "operation": "get_pin",
+              "owner": "distribution",
+              "route": "pinread",
+              "action": "readpin",
+              "operator": true
+            }
+          ]
+        },
+        "UOR-06": {
+          "status": "bound",
+          "detail": "A candidate includes every member at one revision with checked import references and generated representations.",
+          "operations": [
+            {
+              "operation": "apply_change",
+              "owner": "uor-containers",
+              "route": "change",
+              "action": "mutate",
+              "operator": true
+            },
+            {
+              "operation": "get_projection",
+              "owner": "uor-containers",
+              "route": "export",
+              "action": "projection",
+              "operator": false
+            },
+            {
+              "operation": "verify_revision",
+              "owner": "uor-containers",
+              "route": "verifyrevision",
+              "action": "verifyrevision",
+              "operator": false
+            }
+          ]
+        },
+        "UOR-07": {
+          "status": "partial",
+          "detail": "The store checks base revision, bindings and model invariants. Transitive renderer and verifier identity coverage for evidence reuse remains incomplete.",
+          "operations": [
+            {
+              "operation": "apply_change",
+              "owner": "uor-containers",
+              "route": "change",
+              "action": "mutate",
+              "operator": true
+            }
+          ]
+        },
+        "UOR-08": {
+          "status": "partial",
+          "detail": "Controller dispatch enforces host grants. The imported policy selection and obligation enforcement remain unresolved.",
+          "operations": [
+            {
+              "operation": "apply_change",
+              "owner": "uor-containers",
+              "route": "change",
+              "action": "mutate",
+              "operator": true
+            },
+            {
+              "operation": "publish_release",
+              "owner": "distribution",
+              "route": "release",
+              "action": "publish",
+              "operator": true
+            },
+            {
+              "operation": "evaluate_access_control",
+              "owner": "access-control",
+              "route": "decision",
+              "action": "evaluate",
+              "operator": false
+            }
+          ]
+        },
+        "UOR-09": {
+          "status": "bound",
+          "detail": "Offline startup uses the launcher, host inputs and exact executable in the repository projection.",
+          "operations": [
+            {
+              "operation": "get_projection",
+              "owner": "uor-containers",
+              "route": "export",
+              "action": "projection",
+              "operator": false
+            },
+            {
+              "operation": "get_executable",
+              "owner": "run",
+              "route": "executable",
+              "action": "wasm",
+              "operator": false
+            }
+          ]
+        },
+        "UOR-10": {
+          "status": "bound",
+          "detail": "The controller composes the tool catalog and per-requirement bindings from the complete suite.",
+          "operations": [
+            {
+              "operation": "get_workspace",
+              "owner": "uor-containers",
+              "route": "workspace",
+              "action": "workspace",
+              "operator": false
+            },
+            {
+              "operation": "get_prism",
+              "owner": "uor-containers",
+              "route": "prism",
+              "action": "model",
+              "operator": false
+            }
+          ]
+        },
+        "UOR-11": {
+          "status": "bound",
+          "detail": "The local verification operation checks exact membership and each declared stored representation.",
+          "operations": [
+            {
+              "operation": "verify_revision",
+              "owner": "uor-containers",
+              "route": "verifyrevision",
+              "action": "verifyrevision",
+              "operator": false
+            }
+          ]
+        }
+      }
     }
   },
   "mutation": {
@@ -705,12 +1308,12 @@
   },
   "otherwise": "stop",
   "members": {
-    "access-control": "7b6a89b94ed06bff5133790933ba3c41413c502644044a373458e6ea0395f214",
-    "client": "d238247a4773e221ca7c7a21c85c117a3cceeef3e61bba2489cfc09f9564e9e8",
-    "distribution": "fd5311a0574c7792fcd7ad6e37970c3df86c0c1d8e7f722206766d8910e90a80",
-    "guest-network-authority": "eedc7db70257fb0cdc58d775a4a6d68e2d53e3f5092c3140730938898a7e96bf",
-    "object-space-resolver": "eb9c1bac9f2904bc97ab3c13f9852d7f3a8c389b7c3c685839a6ca8f9f37834e",
-    "run": "9d9a4bc603baa0afb8b0aa2def5dad98ccbc532513bacf4affdb5123d84b1f7a",
-    "uor-containers": "e8e3169be0269c3ab2a09a198f2885da26eaf5d1eb96ef1b5c7a0946e6eee4f2"
+    "access-control": "11a0d2622bf460f7e20bea6915124f93e1015c4286e60d28b4341e393eebe9fd",
+    "client": "80bb64432b92d157a3edd84db096de23d975e443e7b2d2f4e5293dd52f3d022f",
+    "distribution": "235ebd65bc4c92db22dad47bdf85db3a64cd6a5a8238c0d5d422cfd8630d720d",
+    "guest-network-authority": "efe09d6c8b2f9fbb727726395af6af02e35a5f895cbfd0a17497637135386683",
+    "object-space-resolver": "d97c3641e36f41e2b63c0133ccd81c31edf0ab5670420bac5c21188547a47692",
+    "run": "1a46e7dba3f3eabee968e5095d4b5f59f38799e9dd655838f4b2e0f5eec4e088",
+    "uor-containers": "f54b6fc9fca9be1abeee8a449e01fc1557ee753be0b33168528216d4746b4ce5"
   }
 }

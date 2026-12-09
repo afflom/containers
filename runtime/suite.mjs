@@ -1,3 +1,4 @@
+import {id} from './store.mjs';
 import {checkIdentityProfile} from './resolver.mjs';
 import {changeContract} from './contract.mjs';
 import {bindOperation} from './controller.mjs';
@@ -52,6 +53,24 @@ export function suiteApi(docs){
   }
   for (const name of ['get_workspace','get_prism','apply_change','get_projection','get_specification','get_executable']) {
     if(!own(tools,name))bindingError('Missing required workspace capability '+name);
+  }
+  for(const [name,doc] of Object.entries(docs)){
+    const bindings=Object.create(null);
+    for(const clause of doc.specification.clauses??[]){
+      const {implementation,...requirement}=clause;
+      if(!implementation || implementation.requirement!==id(requirement) ||
+         !['bound','partial','open'].includes(implementation.status) ||
+         typeof implementation.detail!=='string' || !implementation.detail.trim() ||
+         !Array.isArray(implementation.operations) || implementation.operations.length===0)
+        bindingError('Missing or stale implementation binding for '+name+'.'+clause.id);
+      const operations=implementation.operations.map(operation=>{
+        if(!own(tools,operation))bindingError('Unresolved operation '+operation+' for '+clause.id);
+        const {owner,route,controller}=tools[operation];
+        return {operation,owner,route,action:controller.action,operator:controller.operator};
+      });
+      bindings[clause.id]={status:implementation.status,detail:implementation.detail,operations};
+    }
+    features[name].implementation=bindings;
   }
   return {tools,features,inputs:Object.fromEntries(Object.entries(tools).map(([name,t])=>[name,t.inputSchema])),change};
 }

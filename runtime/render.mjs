@@ -22,6 +22,14 @@ export async function markdown(doc){
   const s=doc.specification;
   let text='# '+doc.app.title+'\n\n'+doc.app.purpose+'\n\n';
   for(const row of s.clauses??[])text+='**'+row.id+'** '+row.statement+'\n\n';
+  if(s.clauses?.some(c=>c.implementation)){
+    text+='## Controller implementation\n\n';
+    for(const c of s.clauses){
+      const binding=c.implementation;
+      if(binding)text+='- '+c.id+' ('+binding.status+') · '+binding.operations.map(n=>'`'+n+'`').join(', ')+'. '+binding.detail+'\n';
+    }
+    text+='\n';
+  }
   if(s.opl)text+='## Object–Process Model\n\n'+s.opl.map(x=>'- '+x).join('\n')+'\n\n';
   if(s.operationModel?.apply_change){
     const op=s.operationModel.apply_change;

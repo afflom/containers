@@ -727,6 +727,15 @@
     "clauses": [
       {
         "id": "UOR-01",
+        "implementation": {
+          "detail": "Guest and resolver decisions consume independent model inputs.",
+          "operations": [
+            "evaluate_guest_network_authority",
+            "evaluate_object_space_resolver"
+          ],
+          "requirement": "3853be70c3a8e3fb87588079985a4d7a5bcb4b67162522aeda6f6476851dcc25",
+          "status": "bound"
+        },
         "model": [
           "object-space-resolver",
           "guest-network-authority"
@@ -735,6 +744,14 @@
       },
       {
         "id": "UOR-02",
+        "implementation": {
+          "detail": "The native run launcher supplies address and port to the server started by WASM.",
+          "operations": [
+            "get_workspace"
+          ],
+          "requirement": "2906bf1129f6132cf8cb50f49501ef98712ef555b104f3f8cf63c5d845e8f287",
+          "status": "bound"
+        },
         "model": [
           "access.native",
           "access.dispatch"
@@ -743,6 +760,15 @@
       },
       {
         "id": "UOR-03",
+        "implementation": {
+          "detail": "Browser reads and MCP calls use the shared controller under the effective grant.",
+          "operations": [
+            "get_specification",
+            "get_executable"
+          ],
+          "requirement": "696855ec0f748bc568a01e40c4215c256221d9f0c87518effb663601420400cd",
+          "status": "bound"
+        },
         "model": [
           "access.api",
           "access.dispatch"
@@ -751,6 +777,14 @@
       },
       {
         "id": "UOR-04",
+        "implementation": {
+          "detail": "The external client submits changes through HTTP MCP. The workspace store commits the accepted revision.",
+          "operations": [
+            "apply_change"
+          ],
+          "requirement": "b03e6e1f1e3342971e74834191130343670e777ec716a35a3c1c0d1ed2a902a7",
+          "status": "bound"
+        },
         "model": [
           "access.api",
           "distribution"
@@ -759,6 +793,15 @@
       },
       {
         "id": "UOR-05",
+        "implementation": {
+          "detail": "The workspace owns accepted intent independently of the client session.",
+          "operations": [
+            "request_pin",
+            "get_pin"
+          ],
+          "requirement": "dd6ca3f51f6e37c79718e7836c7e9b89fad38433de6ff209cdeb4f9411061d7e",
+          "status": "bound"
+        },
         "model": [
           "distribution"
         ],
@@ -766,6 +809,16 @@
       },
       {
         "id": "UOR-06",
+        "implementation": {
+          "detail": "A candidate includes every member at one revision with checked import references and generated representations.",
+          "operations": [
+            "apply_change",
+            "get_projection",
+            "verify_revision"
+          ],
+          "requirement": "5d1798e9fe4a3fbf9699a95b8daebc26fee196f6607c8d4441fba20c3591ae56",
+          "status": "bound"
+        },
         "model": [
           "mutation",
           "composition"
@@ -774,6 +827,14 @@
       },
       {
         "id": "UOR-07",
+        "implementation": {
+          "detail": "The store checks base revision, bindings and model invariants. Transitive renderer and verifier identity coverage for evidence reuse remains incomplete.",
+          "operations": [
+            "apply_change"
+          ],
+          "requirement": "0dca66bf9aca6b1461bf614722d053645a29cbad71b59d58400b5a7c9ee3cf1e",
+          "status": "partial"
+        },
         "model": [
           "mutation"
         ],
@@ -781,6 +842,16 @@
       },
       {
         "id": "UOR-08",
+        "implementation": {
+          "detail": "Controller dispatch enforces host grants. The imported policy selection and obligation enforcement remain unresolved.",
+          "operations": [
+            "apply_change",
+            "publish_release",
+            "evaluate_access_control"
+          ],
+          "requirement": "b3504c10c35832d0b7a5b5a8753adb018cb09a49a4f9a9de076009ce759f6849",
+          "status": "partial"
+        },
         "model": [
           "access-control",
           "distribution",
@@ -791,6 +862,15 @@
       },
       {
         "id": "UOR-09",
+        "implementation": {
+          "detail": "Offline startup uses the launcher, host inputs and exact executable in the repository projection.",
+          "operations": [
+            "get_projection",
+            "get_executable"
+          ],
+          "requirement": "0b30350624159a84ab3d4337c71ddd51cc6516f70fbf7a93b6af5605203f39c8",
+          "status": "bound"
+        },
         "model": [
           "run"
         ],
@@ -798,6 +878,15 @@
       },
       {
         "id": "UOR-10",
+        "implementation": {
+          "detail": "The controller composes the tool catalog and per-requirement bindings from the complete suite.",
+          "operations": [
+            "get_workspace",
+            "get_prism"
+          ],
+          "requirement": "e8c1f1cd17701d1ce5882f247b344867c855f8704cdcd3973b59acbaa72b8131",
+          "status": "bound"
+        },
         "model": [
           "members",
           "api",
@@ -808,6 +897,14 @@
       },
       {
         "id": "UOR-11",
+        "implementation": {
+          "detail": "The local verification operation checks exact membership and each declared stored representation.",
+          "operations": [
+            "verify_revision"
+          ],
+          "requirement": "a92e9af4814df2ca330190e1be8f1dbd51c0918efb2a82cf9309addeae506b92",
+          "status": "bound"
+        },
         "model": [
           "revisionClosure",
           "members",
@@ -855,6 +952,7 @@
         "normative clauses"
       ],
       "onUnbound": "Refuse the candidate before advancing the root when any member operation, Run route or pinned client binding is unresolved.",
+      "requirements": "Each scoped clause binds to operations and identifies implemented behavior and outstanding work. The controller resolves each operation to its owner, Run route, and executable host action. Binding status and standards conformance are reported independently.",
       "result": "HTTP MCP tool catalog, feature index, external contract",
       "source": "Each owning Prism declares public operations in specification.api.operations. Every Prism contributes its own decision schema, clauses and imports. The root composes all members at the accepted revision."
     },

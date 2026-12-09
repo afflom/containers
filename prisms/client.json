@@ -181,6 +181,15 @@
     "clauses": [
       {
         "id": "CLIENT-01",
+        "implementation": {
+          "detail": "The external client checks member identities and the advertised contract before yielding a session.",
+          "operations": [
+            "get_workspace",
+            "get_prism"
+          ],
+          "requirement": "6c4d7519268e94aeeec977aa3dfc1662b7fc4907872677a71dcddacbb698370a",
+          "status": "bound"
+        },
         "model": [
           "contract"
         ],
@@ -188,6 +197,14 @@
       },
       {
         "id": "CLIENT-02",
+        "implementation": {
+          "detail": "The generated client submits the modeled expected revision and reads accepted members back.",
+          "operations": [
+            "apply_change"
+          ],
+          "requirement": "d328c52419c0474fdf978ad7cbbbf661b8f722ae2e9565c29e5ab986acb6dc52",
+          "status": "bound"
+        },
         "model": [
           "transport",
           "apply_change"

@@ -955,6 +955,15 @@
     "clauses": [
       {
         "id": "DIST-01",
+        "implementation": {
+          "detail": "Local object identity can be checked. Distribution has no admission evidence receiver for a submitted closure.",
+          "operations": [
+            "request_pin",
+            "verify_revision"
+          ],
+          "requirement": "85918c64af6ef9d13c981438adf09ad4857972daa87fe9cdb9b1127da6631f4d",
+          "status": "partial"
+        },
         "model": [
           "REQ-001",
           "REQ-003"
@@ -963,6 +972,15 @@
       },
       {
         "id": "DIST-02",
+        "implementation": {
+          "detail": "Recording an offline intent leaves the suite root and guest grant unchanged. Outbound distribution has no configured participant binding.",
+          "operations": [
+            "request_pin",
+            "evaluate_distribution"
+          ],
+          "requirement": "8936a50d692f290ca368468a89d495bc00e60c0a68b91a5be9e78cd591dc3c96",
+          "status": "partial"
+        },
         "model": [
           "INV-001"
         ],
@@ -970,6 +988,14 @@
       },
       {
         "id": "DIST-03",
+        "implementation": {
+          "detail": "Peer transfer, routing publication and correlated admission acknowledgement remain unimplemented.",
+          "operations": [
+            "request_pin"
+          ],
+          "requirement": "3668f5797fad8f30855859d0912872f3331fefdb9d02dfdcc7086a00a028ddb6",
+          "status": "open"
+        },
         "model": [
           "REQ-001",
           "REQ-003"
@@ -978,6 +1004,15 @@
       },
       {
         "id": "DIST-04",
+        "implementation": {
+          "detail": "The durable intent binds the target and terms. Retention acknowledgement verification remains open.",
+          "operations": [
+            "request_pin",
+            "get_pin"
+          ],
+          "requirement": "8fc626b5f7c85c3a76db5d28072ae2186b7b74b3c7c76eca6cf49db8dfc73f6e",
+          "status": "partial"
+        },
         "model": [
           "INV-002",
           "INV-003",
@@ -987,6 +1022,14 @@
       },
       {
         "id": "DIST-05",
+        "implementation": {
+          "detail": "Renewal and republication transitions are modeled. A scheduler with retention and discovery deadlines remains open.",
+          "operations": [
+            "get_pin"
+          ],
+          "requirement": "095a4bb26e0277ceed13d0d04b9eea21f87f28c78926e8730c2dfed40fe29a19",
+          "status": "open"
+        },
         "model": [
           "INV-005",
           "INV-006",
@@ -1004,6 +1047,14 @@
       },
       {
         "id": "DIST-06",
+        "implementation": {
+          "detail": "There is no evidence-backed current pin claim. Expiry, repair and fresh confirmation remain open.",
+          "operations": [
+            "get_pin"
+          ],
+          "requirement": "35e1855d639e4f6897e68dabc3b898a25c9acb026a65997f1e49bc227d33edb1",
+          "status": "open"
+        },
         "model": [
           "INV-004",
           "INV-005",
@@ -1013,6 +1064,16 @@
       },
       {
         "id": "DIST-07",
+        "implementation": {
+          "detail": "Repeating the same local intent is idempotent across restart. Reconciliation of remote requests remains open.",
+          "operations": [
+            "request_pin",
+            "get_pin",
+            "release_pin"
+          ],
+          "requirement": "9f42604ef13f3f2a82c9085c99b42b415550f11e53f6026380f59ef3a454d3e0",
+          "status": "partial"
+        },
         "model": [
           "REQ-002",
           "REQ-005",
@@ -1022,6 +1083,15 @@
       },
       {
         "id": "DIST-08",
+        "implementation": {
+          "detail": "Withdrawal affects only the named local intent. Remote confirmation of release remains open.",
+          "operations": [
+            "release_pin",
+            "get_pin"
+          ],
+          "requirement": "7832ce500827d61e6cd5b2557cfc979df93b37a28e9da17b3317f47c47d9377a",
+          "status": "partial"
+        },
         "model": [
           "INV-007",
           "REQ-013",
@@ -1031,6 +1101,15 @@
       },
       {
         "id": "DIST-09",
+        "implementation": {
+          "detail": "Intent is recorded before acknowledgement and survives disconnect. Background reconciliation remains open.",
+          "operations": [
+            "request_pin",
+            "get_pin"
+          ],
+          "requirement": "bd5bdcb2cd42a9928da4d474bd4759e29c2ba841cfe3f2be528723bc00205a4e",
+          "status": "partial"
+        },
         "model": [
           "INV-009",
           "INV-010",
