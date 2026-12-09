@@ -11,4 +11,7 @@ WorkspaceAPI -> ObjectStore : commit signed CID chain
 WorkspaceAPI -> Indexer : announce head
 Indexer -> WorkspaceAPI : read signed head and entry chunks
 Consumer -> WorkspaceAPI : retrieve disclosed raw block
+ConsumerAPI -> PublicRouter : discover root CID providers
+ConsumerAPI -> WorkspaceAPI : request raw CID at approved HTTPS address
+ConsumerAPI -> ObjectStore : verify and retain closure by κ
 @enduml

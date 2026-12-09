@@ -1,8 +1,8 @@
 {
   "root": "uor-containers",
-  "revision": "0dabf1cd3ccac5849de21ac6b672f5d963a5a76e265a2c40b4f8b02c2f5ba95b",
-  "root_model": "48188175b94891bcf2cf82162f980f45391224801d8edf47ac163c4d6962698b",
-  "client_model": "a0e4aa7f2aaeda0a6af33a116305a860facba9c9696d5b9ffd0ee78c97f24622",
+  "revision": "e93f42cdf8931fdef0ec8aa781f7470fdaf1ad4b55130ec533bda6b11695072f",
+  "root_model": "15d98832354bc4154eced4ce8bfed80abf139314c32481c17626fef617b1de60",
+  "client_model": "c48d8004c3fec679d5faba624d9f5193344566e2918c71f3688d0fb27601bfc5",
   "operations": {
     "evaluate_access_control": {
       "type": "object",
@@ -361,7 +361,8 @@
           "type": "string",
           "enum": [
             "local",
-            "federated"
+            "federated",
+            "public"
           ]
         }
       },
@@ -674,7 +675,8 @@
         "scope": {
           "enum": [
             "local",
-            "federated"
+            "federated",
+            "public"
           ],
           "type": "string"
         }
@@ -963,14 +965,21 @@
           ]
         },
         "DIST-05": {
-          "status": "open",
-          "detail": "Renewal and republication transitions are modeled. A scheduler with retention and discovery deadlines remains open.",
+          "status": "partial",
+          "detail": "The IPNI publisher retries pending submissions after restart and reannounces its head at the modeled interval, without changing retention evidence. Finite leases and private routing renewal remain open.",
           "operations": [
             {
               "operation": "get_pin",
               "owner": "distribution",
               "route": "pinread",
               "action": "readpin",
+              "operator": true
+            },
+            {
+              "operation": "advertise_revision",
+              "owner": "distribution",
+              "route": "advertise",
+              "action": "advertise",
               "operator": true
             }
           ]
@@ -1225,13 +1234,16 @@
         "RES-03",
         "RES-04",
         "RES-05",
-        "RES-06"
+        "RES-06",
+        "RES-07"
       ],
       "imports": [
         "dht.routing",
         "uor.addr.json",
         "json.jcs",
-        "ipld.dag-cbor"
+        "ipld.dag-cbor",
+        "ipfs.http-routing",
+        "ipfs.gateway.raw"
       ],
       "definition": {
         "operation": "get_prism",
@@ -1343,6 +1355,19 @@
               "owner": "object-space-resolver",
               "route": "readblock",
               "action": "readblock",
+              "operator": false
+            }
+          ]
+        },
+        "RES-07": {
+          "status": "bound",
+          "detail": "The resolver uses one root provider lookup for a traversal, pins each connection to its checked address, verifies TLS and admits canonical blocks by κ.",
+          "operations": [
+            {
+              "operation": "verify_revision",
+              "owner": "uor-containers",
+              "route": "verifyrevision",
+              "action": "verifyrevision",
               "operator": false
             }
           ]
@@ -2744,6 +2769,49 @@
           "pattern": "^blake3:[0-9a-f]{64}$",
           "type": "string"
         },
+        "advertisement": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "advertisement": {
+                  "type": "string"
+                },
+                "head": {
+                  "type": "string"
+                },
+                "indexer": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "removed": {
+                  "type": "boolean"
+                },
+                "submittedAt": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "version": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "advertisement",
+                "head",
+                "version",
+                "removed",
+                "indexer",
+                "submittedAt"
+              ],
+              "type": "object"
+            }
+          ]
+        },
         "blocks": {
           "minimum": 0,
           "type": "integer"
@@ -3565,12 +3633,12 @@
   },
   "otherwise": "stop",
   "members": {
-    "access-control": "b6fc06d6ad2ad51f72a8f809bd47999607113c98aa610f61514c120e57a59372",
-    "client": "a0e4aa7f2aaeda0a6af33a116305a860facba9c9696d5b9ffd0ee78c97f24622",
-    "distribution": "b3d5cc495f759fab40044998fc915ad1ca5c6b50ca5d8038a75e6c7f4ef8a983",
+    "access-control": "13fd4f5bb2ffc6404d5356e13de24a225f47ca1415eb291c67657ddf5515ca62",
+    "client": "c48d8004c3fec679d5faba624d9f5193344566e2918c71f3688d0fb27601bfc5",
+    "distribution": "22bafa0bcb2be9fef204f51d05e4345437311bce9700f89028bb756782492562",
     "guest-network-authority": "0d242bf82da6365c6bdfa3508f560fb38f4b44611c169fe94fa81d1ddb4d32b5",
-    "object-space-resolver": "a6cd5a5b76a0ecd46948485217f251cac8121bd4219a8c27f1c0c8ef9894e1c6",
-    "run": "22aa5d7dde1b9ac474b69adacc86d09a551b8687c4f2d9270ff60830589d1792",
-    "uor-containers": "48188175b94891bcf2cf82162f980f45391224801d8edf47ac163c4d6962698b"
+    "object-space-resolver": "04ae90e287ce22e7d84e6efaa7c53fa6d17642089d4af88a650589eb98fd0044",
+    "run": "49afce5a9a52e1a1f2eebbd16c829c64bd84b9d2396ad28fa646755012047174",
+    "uor-containers": "15d98832354bc4154eced4ce8bfed80abf139314c32481c17626fef617b1de60"
   }
 }

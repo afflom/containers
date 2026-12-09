@@ -89,6 +89,10 @@ export function enforce(policy,operation,grant,request={}){
     }else if(id==='https://github.com/afflom/containers#DIST-14' && operation==='routing.public.announce'){
       if(!process.env.CONTAINERS_IPNI_INDEXER || request.destination!==process.env.CONTAINERS_IPNI_INDEXER)
         throw new AccessRefused('IPNI destination refused by policy');
+    }else if(id==='https://github.com/afflom/containers#RES-07' && operation==='routing.public.retrieve'){
+      const u=new URL(request.destination);
+      if(!['internet','loopback'].includes(process.env.CONTAINERS_PUBLIC_RETRIEVAL) ||
+         u.origin!==request.destination || u.protocol!=='https:')throw new AccessRefused('Public retrieval destination refused');
     }else if(id===peerObligation && operation==='peer.lookup'){
       if(!process.env.CONTAINERS_BLOCK_PEER || request.destination!==new URL(process.env.CONTAINERS_BLOCK_PEER).href)
         throw new AccessRefused('Peer destination refused by policy');

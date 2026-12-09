@@ -39,7 +39,8 @@ export function createPublisher(store,current){
       throw Error('Public announcement requires an HTTPS indexer origin, public listener and provider key');
   }
   function permit(){
-    if(!indexer)throw Error('Public announcement is disabled');
+    if(!indexer || !current().docs.distribution.specification.clauses.some(c=>c.id==='DIST-14'))
+      throw Error('Public announcement is disabled');
     enforce(current().suite.policy,'routing.public.announce','operator',{destination:indexer});
   }
   async function actor(){
@@ -81,7 +82,7 @@ export function createPublisher(store,current){
     if(!head)return;
     if(head.provider!==who.peer.toString() || head.origin!==process.env.CONTAINERS_PUBLIC_ORIGIN)throw Error('IPNI provider identity mismatch');
     const last=db.delivered(head.cid,indexer);
-    if(last && Date.now()-last<22*3600000)return {head:head.cid,status:'submitted'};
+    if(last && Date.now()-last<current().docs.distribution.specification.publicDisclosure.publisher.reannounceIntervalMs)return {head:head.cid,status:'submitted'};
     const addr=who.codec.multiaddr(who.address+'/p2p/'+who.peer.toString());
     const body=encode([CID.parse(head.cid),[addr.bytes],new Uint8Array()]);
     permit();
@@ -91,7 +92,7 @@ export function createPublisher(store,current){
         credentials:'omit',redirect:'error',signal:AbortSignal.timeout(10000)});
       await response.body?.cancel();
     }catch{return {head:head.cid,status:'pending'};}
-    if(![200,204].includes(response.status))return {head:head.cid,status:'pending'};
+    if(!current().docs.distribution.specification.publicDisclosure.publisher.success.includes(response.status))return {head:head.cid,status:'pending'};
     db.acknowledge(head.cid,indexer);
     return {head:head.cid,status:'submitted'};
   }
@@ -119,7 +120,12 @@ export function createPublisher(store,current){
   function resume(){
     if(!indexer)return;
     const tick=()=>reconcile().catch(e=>console.error('IPNI maintenance:',e.message));
-    tick();setInterval(tick,60000).unref();
+    tick();
+    const schedule=()=>{
+      const interval=current().docs.distribution.specification.publicDisclosure?.publisher?.retryIntervalMs??60000;
+      setTimeout(()=>{tick();schedule();},interval).unref();
+    };
+    schedule();
   }
   async function media(req,res,request){
     const url=new URL(req.url,'https://localhost');
@@ -162,5 +168,11 @@ export function createPublisher(store,current){
     if(cid.code!==0x0129 || addressOf(bytes)!=='blake3:'+Buffer.from(cid.multihash.digest).toString('hex'))throw Error('IPNI object integrity failure');
     return finish(200,bytes,jsonType,key);
   }
-  return {advertise,reconcile,resume,media};
+  function status(address){
+    const {head,contexts}=db.chain(),item=contexts.get(address);
+    if(!item)return null;
+    const submittedAt=indexer?db.delivered(head.cid,indexer):0;
+    return {advertisement:item.cid,head:head.cid,version:item.version,removed:item.remove,indexer:indexer??null,submittedAt};
+  }
+  return {advertise,reconcile,resume,media,status};
 }

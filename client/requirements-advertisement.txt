@@ -1,0 +1,6 @@
+-r requirements.txt
+cbor2>=5,<7
+blake3>=1,<2
+base58>=2,<3
+multiaddr>=0.2,<1
+cryptography>=41

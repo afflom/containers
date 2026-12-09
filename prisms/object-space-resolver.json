@@ -39,11 +39,12 @@
       },
       {
         "kind": "choice",
-        "means": "Effective lookup scope for this object. Local confines lookup to the local store. Federated permits a query to a peer authorized for this lookup.",
+        "means": "Effective lookup scope for this object. Local confines lookup to the local store. Federated permits a query to a peer authorized for this lookup. Public permits policy-controlled HTTPS block retrieval after provider discovery.",
         "name": "scope",
         "values": [
           "local",
-          "federated"
+          "federated",
+          "public"
         ]
       }
     ],
@@ -156,6 +157,22 @@
           }
         ],
         "why": "The host may query an authorized resolver peer for this object."
+      },
+      {
+        "then": "querypeer",
+        "when": [
+          {
+            "field": "local",
+            "op": "is",
+            "value": "absent"
+          },
+          {
+            "field": "scope",
+            "op": "is",
+            "value": "public"
+          }
+        ],
+        "why": "Public scope permits lookup of an advertised raw gateway after a local miss."
       }
     ],
     "title": "Object-space resolver"
@@ -599,6 +616,30 @@
           "blockSequence"
         ],
         "statement": "A block MUST be a canonical DAG-CBOR map containing data as a byte string and optionally next as a CIDv1 DAG-CBOR BLAKE3-256 link. Its κ MUST be BLAKE3-256 over the complete encoded map. The resolver MUST verify the bytes before use. The payload MUST contain at most 262144 octets and MUST be nonempty if next is present."
+      },
+      {
+        "id": "RES-07",
+        "implementation": {
+          "detail": "The resolver uses one root provider lookup for a traversal, pins each connection to its checked address, verifies TLS and admits canonical blocks by κ.",
+          "effects": {
+            "verify_revision": {
+              "action": "verifyrevision",
+              "owner": "uor-containers"
+            }
+          },
+          "operations": [
+            "verify_revision"
+          ],
+          "requirement": "4fda28664614acf78c3b0739eb3edab64118e2bb70d083a3ba7c93ea91b93fb8",
+          "status": "bound"
+        },
+        "model": [
+          "DIST-12",
+          "DIST-13",
+          "DIST-14",
+          "access-control"
+        ],
+        "statement": "Public resolution MUST require an explicit public scope and host network authority. It MUST verify the requested κ before retaining or using each raw block. Returned provider addresses MUST pass current destination policy and network-scope checks before connection. Local resolution MUST remain offline."
       }
     ],
     "identity": {
@@ -618,7 +659,9 @@
       "dht.routing",
       "uor.addr.json",
       "json.jcs",
-      "ipld.dag-cbor"
+      "ipld.dag-cbor",
+      "ipfs.http-routing",
+      "ipfs.gateway.raw"
     ],
     "opl": [
       "Resolving requires Object Address and Resolver Policy.",
@@ -629,7 +672,8 @@
       "Resolving uses the requested κ Label and a member of that revision. Verifying checks the stored member and recomputes its JSON κ Label. Only a match yields the document.",
       "A block holds payload octets and optionally the κ of its continuation. More than one block can continue at the same block.",
       "Resolving verifies the canonical block bytes against the requested κ. Executing consumes verified payloads in sequence.",
-      "Public block lookup uses local closure membership and effective disclosure. Unavailable and undisclosed blocks yield the same response."
+      "Public block lookup uses local closure membership and effective disclosure. Unavailable and undisclosed blocks yield the same response.",
+      "When public resolution encounters a local miss, the resolver discovers providers of the root by CID and verifies every block from a permitted HTTPS gateway before admission. Resolution leaves the consumer revision head unchanged."
     ],
     "scope": "Local lookup and the decision to query an authorized peer. Remote response handling is outside this decision.",
     "sourceCoverage": {
@@ -639,7 +683,8 @@
         "RES-03": "composition requirement; complete clause-level import trace pending",
         "RES-04": "UOR-ADDR v0.4.0 JSON baseline, canonical form and default κ encoding. RFC 8785 §3.2 supplies JCS.",
         "RES-05": "UOR composition of revision membership, store integrity and UOR-ADDR verification.",
-        "RES-06": "DAG-CBOR canonical encoding and links. Immutable insertion and verified lookup bind the complete block to κ."
+        "RES-06": "DAG-CBOR canonical encoding and links. Immutable insertion and verified lookup bind the complete block to κ.",
+        "RES-07": "IPFS Delegated Routing V1 peer schema and Trustless Gateway raw block verification."
       },
       "open": "The revision closure can be discovered in the private MCP federation. Ancestry closure, public DHT wire interoperability and third-party retention evidence remain open.",
       "status": "partial"

@@ -48,6 +48,15 @@ export function suiteApi(docs){
      (!distribution.imports.includes('ipfs.http-routing') ||
       root.specification.standardImports['ipfs.http-routing']?.source!=='https://specs.ipfs.tech/routing/http-routing-v1/'))
     bindingError('Missing public provider lookup standard');
+  const pub=distribution.publicDisclosure?.publisher;
+  if(distribution.clauses.some(c=>c.id==='DIST-14')){
+    if(pub?.transport!=='IPNI HTTP' || pub.metadata!=='transport-ipfs-gateway-http' ||
+       !Number.isSafeInteger(pub.retryIntervalMs) || !Number.isSafeInteger(pub.reannounceIntervalMs) ||
+       pub.retryIntervalMs<1000 || pub.retryIntervalMs>2147483647 || pub.reannounceIntervalMs<=pub.retryIntervalMs ||
+       JSON.stringify(pub.success)!=='[200,204]' ||
+       !['ipni.advertisement','ipni.http-provider','ipfs.gateway.raw'].every(x=>distribution.imports.includes(x)))
+      bindingError('Unsupported IPNI publisher profile');
+  }
   const routing=distribution.routingProfile;
   const declaresRouting=distribution.clauses.some(c=>c.id==='DIST-11') ||
     distribution.api.operations.some(op=>op.route==='exchange');

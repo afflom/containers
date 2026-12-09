@@ -1025,7 +1025,7 @@
           "route": "workspace"
         },
         {
-          "description": "Verify a local revision and report its κ, or traverse a supplied revision κ locally or through an authorized peer. An optional revision asserts the expected manifest identity.",
+          "description": "Verify a local revision and report its κ, or traverse a supplied revision κ locally or through an authorized peer. An optional revision asserts the expected manifest identity. With public scope, discover HTTP gateway providers from the root κ and verify each fetched block.",
           "inputSchema": {
             "additionalProperties": false,
             "dependentRequired": {
@@ -1045,7 +1045,8 @@
               "scope": {
                 "enum": [
                   "local",
-                  "federated"
+                  "federated",
+                  "public"
                 ],
                 "type": "string"
               }
@@ -1521,7 +1522,7 @@
     "coverage": {
       "client and API": "Every member contributes its decision model, operation bindings and traceable requirements to the API. apply_change is typed by its operation model. Cross-standard conformance evidence is partial.",
       "computation and platforms": "Partial: Run binds core WASM. Complete host ABI and platform conformance.",
-      "distribution, transport and federation": "The API owns a private Kademlia provider-record federation over HTTP MCP. Local operation remains offline. Until-release retention, authorized peer repair, advertisement and lookup are implemented. Automatic republication and finite leases remain open. The public HTTPS MCP binding serves explicitly disclosed closures without shared credentials. Public provider lookup implements IPFS Delegated Routing V1 over HTTPS. Public IPNI advertisement and raw HTTPS retrieval bind disclosed closures. Native Amino routing and independent retention evidence remain open.",
+      "distribution, transport and federation": "The API owns a private Kademlia provider-record federation over HTTP MCP. Local operation remains offline. Until-release retention, authorized peer repair, advertisement and lookup are implemented. Private routing renewal and finite leases remain open. The public HTTPS MCP binding serves explicitly disclosed closures without shared credentials. Public provider lookup implements IPFS Delegated Routing V1 over HTTPS. Public IPNI advertisement and raw HTTPS retrieval bind disclosed closures. Native Amino routing and independent retention evidence remain open.",
       "identity and object storage": "Revision and executable identities are κ roots. The API verifies the snapshot closure and records provider acknowledgements in its private federation. Ancestry closure and independently verifiable third-party retention evidence remain open.",
       "identity, policy and access control": "The selected local XACML policy governs modeled host operations. The enforcement point checks the authenticated grant, applicable decision and mandatory obligations before the effect. General XACML engine conformance is outside the implemented profile.",
       "logging and monitoring": "Open: bind observable events, evidence and their imported information models.",

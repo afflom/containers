@@ -51,7 +51,7 @@ Determine whether the complete suite specification is eligible for emission from
 - `get_projection` · Render the workspace media from a revision.
 - `get_specification` · Read the specification rendered from the root and its components.
 - `get_workspace` · Read the accepted revision, running executable, and complete API feature index.
-- `verify_revision` · Verify a local revision and report its κ, or traverse a supplied revision κ locally or through an authorized peer. An optional revision asserts the expected manifest identity.
+- `verify_revision` · Verify a local revision and report its κ, or traverse a supplied revision κ locally or through an authorized peer. An optional revision asserts the expected manifest identity. With public scope, discover HTTP gateway providers from the root κ and verify each fetched block.
 
 ## Object–Process Model
 
@@ -108,7 +108,7 @@ The manifest records provenance. Ancestry, standards documents, DHT discovery an
 
 - client and API — Every member contributes its decision model, operation bindings and traceable requirements to the API. apply_change is typed by its operation model. Cross-standard conformance evidence is partial.
 - computation and platforms — Partial: Run binds core WASM. Complete host ABI and platform conformance.
-- distribution, transport and federation — The API owns a private Kademlia provider-record federation over HTTP MCP. Local operation remains offline. Until-release retention, authorized peer repair, advertisement and lookup are implemented. Automatic republication and finite leases remain open. The public HTTPS MCP binding serves explicitly disclosed closures without shared credentials. Public provider lookup implements IPFS Delegated Routing V1 over HTTPS. Public IPNI advertisement and raw HTTPS retrieval bind disclosed closures. Native Amino routing and independent retention evidence remain open.
+- distribution, transport and federation — The API owns a private Kademlia provider-record federation over HTTP MCP. Local operation remains offline. Until-release retention, authorized peer repair, advertisement and lookup are implemented. Private routing renewal and finite leases remain open. The public HTTPS MCP binding serves explicitly disclosed closures without shared credentials. Public provider lookup implements IPFS Delegated Routing V1 over HTTPS. Public IPNI advertisement and raw HTTPS retrieval bind disclosed closures. Native Amino routing and independent retention evidence remain open.
 - identity and object storage — Revision and executable identities are κ roots. The API verifies the snapshot closure and records provider acknowledgements in its private federation. Ancestry closure and independently verifiable third-party retention evidence remain open.
 - identity, policy and access control — The selected local XACML policy governs modeled host operations. The enforcement point checks the authenticated grant, applicable decision and mandatory obligations before the effect. General XACML engine conformance is outside the implemented profile.
 - logging and monitoring — Open: bind observable events, evidence and their imported information models.
@@ -120,8 +120,11 @@ The manifest records provenance. Ancestry, standards documents, DHT discovery an
 - [bcp14.2119](https://www.rfc-editor.org/rfc/rfc2119.txt) · RFC 2119
 - [bcp14.8174](https://www.rfc-editor.org/rfc/rfc8174.txt) · RFC 8174
 - [dht.routing](https://specs.ipfs.tech/routing/kad-dht/) · IPFS Kademlia DHT, 2025-11-20
+- [ipfs.gateway.raw](https://specs.ipfs.tech/http-gateways/trustless-gateway/) · Trustless Gateway, 2026-03-05, raw block profile
 - [ipfs.http-routing](https://specs.ipfs.tech/routing/http-routing-v1/) · Delegated Routing V1 HTTP API, 2026-07-29
 - [ipld.dag-cbor](https://ipld.io/specs/codecs/dag-cbor/spec/) · DAG-CBOR specification
+- [ipni.advertisement](https://github.com/ipni/specs/blob/main/IPNI.md) · IPNI advertisement and direct announce specification
+- [ipni.http-provider](https://github.com/ipni/specs/blob/main/IPNI_HTTP_PROVIDER.md) · IPNI HTTP Provider, work in progress
 - [json.jcs](https://www.rfc-editor.org/rfc/rfc8785.txt) · RFC 8785
 - [json.schema](https://unpkg.com/ajv@8.17.1/dist/refs/json-schema-2020-12/schema.json) · Draft 2020-12
 - [mcp.http](https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/2025-11-25/docs/specification/2025-11-25/basic/transports.mdx) · 2025-11-25
@@ -131,9 +134,6 @@ The manifest records provenance. Ancestry, standards documents, DHT discovery an
 - [wasm.core](https://www.w3.org/TR/2019/REC-wasm-core-1-20191205/) · W3C Recommendation, 2019-12-05, baseline host-import constructs
 - [xacml.core](https://docs.oasis-open.org/xacml/3.0/xacml-3.0-core-spec-os-en.html) · OASIS Standard, 2013-01-22
 - [xacml.schema](https://docs.oasis-open.org/xacml/3.0/xacml-core-v3-schema-wd-17.xsd) · OASIS XACML 3.0 Core, normative schema
-- [ipni.advertisement](https://github.com/ipni/specs/blob/main/IPNI.md) · IPNI advertisement and direct announce specification
-- [ipni.http-provider](https://github.com/ipni/specs/blob/main/IPNI_HTTP_PROVIDER.md) · IPNI HTTP Provider, work in progress
-- [ipfs.gateway.raw](https://specs.ipfs.tech/http-gateways/trustless-gateway/) · Trustless Gateway, 2026-03-05, raw block profile
 
 # uor-containers Specification
 
@@ -749,7 +749,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 
 **DIST-10** Local traversal MUST issue no peer query. On a federated miss, the API MAY query the configured content peer or discover a provider within the enabled federation. The API MUST authorize the operation and destination before each outbound request and MUST verify returned bytes against the requested κ before admission. Transport framing MUST preserve the canonical block bytes.
 
-**DIST-11** When federation is enabled, run MUST implement advertisement, provider lookup and routing exchange within the workspace API. All workspace and peer operations MUST use its single HTTP MCP interface or the browser interface to that same API. Base execution MUST require neither a network connection nor an external DHT client or daemon.
+**DIST-11** When federation is enabled, run MUST implement advertisement, provider lookup and routing exchange inside the workspace API. Workspace mutations MUST use its modeled controller. Public transfer and index synchronization MAY render read-only media on the same HTTPS listener. Base execution MUST work offline without an external DHT client or daemon.
 
 **DIST-12** The API MUST verify local closure before public disclosure. Unauthenticated reads MUST require current coverage by a disclosed revision. Withdrawal and expiry MUST stop subsequent reads covered solely by that disclosure. Publication MUST preserve the workspace head, pin evidence and routing state.
 
@@ -763,7 +763,7 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 - DIST-02 (partial) · `request_pin`, `evaluate_distribution`, `advertise_revision`, `discover_revision`, `dht_exchange`. Local execution and local retention run offline. Direct retrieval and private federation publication, callback and lookup enforce the current operation and destination policy. Guest network authority remains independent.
 - DIST-03 (bound) · `advertise_revision`, `discover_revision`, `dht_exchange`. The private MCP federation publishes a verified revision and records admission only after receiving the matching acknowledgement from its routing participants.
 - DIST-04 (partial) · `request_pin`, `get_pin`. The receiving workspace confirms only after verifying the entire revision locally. Observations bind the intent, scope, terms, participant, revision and block count. External participant receipt validation remains open.
-- DIST-05 (open) · `get_pin`. Renewal and republication transitions are modeled. A scheduler with retention and discovery deadlines remains open.
+- DIST-05 (partial) · `get_pin`, `advertise_revision`. The IPNI publisher retries pending submissions after restart and reannounces its head at the modeled interval, without changing retention evidence. Finite leases and private routing renewal remain open.
 - DIST-06 (partial) · `get_pin`. Current status rechecks local closure, including after restart. Missing blocks degrade a confirmed intent and federated maintenance can repair them. Finite expiry and corrupt-block replacement remain open.
 - DIST-07 (partial) · `request_pin`, `get_pin`, `release_pin`. The immutable intent and withdrawal marker govern retries and restart. External provider request correlation remains open.
 - DIST-08 (partial) · `release_pin`, `get_pin`. Local participant withdrawal terminates one intent, including in-flight repair. External provider release acknowledgement remains open.
@@ -812,9 +812,9 @@ Determine how the workspace submits and retains the graph of an accepted distrib
 
 ## Public distribution
 
-Set CONTAINERS_PUBLIC_ORIGIN to the canonical HTTPS origin and provide CONTAINERS_TLS_CERT, CONTAINERS_TLS_KEY and CONTAINERS_API_TOKEN to run. The same listener serves HTTP MCP over TLS. Public callers can initialize, ping, list the public catalog and read a block by κ. To look up public IPFS providers, set CONTAINERS_PUBLIC_ROUTER to an HTTPS origin and call discover_revision with scope public. The workspace sends the CIDv1 representation of the requested κ to that origin. Responses are routing observations, independent of disclosure and retention. The adapter implements the JSON peer-record profile. For public advertisement configure CONTAINERS_IPNI_INDEXER as an HTTPS ingest origin and CONTAINERS_IPNI_KEY as the path to a stable Ed25519 PEM private key. On the same HTTPS listener, GET /ipni/v1/ad/head and /ipni/v1/ad/{cid} render signed chain metadata. GET or HEAD /ipfs/{cid}?format=raw serves disclosed block bytes. All mutations use HTTP MCP.
+Set CONTAINERS_PUBLIC_ORIGIN to the canonical HTTPS origin and provide CONTAINERS_TLS_CERT, CONTAINERS_TLS_KEY and CONTAINERS_API_TOKEN to run. The same listener serves HTTP MCP over TLS. Public callers can initialize, ping, list the public catalog and read a block by κ. To look up public IPFS providers, set CONTAINERS_PUBLIC_ROUTER to an HTTPS origin and call discover_revision with scope public. The workspace sends the CIDv1 representation of the requested κ to that origin. Responses are routing observations, independent of disclosure and retention. The adapter implements the JSON peer-record profile. For public advertisement configure CONTAINERS_IPNI_INDEXER as an HTTPS ingest origin and CONTAINERS_IPNI_KEY as the path to a stable Ed25519 PEM private key. On the same HTTPS listener, GET /ipni/v1/ad/head and /ipni/v1/ad/{cid} render signed chain metadata. GET or HEAD /ipfs/{cid}?format=raw serves disclosed block bytes. All mutations use HTTP MCP. On a consumer, set CONTAINERS_PUBLIC_ROUTER and CONTAINERS_PUBLIC_RETRIEVAL=internet, then call verify_revision with the revision κ and public scope. No content-peer URL is required. The loopback setting restricts verification to local test participants.
 
-An operator reads the version with get_public_revision and submits set_public_revision with that version. Publication requires the complete local revision and a future expires value in Unix milliseconds. Withdrawal or expiry ends future reads from this origin. Copies already received can still be verified offline. advertise_revision with public scope enrolls the active disclosure version. The API persists a signed advertisement before attempting PUT /announce. Submitted means the ingest server returned HTTP 200 or 204. Index visibility and retention are separate observations. The workspace retries pending heads and reannounces after 22 hours. Withdrawal, expiry or disclosure replacement schedules a signed context removal. Previously public metadata may persist at indexers.
+An operator reads the version with get_public_revision and submits set_public_revision with that version. Publication requires the complete local revision and a future expires value in Unix milliseconds. Withdrawal or expiry ends future reads from this origin. Copies already received can still be verified offline. advertise_revision with public scope enrolls the active disclosure version. The API persists a signed advertisement before attempting PUT /announce. Submitted means the ingest server returned HTTP 200 or 204. Index visibility and retention are separate observations. The workspace retries pending heads and reannounces after 22 hours. Withdrawal, expiry or disclosure replacement schedules a signed context removal. Previously public metadata may persist at indexers. get_public_revision reports the enrolled version and the most recent submission time for the current head at the configured indexer. An origin withdrawal affects future reads immediately. Indexer updates follow its next successful synchronization.
 
 ## Routing federation
 
@@ -1567,6 +1567,8 @@ Determine the next resolution action for an addressed representation under the h
 
 **RES-06** A block MUST be a canonical DAG-CBOR map containing data as a byte string and optionally next as a CIDv1 DAG-CBOR BLAKE3-256 link. Its κ MUST be BLAKE3-256 over the complete encoded map. The resolver MUST verify the bytes before use. The payload MUST contain at most 262144 octets and MUST be nonempty if next is present.
 
+**RES-07** Public resolution MUST require an explicit public scope and host network authority. It MUST verify the requested κ before retaining or using each raw block. Returned provider addresses MUST pass current destination policy and network-scope checks before connection. Local resolution MUST remain offline.
+
 ## Controller implementation
 
 - RES-01 (bound) · `resolve_prism`. Local lookup is scoped to a revision and uses only the local store.
@@ -1575,6 +1577,7 @@ Determine the next resolution action for an addressed representation under the h
 - RES-04 (bound) · `get_prism_address`. The resolver uses the pinned UOR-ADDR implementation and checks its module identity.
 - RES-05 (bound) · `resolve_prism`. Resolution checks the selected manifest and member identity and leaves the workspace unchanged.
 - RES-06 (bound) · `put_block`, `read_block`. DAG-CBOR canonical encoding and links. Immutable insertion and verified lookup bind the complete block to κ.
+- RES-07 (bound) · `verify_revision`. The resolver uses one root provider lookup for a traversal, pins each connection to its checked address, verifies TLS and admits canonical blocks by κ.
 
 ## API operations
 
@@ -1594,6 +1597,7 @@ Determine the next resolution action for an addressed representation under the h
 - A block holds payload octets and optionally the κ of its continuation. More than one block can continue at the same block.
 - Resolving verifies the canonical block bytes against the requested κ. Executing consumes verified payloads in sequence.
 - Public block lookup uses local closure membership and effective disclosure. Unavailable and undisclosed blocks yield the same response.
+- When public resolution encounters a local miss, the resolver discovers providers of the root by CID and verifies every block from a permitted HTTPS gateway before admission. Resolution leaves the consumer revision head unchanged.
 
 ## Block sequences
 
@@ -1692,6 +1696,17 @@ Verified: tested by the acceptance vectors (`rule3`).
 - **WHEN** the request is `absent federated` (an acceptance example)
 - **THEN** the answer SHALL be `querypeer`, decided by REQ-003
 
+### Requirement: REQ-004 querypeer when local is absent and scope is public
+
+The app SHALL answer `querypeer` when local is absent and scope is public and no earlier rule matches, because Public scope permits lookup of an advertised raw gateway after a local miss.
+
+Verified: tested by the acceptance vectors (`rule4`).
+
+#### Scenario: REQ-004 decides
+
+- **WHEN** the request is `absent public`
+- **THEN** the answer SHALL be `querypeer`, decided by REQ-004
+
 ### Requirement: Otherwise unavailable
 
 The app SHALL answer `unavailable` when no rule matches.
@@ -1710,7 +1725,7 @@ The app SHALL read one request as one line of 2 fields separated by single space
 | Field | Accepts | Means |
 | --- | --- | --- |
 | `local` | `match`, `mismatch`, `absent` | Observation from the local store for the requested representation: verified match, failed identity verification, or absence. |
-| `scope` | `local`, `federated` | Effective lookup scope for this object. Local confines lookup to the local store. Federated permits a query to a peer authorized for this lookup. |
+| `scope` | `local`, `federated`, `public` | Effective lookup scope for this object. Local confines lookup to the local store. Federated permits a query to a peer authorized for this lookup. Public permits policy-controlled HTTPS block retrieval after provider discovery. |
 
 | Answer | Means |
 | --- | --- |

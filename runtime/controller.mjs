@@ -30,7 +30,7 @@ const routes = Object.assign(Object.create(null), {
   advanced:operation('advanced',[],workspace),
   prism:operation('model',['name'],({store,revision,args})=>({revision,document:store.part(revision,args.name,'model')})),
   specification, executable,
-  publicstate:operation('publicstate',['address'],({store,args})=>store.publicState(args.address),true),
+  publicstate:operation('publicstate',['address'],({store,args,context})=>({...store.publicState(args.address),advertisement:context.publisher.status(args.address)}),true),
   disclosure:operation('disclosure',['address','mode'],async request=>{
     const {store,args,activePolicy,authenticatedGrant}=request;
     const {address,version}=args;

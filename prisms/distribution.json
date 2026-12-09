@@ -1957,6 +1957,49 @@
                 "pattern": "^blake3:[0-9a-f]{64}$",
                 "type": "string"
               },
+              "advertisement": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "advertisement": {
+                        "type": "string"
+                      },
+                      "head": {
+                        "type": "string"
+                      },
+                      "indexer": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "removed": {
+                        "type": "boolean"
+                      },
+                      "submittedAt": {
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "version": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "advertisement",
+                      "head",
+                      "version",
+                      "removed",
+                      "indexer",
+                      "submittedAt"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
               "blocks": {
                 "minimum": 0,
                 "type": "integer"
@@ -2138,18 +2181,23 @@
       {
         "id": "DIST-05",
         "implementation": {
-          "detail": "Renewal and republication transitions are modeled. A scheduler with retention and discovery deadlines remains open.",
+          "detail": "The IPNI publisher retries pending submissions after restart and reannounces its head at the modeled interval, without changing retention evidence. Finite leases and private routing renewal remain open.",
           "effects": {
+            "advertise_revision": {
+              "action": "advertise",
+              "owner": "distribution"
+            },
             "get_pin": {
               "action": "readpin",
               "owner": "distribution"
             }
           },
           "operations": [
-            "get_pin"
+            "get_pin",
+            "advertise_revision"
           ],
           "requirement": "095a4bb26e0277ceed13d0d04b9eea21f87f28c78926e8730c2dfed40fe29a19",
-          "status": "open"
+          "status": "partial"
         },
         "model": [
           "INV-005",
@@ -2338,7 +2386,7 @@
             "discover_revision",
             "dht_exchange"
           ],
-          "requirement": "1f4e017da803a7d2a2978b65b66ec8ff41f3bc3c896938b9bb0214b121fe9dcf",
+          "requirement": "cf90a92d35a2aef920184f131f2b72ef3fd5490eddc6023ac74dfce7b279d92f",
           "status": "bound"
         },
         "model": [
@@ -2346,7 +2394,7 @@
           "authorization",
           "DIST-03"
         ],
-        "statement": "When federation is enabled, run MUST implement advertisement, provider lookup and routing exchange within the workspace API. All workspace and peer operations MUST use its single HTTP MCP interface or the browser interface to that same API. Base execution MUST require neither a network connection nor an external DHT client or daemon."
+        "statement": "When federation is enabled, run MUST implement advertisement, provider lookup and routing exchange inside the workspace API. Workspace mutations MUST use its modeled controller. Public transfer and index synchronization MAY render read-only media on the same HTTPS listener. Base execution MUST work offline without an external DHT client or daemon."
       },
       {
         "id": "DIST-12",
@@ -2583,15 +2631,25 @@
     ],
     "parent": "uor-containers",
     "publicDisclosure": {
-      "binding": "Set CONTAINERS_PUBLIC_ORIGIN to the canonical HTTPS origin and provide CONTAINERS_TLS_CERT, CONTAINERS_TLS_KEY and CONTAINERS_API_TOKEN to run. The same listener serves HTTP MCP over TLS. Public callers can initialize, ping, list the public catalog and read a block by κ. To look up public IPFS providers, set CONTAINERS_PUBLIC_ROUTER to an HTTPS origin and call discover_revision with scope public. The workspace sends the CIDv1 representation of the requested κ to that origin. Responses are routing observations, independent of disclosure and retention. The adapter implements the JSON peer-record profile. For public advertisement configure CONTAINERS_IPNI_INDEXER as an HTTPS ingest origin and CONTAINERS_IPNI_KEY as the path to a stable Ed25519 PEM private key. On the same HTTPS listener, GET /ipni/v1/ad/head and /ipni/v1/ad/{cid} render signed chain metadata. GET or HEAD /ipfs/{cid}?format=raw serves disclosed block bytes. All mutations use HTTP MCP.",
+      "binding": "Set CONTAINERS_PUBLIC_ORIGIN to the canonical HTTPS origin and provide CONTAINERS_TLS_CERT, CONTAINERS_TLS_KEY and CONTAINERS_API_TOKEN to run. The same listener serves HTTP MCP over TLS. Public callers can initialize, ping, list the public catalog and read a block by κ. To look up public IPFS providers, set CONTAINERS_PUBLIC_ROUTER to an HTTPS origin and call discover_revision with scope public. The workspace sends the CIDv1 representation of the requested κ to that origin. Responses are routing observations, independent of disclosure and retention. The adapter implements the JSON peer-record profile. For public advertisement configure CONTAINERS_IPNI_INDEXER as an HTTPS ingest origin and CONTAINERS_IPNI_KEY as the path to a stable Ed25519 PEM private key. On the same HTTPS listener, GET /ipni/v1/ad/head and /ipni/v1/ad/{cid} render signed chain metadata. GET or HEAD /ipfs/{cid}?format=raw serves disclosed block bytes. All mutations use HTTP MCP. On a consumer, set CONTAINERS_PUBLIC_ROUTER and CONTAINERS_PUBLIC_RETRIEVAL=internet, then call verify_revision with the revision κ and public scope. No content-peer URL is required. The loopback setting restricts verification to local test participants.",
       "grant": "public",
+      "publisher": {
+        "metadata": "transport-ipfs-gateway-http",
+        "reannounceIntervalMs": 79200000,
+        "retryIntervalMs": 60000,
+        "success": [
+          200,
+          204
+        ],
+        "transport": "IPNI HTTP"
+      },
       "routes": {
         "initialize": "hello",
         "list": "catalog",
         "ping": "pong",
         "readblock": "readblock"
       },
-      "terms": "An operator reads the version with get_public_revision and submits set_public_revision with that version. Publication requires the complete local revision and a future expires value in Unix milliseconds. Withdrawal or expiry ends future reads from this origin. Copies already received can still be verified offline. advertise_revision with public scope enrolls the active disclosure version. The API persists a signed advertisement before attempting PUT /announce. Submitted means the ingest server returned HTTP 200 or 204. Index visibility and retention are separate observations. The workspace retries pending heads and reannounces after 22 hours. Withdrawal, expiry or disclosure replacement schedules a signed context removal. Previously public metadata may persist at indexers.",
+      "terms": "An operator reads the version with get_public_revision and submits set_public_revision with that version. Publication requires the complete local revision and a future expires value in Unix milliseconds. Withdrawal or expiry ends future reads from this origin. Copies already received can still be verified offline. advertise_revision with public scope enrolls the active disclosure version. The API persists a signed advertisement before attempting PUT /announce. Submitted means the ingest server returned HTTP 200 or 204. Index visibility and retention are separate observations. The workspace retries pending heads and reannounces after 22 hours. Withdrawal, expiry or disclosure replacement schedules a signed context removal. Previously public metadata may persist at indexers. get_public_revision reports the enrolled version and the most recent submission time for the current head at the configured indexer. An origin withdrawal affects future reads immediately. Indexer updates follow its next successful synchronization.",
       "uml": {
         "associations": [
           [
@@ -2671,6 +2729,21 @@
             "Consumer",
             "WorkspaceAPI",
             "retrieve disclosed raw block"
+          ],
+          [
+            "ConsumerAPI",
+            "PublicRouter",
+            "discover root CID providers"
+          ],
+          [
+            "ConsumerAPI",
+            "WorkspaceAPI",
+            "request raw CID at approved HTTPS address"
+          ],
+          [
+            "ConsumerAPI",
+            "ObjectStore",
+            "verify and retain closure by κ"
           ]
         ],
         "terminal": [],
@@ -2921,7 +2994,7 @@
         "DIST-13": "IPFS Delegated Routing V1 §§2, 4.1 and 12.1; GET provider observations in the JSON peer-record profile.",
         "DIST-14": "IPNI advertisements, HTTP Provider signed head and HTTP announcement; IPFS trustless raw block response."
       },
-      "open": "Automatic provider republication, finite retention leases and external-service evidence remain open.",
+      "open": "Private provider-record republication, finite retention leases, native Amino participation and independent retention evidence remain open.",
       "status": "partial"
     }
   },

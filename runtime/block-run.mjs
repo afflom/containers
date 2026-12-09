@@ -1,3 +1,4 @@
+import {publicBlock} from './public-block.mjs';
 import {callPeer} from './mcp-peer.mjs';
 import {enforce} from './policy.mjs';
 import {judge} from './prism/builder/vendor/prism-code/src/journey/spec.mjs';
@@ -65,6 +66,7 @@ export async function resolveBlock(request,address,scope){
     let block=store.blocks.get(address);
     if (!block) {
       if (judge(resolver,{local:'absent',scope}).outcome!=='querypeer') throw Error('Local block unavailable');
+      if(scope==='public')return publicBlock(request,address);
       if(!process.env.CONTAINERS_BLOCK_PEER && context.federation?.self)return context.federation.read(address,request);
       store.blocks.keep(address,await peerBlock(address,activePolicy,authenticatedGrant));
       block=store.blocks.get(address);
