@@ -47,10 +47,11 @@ const lifecycleOperations=new Map([
 ]);
 const routes = Object.assign(Object.create(null), {
   lifecycle:operation('lifecycle',[],request=>{
+    if(!['reader','operator'].includes(request.authenticatedGrant))throw Error('Interactive or operator session required');
     const handle=lifecycleOperations.get(request.operationName);
     if(!handle)throw Error('Unknown lifecycle operation');
     return handle(request);
-  },true),
+  }),
   prepareproposal:operation('prepareproposal',['namespace','channel','namespaceRoot','release'],prepareProposal,true),
   workspace:operation('workspace',[],workspace),
   advanced:operation('advanced',[],workspace),
@@ -132,7 +133,8 @@ export function invoke(route, action, grant, request) {
   const handler=routes[route];
   if(!handler || action!==handler.action || grant==='none' || (handler.operator && grant!=='operator'))
     throw Error('Run refused controller binding for '+route);
-  const operation=request.owner+'/'+(route==='advanced'?'workspace':route);
+  const perOperation=route==='lifecycle' && request.context.docs['access-control'].specification.lifecycleActions;
+  const operation=request.owner+'/'+(perOperation ? request.operationName : route==='advanced'?'workspace':route);
   if(route==='readblock' && grant==='public'){
     if(!request.context.publicBlockAllowed(request.args.address))return {address:request.args.address,outcome:'unavailable'};
   }else if(route!=='change') observedSync(request.observation,'access-control.enforce',()=>enforce(request.context.suite.policy,operation,grant,request));

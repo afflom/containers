@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prism Container Platform Management</title>
 <style>body{font:1rem/1.55 system-ui;max-width:54rem;margin:3rem auto;padding:0 1.5rem;color:#18332a}button,input,select{font:inherit;padding:.45rem .7rem;margin:.3rem 0}label{display:block}button{cursor:pointer}article{border-top:1px solid #bbcfc2;padding:1rem 0}output,pre{display:block;white-space:pre-wrap;overflow-wrap:anywhere}button:disabled{cursor:default}#code{font-size:1.35rem}</style></head><body><main><h1>Prism Container Platform Management</h1>
-<section id="public" hidden><p>Open your Containers API to manage identities and sign releases.</p><label>Containers API origin <input id="origin" value="http://127.0.0.1:8765"></label><button id="connect">Open management console</button></section><div id="private" hidden><label>API credential <input id="credential" type="password" autocomplete="off"></label>
+<section id="public" hidden><p>Open your Containers API to manage identities and sign releases.</p><label>Containers API origin <input id="origin" value="http://127.0.0.1:8765"></label><button id="connect">Open management console</button></section><div id="private" hidden><label>Operator credential (optional for signing on this device) <input id="credential" type="password" autocomplete="off"></label>
 <button id="open">Open releases</button><article id="workspace" hidden><h2 id="namespace"></h2>
 <section><h2>Namespace identity</h2><output id="identity"></output><label>Binding action <select id="action"><option value="enroll">Enroll first provider</option><option value="link">Add provider</option><option value="remove">Remove provider</option></select></label>
 <label>Provider issuer <input id="provider"></label><label>Provider certificate subject <input id="subject"></label>
@@ -20,7 +20,7 @@ async function identity(){const s=await call('get_namespace_identity');el('ident
  if(!s.head){el('provider').value=s.bootstrap.issuer;el('subject').value=s.bootstrap.subject;}}
 
 async function call(name,args={}){
- const r=await fetch('/mcp',{method:'POST',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/json','Authorization':'Bearer '+el('credential').value,'MCP-Protocol-Version':'2025-11-25'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}})});
+ const r=await fetch('/mcp',{method:'POST',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/json',...(el('credential').value?{'Authorization':'Bearer '+el('credential').value}:{}),'MCP-Protocol-Version':'2025-11-25'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}})});
  if(!r.ok)throw Error('API returned HTTP '+r.status);
  const v=await r.json();if(v.error||v.result?.isError)throw Error(v.error?.message||v.result.content[0].text);
  return v.result.structuredContent;

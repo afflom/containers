@@ -132,11 +132,11 @@ The manifest records provenance. Ancestry, standards documents, DHT discovery an
 - computation and platforms — Partial: Run binds core WASM. Complete host ABI and platform conformance.
 - distribution, transport and federation — The API owns a private Kademlia provider-record federation over HTTP MCP. Local operation remains offline. Until-release retention, authorized peer repair, advertisement and lookup are implemented. Private routing renewal and finite leases remain open. The public HTTPS MCP binding serves explicitly disclosed closures without shared credentials. Public provider lookup implements IPFS Delegated Routing V1 over HTTPS. Public IPNI advertisement and raw HTTPS retrieval bind disclosed closures. Native Amino routing and independent retention evidence remain open.
 - identity and object storage — Revision and executable identities are κ roots. The API verifies the snapshot closure and records provider acknowledgements in its private federation. Ancestry closure and independently verifiable third-party retention evidence remain open.
+- identity and releases — The namespace principal κ persists across provider changes. Release candidates include a self-contained client, specification, namespace policy and management console. Publication requires a namespace workload credential, an independent namespace-policy pin, IPFS retention and two verified public gateways.
 - identity, policy and access control — The selected local XACML policy governs modeled host operations. The enforcement point checks the authenticated grant, applicable decision and mandatory obligations before the effect. General XACML engine conformance is outside the implemented profile.
 - logging and monitoring — OpenTelemetry is a member Prism. Operator verification traces bind Run dispatch, access decisions and verified revision identity to a κ-addressed OTLP/JSON document. Metrics, logs and network export remain open.
 - orchestration and lifecycle — Open: bind orchestration and lifecycle obligations to existing standards and owning Prisms.
 - security and threats — Partial: reconcile component threat models across the suite and bind mitigations to requirements.
-- identity and releases — The namespace principal κ persists across provider changes. Release candidates include a self-contained client, specification, namespace policy and management console. Publication requires a namespace workload credential, an independent namespace-policy pin, IPFS retention and two verified public gateways.
 
 ## Imported publications
 
@@ -156,14 +156,14 @@ The manifest records provenance. Ancestry, standards documents, DHT discovery an
 - [otel.otlp](https://opentelemetry.io/docs/specs/otlp/) · OpenTelemetry Protocol 1.12.0
 - [otel.trace](https://opentelemetry.io/docs/specs/otel/trace/api/) · OpenTelemetry Tracing API
 - [pinning](https://raw.githubusercontent.com/ipfs/pinning-services-api-spec/v1.0.0/ipfs-pinning-service.yaml) · 1.0.0
+- [sigstore.bundle](https://docs.sigstore.dev/about/bundle/) · Sigstore bundle format, accessed 2026-12-09
+- [sigstore.fulcio](https://docs.sigstore.dev/certificate_authority/overview/) · Fulcio overview, accessed 2026-12-09
+- [tuf.root](https://theupdateframework.github.io/specification/v1.0.34/) · TUF 1.0.34
 - [uor.addr.json](https://raw.githubusercontent.com/UOR-Foundation/uor-addr/v0.4.0/CONFORMANCE.md) · UOR-ADDR v0.4.0
 - [w3c.trace-context](https://www.w3.org/TR/trace-context/) · W3C Trace Context Level 1, 2021-11-23
 - [wasm.core](https://www.w3.org/TR/2019/REC-wasm-core-1-20191205/) · W3C Recommendation, 2019-12-05, baseline host-import constructs
 - [xacml.core](https://docs.oasis-open.org/xacml/3.0/xacml-3.0-core-spec-os-en.html) · OASIS Standard, 2013-01-22
 - [xacml.schema](https://docs.oasis-open.org/xacml/3.0/xacml-core-v3-schema-wd-17.xsd) · OASIS XACML 3.0 Core, normative schema
-- [tuf.root](https://theupdateframework.github.io/specification/v1.0.34/) · TUF 1.0.34
-- [sigstore.bundle](https://docs.sigstore.dev/about/bundle/) · Sigstore bundle format, accessed 2026-12-09
-- [sigstore.fulcio](https://docs.sigstore.dev/certificate_authority/overview/) · Fulcio overview, accessed 2026-12-09
 
 # uor-containers Specification
 
@@ -413,6 +413,7 @@ The accepted revision selects [urn:uor:containers:workspace-access](models/acces
 - The current uor/containers approval threshold is one. Only the namespace principal in its maintainer policy can approve a proposal. Namespace signing consumes the approved proposal and is a separate workload identity.
 - An operator may prepare an unsigned proposal. A proposer identity confers no approval or namespace signing grant.
 - The namespace principal holds approval authority. Enrolling, linking and removing OIDC-derived credentials preserves that principal.
+- A local participant may review and sign. Each identity or release operation enforces its own policy. Provisioning, importing state and requesting deployment retries require the operator grant. Keyless evidence authorizes the identity or release transition.
 
 # access-control Specification
 
@@ -2939,9 +2940,9 @@ Verified: tested by the acceptance vectors (`rule32`).
 - **WHEN** the request is `prepareproposal operator`
 - **THEN** the answer SHALL be `prepareproposal`, decided by REQ-032
 
-### Requirement: REQ-033 lifecycle when grant is operator and route is lifecycle
+### Requirement: REQ-033 lifecycle when route is lifecycle
 
-The app SHALL answer `lifecycle` when grant is operator and route is lifecycle and no earlier rule matches.
+The app SHALL answer `lifecycle` when route is lifecycle and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule33`).
 

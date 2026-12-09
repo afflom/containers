@@ -483,9 +483,9 @@ Verified: tested by the acceptance vectors (`rule32`).
 - **WHEN** the request is `prepareproposal operator`
 - **THEN** the answer SHALL be `prepareproposal`, decided by REQ-032
 
-### Requirement: REQ-033 lifecycle when grant is operator and route is lifecycle
+### Requirement: REQ-033 lifecycle when route is lifecycle
 
-The app SHALL answer `lifecycle` when grant is operator and route is lifecycle and no earlier rule matches.
+The app SHALL answer `lifecycle` when route is lifecycle and no earlier rule matches.
 
 Verified: tested by the acceptance vectors (`rule33`).
 

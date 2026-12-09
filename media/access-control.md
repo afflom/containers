@@ -31,6 +31,7 @@ The accepted revision selects [urn:uor:containers:workspace-access](models/acces
 - The current uor/containers approval threshold is one. Only the namespace principal in its maintainer policy can approve a proposal. Namespace signing consumes the approved proposal and is a separate workload identity.
 - An operator may prepare an unsigned proposal. A proposer identity confers no approval or namespace signing grant.
 - The namespace principal holds approval authority. Enrolling, linking and removing OIDC-derived credentials preserves that principal.
+- A local participant may review and sign. Each identity or release operation enforces its own policy. Provisioning, importing state and requesting deployment retries require the operator grant. Keyless evidence authorizes the identity or release transition.
 
 # access-control Specification
 
